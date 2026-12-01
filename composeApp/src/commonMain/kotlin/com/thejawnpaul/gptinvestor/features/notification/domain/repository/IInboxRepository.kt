@@ -9,6 +9,8 @@ interface IInboxRepository {
 
     val inbox: Flow<Inbox?>
 
+    val deleteFailures: Flow<Unit>
+
     suspend fun refresh(): Flow<Either<Failure, Unit>>
 
     suspend fun loadMore(): Flow<Either<Failure, Unit>>

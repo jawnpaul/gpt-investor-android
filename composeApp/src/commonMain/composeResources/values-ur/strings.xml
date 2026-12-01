@@ -688,4 +688,28 @@
     <string name="inbox_time_minutes">%1$d منٹ</string>
     <string name="inbox_time_hours">%1$d گھنٹے</string>
     <string name="inbox_time_yesterday">کل</string>
+    <string name="inbox_time_date">%1$d %2$s</string>
+    <string-array name="inbox_weekdays">
+        <item>پیر</item>
+        <item>منگل</item>
+        <item>بدھ</item>
+        <item>جمعرات</item>
+        <item>جمعہ</item>
+        <item>ہفتہ</item>
+        <item>اتوار</item>
+    </string-array>
+    <string-array name="inbox_months">
+        <item>جنوری</item>
+        <item>فروری</item>
+        <item>مارچ</item>
+        <item>اپریل</item>
+        <item>مئی</item>
+        <item>جون</item>
+        <item>جولائی</item>
+        <item>اگست</item>
+        <item>ستمبر</item>
+        <item>اکتوبر</item>
+        <item>نومبر</item>
+        <item>دسمبر</item>
+    </string-array>
 </resources>

@@ -11,7 +11,9 @@ import com.thejawnpaul.gptinvestor.features.notification.domain.repository.IInbo
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.time.Instant
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
@@ -45,11 +47,18 @@ class InboxRepository(private val apiService: KtorApiService, private val prefer
         }
     }
 
-    override suspend fun refresh(): Flow<Either<Failure, Unit>> = flow { emit(loadPage(1)) }
+    private val _deleteFailures = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+    override val deleteFailures: Flow<Unit> = _deleteFailures.asSharedFlow()
+
+    override suspend fun refresh(): Flow<Either<Failure, Unit>> = flow { emit(loadPage(page = 1, isLoadMore = false)) }
 
     override suspend fun loadMore(): Flow<Either<Failure, Unit>> = flow {
         val current = loaded.value
-        emit(if (current == null || !current.hasMore) Either.Right(Unit) else loadPage(current.page + 1))
+        if (current == null || !current.hasMore) {
+            emit(Either.Right(Unit))
+        } else {
+            emit(loadPage(page = current.messages.size / PAGE_SIZE + 1, isLoadMore = true))
+        }
     }
 
     override suspend fun markRead(id: String): Flow<Either<Failure, Unit>> = flow {
@@ -87,6 +96,7 @@ class InboxRepository(private val apiService: KtorApiService, private val prefer
             }
         }
         unhide(id)
+        if (result is Either.Left) _deleteFailures.tryEmit(Unit)
         emit(result)
     }
 
@@ -98,7 +108,7 @@ class InboxRepository(private val apiService: KtorApiService, private val prefer
         hiddenIds.update { it - id }
     }
 
-    private suspend fun loadPage(page: Int): Either<Failure, Unit> = try {
+    private suspend fun loadPage(page: Int, isLoadMore: Boolean): Either<Failure, Unit> = try {
         if (preferences.isGuestLoggedIn.first() == true) return Either.Right(Unit)
         val userId = preferences.userId.first()
         val response = apiService.getInbox(page = page, pageSize = PAGE_SIZE)
@@ -108,24 +118,17 @@ class InboxRepository(private val apiService: KtorApiService, private val prefer
             val isFullPage = items.size >= PAGE_SIZE
             loaded.update { current ->
                 when {
-                    current == null || current.userId != userId -> if (page == 1) {
-                        LoadedInbox(userId, items, body.unreadCount, page = 1, hasMore = isFullPage)
-                    } else {
+                    current == null || current.userId != userId -> if (isLoadMore) {
                         current
+                    } else {
+                        LoadedInbox(userId, items, body.unreadCount, hasMore = isFullPage)
                     }
-                    page == 1 -> current.copy(
+                    else -> current.copy(
                         messages = (items + current.messages).distinctBy { it.id }
                             .sortedByDescending { it.createdAt },
                         unreadCount = body.unreadCount,
-                        hasMore = if (current.page > 1) current.hasMore else isFullPage
+                        hasMore = if (isLoadMore || current.messages.size <= PAGE_SIZE) isFullPage else current.hasMore
                     )
-                    page == current.page + 1 -> current.copy(
-                        messages = (current.messages + items).distinctBy { it.id },
-                        unreadCount = body.unreadCount,
-                        page = page,
-                        hasMore = isFullPage
-                    )
-                    else -> current
                 }
             }
             Either.Right(Unit)
@@ -150,7 +153,6 @@ class InboxRepository(private val apiService: KtorApiService, private val prefer
         val userId: String?,
         val messages: List<InboxMessage>,
         val unreadCount: Int,
-        val page: Int,
         val hasMore: Boolean,
         val readIds: Set<String> = emptySet(),
         val allReadAt: Instant? = null

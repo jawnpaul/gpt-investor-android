@@ -36,9 +36,6 @@ import com.thejawnpaul.gptinvestor.features.news.data.remote.StoryRemote
 import com.thejawnpaul.gptinvestor.features.news.data.remote.TopStoryRemote
 import com.thejawnpaul.gptinvestor.features.notification.data.RegisterTokenRequest
 import com.thejawnpaul.gptinvestor.features.notification.data.RegisterTokenResponse
-import com.thejawnpaul.gptinvestor.features.notification.data.remote.InboxAckResponse
-import com.thejawnpaul.gptinvestor.features.notification.data.remote.InboxReadAllResponse
-import com.thejawnpaul.gptinvestor.features.notification.data.remote.InboxResponse
 import com.thejawnpaul.gptinvestor.features.onboarding.data.remote.MarkQuestionAskedRequest
 import com.thejawnpaul.gptinvestor.features.onboarding.data.remote.OnboardingSuggestionsRemote
 import com.thejawnpaul.gptinvestor.features.onboarding.data.remote.OnboardingSyncResponse
@@ -126,20 +123,6 @@ class KtorApiService(@Provided private val client: HttpClient) {
         client.post("v1/notifications/register-token") {
             setBody(request)
         }.toKtorResponse()
-
-    suspend fun getInbox(page: Int, pageSize: Int): KtorResponse<InboxResponse> = client.get("v1/notifications/inbox") {
-        parameter("page", page)
-        parameter("page_size", pageSize)
-    }.toKtorResponse()
-
-    suspend fun markInboxMessageRead(id: String): KtorResponse<InboxAckResponse> =
-        client.post("v1/notifications/inbox/$id/read").toKtorResponse()
-
-    suspend fun markAllInboxMessagesRead(): KtorResponse<InboxReadAllResponse> =
-        client.post("v1/notifications/inbox/read-all").toKtorResponse()
-
-    suspend fun deleteInboxMessage(id: String): KtorResponse<InboxAckResponse> =
-        client.delete("v1/notifications/inbox/$id").toKtorResponse()
 
     suspend fun addUserToWaitlist(request: AddToWaitlistRequest): KtorResponse<AddToWaitlistResponse> =
         client.post("v1/add-to-waitlist") {

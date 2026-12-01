@@ -20,7 +20,6 @@ import com.thejawnpaul.gptinvestor.analytics.AnalyticsLogger
 import com.thejawnpaul.gptinvestor.core.platform.ActivityContextHolder
 import com.thejawnpaul.gptinvestor.features.notification.analytics.EVENT_NOTIFICATION_OPENED
 import com.thejawnpaul.gptinvestor.features.notification.analytics.notificationOpenedParams
-import com.thejawnpaul.gptinvestor.features.notification.domain.pushDeepLink
 import kotlinx.coroutines.launch
 import org.koin.android.ext.android.inject
 
@@ -85,13 +84,13 @@ class MainActivity : ComponentActivity() {
         if (!fromNotification) return
         analyticsLogger.logEvent(
             eventName = EVENT_NOTIFICATION_OPENED,
-            params = notificationOpenedParams(intent.pushDeepLink())
+            params = notificationOpenedParams(intent.getStringExtra("deep_link"))
         )
     }
 
     private fun handleDeepLinkFromIntent(intent: Intent?, onDeepLink: (String) -> Unit) {
         intent?.let {
-            val deepLinkRoute = it.pushDeepLink()
+            val deepLinkRoute = it.getStringExtra("deep_link")
             val notificationData = it.getStringExtra("notification_data")
 
             deepLinkRoute?.let { route ->
@@ -144,6 +143,3 @@ class MainActivity : ComponentActivity() {
         const val EXTRA_FROM_NOTIFICATION = "from_notification"
     }
 }
-
-private fun Intent.pushDeepLink(): String? =
-    pushDeepLink(inboxMessageId = getStringExtra("inbox_message_id"), deepLink = getStringExtra("deep_link"))

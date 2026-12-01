@@ -78,8 +78,15 @@ fun NavGraphBuilder.investorNavGraph(navController: NavHostController) {
                     HomeAction.NavigateToProfile -> {
                         navController.navigateToTab(Screen.ProfileTabScreen.route, Screen.HomeTabScreen.route)
                     }
+
+                    HomeAction.NavigateToNotifications -> {
+                        navController.navigate(Screen.InboxScreen.route)
+                    }
                 }
             }.launchIn(this)
+        }
+        LaunchedEffect(Unit) {
+            homeViewModel.handleEvent(HomeEvent.RefreshNotifications)
         }
 
         HomeScreen(

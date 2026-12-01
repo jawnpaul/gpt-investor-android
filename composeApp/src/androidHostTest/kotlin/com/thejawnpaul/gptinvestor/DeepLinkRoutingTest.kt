@@ -48,4 +48,26 @@ class DeepLinkRoutingTest {
 
         assertThat(route).isEqualTo(Screen.TidbitDetailScreen.createRoute(tidbitId = "42"))
     }
+
+    @Test
+    fun `inbox push opens its message`() {
+        val route = getNavigationRouteFromDeepLink("app://gpt-investor/inbox_message_screen/abc123", isGuest = false)
+
+        assertThat(route).isEqualTo(Screen.InboxMessageScreen.createRoute("abc123"))
+    }
+
+    @Test
+    fun `inbox link without an id opens the inbox`() {
+        val route = getNavigationRouteFromDeepLink("app://gpt-investor/inbox_message_screen/", isGuest = false)
+
+        assertThat(route).isEqualTo(Screen.InboxScreen.route)
+    }
+
+    @Test
+    fun `inbox links send guests home`() {
+        assertThat(getNavigationRouteFromDeepLink("app://gpt-investor/inbox_message_screen/abc123", isGuest = true))
+            .isEqualTo(GuestScreen.GuestHomeTab.route)
+        assertThat(getNavigationRouteFromDeepLink("app://gpt-investor/inbox_screen", isGuest = true))
+            .isEqualTo(GuestScreen.GuestHomeTab.route)
+    }
 }

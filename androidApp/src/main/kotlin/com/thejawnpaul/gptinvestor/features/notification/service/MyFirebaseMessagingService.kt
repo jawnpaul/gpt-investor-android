@@ -19,6 +19,8 @@ import com.google.firebase.messaging.RemoteMessage
 import com.thejawnpaul.gptinvestor.MainActivity
 import com.thejawnpaul.gptinvestor.R
 import com.thejawnpaul.gptinvestor.features.notification.domain.NotificationRepository
+import com.thejawnpaul.gptinvestor.features.notification.domain.pushDeepLink
+import com.thejawnpaul.gptinvestor.features.notification.domain.usecases.RefreshInboxUseCase
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -28,6 +30,7 @@ import org.koin.android.ext.android.inject
 class MyFirebaseMessagingService : FirebaseMessagingService() {
 
     private val notificationRepository: NotificationRepository by inject()
+    private val refreshInbox: RefreshInboxUseCase by inject()
 
     private val job = SupervisorJob()
     private val scope = CoroutineScope(Dispatchers.IO + job)
@@ -36,9 +39,11 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
         super.onMessageReceived(remoteMessage)
 
         val data = remoteMessage.data
-        val deepLinkRoute = data["deep_link"]
+        val deepLinkRoute = pushDeepLink(inboxMessageId = data[KEY_INBOX_MESSAGE_ID], deepLink = data["deep_link"])
         val notificationData = data["notification_data"]
         val notification = remoteMessage.notification
+
+        if (data[KEY_INBOX_MESSAGE_ID] != null) refreshInbox(Unit)
 
         // Messages with a notification block also carry data; post them once, not once per part.
         if (notification != null) {
@@ -175,6 +180,7 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
     companion object {
         private const val CHANNEL_ID = "fcm_default_channel"
         private const val NOTIFICATION_ID = 1001
+        private const val KEY_INBOX_MESSAGE_ID = "inbox_message_id"
 
         fun createDefaultChannel(context: Context) {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {

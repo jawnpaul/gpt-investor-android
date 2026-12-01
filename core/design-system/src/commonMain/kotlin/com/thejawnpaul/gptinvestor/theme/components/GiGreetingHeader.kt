@@ -26,7 +26,8 @@ fun GiGreetingHeader(
     avatarContentDescription: String,
     onAvatarClick: () -> Unit,
     modifier: Modifier = Modifier,
-    overline: String? = null
+    overline: String? = null,
+    actions: (@Composable () -> Unit)? = null
 ) {
     val isLargeText = isLargeText()
     Row(
@@ -46,6 +47,7 @@ fun GiGreetingHeader(
                 overflow = TextOverflow.Ellipsis
             )
         }
+        actions?.invoke()
         GiAvatar(
             initials = avatarInitials,
             modifier = Modifier

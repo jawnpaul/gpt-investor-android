@@ -27,9 +27,9 @@ fun GiEmptyState(
     icon: ImageVector,
     title: String,
     body: String,
-    actionText: String,
-    onAction: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    actionText: String? = null,
+    onAction: () -> Unit = {}
 ) {
     Column(
         modifier = modifier.fillMaxWidth(),
@@ -52,7 +52,7 @@ fun GiEmptyState(
         }
         GiText(text = title, style = GiTextStyle.SectionTitle, textAlign = TextAlign.Center)
         GiText(text = body, style = GiTextStyle.BodySmall, textAlign = TextAlign.Center)
-        GiButton(text = actionText, onClick = onAction, size = GiButtonSize.Medium)
+        if (actionText != null) GiButton(text = actionText, onClick = onAction, size = GiButtonSize.Medium)
     }
 }
 

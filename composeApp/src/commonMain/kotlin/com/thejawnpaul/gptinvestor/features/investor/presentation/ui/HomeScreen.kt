@@ -51,6 +51,7 @@ import com.thejawnpaul.gptinvestor.features.investor.presentation.viewmodel.Home
 import com.thejawnpaul.gptinvestor.features.investor.presentation.viewmodel.HomeUiState
 import com.thejawnpaul.gptinvestor.features.news.presentation.StoryCardUi
 import com.thejawnpaul.gptinvestor.features.news.presentation.ui.HomeTopStory
+import com.thejawnpaul.gptinvestor.features.notification.presentation.ui.NotificationBell
 import com.thejawnpaul.gptinvestor.features.onboarding.presentation.ui.ExperienceQuestionSheet
 import com.thejawnpaul.gptinvestor.features.tidbit.presentation.state.HomeTidbitView
 import com.thejawnpaul.gptinvestor.features.toppick.presentation.model.TopPickPresentation
@@ -158,7 +159,17 @@ private fun HomeScreenContent(
                     avatarContentDescription = stringResource(Res.string.profile),
                     onAvatarClick = { onEvent(HomeEvent.GoToProfile) },
                     modifier = gutter,
-                    overline = state.todayLabel
+                    overline = state.todayLabel,
+                    actions = if (state.isGuestSession) {
+                        null
+                    } else {
+                        {
+                            NotificationBell(
+                                unreadCount = state.unreadNotifications,
+                                onClick = { onEvent(HomeEvent.OpenNotifications) }
+                            )
+                        }
+                    }
                 )
 
                 if (state.isGuestSession) {

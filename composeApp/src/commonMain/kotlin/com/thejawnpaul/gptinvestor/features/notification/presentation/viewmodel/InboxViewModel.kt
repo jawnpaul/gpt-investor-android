@@ -16,6 +16,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -56,6 +58,7 @@ class InboxViewModel(
     val actions = _actions.asSharedFlow()
 
     init {
+        inboxRepository.deleteFailures.onEach { _actions.emit(InboxAction.ShowDeleteFailed) }.launchIn(viewModelScope)
         analyticsLogger.logEvent("inbox-opened", emptyMap())
         load()
     }
@@ -103,9 +106,7 @@ class InboxViewModel(
 
             is InboxEvent.ConfirmDelete -> {
                 if (pendingDeletes.remove(event.id)) {
-                    deleteInboxMessage(event.id) { result ->
-                        if (result is Either.Left) emit(InboxAction.ShowDeleteFailed)
-                    }
+                    deleteInboxMessage(event.id)
                 }
             }
         }

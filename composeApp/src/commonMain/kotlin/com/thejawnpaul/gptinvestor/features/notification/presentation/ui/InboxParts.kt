@@ -24,10 +24,13 @@ import com.thejawnpaul.gptinvestor.features.notification.presentation.model.inbo
 import com.thejawnpaul.gptinvestor.inbox_kind_alert
 import com.thejawnpaul.gptinvestor.inbox_kind_message
 import com.thejawnpaul.gptinvestor.inbox_kind_update
+import com.thejawnpaul.gptinvestor.inbox_months
+import com.thejawnpaul.gptinvestor.inbox_time_date
 import com.thejawnpaul.gptinvestor.inbox_time_hours
 import com.thejawnpaul.gptinvestor.inbox_time_minutes
 import com.thejawnpaul.gptinvestor.inbox_time_now
 import com.thejawnpaul.gptinvestor.inbox_time_yesterday
+import com.thejawnpaul.gptinvestor.inbox_weekdays
 import com.thejawnpaul.gptinvestor.theme.GiRadius
 import com.thejawnpaul.gptinvestor.theme.GiSpace
 import com.thejawnpaul.gptinvestor.theme.GiTheme
@@ -38,6 +41,7 @@ import com.thejawnpaul.gptinvestor.theme.components.GiText
 import com.thejawnpaul.gptinvestor.theme.components.GiTextStyle
 import kotlin.time.Clock
 import kotlinx.datetime.TimeZone
+import org.jetbrains.compose.resources.stringArrayResource
 import org.jetbrains.compose.resources.stringResource
 
 private data class InboxKindStyle(
@@ -106,6 +110,11 @@ internal fun inboxTimeLabel(message: InboxMessage): String? {
         is InboxTime.Minutes -> stringResource(Res.string.inbox_time_minutes, time.value)
         is InboxTime.Hours -> stringResource(Res.string.inbox_time_hours, time.value)
         InboxTime.Yesterday -> stringResource(Res.string.inbox_time_yesterday)
-        is InboxTime.Date -> time.label
+        is InboxTime.Weekday -> stringArrayResource(Res.array.inbox_weekdays)[time.day.ordinal]
+        is InboxTime.Date -> stringResource(
+            Res.string.inbox_time_date,
+            time.day,
+            stringArrayResource(Res.array.inbox_months)[time.month.ordinal]
+        )
     }
 }

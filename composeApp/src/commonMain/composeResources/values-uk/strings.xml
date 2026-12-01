@@ -716,4 +716,28 @@
     <string name="inbox_time_minutes">%1$d хв</string>
     <string name="inbox_time_hours">%1$d год</string>
     <string name="inbox_time_yesterday">Учора</string>
+    <string name="inbox_time_date">%1$d %2$s</string>
+    <string-array name="inbox_weekdays">
+        <item>пн</item>
+        <item>вт</item>
+        <item>ср</item>
+        <item>чт</item>
+        <item>пт</item>
+        <item>сб</item>
+        <item>нд</item>
+    </string-array>
+    <string-array name="inbox_months">
+        <item>січ.</item>
+        <item>лют.</item>
+        <item>бер.</item>
+        <item>квіт.</item>
+        <item>трав.</item>
+        <item>черв.</item>
+        <item>лип.</item>
+        <item>серп.</item>
+        <item>вер.</item>
+        <item>жовт.</item>
+        <item>лист.</item>
+        <item>груд.</item>
+    </string-array>
 </resources>

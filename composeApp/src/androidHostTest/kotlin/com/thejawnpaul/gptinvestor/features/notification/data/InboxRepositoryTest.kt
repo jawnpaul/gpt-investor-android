@@ -13,8 +13,10 @@ import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
 
@@ -90,5 +92,32 @@ class InboxRepositoryTest {
         repository.refresh().first()
 
         coVerify(exactly = 0) { api.getInbox(any(), any()) }
+    }
+
+    @Test
+    fun `should not skip messages when loading more after deletes`() = runTest {
+        coEvery { api.getInbox(1, 50) } returnsMany listOf(page(1..50, unread = 0), page(4..53, unread = 0))
+        coEvery { api.deleteInboxMessage(any()) } returns KtorResponse(true, InboxAckResponse(), null, 200)
+        repository.refresh().first()
+        listOf("m1", "m2", "m3").forEach { repository.delete(it).first() }
+
+        repository.loadMore().first()
+
+        assertThat(ids()).containsAtLeast("m51", "m52", "m53")
+        assertThat(ids()).hasSize(50)
+    }
+
+    @Test
+    fun `should report a failed delete and bring the message back`() = runTest {
+        coEvery { api.getInbox(1, 50) } returns page(1..3, unread = 0)
+        coEvery { api.deleteInboxMessage("m1") } throws IllegalStateException()
+        repository.refresh().first()
+        repository.hide("m1")
+
+        val failures = async(UnconfinedTestDispatcher(testScheduler)) { repository.deleteFailures.first() }
+        repository.delete("m1").first()
+
+        assertThat(failures.await()).isEqualTo(Unit)
+        assertThat(ids()).contains("m1")
     }
 }

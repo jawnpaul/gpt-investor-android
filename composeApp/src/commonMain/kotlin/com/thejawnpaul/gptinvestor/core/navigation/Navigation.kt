@@ -106,7 +106,6 @@ fun SetUpNavGraph(
                         topPickNavGraph(navController, platformActions)
                         newsNavGraph(navController, platformActions)
                         tidbitNavGraph(navController, platformActions)
-                        notificationNavGraph(navController, platformActions)
                         settingsNavGraph(navController)
                         searchNavGraph(navController)
                         trendingNavGraph(navController)

@@ -4,7 +4,6 @@ import com.thejawnpaul.gptinvestor.analytics.AnalyticsLogger
 import com.thejawnpaul.gptinvestor.features.notification.analytics.EVENT_NOTIFICATION_OPENED
 import com.thejawnpaul.gptinvestor.features.notification.analytics.notificationOpenedParams
 import com.thejawnpaul.gptinvestor.features.notification.domain.NotificationRepository
-import com.thejawnpaul.gptinvestor.features.notification.domain.pushDeepLink
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -66,10 +65,10 @@ fun onFcmTokenReceived(token: String) {
     IosNotificationBridge.onFcmTokenReceived(token)
 }
 
-fun onNotificationTapped(inboxMessageId: String?, deepLink: String?) {
-    pushDeepLink(inboxMessageId = inboxMessageId, deepLink = deepLink)?.let(IosNotificationBridge::onNotificationTapped)
+fun onNotificationTapped(deepLink: String) {
+    IosNotificationBridge.onNotificationTapped(deepLink)
 }
 
-fun onNotificationOpened(inboxMessageId: String?, deepLink: String?) {
-    IosNotificationBridge.onNotificationOpened(pushDeepLink(inboxMessageId = inboxMessageId, deepLink = deepLink))
+fun onNotificationOpened(deepLink: String?) {
+    IosNotificationBridge.onNotificationOpened(deepLink)
 }

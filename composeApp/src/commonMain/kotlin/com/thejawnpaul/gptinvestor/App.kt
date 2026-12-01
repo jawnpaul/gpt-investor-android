@@ -151,14 +151,7 @@ fun App(
         ) {
             try {
                 val navigationRoute = getNavigationRouteFromDeepLink(deepLinkRoute, isGuest = isGuestSignedIn == true)
-                if (navigationRoute.startsWith("inbox_message_screen/")) {
-                    navController.navigate(route = Screen.HomeTabScreen.route) {
-                        popUpTo(navController.graph.startDestinationId) { inclusive = false }
-                        launchSingleTop = true
-                    }
-                    navController.navigate(route = Screen.InboxScreen.route)
-                    navController.navigate(route = navigationRoute)
-                } else if (navigationRoute == Screen.DigestDetailScreen.route) {
+                if (navigationRoute == Screen.DigestDetailScreen.route) {
                     // Digest detail reads its state from the Home tab's ViewModel, so Home must be on the stack.
                     navController.navigate(route = Screen.HomeTabScreen.route) {
                         popUpTo(navController.graph.startDestinationId) { inclusive = false }
@@ -267,19 +260,6 @@ internal fun getNavigationRouteFromDeepLink(deepLink: String, isGuest: Boolean):
 
     deepLink.contains("digest_detail_screen") -> {
         if (isGuest) homeRoute(isGuest = true) else Screen.DigestDetailScreen.route
-    }
-
-    deepLink.contains("inbox_message_screen") -> {
-        val messageId = extractIdFromDeepLink(deepLink, screen = "inbox_message_screen")
-        when {
-            isGuest -> homeRoute(isGuest = true)
-            messageId == null -> Screen.InboxScreen.route
-            else -> Screen.InboxMessageScreen.createRoute(messageId)
-        }
-    }
-
-    deepLink.contains("inbox_screen") -> {
-        if (isGuest) homeRoute(isGuest = true) else Screen.InboxScreen.route
     }
 
     deepLink.contains("discover") -> {

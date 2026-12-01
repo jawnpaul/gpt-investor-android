@@ -34,6 +34,8 @@ import com.thejawnpaul.gptinvestor.features.investor.presentation.viewmodel.Home
 import com.thejawnpaul.gptinvestor.features.news.domain.NewsRepository
 import com.thejawnpaul.gptinvestor.features.news.presentation.StoryCardUi
 import com.thejawnpaul.gptinvestor.features.news.presentation.toCard
+import com.thejawnpaul.gptinvestor.features.notification.domain.repository.IInboxRepository
+import com.thejawnpaul.gptinvestor.features.notification.domain.usecases.RefreshInboxUseCase
 import com.thejawnpaul.gptinvestor.features.onboarding.domain.model.AskTrigger
 import com.thejawnpaul.gptinvestor.features.onboarding.domain.model.InvestingExperience
 import com.thejawnpaul.gptinvestor.features.onboarding.domain.model.OnboardingQuestion
@@ -91,7 +93,9 @@ class HomeViewModel(
     private val getQuestionToAsk: GetQuestionToAskUseCase,
     private val markQuestionAsked: MarkQuestionAskedUseCase,
     private val saveAnswer: SaveAnswerUseCase,
-    private val alertsQuestionController: AlertsQuestionController
+    private val alertsQuestionController: AlertsQuestionController,
+    inboxRepository: IInboxRepository,
+    private val refreshInbox: RefreshInboxUseCase
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(
@@ -103,11 +107,13 @@ class HomeViewModel(
     val uiState = combine(
         _uiState.asStateFlow(),
         preferences.userName,
-        preferences.isGuestLoggedIn
-    ) { state, userName, isGuestLoggedIn ->
+        preferences.isGuestLoggedIn,
+        inboxRepository.inbox
+    ) { state, userName, isGuestLoggedIn, inbox ->
         state.copy(
             isGuestSession = isGuestLoggedIn == true,
-            firstName = extractFirstName(userName)
+            firstName = extractFirstName(userName),
+            unreadNotifications = if (isGuestLoggedIn == true) 0 else inbox?.unreadCount ?: 0
         )
     }.stateIn(
         scope = viewModelScope,
@@ -459,6 +465,20 @@ class HomeViewModel(
                     }
                 }
 
+                HomeEvent.RefreshNotifications -> {
+                    if (preferences.isGuestLoggedIn.first() != true) refreshInbox(Unit)
+                }
+
+                HomeEvent.OpenNotifications -> {
+                    analyticsLogger.logEvent(
+                        "home-notifications-tapped",
+                        mapOf(
+                            "unread" to uiState.value.unreadNotifications
+                        )
+                    )
+                    _actions.emit(HomeAction.NavigateToNotifications)
+                }
+
                 HomeEvent.GoToProfile -> {
                     analyticsLogger.logEvent("home-profile-avatar-tapped", emptyMap())
                     _actions.emit(HomeAction.NavigateToProfile)
@@ -740,7 +760,8 @@ data class HomeUiState(
     val dailyDigestView: DailyDigestView = DailyDigestView(loading = true),
     val topStory: StoryCardUi? = null,
     val showExperienceQuestion: Boolean = false,
-    val selectedExperience: InvestingExperience? = null
+    val selectedExperience: InvestingExperience? = null,
+    val unreadNotifications: Int = 0
 ) {
     val canConfirmExperience: Boolean
         get() = selectedExperience != null
@@ -761,6 +782,8 @@ sealed interface HomeEvent {
     data class AddStockToDigest(val ticker: String) : HomeEvent
     data object BrowseAllCompanies : HomeEvent
     data object GoToProfile : HomeEvent
+    data object OpenNotifications : HomeEvent
+    data object RefreshNotifications : HomeEvent
     data class UnlockPremium(val source: String) : HomeEvent
     data object SeeFullDigest : HomeEvent
     data object DigestDetailViewed : HomeEvent
@@ -787,4 +810,5 @@ sealed interface HomeAction {
     data object NavigateToProfile : HomeAction
     data class NavigateToNewsStory(val id: String) : HomeAction
     data object NavigateToDiscoverNews : HomeAction
+    data object NavigateToNotifications : HomeAction
 }

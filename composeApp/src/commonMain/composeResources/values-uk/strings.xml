@@ -682,4 +682,38 @@
     <string name="experience_hint_beginner">Простою мовою, без жаргону</string>
     <string name="experience_hint_intermediate">Простою мовою з поясненням ключових термінів</string>
     <string name="experience_hint_experienced">Показники та ринковий контекст</string>
+    <plurals name="notifications_unread_badge">
+        <item quantity="one">Сповіщення, %1$d непрочитане</item>
+        <item quantity="few">Сповіщення, %1$d непрочитані</item>
+        <item quantity="many">Сповіщення, %1$d непрочитаних</item>
+        <item quantity="other">Сповіщення, %1$d непрочитаного</item>
+    </plurals>
+    <plurals name="inbox_unread_count">
+        <item quantity="one">%1$d непрочитане</item>
+        <item quantity="few">%1$d непрочитані</item>
+        <item quantity="many">%1$d непрочитаних</item>
+        <item quantity="other">%1$d непрочитаного</item>
+    </plurals>
+    <string name="inbox_mark_all_read">Позначити все як прочитане</string>
+    <string name="inbox_group_new">Нові</string>
+    <string name="inbox_group_earlier">Раніше</string>
+    <string name="inbox_unread">Непрочитане</string>
+    <string name="inbox_kind_update">Новина</string>
+    <string name="inbox_kind_alert">Сповіщення</string>
+    <string name="inbox_kind_message">Повідомлення</string>
+    <string name="inbox_delete_message">Видалити повідомлення</string>
+    <string name="inbox_deleted">Повідомлення видалено</string>
+    <string name="inbox_delete_failed">Не вдалося видалити повідомлення</string>
+    <string name="inbox_open">Відкрити</string>
+    <string name="inbox_from_team">Від команди GPT Investor</string>
+    <string name="inbox_empty_title">Сповіщень поки немає</string>
+    <string name="inbox_empty_body">Новини й повідомлення від команди GPT Investor зберігатимуться тут, щоб ви могли до них повернутися.</string>
+    <string name="inbox_error_title">Не вдалося завантажити сповіщення</string>
+    <string name="inbox_error_body">Перевірте з’єднання та повторіть спробу.</string>
+    <string name="inbox_message_gone_title">Цього повідомлення більше немає</string>
+    <string name="inbox_message_gone_body">Можливо, його видалено або воно старше за 90 днів.</string>
+    <string name="inbox_time_now">Щойно</string>
+    <string name="inbox_time_minutes">%1$d хв</string>
+    <string name="inbox_time_hours">%1$d год</string>
+    <string name="inbox_time_yesterday">Учора</string>
 </resources>

@@ -43,7 +43,8 @@ class InboxViewModel(
             newMessages = messages.filterNot { it.isRead },
             earlierMessages = messages.filter { it.isRead },
             unreadCount = inbox?.unreadCount ?: 0,
-            hasMore = inbox?.hasMore == true && !load.loadMoreFailed
+            hasMore = inbox?.hasMore == true && !load.loadMoreFailed,
+            loadMoreKey = load.loadMoreCount
         )
     }.stateIn(
         scope = viewModelScope,
@@ -67,7 +68,13 @@ class InboxViewModel(
                 if (loadState.value.isLoadingMore) return
                 loadState.update { it.copy(isLoadingMore = true) }
                 loadMoreInbox(Unit) { result ->
-                    loadState.update { it.copy(isLoadingMore = false, loadMoreFailed = result is Either.Left) }
+                    loadState.update {
+                        it.copy(
+                            isLoadingMore = false,
+                            loadMoreFailed = result is Either.Left,
+                            loadMoreCount = it.loadMoreCount + 1
+                        )
+                    }
                 }
             }
 
@@ -125,7 +132,8 @@ class InboxViewModel(
         val isLoading: Boolean = false,
         val hasError: Boolean = false,
         val isLoadingMore: Boolean = false,
-        val loadMoreFailed: Boolean = false
+        val loadMoreFailed: Boolean = false,
+        val loadMoreCount: Int = 0
     )
 }
 

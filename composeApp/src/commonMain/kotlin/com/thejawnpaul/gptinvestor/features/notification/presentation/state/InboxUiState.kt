@@ -8,7 +8,8 @@ data class InboxUiState(
     val newMessages: List<InboxMessage> = emptyList(),
     val earlierMessages: List<InboxMessage> = emptyList(),
     val unreadCount: Int = 0,
-    val hasMore: Boolean = false
+    val hasMore: Boolean = false,
+    val loadMoreKey: Int = 0
 ) {
     val isEmpty: Boolean get() = newMessages.isEmpty() && earlierMessages.isEmpty()
     val canMarkAllRead: Boolean get() = unreadCount > 0

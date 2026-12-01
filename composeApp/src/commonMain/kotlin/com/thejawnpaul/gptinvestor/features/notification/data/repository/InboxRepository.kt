@@ -9,6 +9,7 @@ import com.thejawnpaul.gptinvestor.features.notification.domain.model.Inbox
 import com.thejawnpaul.gptinvestor.features.notification.domain.model.InboxMessage
 import com.thejawnpaul.gptinvestor.features.notification.domain.repository.IInboxRepository
 import kotlin.coroutines.cancellation.CancellationException
+import kotlin.time.Instant
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
@@ -26,10 +27,19 @@ class InboxRepository(private val apiService: KtorApiService, private val prefer
 
     override val inbox: Flow<Inbox?> = combine(loaded, hiddenIds, preferences.userId) { inbox, hidden, userId ->
         inbox?.takeIf { it.userId == userId }?.let {
-            val hiddenUnread = it.messages.count { message -> message.id in hidden && !message.isRead }
+            val messages = it.messages.map { message ->
+                if (!message.isRead && it.isReadLocally(message)) message.copy(isRead = true) else message
+            }
+            val readLocally = it.messages.count { message -> !message.isRead && it.isReadLocally(message) }
+            val hiddenUnread = messages.count { message -> message.id in hidden && !message.isRead }
+            val unreadCount = if (it.allReadAt != null) {
+                messages.count { message -> !message.isRead }
+            } else {
+                it.unreadCount - readLocally
+            }
             Inbox(
-                messages = it.messages.filterNot { message -> message.id in hidden },
-                unreadCount = (it.unreadCount - hiddenUnread).coerceAtLeast(0),
+                messages = messages.filterNot { message -> message.id in hidden },
+                unreadCount = (unreadCount - hiddenUnread).coerceAtLeast(0),
                 hasMore = it.hasMore
             )
         }
@@ -43,24 +53,18 @@ class InboxRepository(private val apiService: KtorApiService, private val prefer
     }
 
     override suspend fun markRead(id: String): Flow<Either<Failure, Unit>> = flow {
-        val message = loaded.value?.messages?.firstOrNull { it.id == id }
-        if (message == null || message.isRead) {
+        val current = loaded.value
+        val message = current?.messages?.firstOrNull { it.id == id }
+        if (message == null || message.isRead || current.isReadLocally(message)) {
             emit(Either.Right(Unit))
             return@flow
         }
-        loaded.update { inbox ->
-            inbox?.copy(
-                messages = inbox.messages.map { if (it.id == id) it.copy(isRead = true) else it },
-                unreadCount = (inbox.unreadCount - 1).coerceAtLeast(0)
-            )
-        }
+        loaded.update { inbox -> inbox?.copy(readIds = inbox.readIds + id) }
         emit(call { apiService.markInboxMessageRead(id).isSuccessful })
     }
 
     override suspend fun markAllRead(): Flow<Either<Failure, Unit>> = flow {
-        loaded.update { inbox ->
-            inbox?.copy(messages = inbox.messages.map { it.copy(isRead = true) }, unreadCount = 0)
-        }
+        loaded.update { inbox -> inbox?.copy(allReadAt = inbox.messages.mapNotNull { it.createdAt }.maxOrNull()) }
         emit(call { apiService.markAllInboxMessagesRead().isSuccessful })
     }
 
@@ -74,7 +78,11 @@ class InboxRepository(private val apiService: KtorApiService, private val prefer
                 val message = inbox?.messages?.firstOrNull { it.id == id } ?: return@update inbox
                 inbox.copy(
                     messages = inbox.messages - message,
-                    unreadCount = if (message.isRead) inbox.unreadCount else (inbox.unreadCount - 1).coerceAtLeast(0)
+                    unreadCount = if (message.isRead || inbox.isReadLocally(message)) {
+                        inbox.unreadCount
+                    } else {
+                        (inbox.unreadCount - 1).coerceAtLeast(0)
+                    }
                 )
             }
         }
@@ -91,27 +99,34 @@ class InboxRepository(private val apiService: KtorApiService, private val prefer
     }
 
     private suspend fun loadPage(page: Int): Either<Failure, Unit> = try {
+        if (preferences.isGuestLoggedIn.first() == true) return Either.Right(Unit)
         val userId = preferences.userId.first()
         val response = apiService.getInbox(page = page, pageSize = PAGE_SIZE)
         val body = response.body
         if (response.isSuccessful && body != null) {
             val items = body.items.map { it.toDomain() }
+            val isFullPage = items.size >= PAGE_SIZE
             loaded.update { current ->
-                val earlier = if (page == 1 ||
-                    current == null ||
-                    current.userId != userId
-                ) {
-                    emptyList()
-                } else {
-                    current.messages
+                when {
+                    current == null || current.userId != userId -> if (page == 1) {
+                        LoadedInbox(userId, items, body.unreadCount, page = 1, hasMore = isFullPage)
+                    } else {
+                        current
+                    }
+                    page == 1 -> current.copy(
+                        messages = (items + current.messages).distinctBy { it.id }
+                            .sortedByDescending { it.createdAt },
+                        unreadCount = body.unreadCount,
+                        hasMore = if (current.page > 1) current.hasMore else isFullPage
+                    )
+                    page == current.page + 1 -> current.copy(
+                        messages = (current.messages + items).distinctBy { it.id },
+                        unreadCount = body.unreadCount,
+                        page = page,
+                        hasMore = isFullPage
+                    )
+                    else -> current
                 }
-                LoadedInbox(
-                    userId = userId,
-                    messages = (earlier + items).distinctBy { it.id },
-                    unreadCount = body.unreadCount,
-                    page = page,
-                    hasMore = items.size >= PAGE_SIZE
-                )
             }
             Either.Right(Unit)
         } else {
@@ -136,8 +151,13 @@ class InboxRepository(private val apiService: KtorApiService, private val prefer
         val messages: List<InboxMessage>,
         val unreadCount: Int,
         val page: Int,
-        val hasMore: Boolean
-    )
+        val hasMore: Boolean,
+        val readIds: Set<String> = emptySet(),
+        val allReadAt: Instant? = null
+    ) {
+        fun isReadLocally(message: InboxMessage): Boolean = message.id in readIds ||
+            (allReadAt != null && message.createdAt != null && message.createdAt <= allReadAt)
+    }
 
     private companion object {
         const val PAGE_SIZE = 50

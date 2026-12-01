@@ -208,7 +208,7 @@ private fun InboxList(state: InboxUiState, onEvent: (InboxEvent) -> Unit) {
         if (state.hasMore) {
             item(key = "load_more", contentType = "load_more") {
                 val currentOnEvent by rememberUpdatedState(onEvent)
-                LaunchedEffect(state.newMessages.size + state.earlierMessages.size) {
+                LaunchedEffect(state.loadMoreKey) {
                     currentOnEvent(InboxEvent.LoadMore)
                 }
                 Box(

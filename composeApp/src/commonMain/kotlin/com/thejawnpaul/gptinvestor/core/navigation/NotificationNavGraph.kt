@@ -11,6 +11,7 @@ import androidx.navigation.NavType
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import com.thejawnpaul.gptinvestor.Res
+import com.thejawnpaul.gptinvestor.core.platform.PlatformActions
 import com.thejawnpaul.gptinvestor.features.notification.presentation.ui.InboxMessageScreen
 import com.thejawnpaul.gptinvestor.features.notification.presentation.ui.InboxScreen
 import com.thejawnpaul.gptinvestor.features.notification.presentation.viewmodel.InboxAction
@@ -32,7 +33,7 @@ import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.getString
 import org.koin.compose.viewmodel.koinViewModel
 
-fun NavGraphBuilder.notificationNavGraph(navController: NavHostController) {
+fun NavGraphBuilder.notificationNavGraph(navController: NavHostController, platformActions: PlatformActions) {
     composable(route = Screen.InboxScreen.route) {
         val viewModel = koinViewModel<InboxViewModel>()
         val state by viewModel.uiState.collectAsState()
@@ -86,7 +87,9 @@ fun NavGraphBuilder.notificationNavGraph(navController: NavHostController) {
                         if (!navController.popBackStack()) navController.navigate(Screen.InboxScreen.route)
                     }
 
-                    is InboxMessageAction.FollowLink -> {
+                    is InboxMessageAction.FollowLink -> if (action.deepLink.startsWith("http")) {
+                        platformActions.openUrl(action.deepLink)
+                    } else {
                         val route = getNavigationRouteFromDeepLink(action.deepLink, isGuest = false)
                         if (isBottomTabRoute(route)) {
                             navController.navigateToTab(route, Screen.HomeTabScreen.route)

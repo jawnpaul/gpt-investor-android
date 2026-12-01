@@ -139,6 +139,8 @@ fun NavGraphBuilder.guestNavGraph(
                     HomeAction.NavigateToProfile -> {
                         navController.navigateToTab(GuestScreen.GuestProfileTab.route, GuestScreen.GuestHomeTab.route)
                     }
+
+                    HomeAction.NavigateToNotifications -> {}
                 }
             }.launchIn(scope)
         }

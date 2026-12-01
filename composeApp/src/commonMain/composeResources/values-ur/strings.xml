@@ -658,4 +658,34 @@
     <string name="experience_hint_beginner">آسان زبان، کوئی اصطلاحات نہیں</string>
     <string name="experience_hint_intermediate">آسان زبان، اہم اصطلاحات کی وضاحت کے ساتھ</string>
     <string name="experience_hint_experienced">تناسب اور مارکیٹ کا پس منظر</string>
+    <plurals name="notifications_unread_badge">
+        <item quantity="one">اطلاعات، %1$d بغیر پڑھی</item>
+        <item quantity="other">اطلاعات، %1$d بغیر پڑھی</item>
+    </plurals>
+    <plurals name="inbox_unread_count">
+        <item quantity="one">%1$d بغیر پڑھی</item>
+        <item quantity="other">%1$d بغیر پڑھی</item>
+    </plurals>
+    <string name="inbox_mark_all_read">سب کو پڑھا ہوا نشان زد کریں</string>
+    <string name="inbox_group_new">نئی</string>
+    <string name="inbox_group_earlier">پہلے کی</string>
+    <string name="inbox_unread">بغیر پڑھی</string>
+    <string name="inbox_kind_update">اپ ڈیٹ</string>
+    <string name="inbox_kind_alert">الرٹ</string>
+    <string name="inbox_kind_message">پیغام</string>
+    <string name="inbox_delete_message">پیغام حذف کریں</string>
+    <string name="inbox_deleted">پیغام حذف ہو گیا</string>
+    <string name="inbox_delete_failed">پیغام حذف نہیں ہو سکا</string>
+    <string name="inbox_open">کھولیں</string>
+    <string name="inbox_from_team">GPT Investor ٹیم کی طرف سے</string>
+    <string name="inbox_empty_title">ابھی کوئی اطلاع نہیں</string>
+    <string name="inbox_empty_body">GPT Investor ٹیم کی اپ ڈیٹس اور پیغامات یہاں محفوظ رہیں گے تاکہ آپ بعد میں انہیں دیکھ سکیں۔</string>
+    <string name="inbox_error_title">اطلاعات لوڈ نہیں ہو سکیں</string>
+    <string name="inbox_error_body">اپنا کنکشن چیک کریں اور دوبارہ کوشش کریں۔</string>
+    <string name="inbox_message_gone_title">یہ پیغام اب موجود نہیں</string>
+    <string name="inbox_message_gone_body">ممکن ہے اسے حذف کر دیا گیا ہو، یا یہ 90 دن سے پرانا ہو۔</string>
+    <string name="inbox_time_now">ابھی</string>
+    <string name="inbox_time_minutes">%1$d منٹ</string>
+    <string name="inbox_time_hours">%1$d گھنٹے</string>
+    <string name="inbox_time_yesterday">کل</string>
 </resources>

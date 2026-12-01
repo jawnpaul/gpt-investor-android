@@ -658,4 +658,34 @@
     <string name="experience_hint_beginner">Einfache Sprache, kein Fachjargon</string>
     <string name="experience_hint_intermediate">Einfache Sprache, Fachbegriffe erklärt</string>
     <string name="experience_hint_experienced">Kennzahlen und Marktkontext</string>
+    <plurals name="notifications_unread_badge">
+        <item quantity="one">Benachrichtigungen, %1$d ungelesen</item>
+        <item quantity="other">Benachrichtigungen, %1$d ungelesen</item>
+    </plurals>
+    <plurals name="inbox_unread_count">
+        <item quantity="one">%1$d ungelesen</item>
+        <item quantity="other">%1$d ungelesen</item>
+    </plurals>
+    <string name="inbox_mark_all_read">Alle als gelesen markieren</string>
+    <string name="inbox_group_new">Neu</string>
+    <string name="inbox_group_earlier">Früher</string>
+    <string name="inbox_unread">Ungelesen</string>
+    <string name="inbox_kind_update">Neuigkeit</string>
+    <string name="inbox_kind_alert">Hinweis</string>
+    <string name="inbox_kind_message">Nachricht</string>
+    <string name="inbox_delete_message">Nachricht löschen</string>
+    <string name="inbox_deleted">Nachricht gelöscht</string>
+    <string name="inbox_delete_failed">Nachricht konnte nicht gelöscht werden</string>
+    <string name="inbox_open">Öffnen</string>
+    <string name="inbox_from_team">Vom GPT Investor Team</string>
+    <string name="inbox_empty_title">Noch keine Benachrichtigungen</string>
+    <string name="inbox_empty_body">Neuigkeiten und Nachrichten vom GPT Investor Team werden hier gespeichert, damit Sie sie später wiederfinden.</string>
+    <string name="inbox_error_title">Benachrichtigungen konnten nicht geladen werden</string>
+    <string name="inbox_error_body">Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.</string>
+    <string name="inbox_message_gone_title">Diese Nachricht ist nicht mehr verfügbar</string>
+    <string name="inbox_message_gone_body">Sie wurde möglicherweise gelöscht oder ist älter als 90 Tage.</string>
+    <string name="inbox_time_now">Jetzt</string>
+    <string name="inbox_time_minutes">%1$d Min.</string>
+    <string name="inbox_time_hours">%1$d Std.</string>
+    <string name="inbox_time_yesterday">Gestern</string>
 </resources>

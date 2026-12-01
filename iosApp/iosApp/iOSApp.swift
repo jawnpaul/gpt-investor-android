@@ -58,11 +58,10 @@ class AppDelegate: NSObject, UIApplicationDelegate, MessagingDelegate, UNUserNot
 
         print(userInfo)
 
-        IosNotificationBridgeKt.onNotificationOpened(deepLink: userInfo["deep_link"] as? String)
-
-        if let deepLink = userInfo["deep_link"] as? String {
-            IosNotificationBridgeKt.onNotificationTapped(deepLink: deepLink)
-        }
+        let inboxMessageId = userInfo["inbox_message_id"] as? String
+        let deepLink = userInfo["deep_link"] as? String
+        IosNotificationBridgeKt.onNotificationOpened(inboxMessageId: inboxMessageId, deepLink: deepLink)
+        IosNotificationBridgeKt.onNotificationTapped(inboxMessageId: inboxMessageId, deepLink: deepLink)
     }
 
     func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {

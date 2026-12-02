@@ -51,7 +51,8 @@ fun GiText(
     fontWeight: FontWeight? = null,
     textAlign: TextAlign? = null,
     maxLines: Int = Int.MAX_VALUE,
-    overflow: TextOverflow = TextOverflow.Clip
+    overflow: TextOverflow = TextOverflow.Clip,
+    minLines: Int = 1
 ) {
     Text(
         text = text,
@@ -60,6 +61,7 @@ fun GiText(
         fontWeight = fontWeight,
         textAlign = textAlign,
         maxLines = maxLines,
+        minLines = minLines,
         overflow = overflow,
         style = style.textStyle()
     )

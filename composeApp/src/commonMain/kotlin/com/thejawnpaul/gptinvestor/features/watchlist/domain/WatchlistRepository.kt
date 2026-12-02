@@ -76,7 +76,14 @@ class WatchlistRepositoryImpl(
                 )
             } ?: emptyList()
             val recommendations = response.body?.recommendedDigestCompany ?: emptyList()
-            Either.Right(WatchlistData(items = items, recommendations = recommendations))
+            Either.Right(
+                WatchlistData(
+                    items = items,
+                    recommendations = recommendations,
+                    cap = response.body?.cap,
+                    totalItems = response.body?.totalItems
+                )
+            )
         } else if (response.code == 403) {
             Either.Left(WatchlistFailure.SignUpRequired)
         } else {

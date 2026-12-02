@@ -10,6 +10,8 @@ import com.thejawnpaul.gptinvestor.features.authentication.data.remote.SignUpRes
 import com.thejawnpaul.gptinvestor.features.billing.data.remote.AppleVerifyRequest
 import com.thejawnpaul.gptinvestor.features.billing.data.remote.VerifyPurchaseRequest
 import com.thejawnpaul.gptinvestor.features.billing.data.remote.VerifyPurchaseResponse
+import com.thejawnpaul.gptinvestor.features.breakdown.data.remote.BreakdownJoinRequest
+import com.thejawnpaul.gptinvestor.features.breakdown.data.remote.BreakdownStatusResponse
 import com.thejawnpaul.gptinvestor.features.company.data.remote.model.CompanyBriefRemote
 import com.thejawnpaul.gptinvestor.features.company.data.remote.model.CompanyDetailRemoteRequest
 import com.thejawnpaul.gptinvestor.features.company.data.remote.model.CompanyDetailRemoteResponse
@@ -140,6 +142,14 @@ class KtorApiService(@Provided private val client: HttpClient) {
 
     suspend fun deleteInboxMessage(id: String): KtorResponse<InboxAckResponse> =
         client.delete("v1/notifications/inbox/$id").toKtorResponse()
+
+    suspend fun getBreakdownStatus(): KtorResponse<BreakdownStatusResponse> =
+        client.get("v1/breakdown/status").toKtorResponse()
+
+    suspend fun joinBreakdown(request: BreakdownJoinRequest): KtorResponse<BreakdownStatusResponse> =
+        client.post("v1/breakdown/join") {
+            setBody(request)
+        }.toKtorResponse()
 
     suspend fun addUserToWaitlist(request: AddToWaitlistRequest): KtorResponse<AddToWaitlistResponse> =
         client.post("v1/add-to-waitlist") {

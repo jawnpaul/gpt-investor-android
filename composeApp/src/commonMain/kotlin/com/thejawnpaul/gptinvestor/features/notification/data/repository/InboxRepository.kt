@@ -69,19 +69,16 @@ class InboxRepository(private val apiService: KtorApiService, private val prefer
             return@flow
         }
         loaded.update { inbox -> inbox?.copy(readIds = inbox.readIds + id) }
-        emit(call { apiService.markInboxMessageRead(id).isSuccessful })
+        emit(sendMarkRead(id))
     }
 
     override suspend fun markAllRead(): Flow<Either<Failure, Unit>> = flow {
         loaded.update { inbox -> inbox?.copy(allReadAt = inbox.messages.mapNotNull { it.createdAt }.maxOrNull()) }
-        emit(call { apiService.markAllInboxMessagesRead().isSuccessful })
+        emit(sendMarkAllRead())
     }
 
     override suspend fun delete(id: String): Flow<Either<Failure, Unit>> = flow {
-        val result = call {
-            val response = apiService.deleteInboxMessage(id)
-            response.isSuccessful || response.code == NOT_FOUND
-        }
+        val result = sendDelete(id)
         if (result is Either.Right) {
             loaded.update { inbox ->
                 val message = inbox?.messages?.firstOrNull { it.id == id } ?: return@update inbox
@@ -141,8 +138,31 @@ class InboxRepository(private val apiService: KtorApiService, private val prefer
         Either.Left(Failure.NetworkConnection)
     }
 
-    private suspend fun call(request: suspend () -> Boolean): Either<Failure, Unit> = try {
-        if (request()) Either.Right(Unit) else Either.Left(Failure.ServerError)
+    private suspend fun sendMarkRead(id: String): Either<Failure, Unit> = try {
+        if (apiService.markInboxMessageRead(id).isSuccessful) Either.Right(Unit) else Either.Left(Failure.ServerError)
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        Either.Left(Failure.NetworkConnection)
+    }
+
+    private suspend fun sendMarkAllRead(): Either<Failure, Unit> = try {
+        if (apiService.markAllInboxMessagesRead().isSuccessful) Either.Right(Unit) else Either.Left(Failure.ServerError)
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        Either.Left(Failure.NetworkConnection)
+    }
+
+    private suspend fun sendDelete(id: String): Either<Failure, Unit> = try {
+        val response = apiService.deleteInboxMessage(id)
+        if (response.isSuccessful ||
+            response.code == NOT_FOUND
+        ) {
+            Either.Right(Unit)
+        } else {
+            Either.Left(Failure.ServerError)
+        }
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {

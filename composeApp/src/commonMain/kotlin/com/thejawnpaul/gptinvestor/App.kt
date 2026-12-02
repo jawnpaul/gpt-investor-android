@@ -21,6 +21,7 @@ import coil3.request.crossfade
 import com.thejawnpaul.gptinvestor.core.navigation.Screen
 import com.thejawnpaul.gptinvestor.core.navigation.SetUpNavGraph
 import com.thejawnpaul.gptinvestor.core.navigation.navigateClearingBackStack
+import com.thejawnpaul.gptinvestor.core.platform.ProvideAppNightMode
 import com.thejawnpaul.gptinvestor.core.preferences.AppPreferences
 import com.thejawnpaul.gptinvestor.core.session.GuestRateLimitNotifier
 import com.thejawnpaul.gptinvestor.core.session.GuestSessionEvent
@@ -185,56 +186,64 @@ fun App(
 
     if (themePreference == null) return
 
-    GPTInvestorTheme(userThemePreference = themePreference) {
-        AnimatedContent(
-            targetState = showSplash,
-            transitionSpec = {
-                fadeIn(tween(GiMotion.BASE)) togetherWith fadeOut(tween(GiMotion.FAST))
-            },
-            label = "appLaunch"
-        ) { splash ->
-            if (splash) {
-                AnimatedSplashScreen(
-                    modifier = modifier,
-                    onSplashFinish = {
-                        showSplash = false
+    ProvideAppNightMode(
+        isDark = when (themePreference) {
+            "Light" -> false
+            "Dark" -> true
+            else -> null
+        }
+    ) {
+        GPTInvestorTheme(userThemePreference = themePreference) {
+            AnimatedContent(
+                targetState = showSplash,
+                transitionSpec = {
+                    fadeIn(tween(GiMotion.BASE)) togetherWith fadeOut(tween(GiMotion.FAST))
+                },
+                label = "appLaunch"
+            ) { splash ->
+                if (splash) {
+                    AnimatedSplashScreen(
+                        modifier = modifier,
+                        onSplashFinish = {
+                            showSplash = false
+                        }
+                    )
+                } else {
+                    SetUpNavGraph(
+                        navController = navController,
+                        isUserSignedIn = isUserSignedIn == true,
+                        isGuestSignedIn = isGuestSignedIn == true,
+                        hasCompletedOnboarding = hasCompletedOnboarding ?: false
+                    )
+
+                    if (showGuestRateLimitSheet) {
+                        GuestRateLimitBottomSheet(
+                            onDismiss = { showGuestRateLimitSheet = false },
+                            onSignIn = {
+                                showGuestRateLimitSheet = false
+                                navController.navigateClearingBackStack(Screen.SignUpScreen.route)
+                            }
+                        )
                     }
-                )
-            } else {
-                SetUpNavGraph(
-                    navController = navController,
-                    isUserSignedIn = isUserSignedIn == true,
-                    isGuestSignedIn = isGuestSignedIn == true,
-                    hasCompletedOnboarding = hasCompletedOnboarding ?: false
-                )
 
-                if (showGuestRateLimitSheet) {
-                    GuestRateLimitBottomSheet(
-                        onDismiss = { showGuestRateLimitSheet = false },
-                        onSignIn = {
-                            showGuestRateLimitSheet = false
-                            navController.navigateClearingBackStack(Screen.SignUpScreen.route)
-                        }
-                    )
-                }
+                    if (showGuestSessionSheet) {
+                        GuestSessionExpiredSheet(
+                            reason = guestSessionReason,
+                            onDismiss = { showGuestSessionSheet = false },
+                            onSignUp = {
+                                showGuestSessionSheet = false
+                                navController.navigateClearingBackStack(Screen.SignUpScreen.route)
+                            },
+                            onLogin = {
+                                showGuestSessionSheet = false
+                                navController.navigateClearingBackStack(Screen.LoginScreen.route)
+                            }
+                        )
+                    }
 
-                if (showGuestSessionSheet) {
-                    GuestSessionExpiredSheet(
-                        reason = guestSessionReason,
-                        onDismiss = { showGuestSessionSheet = false },
-                        onSignUp = {
-                            showGuestSessionSheet = false
-                            navController.navigateClearingBackStack(Screen.SignUpScreen.route)
-                        },
-                        onLogin = {
-                            showGuestSessionSheet = false
-                            navController.navigateClearingBackStack(Screen.LoginScreen.route)
-                        }
-                    )
-                }
-
-                LaunchedEffect(Unit) {
-                    isNavGraphReady = true
+                    LaunchedEffect(Unit) {
+                        isNavGraphReady = true
+                    }
                 }
             }
         }
@@ -292,6 +301,8 @@ private fun routeFromAppLink(deepLink: String, isGuest: Boolean): String = when 
             else -> Screen.StoryScreen.createRoute(storyId)
         }
     }
+
+    deepLink.contains("news_feed_screen") -> Screen.NewsFeedScreen.createRoute(isGuest)
 
     deepLink.contains("company_detail_screen") -> {
         val ticker = extractIdFromDeepLink(deepLink, screen = "company_detail_screen")

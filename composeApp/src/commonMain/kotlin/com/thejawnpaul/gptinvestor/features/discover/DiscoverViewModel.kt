@@ -19,8 +19,6 @@ import com.thejawnpaul.gptinvestor.features.onboarding.domain.usecases.SaveAnswe
 import com.thejawnpaul.gptinvestor.features.onboarding.presentation.EVENT_QUESTION_ANSWERED
 import com.thejawnpaul.gptinvestor.features.onboarding.presentation.EVENT_QUESTION_DISMISSED
 import com.thejawnpaul.gptinvestor.features.onboarding.presentation.EVENT_QUESTION_SHOWN
-import com.thejawnpaul.gptinvestor.features.tidbit.domain.TidbitRepository
-import com.thejawnpaul.gptinvestor.features.tidbit.presentation.state.HomeTidbitView
 import com.thejawnpaul.gptinvestor.features.toppick.domain.usecases.GetTopPicksUseCase
 import com.thejawnpaul.gptinvestor.features.toppick.presentation.model.TopPickPresentation
 import com.thejawnpaul.gptinvestor.features.toppick.presentation.model.picksForGoal
@@ -46,7 +44,6 @@ class DiscoverViewModel(
     private val getTopPicksUseCase: GetTopPicksUseCase,
     private val appPreferences: AppPreferences,
     private val savedStateHandle: SavedStateHandle,
-    private val tidbitRepository: TidbitRepository,
     private val onboardingQuestionRepository: IOnboardingQuestionRepository,
     private val getQuestionToAsk: GetQuestionToAskUseCase,
     private val markQuestionAsked: MarkQuestionAskedUseCase,
@@ -73,7 +70,6 @@ class DiscoverViewModel(
 
     init {
         getTopPicks()
-        getTodayTidbit()
         askGoalQuestion()
     }
 
@@ -141,18 +137,11 @@ class DiscoverViewModel(
                 processAction(DiscoveryAction.OnGoToBrowse)
             }
             DiscoveryEvent.GoToAllTopPicks -> processAction(DiscoveryAction.OnGoToAllTopPicks)
-            DiscoveryEvent.RetryTidbit -> getTodayTidbit()
-            DiscoveryEvent.RetryTopPicks -> getTopPicks()
-            is DiscoveryEvent.ClickTidbit -> {
-                analyticsLogger.logEvent(
-                    eventName = "discover-tidbit-tapped",
-                    params = mapOf(
-                        "tidbit_id" to event.id,
-                        "user_type" to if (discoveryScreenState.value.isGuestSession) "guest" else "authenticated"
-                    )
-                )
-                processAction(DiscoveryAction.OnGoToTidbitDetail(id = event.id))
+            DiscoveryEvent.GoToBreakdown -> {
+                analyticsLogger.logEvent("breakdown-row-tapped", mapOf("source" to "discover"))
+                processAction(DiscoveryAction.OnGoToBreakdown)
             }
+            DiscoveryEvent.RetryTopPicks -> getTopPicks()
         }
     }
 
@@ -205,36 +194,6 @@ class DiscoverViewModel(
         }
     }
 
-    private fun getTodayTidbit() {
-        _discoveryScreenState.update { it.copy(homeTidbitView = HomeTidbitView(loading = true)) }
-        viewModelScope.launch {
-            tidbitRepository.getTodayTidbit()
-                .onSuccess { tidbit ->
-                    _discoveryScreenState.update {
-                        it.copy(
-                            homeTidbitView = HomeTidbitView(
-                                loading = false,
-                                id = tidbit.id,
-                                previewUrl = tidbit.previewUrl,
-                                title = tidbit.title,
-                                description = tidbit.summary
-                            )
-                        )
-                    }
-                }
-                .onFailure {
-                    _discoveryScreenState.update { state ->
-                        state.copy(
-                            homeTidbitView = state.homeTidbitView.copy(
-                                loading = false,
-                                error = "Something went wrong"
-                            )
-                        )
-                    }
-                }
-        }
-    }
-
     private fun processAction(action: DiscoveryAction) {
         viewModelScope.launch {
             _actions.emit(action)
@@ -248,7 +207,6 @@ data class DiscoveryScreenState(
     val query: String = "",
     val selected: SectorInput? = null,
     val isGuestSession: Boolean = false,
-    val homeTidbitView: HomeTidbitView = HomeTidbitView(),
     val topPicksView: TopPicksView = TopPicksView(),
     val savedGoal: InvestingGoal? = null,
     val showGoalBanner: Boolean = false
@@ -271,14 +229,13 @@ sealed interface DiscoveryEvent {
     data class AnswerGoal(val goal: InvestingGoal) : DiscoveryEvent
     data object DismissGoalBanner : DiscoveryEvent
     data class ClickTopPick(val id: String) : DiscoveryEvent
-    data class ClickTidbit(val id: String) : DiscoveryEvent
     data class GoToCompanyDetail(val ticker: String) : DiscoveryEvent
     data object GoToLogin : DiscoveryEvent
     data object GoToSearch : DiscoveryEvent
     data object GoToBrowse : DiscoveryEvent
     data object GoToAllTopPicks : DiscoveryEvent
+    data object GoToBreakdown : DiscoveryEvent
     data object RetryTopPicks : DiscoveryEvent
-    data object RetryTidbit : DiscoveryEvent
 }
 
 sealed interface DiscoveryAction {
@@ -289,5 +246,5 @@ sealed interface DiscoveryAction {
     data object OnGoToSearch : DiscoveryAction
     data object OnGoToBrowse : DiscoveryAction
     data object OnGoToAllTopPicks : DiscoveryAction
-    data class OnGoToTidbitDetail(val id: String) : DiscoveryAction
+    data object OnGoToBreakdown : DiscoveryAction
 }

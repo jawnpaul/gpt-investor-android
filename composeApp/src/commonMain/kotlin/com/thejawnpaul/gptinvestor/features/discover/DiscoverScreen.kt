@@ -2,12 +2,7 @@ package com.thejawnpaul.gptinvestor.features.discover
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.EnterTransition
-import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -23,22 +18,17 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyItemScope
-import androidx.compose.foundation.pager.HorizontalPager
-import androidx.compose.foundation.pager.PagerState
-import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -49,26 +39,43 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewLightDark
+import androidx.compose.ui.unit.dp
+import androidx.paging.PagingData
+import androidx.paging.compose.LazyPagingItems
+import androidx.paging.compose.collectAsLazyPagingItems
 import com.thejawnpaul.gptinvestor.Res
+import com.thejawnpaul.gptinvestor.browse_all_companies
+import com.thejawnpaul.gptinvestor.browse_filter_by_sector_or_market
 import com.thejawnpaul.gptinvestor.check_connection_try_again
-import com.thejawnpaul.gptinvestor.curated_for_you
-import com.thejawnpaul.gptinvestor.daily_learn_tidbit
+import com.thejawnpaul.gptinvestor.core.ui.Brand3dIcon
+import com.thejawnpaul.gptinvestor.core.ui.Brand3dImage
 import com.thejawnpaul.gptinvestor.discover
-import com.thejawnpaul.gptinvestor.discover_lesson_error_body
-import com.thejawnpaul.gptinvestor.discover_lesson_error_title
+import com.thejawnpaul.gptinvestor.discover_breakdown_subtitle
+import com.thejawnpaul.gptinvestor.discover_breakdown_title
 import com.thejawnpaul.gptinvestor.discover_picks_error_title
+import com.thejawnpaul.gptinvestor.discover_search_stocks
+import com.thejawnpaul.gptinvestor.discover_todays_news
 import com.thejawnpaul.gptinvestor.features.guest.presentation.TopGuestLabel
-import com.thejawnpaul.gptinvestor.features.tidbit.presentation.state.HomeTidbitView
+import com.thejawnpaul.gptinvestor.features.news.presentation.NewsFeedContent
+import com.thejawnpaul.gptinvestor.features.news.presentation.NewsFeedEvent
+import com.thejawnpaul.gptinvestor.features.news.presentation.NewsFeedState
+import com.thejawnpaul.gptinvestor.features.news.presentation.StoryCardUi
+import com.thejawnpaul.gptinvestor.features.news.presentation.ui.ColdStartCard
+import com.thejawnpaul.gptinvestor.features.news.presentation.ui.DiscoverStoryCard
+import com.thejawnpaul.gptinvestor.features.news.presentation.ui.DiscoverStoryCardSkeleton
+import com.thejawnpaul.gptinvestor.features.news.presentation.ui.FilterRow
+import com.thejawnpaul.gptinvestor.features.news.presentation.ui.ForYouStrip
 import com.thejawnpaul.gptinvestor.features.toppick.presentation.model.TopPickPresentation
 import com.thejawnpaul.gptinvestor.features.toppick.presentation.state.TopPicksView
 import com.thejawnpaul.gptinvestor.features.toppick.presentation.ui.NoPicksForGoalNote
 import com.thejawnpaul.gptinvestor.features.toppick.presentation.ui.revealEnter
 import com.thejawnpaul.gptinvestor.features.toppick.presentation.ui.revealExit
-import com.thejawnpaul.gptinvestor.news_new_stories
-import com.thejawnpaul.gptinvestor.news_section_news
-import com.thejawnpaul.gptinvestor.news_section_picks
-import com.thejawnpaul.gptinvestor.search_a_stock_to_analyse
+import com.thejawnpaul.gptinvestor.news_empty_title
+import com.thejawnpaul.gptinvestor.news_error_title
+import com.thejawnpaul.gptinvestor.news_filter_empty_title
+import com.thejawnpaul.gptinvestor.news_show_all
 import com.thejawnpaul.gptinvestor.see_all
+import com.thejawnpaul.gptinvestor.tag_new
 import com.thejawnpaul.gptinvestor.theme.GPTInvestorTheme
 import com.thejawnpaul.gptinvestor.theme.GiControlHeight
 import com.thejawnpaul.gptinvestor.theme.GiEasing
@@ -78,138 +85,282 @@ import com.thejawnpaul.gptinvestor.theme.GiMotion
 import com.thejawnpaul.gptinvestor.theme.GiRadius
 import com.thejawnpaul.gptinvestor.theme.GiSpace
 import com.thejawnpaul.gptinvestor.theme.GiTheme
-import com.thejawnpaul.gptinvestor.theme.components.GiEyebrow
+import com.thejawnpaul.gptinvestor.theme.components.GiButton
+import com.thejawnpaul.gptinvestor.theme.components.GiButtonSize
+import com.thejawnpaul.gptinvestor.theme.components.GiButtonVariant
+import com.thejawnpaul.gptinvestor.theme.components.GiDivider
 import com.thejawnpaul.gptinvestor.theme.components.GiIcons
 import com.thejawnpaul.gptinvestor.theme.components.GiLargeTopBar
+import com.thejawnpaul.gptinvestor.theme.components.GiListGroup
 import com.thejawnpaul.gptinvestor.theme.components.GiSectionHeader
-import com.thejawnpaul.gptinvestor.theme.components.GiSegmentedControl
 import com.thejawnpaul.gptinvestor.theme.components.GiText
 import com.thejawnpaul.gptinvestor.theme.components.GiTextStyle
 import com.thejawnpaul.gptinvestor.theme.isReducedMotionEnabled
+import com.thejawnpaul.gptinvestor.theme.rememberGiStateFade
 import com.thejawnpaul.gptinvestor.top_picks_today
-import kotlinx.coroutines.launch
+import com.thejawnpaul.gptinvestor.try_again
+import kotlinx.coroutines.flow.flowOf
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun DiscoverScreen(
-    pagerState: PagerState,
     isGuestSession: Boolean,
-    hasNewStories: Boolean,
-    onGoToLogin: () -> Unit,
-    picks: @Composable () -> Unit,
-    news: @Composable () -> Unit,
+    picksState: DiscoveryScreenState,
+    onPicksEvent: (DiscoveryEvent) -> Unit,
+    newsState: NewsFeedState,
+    stories: LazyPagingItems<StoryCardUi>,
+    onNewsEvent: (NewsFeedEvent) -> Unit,
+    onSeeAllNews: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val scope = rememberCoroutineScope()
     val reducedMotion = isReducedMotionEnabled()
-    var selectedPage by rememberSaveable { mutableIntStateOf(pagerState.settledPage) }
-    LaunchedEffect(pagerState) {
-        snapshotFlow { pagerState.settledPage }.collect { selectedPage = it }
-    }
+    val gutter = Modifier.padding(horizontal = GiSpace.gutter)
     Scaffold(
         modifier = modifier,
         containerColor = GiTheme.colors.bg,
         contentWindowInsets = WindowInsets(0),
         topBar = { GiLargeTopBar(title = stringResource(Res.string.discover)) }
     ) { innerPadding ->
-        Column(modifier = Modifier.padding(innerPadding).fillMaxSize()) {
-            Column(
-                modifier = Modifier.padding(horizontal = GiSpace.gutter).padding(top = GiSpace.x2, bottom = GiSpace.x4),
-                verticalArrangement = Arrangement.spacedBy(GiSpace.x4)
-            ) {
-                if (isGuestSession) TopGuestLabel(onClick = onGoToLogin)
-                GiSegmentedControl(
-                    options = listOf(
-                        stringResource(Res.string.news_section_picks),
-                        stringResource(Res.string.news_section_news)
-                    ),
-                    selectedIndex = selectedPage,
-                    onSelect = { page ->
-                        selectedPage = page
-                        scope.launch {
-                            if (reducedMotion) {
-                                pagerState.scrollToPage(page)
-                            } else {
-                                pagerState.animateScrollToPage(page, animationSpec = GiMotion.snappy())
-                            }
-                        }
-                    },
-                    dotIndices = if (hasNewStories && selectedPage != NEWS_PAGE) {
-                        setOf(NEWS_PAGE)
-                    } else {
-                        emptySet()
-                    },
-                    dotDescription = stringResource(Res.string.news_new_stories),
-                    modifier = Modifier.fillMaxWidth()
+        LazyColumn(
+            modifier = Modifier.padding(innerPadding).fillMaxSize(),
+            contentPadding = PaddingValues(top = GiSpace.x2, bottom = GiSpace.sectionGap),
+            verticalArrangement = Arrangement.spacedBy(GiSpace.sectionGap)
+        ) {
+            if (isGuestSession) {
+                item(key = "guest") {
+                    TopGuestLabel(onClick = { onPicksEvent(DiscoveryEvent.GoToLogin) }, modifier = gutter)
+                }
+            }
+            item(key = "search") {
+                DiscoverSearchEntry(onClick = { onPicksEvent(DiscoveryEvent.GoToSearch) }, modifier = gutter)
+            }
+            if (picksState.showGoalBanner) {
+                item(key = "goal_banner", contentType = "goal_banner") {
+                    GoalBanner(
+                        onSelect = { onPicksEvent(DiscoveryEvent.AnswerGoal(it)) },
+                        onDismiss = { onPicksEvent(DiscoveryEvent.DismissGoalBanner) },
+                        modifier = discoverItemMotion(reducedMotion).then(gutter)
+                    )
+                }
+            }
+            item(key = "news", contentType = "news") {
+                TodaysNewsSection(
+                    state = newsState,
+                    stories = stories,
+                    onEvent = onNewsEvent,
+                    onSeeAll = onSeeAllNews
                 )
             }
-            HorizontalPager(
-                state = pagerState,
-                modifier = Modifier.fillMaxSize(),
-                verticalAlignment = Alignment.Top,
-                beyondViewportPageCount = 1,
-                userScrollEnabled = false,
-                key = { it }
-            ) { page ->
-                if (page == NEWS_PAGE) news() else picks()
+            item(key = "tools", contentType = "tools") {
+                DiscoverTools(
+                    onBrowse = { onPicksEvent(DiscoveryEvent.GoToBrowse) },
+                    onBreakdown = { onPicksEvent(DiscoveryEvent.GoToBreakdown) },
+                    modifier = gutter
+                )
+            }
+            if (picksState.showTopPicksSection) {
+                item(key = "picks", contentType = "picks") {
+                    TopPicksSection(
+                        view = picksState.topPicksView,
+                        picks = picksState.previewTopPicks,
+                        noPicksForGoal = picksState.noPicksForGoal,
+                        onSeeAll = { onPicksEvent(DiscoveryEvent.GoToAllTopPicks) },
+                        onRetry = { onPicksEvent(DiscoveryEvent.RetryTopPicks) },
+                        onClickPick = { onPicksEvent(DiscoveryEvent.ClickTopPick(id = it)) },
+                        modifier = discoverItemMotion(reducedMotion)
+                    )
+                }
             }
         }
     }
 }
 
-const val PICKS_PAGE = 0
-const val NEWS_PAGE = 1
-const val DISCOVER_PAGE_COUNT = 2
+private const val NEWS_RAIL_MAX = 8
 
 @Composable
-fun DiscoverPicksTab(state: DiscoveryScreenState, onEvent: (DiscoveryEvent) -> Unit, modifier: Modifier = Modifier) {
-    LazyColumn(
-        modifier = modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = GiSpace.gutter, end = GiSpace.gutter, bottom = GiSpace.sectionGap),
-        verticalArrangement = Arrangement.spacedBy(GiSpace.x4)
-    ) {
-        item(key = "search") {
-            DiscoverSearchEntry(onClick = { onEvent(DiscoveryEvent.GoToSearch) })
-        }
-        item(key = "browse") {
-            BrowseCompaniesCard(onClick = { onEvent(DiscoveryEvent.GoToBrowse) })
-        }
-        if (state.showGoalBanner) {
-            item(key = "goal_banner", contentType = "goal_banner") {
-                GoalBanner(
-                    onSelect = { onEvent(DiscoveryEvent.AnswerGoal(it)) },
-                    onDismiss = { onEvent(DiscoveryEvent.DismissGoalBanner) },
-                    modifier = discoverItemMotion(isReducedMotionEnabled()).padding(top = GiSpace.x2)
-                )
+private fun TodaysNewsSection(
+    state: NewsFeedState,
+    stories: LazyPagingItems<StoryCardUi>,
+    onEvent: (NewsFeedEvent) -> Unit,
+    onSeeAll: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val gutter = Modifier.padding(horizontal = GiSpace.gutter)
+    val content = state.content(refresh = stories.loadState.refresh, storyCount = stories.itemCount)
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(GiSpace.titleToContent)) {
+        GiSectionHeader(
+            title = stringResource(Res.string.discover_todays_news),
+            modifier = gutter.semantics { heading() },
+            trailingText = stringResource(Res.string.see_all),
+            onTrailingClick = onSeeAll
+        )
+        FilterRow(
+            filters = state.filters,
+            selected = state.filter,
+            onSelect = { onEvent(NewsFeedEvent.SelectFilter(it)) },
+            modifier = gutter.fillMaxWidth()
+        )
+        AnimatedContent(
+            targetState = content,
+            transitionSpec = rememberGiStateFade(),
+            contentKey = { it::class },
+            label = "discoverNews"
+        ) { current ->
+            Column(verticalArrangement = Arrangement.spacedBy(GiSpace.titleToContent)) {
+                when (current) {
+                    NewsFeedContent.Loading -> StoryRail(count = 2) { DiscoverStoryCardSkeleton() }
+                    NewsFeedContent.Error -> DiscoverSectionError(
+                        title = stringResource(Res.string.news_error_title),
+                        body = stringResource(Res.string.check_connection_try_again),
+                        onRetry = stories::retry,
+                        modifier = gutter
+                    )
+                    NewsFeedContent.Empty -> Row(
+                        modifier = gutter.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(GiSpace.x3),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        GiText(
+                            text = stringResource(Res.string.news_empty_title),
+                            modifier = Modifier.weight(1f),
+                            style = GiTextStyle.BodySmall
+                        )
+                        GiButton(
+                            text = stringResource(Res.string.try_again),
+                            onClick = stories::refresh,
+                            size = GiButtonSize.Small,
+                            variant = GiButtonVariant.Text
+                        )
+                    }
+                    NewsFeedContent.FilterEmpty -> Row(
+                        modifier = gutter.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(GiSpace.x3),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        GiText(
+                            text = stringResource(Res.string.news_filter_empty_title),
+                            modifier = Modifier.weight(1f),
+                            style = GiTextStyle.BodySmall
+                        )
+                        GiButton(
+                            text = stringResource(Res.string.news_show_all),
+                            onClick = { onEvent(NewsFeedEvent.ShowAll) },
+                            size = GiButtonSize.Small,
+                            variant = GiButtonVariant.Text
+                        )
+                    }
+                    is NewsFeedContent.ColdStart -> {
+                        ColdStartCard(onAddStocks = { onEvent(NewsFeedEvent.AddStocks) }, modifier = gutter)
+                        if (current.showPopularHeader) StoriesRail(stories = stories, onEvent = onEvent)
+                    }
+                    is NewsFeedContent.Stories -> {
+                        if (current.showForYouStrip) {
+                            ForYouStrip(onManage = { onEvent(NewsFeedEvent.ManageWatchlist) }, modifier = gutter)
+                        }
+                        StoriesRail(stories = stories, onEvent = onEvent)
+                    }
+                }
             }
         }
-        if (state.showTopPicksSection) {
-            item(key = "picks", contentType = "picks") {
-                TopPicksSection(
-                    view = state.topPicksView,
-                    picks = state.previewTopPicks,
-                    noPicksForGoal = state.noPicksForGoal,
-                    onSeeAll = { onEvent(DiscoveryEvent.GoToAllTopPicks) },
-                    onRetry = { onEvent(DiscoveryEvent.RetryTopPicks) },
-                    onClickPick = { onEvent(DiscoveryEvent.ClickTopPick(id = it)) },
-                    modifier = discoverItemMotion(isReducedMotionEnabled()).padding(top = GiSpace.x2)
-                )
-            }
-        }
-        item(key = "tidbit") {
-            val placement = if (isReducedMotionEnabled()) {
-                Modifier
-            } else {
-                Modifier.animateItem(fadeInSpec = null, fadeOutSpec = null, placementSpec = GiMotion.smooth())
-            }
-            TidbitSection(
-                tidbit = state.homeTidbitView,
-                onRetry = { onEvent(DiscoveryEvent.RetryTidbit) },
-                onClick = { onEvent(DiscoveryEvent.ClickTidbit(id = it)) },
-                modifier = placement.padding(top = GiSpace.x2)
+    }
+}
+
+@Composable
+private fun StoriesRail(stories: LazyPagingItems<StoryCardUi>, onEvent: (NewsFeedEvent) -> Unit) {
+    StoryRail(
+        count = minOf(stories.itemCount, NEWS_RAIL_MAX),
+        key = { index -> stories.peek(index)?.id ?: index }
+    ) { index ->
+        stories[index]?.let { card ->
+            DiscoverStoryCard(
+                card = card,
+                onOpen = { onEvent(NewsFeedEvent.OpenStory(card.id)) }
             )
         }
     }
+}
+
+@Composable
+private fun StoryRail(count: Int, key: (Int) -> Any = { it }, item: @Composable (Int) -> Unit) {
+    LazyRow(
+        contentPadding = PaddingValues(horizontal = GiSpace.gutter),
+        horizontalArrangement = Arrangement.spacedBy(GiSpace.x3)
+    ) {
+        items(count, key = key) { index -> item(index) }
+    }
+}
+
+@Composable
+private fun DiscoverTools(onBrowse: () -> Unit, onBreakdown: () -> Unit, modifier: Modifier = Modifier) {
+    GiListGroup(modifier = modifier) {
+        ToolRow(
+            icon = Brand3dIcon.Globe,
+            title = stringResource(Res.string.browse_all_companies),
+            subtitle = stringResource(Res.string.browse_filter_by_sector_or_market),
+            onClick = onBrowse
+        )
+        GiDivider()
+        ToolRow(
+            icon = Brand3dIcon.Report,
+            title = stringResource(Res.string.discover_breakdown_title),
+            subtitle = stringResource(Res.string.discover_breakdown_subtitle),
+            onClick = onBreakdown,
+            tag = stringResource(Res.string.tag_new)
+        )
+    }
+}
+
+@Composable
+private fun ToolRow(icon: Brand3dIcon, title: String, subtitle: String, onClick: () -> Unit, tag: String? = null) {
+    val interactionSource = remember { MutableInteractionSource() }
+    val isPressed by interactionSource.collectIsPressedAsState()
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = GiSpace.stockRow)
+            .clickable(interactionSource = interactionSource, indication = null, role = Role.Button, onClick = onClick)
+            .background(if (isPressed) GiTheme.colors.ink.copy(alpha = GiMotion.PRESSED_ALPHA) else Color.Transparent)
+            .padding(horizontal = GiSpace.x4, vertical = GiSpace.x3),
+        horizontalArrangement = Arrangement.spacedBy(GiSpace.x3),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Brand3dImage(icon = icon, modifier = Modifier.size(GiIconSize.xl))
+        Column(modifier = Modifier.weight(1f)) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(GiSpace.x2),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                GiText(text = title, style = GiTextStyle.Label)
+                if (tag != null) NewTag(text = tag)
+            }
+            GiText(
+                text = subtitle,
+                style = GiTextStyle.MetaRelaxed,
+                color = GiTheme.colors.muted,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+        Icon(
+            imageVector = GiIcons.caretRight,
+            contentDescription = null,
+            modifier = Modifier.size(GiIconSize.sm),
+            tint = GiTheme.colors.muted
+        )
+    }
+}
+
+@Composable
+private fun NewTag(text: String) {
+    GiText(
+        text = text,
+        modifier = Modifier
+            .clip(GiRadius.xs)
+            .background(GiTheme.colors.violetSoft)
+            .padding(horizontal = GiSpace.x1_5, vertical = GiSpace.x0_5),
+        style = GiTextStyle.Tag,
+        color = GiTheme.colors.violet
+    )
 }
 
 @Composable
@@ -222,11 +373,11 @@ private fun TopPicksSection(
     noPicksForGoal: Boolean,
     modifier: Modifier = Modifier
 ) {
+    val gutter = Modifier.padding(horizontal = GiSpace.gutter)
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(GiSpace.titleToContent)) {
         GiSectionHeader(
-            title = stringResource(Res.string.curated_for_you),
-            modifier = Modifier.semantics { heading() },
-            eyebrow = stringResource(Res.string.top_picks_today),
+            title = stringResource(Res.string.top_picks_today),
+            modifier = gutter.semantics { heading() },
             trailingText = stringResource(Res.string.see_all),
             onTrailingClick = onSeeAll
         )
@@ -236,37 +387,34 @@ private fun TopPicksSection(
             enter = revealEnter(reducedMotion),
             exit = revealExit(reducedMotion)
         ) {
-            NoPicksForGoalNote()
+            NoPicksForGoalNote(modifier = gutter)
         }
         when {
-            view.loading && view.topPicks.isEmpty() -> TopPicksSkeleton()
+            view.loading && view.topPicks.isEmpty() -> TopPicksSkeleton(modifier = gutter)
             view.showError -> DiscoverSectionError(
                 title = stringResource(Res.string.discover_picks_error_title),
                 body = stringResource(Res.string.check_connection_try_again),
-                onRetry = onRetry
+                onRetry = onRetry,
+                modifier = gutter
             )
-            else -> AnimatedContent(
-                targetState = picks,
-                contentKey = { list -> list.map { it.id } },
-                transitionSpec = {
-                    if (reducedMotion) {
-                        EnterTransition.None togetherWith ExitTransition.None
-                    } else {
-                        fadeIn(tween(GiMotion.BASE, easing = GiEasing.emphasised)) togetherWith
-                            fadeOut(tween(GiMotion.FAST, easing = GiEasing.emphasised))
-                    }
-                },
-                label = "topPicksForGoal"
-            ) { shown ->
-                Column(verticalArrangement = Arrangement.spacedBy(GiSpace.titleToContent)) {
-                    shown.forEach { pick ->
-                        TopPickCard(pick = pick, onClick = { onClickPick(pick.id) })
-                    }
+            else -> LazyRow(
+                contentPadding = PaddingValues(horizontal = GiSpace.gutter),
+                horizontalArrangement = Arrangement.spacedBy(GiSpace.x3)
+            ) {
+                items(picks, key = { it.id }) { pick ->
+                    TopPickCard(
+                        pick = pick,
+                        onClick = { onClickPick(pick.id) },
+                        modifier = discoverItemMotion(reducedMotion).width(PickCardWidth),
+                        highlighted = true
+                    )
                 }
             }
         }
     }
 }
+
+private val PickCardWidth = 280.dp
 
 private fun LazyItemScope.discoverItemMotion(reducedMotion: Boolean): Modifier = if (reducedMotion) {
     Modifier.animateItem(fadeInSpec = null, placementSpec = null, fadeOutSpec = null)
@@ -276,32 +424,6 @@ private fun LazyItemScope.discoverItemMotion(reducedMotion: Boolean): Modifier =
         placementSpec = GiMotion.smooth(),
         fadeOutSpec = tween(GiMotion.FAST, easing = GiEasing.emphasised)
     )
-}
-
-@Composable
-private fun TidbitSection(
-    tidbit: HomeTidbitView,
-    onRetry: () -> Unit,
-    onClick: (String) -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val hasTidbit = tidbit.id.isNotBlank() || tidbit.title.isNotBlank()
-    if (!tidbit.loading && tidbit.error == null && !hasTidbit) return
-    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(GiSpace.titleToContent)) {
-        GiEyebrow(
-            text = stringResource(Res.string.daily_learn_tidbit),
-            modifier = Modifier.semantics { heading() }
-        )
-        when {
-            tidbit.loading -> TidbitSkeleton()
-            tidbit.error != null -> DiscoverSectionError(
-                title = stringResource(Res.string.discover_lesson_error_title),
-                body = stringResource(Res.string.discover_lesson_error_body),
-                onRetry = onRetry
-            )
-            else -> TidbitCard(tidbit = tidbit, onClick = { onClick(tidbit.id) })
-        }
-    }
 }
 
 @Composable
@@ -334,7 +456,7 @@ private fun DiscoverSearchEntry(onClick: () -> Unit, modifier: Modifier = Modifi
             tint = colors.muted
         )
         GiText(
-            text = stringResource(Res.string.search_a_stock_to_analyse),
+            text = stringResource(Res.string.discover_search_stocks),
             modifier = Modifier.weight(1f),
             style = GiTextStyle.Input,
             color = colors.muted,
@@ -372,21 +494,17 @@ private val previewPicks = listOf(
     )
 )
 
-private val previewTidbit = HomeTidbitView(
-    id = "t1",
-    title = "Rethink early retirement: lessons from the FIRE movement"
-)
-
 @Composable
 private fun DiscoverPreview(state: DiscoveryScreenState) {
     GPTInvestorTheme {
         DiscoverScreen(
-            pagerState = rememberPagerState { DISCOVER_PAGE_COUNT },
             isGuestSession = state.isGuestSession,
-            hasNewStories = true,
-            onGoToLogin = {},
-            picks = { DiscoverPicksTab(state = state, onEvent = {}) },
-            news = {}
+            picksState = state,
+            onPicksEvent = {},
+            newsState = NewsFeedState(),
+            stories = flowOf(PagingData.empty<StoryCardUi>()).collectAsLazyPagingItems(),
+            onNewsEvent = {},
+            onSeeAllNews = {}
         )
     }
 }
@@ -395,30 +513,13 @@ private fun DiscoverPreview(state: DiscoveryScreenState) {
 @Preview(name = "200%", fontScale = 2f)
 @Composable
 private fun DiscoverScreenLoadedPreview() {
-    DiscoverPreview(
-        DiscoveryScreenState(topPicksView = TopPicksView(topPicks = previewPicks), homeTidbitView = previewTidbit)
-    )
-}
-
-@PreviewLightDark
-@Composable
-private fun DiscoverScreenLoadingPreview() {
-    DiscoverPreview(
-        DiscoveryScreenState(
-            topPicksView = TopPicksView(loading = true),
-            homeTidbitView = HomeTidbitView(loading = true)
-        )
-    )
+    DiscoverPreview(DiscoveryScreenState(topPicksView = TopPicksView(topPicks = previewPicks)))
 }
 
 @PreviewLightDark
 @Composable
 private fun DiscoverScreenGuestErrorPreview() {
     DiscoverPreview(
-        DiscoveryScreenState(
-            isGuestSession = true,
-            topPicksView = TopPicksView(error = "Something went wrong"),
-            homeTidbitView = HomeTidbitView(error = "Something went wrong")
-        )
+        DiscoveryScreenState(isGuestSession = true, topPicksView = TopPicksView(error = "Something went wrong"))
     )
 }

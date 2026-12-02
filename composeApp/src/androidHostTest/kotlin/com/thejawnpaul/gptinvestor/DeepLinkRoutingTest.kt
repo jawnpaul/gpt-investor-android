@@ -116,4 +116,12 @@ class DeepLinkRoutingTest {
         assertThat(getNavigationRouteFromDeepLink("https://gptinvestorapp.com/brief/AAPL/x", isGuest = true))
             .isEqualTo(GuestScreen.GuestHomeTab.route)
     }
+
+    @Test
+    fun `news feed link opens the full feed`() {
+        assertThat(getNavigationRouteFromDeepLink("app://gpt-investor/news_feed_screen", isGuest = false))
+            .isEqualTo(Screen.NewsFeedScreen.createRoute(isGuest = false))
+        assertThat(getNavigationRouteFromDeepLink("app://gpt-investor/news_feed_screen", isGuest = true))
+            .isEqualTo(Screen.NewsFeedScreen.createRoute(isGuest = true))
+    }
 }

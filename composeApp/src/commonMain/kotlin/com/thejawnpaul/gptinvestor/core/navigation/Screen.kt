@@ -1,5 +1,6 @@
 package com.thejawnpaul.gptinvestor.core.navigation
 
+import com.thejawnpaul.gptinvestor.features.news.presentation.NewsFilter
 import io.ktor.http.encodeURLParameter
 
 sealed class Screen(val route: String, val isTopLevel: Boolean) {
@@ -100,6 +101,17 @@ sealed class Screen(val route: String, val isTopLevel: Boolean) {
     data object SearchScreen : Screen("search_screen", false)
     data object AllTrendingScreen : Screen("all_trending_screen", false)
     data object DigestDetailScreen : Screen("digest_detail_screen", false)
+    data object NewsFeedScreen : Screen("news_feed_screen?guest={guest}&filter={filter}&topic={topic}", false) {
+        fun createRoute(isGuest: Boolean, filter: NewsFilter = NewsFilter.All): String {
+            val topic = (filter as? NewsFilter.Topic)?.topic?.label
+            return buildString {
+                append("news_feed_screen?guest=$isGuest")
+                if (filter != NewsFilter.All) append("&filter=${filter.id.encodeURLParameter()}")
+                if (topic != null) append("&topic=${topic.encodeURLParameter()}")
+            }
+        }
+    }
+    data object BreakdownScreen : Screen("breakdown_screen", false)
     data object InboxScreen : Screen("inbox_screen", false)
     data object InboxMessageScreen : Screen("inbox_message_screen/{messageId}", false) {
         fun createRoute(messageId: String) = "inbox_message_screen/$messageId"

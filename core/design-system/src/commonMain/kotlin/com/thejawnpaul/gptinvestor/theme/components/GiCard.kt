@@ -33,6 +33,7 @@ fun GiCard(
     contentPadding: PaddingValues = PaddingValues(GiSpace.cardPad),
     spacing: Dp = GiSpace.x3,
     borderColor: Color? = null,
+    containerColor: Color? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
     val colors = GiTheme.colors
@@ -41,7 +42,7 @@ fun GiCard(
     Column(
         modifier = modifier
             .clip(GiRadius.md)
-            .background(colors.raised)
+            .background(containerColor ?: colors.raised)
             .border(GiEdge.width, borderColor ?: colors.line, GiRadius.md)
             .then(
                 if (onClick != null) {

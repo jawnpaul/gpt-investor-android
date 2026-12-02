@@ -29,7 +29,6 @@ import com.thejawnpaul.gptinvestor.features.company.presentation.viewmodel.Compa
 import com.thejawnpaul.gptinvestor.features.conversation.presentation.ui.ConversationScreen
 import com.thejawnpaul.gptinvestor.features.conversation.presentation.viewmodel.ConversationAction
 import com.thejawnpaul.gptinvestor.features.conversation.presentation.viewmodel.ConversationViewModel
-import com.thejawnpaul.gptinvestor.features.discover.DiscoverSection
 import com.thejawnpaul.gptinvestor.features.discover.DiscoverViewModel
 import com.thejawnpaul.gptinvestor.features.discover.DiscoveryAction
 import com.thejawnpaul.gptinvestor.features.guest.presentation.GuestScreen
@@ -119,18 +118,11 @@ fun NavGraphBuilder.guestNavGraph(
                         navController.navigateClearingBackStack(Screen.LoginScreen.route)
                     }
 
-                    HomeAction.NavigateToDiscover -> {
-                        navController.navigateToTab(
-                            route = GuestScreen.GuestDiscoverTab.createRoute(),
-                            homeRoute = GuestScreen.GuestHomeTab.route
-                        )
+                    HomeAction.NavigateToBrowseStocks -> {
+                        navController.navigate(GuestScreen.GuestBrowseStocks.createRoute())
                     }
 
                     is HomeAction.NavigateToNewsStory -> navController.openStory(action.id, isGuest = true)
-
-                    HomeAction.NavigateToDiscoverNews -> {
-                        navController.navigateToDiscover(DiscoverSection.NEWS, isGuest = true)
-                    }
 
                     HomeAction.NavigateToDigestDetail -> {
                     }
@@ -189,10 +181,6 @@ fun NavGraphBuilder.guestNavGraph(
                         navController.navigate(GuestScreen.GuestSearch.route)
                     }
 
-                    is DiscoveryAction.OnGoToTidbitDetail -> {
-                        navController.navigate(route = GuestScreen.GuestTidbitDetail.createRoute(action.id))
-                    }
-
                     DiscoveryAction.OnGoToBrowse -> {
                         navController.navigate(GuestScreen.GuestBrowseStocks.createRoute())
                     }
@@ -200,13 +188,16 @@ fun NavGraphBuilder.guestNavGraph(
                     DiscoveryAction.OnGoToAllTopPicks -> {
                         navController.navigate(GuestScreen.GuestAllTopPicks.route)
                     }
+
+                    DiscoveryAction.OnGoToBreakdown -> {
+                        navController.navigate(Screen.BreakdownScreen.route)
+                    }
                 }
             }.launchIn(scope)
         }
 
         DiscoverTabsDestination(
             navController = navController,
-            backStackEntry = it,
             isGuest = true,
             picksState = state.value,
             onPicksEvent = viewModel::handleEvent

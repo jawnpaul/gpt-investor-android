@@ -59,7 +59,7 @@ import com.thejawnpaul.gptinvestor.features.profile.presentation.ui.AccountSecti
 import com.thejawnpaul.gptinvestor.features.profile.presentation.ui.AccountSettingsRow
 import com.thejawnpaul.gptinvestor.features.settings.presentation.state.SettingsView
 import com.thejawnpaul.gptinvestor.keep_my_account
-import com.thejawnpaul.gptinvestor.morning_brief
+import com.thejawnpaul.gptinvestor.morning_digest
 import com.thejawnpaul.gptinvestor.settings
 import com.thejawnpaul.gptinvestor.settings_account
 import com.thejawnpaul.gptinvestor.settings_delete_account
@@ -116,7 +116,7 @@ fun SettingsScreen(
             verticalArrangement = Arrangement.spacedBy(GiSpace.sectionGap)
         ) {
             AccountSection(
-                title = stringResource(Res.string.morning_brief),
+                title = stringResource(Res.string.morning_digest),
                 footnote = stringResource(Res.string.settings_digest_footnote)
             ) {
                 AccountSettingsRow(

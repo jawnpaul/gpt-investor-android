@@ -562,9 +562,6 @@
     <string name="news_sheet_view_company">%1$s ansehen</string>
     <string name="news_sheet_ask">Eine Nachfrage stellen</string>
     <string name="news_price_unavailable">Kurs nicht verfügbar</string>
-    <string name="news_top_story_eyebrow">In den Nachrichten</string>
-    <string name="news_top_story_title">Top-Meldung heute</string>
-    <string name="news_see_all">Alle Nachrichten ansehen</string>
     <string name="news_info_disclaimer">Nur zur Information. Keine Finanzberatung. Recherchieren Sie selbst.</string>
     <string name="undo">Rückgängig</string>
     <string name="news_add_stocks">Aktien hinzufügen</string>
@@ -731,4 +728,5 @@
     <string name="breakdown_back_to_discover">Zurück zu Entdecken</string>
     <string name="breakdown_join_failed">Beitritt zur Warteliste fehlgeschlagen. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.</string>
     <string name="browse_filter_by_sector_or_market">Nach Sektor oder Markt filtern</string>
+    <string name="news_connected_stocks">Verbundene Aktien: %1$s</string>
 </resources>

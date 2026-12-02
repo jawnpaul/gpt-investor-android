@@ -576,9 +576,6 @@
     <string name="news_sheet_view_company">Переглянути %1$s</string>
     <string name="news_sheet_ask">Поставити додаткове запитання</string>
     <string name="news_price_unavailable">Ціна недоступна</string>
-    <string name="news_top_story_eyebrow">У новинах</string>
-    <string name="news_top_story_title">Головна новина дня</string>
-    <string name="news_see_all">Усі новини</string>
     <string name="news_info_disclaimer">Лише для інформації. Це не фінансова порада. Проводьте власне дослідження.</string>
     <string name="undo">Скасувати</string>
     <string name="news_add_stocks">Додати акції</string>
@@ -759,4 +756,5 @@
     <string name="breakdown_back_to_discover">Назад до огляду</string>
     <string name="breakdown_join_failed">Не вдалося приєднатися до списку очікування. Перевірте з’єднання і спробуйте ще раз.</string>
     <string name="browse_filter_by_sector_or_market">Фільтр за сектором або ринком</string>
+    <string name="news_connected_stocks">Пов’язані акції: %1$s</string>
 </resources>

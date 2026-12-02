@@ -1,5 +1,6 @@
 package com.thejawnpaul.gptinvestor.features.news.presentation
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.paging.LoadState
 import androidx.paging.PagingData
 import app.cash.turbine.test
@@ -64,7 +65,8 @@ class NewsFeedViewModelTest {
         Dispatchers.resetMain()
     }
 
-    private fun viewModel() = NewsFeedViewModel(repository, appPreferences, watchlistRepository, analyticsLogger)
+    private fun viewModel(saved: SavedStateHandle = SavedStateHandle()) =
+        NewsFeedViewModel(saved, repository, appPreferences, watchlistRepository, analyticsLogger)
 
     @Test
     fun `should take topics and the new-stories time from the first page`() = runTest(testDispatcher) {
@@ -182,10 +184,22 @@ class NewsFeedViewModelTest {
         val all = story.toCard(now = 1_000L, showWhy = false)
 
         assertThat(forYou.movers.map { it.ticker }).containsExactly("DAL", "XOM", "CVX").inOrder()
-        assertThat(forYou.moverNames).isEqualTo("DAL, XOM, CVX")
-        assertThat(forYou.moreMovers).isEqualTo(2)
         assertThat(forYou.watchedTickers).containsExactly("DAL", "XOM").inOrder()
         assertThat(forYou.topic?.label).isEqualTo("Energy")
         assertThat(all.hasWhyTags).isFalse()
+    }
+
+    @Test
+    fun `should open on the filter chosen on Discover`() = runTest(testDispatcher) {
+        val vm = viewModel(SavedStateHandle(mapOf("filter" to "ai", "topic" to "AI")))
+
+        assertThat(vm.state.value.filter).isEqualTo(NewsFilter.Topic(NewsTopic(id = "ai", label = "AI")))
+    }
+
+    @Test
+    fun `should map filter ids back to filters`() {
+        assertThat(newsFilterOf(null, null)).isEqualTo(NewsFilter.All)
+        assertThat(newsFilterOf("for_you", null)).isEqualTo(NewsFilter.ForYou)
+        assertThat(newsFilterOf("ai", null)).isEqualTo(NewsFilter.Topic(NewsTopic(id = "ai", label = "ai")))
     }
 }

@@ -30,16 +30,13 @@ data class StoryCardUi(
     val title: String,
     val imageUrl: String?,
     val movers: List<StoryStock>,
-    val moverNames: String,
-    val moreMovers: Int,
     val movedCount: Int,
     val connectedCount: Int,
     val watchedTickers: List<String>,
     val topic: NewsTopic?,
-    val connected: List<StoryStock> = movers
+    val connected: List<StoryStock> = movers,
+    val connectedNames: String = connected.joinToString(", ") { it.name }
 ) {
-    val hasMovers: Boolean get() = movers.isNotEmpty()
-
     val hasWhyTags: Boolean get() = watchedTickers.isNotEmpty() || topic != null
 }
 
@@ -54,8 +51,6 @@ fun Story.toCard(now: Long, showWhy: Boolean): StoryCardUi {
         title = title,
         imageUrl = imageUrl,
         movers = shown,
-        moverNames = shown.joinToString(", ") { it.name },
-        moreMovers = (movedCount - shown.size).coerceAtLeast(0),
         movedCount = movedCount,
         connectedCount = connectedCount,
         watchedTickers = if (showWhy) watchedTickers.take(WATCH_TAGS) else emptyList(),

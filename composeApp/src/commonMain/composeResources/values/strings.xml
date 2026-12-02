@@ -563,9 +563,6 @@
     <string name="news_sheet_view_company">View %1$s</string>
     <string name="news_sheet_ask">Ask a follow-up question</string>
     <string name="news_price_unavailable">Price unavailable</string>
-    <string name="news_top_story_eyebrow">In the news</string>
-    <string name="news_top_story_title">Top story today</string>
-    <string name="news_see_all">See all news</string>
     <string name="news_info_disclaimer">For information only. Not financial advice. Do your own research.</string>
     <string name="undo">Undo</string>
     <string name="news_add_stocks">Add stocks</string>
@@ -732,4 +729,5 @@
     <string name="breakdown_back_to_discover">Back to Discover</string>
     <string name="breakdown_join_failed">Couldn’t join the waitlist. Check your connection and try again.</string>
     <string name="browse_filter_by_sector_or_market">Filter by sector or market</string>
+    <string name="news_connected_stocks">Connected stocks: %1$s</string>
 </resources>

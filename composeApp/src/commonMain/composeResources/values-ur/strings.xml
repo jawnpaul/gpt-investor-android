@@ -562,9 +562,6 @@
     <string name="news_sheet_view_company">%1$s دیکھیں</string>
     <string name="news_sheet_ask">مزید سوال پوچھیں</string>
     <string name="news_price_unavailable">قیمت دستیاب نہیں</string>
-    <string name="news_top_story_eyebrow">خبروں میں</string>
-    <string name="news_top_story_title">آج کی اہم خبر</string>
-    <string name="news_see_all">تمام خبریں دیکھیں</string>
     <string name="news_info_disclaimer">صرف معلومات کے لیے۔ یہ مالی مشورہ نہیں ہے۔ خود تحقیق کریں۔</string>
     <string name="undo">واپس کریں</string>
     <string name="news_add_stocks">اسٹاکس شامل کریں</string>
@@ -731,4 +728,5 @@
     <string name="breakdown_back_to_discover">واپس دریافت پر</string>
     <string name="breakdown_join_failed">ویٹ لسٹ میں شامل نہیں ہو سکے۔ اپنا کنکشن چیک کریں اور دوبارہ کوشش کریں۔</string>
     <string name="browse_filter_by_sector_or_market">شعبے یا مارکیٹ کے لحاظ سے فلٹر کریں</string>
+    <string name="news_connected_stocks">منسلک اسٹاکس: %1$s</string>
 </resources>

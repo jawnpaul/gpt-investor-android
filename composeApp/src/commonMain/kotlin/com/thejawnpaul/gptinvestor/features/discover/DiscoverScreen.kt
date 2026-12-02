@@ -70,7 +70,6 @@ import com.thejawnpaul.gptinvestor.features.toppick.presentation.state.TopPicksV
 import com.thejawnpaul.gptinvestor.features.toppick.presentation.ui.NoPicksForGoalNote
 import com.thejawnpaul.gptinvestor.features.toppick.presentation.ui.revealEnter
 import com.thejawnpaul.gptinvestor.features.toppick.presentation.ui.revealExit
-import com.thejawnpaul.gptinvestor.news_empty_body
 import com.thejawnpaul.gptinvestor.news_empty_title
 import com.thejawnpaul.gptinvestor.news_error_title
 import com.thejawnpaul.gptinvestor.news_filter_empty_title
@@ -99,6 +98,7 @@ import com.thejawnpaul.gptinvestor.theme.components.GiTextStyle
 import com.thejawnpaul.gptinvestor.theme.isReducedMotionEnabled
 import com.thejawnpaul.gptinvestor.theme.rememberGiStateFade
 import com.thejawnpaul.gptinvestor.top_picks_today
+import com.thejawnpaul.gptinvestor.try_again
 import kotlinx.coroutines.flow.flowOf
 import org.jetbrains.compose.resources.stringResource
 
@@ -215,12 +215,23 @@ private fun TodaysNewsSection(
                         onRetry = stories::retry,
                         modifier = gutter
                     )
-                    NewsFeedContent.Empty -> DiscoverSectionError(
-                        title = stringResource(Res.string.news_empty_title),
-                        body = stringResource(Res.string.news_empty_body),
-                        onRetry = stories::refresh,
-                        modifier = gutter
-                    )
+                    NewsFeedContent.Empty -> Row(
+                        modifier = gutter.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(GiSpace.x3),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        GiText(
+                            text = stringResource(Res.string.news_empty_title),
+                            modifier = Modifier.weight(1f),
+                            style = GiTextStyle.BodySmall
+                        )
+                        GiButton(
+                            text = stringResource(Res.string.try_again),
+                            onClick = stories::refresh,
+                            size = GiButtonSize.Small,
+                            variant = GiButtonVariant.Text
+                        )
+                    }
                     NewsFeedContent.FilterEmpty -> Row(
                         modifier = gutter.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(GiSpace.x3),

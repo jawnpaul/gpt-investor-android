@@ -58,10 +58,6 @@ fun NavGraphBuilder.discoverNavGraph(navController: NavHostController) {
                         navController.navigate(route = Screen.SearchScreen.route)
                     }
 
-                    is DiscoveryAction.OnGoToTidbitDetail -> {
-                        navController.navigate(route = Screen.TidbitDetailScreen.createRoute(tidbitId = action.id))
-                    }
-
                     DiscoveryAction.OnGoToBrowse -> {
                         navController.navigate(Screen.BrowseStocksScreen.createRoute())
                     }
@@ -124,6 +120,6 @@ internal fun DiscoverTabsDestination(
         newsState = newsState,
         stories = stories,
         onNewsEvent = newsViewModel::handleEvent,
-        onSeeAllNews = { navController.navigate(Screen.NewsFeedScreen.createRoute(isGuest)) }
+        onSeeAllNews = { navController.navigate(Screen.NewsFeedScreen.createRoute(isGuest, newsState.filter)) }
     )
 }

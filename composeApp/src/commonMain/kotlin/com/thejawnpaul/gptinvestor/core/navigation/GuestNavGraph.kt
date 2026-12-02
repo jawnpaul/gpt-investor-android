@@ -184,10 +184,6 @@ fun NavGraphBuilder.guestNavGraph(
                         navController.navigate(GuestScreen.GuestSearch.route)
                     }
 
-                    is DiscoveryAction.OnGoToTidbitDetail -> {
-                        navController.navigate(route = GuestScreen.GuestTidbitDetail.createRoute(action.id))
-                    }
-
                     DiscoveryAction.OnGoToBrowse -> {
                         navController.navigate(GuestScreen.GuestBrowseStocks.createRoute())
                     }

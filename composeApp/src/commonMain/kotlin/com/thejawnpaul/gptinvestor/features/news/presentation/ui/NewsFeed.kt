@@ -68,6 +68,7 @@ import com.thejawnpaul.gptinvestor.home_top_story_meta
 import com.thejawnpaul.gptinvestor.news_add_stocks
 import com.thejawnpaul.gptinvestor.news_cold_start_body
 import com.thejawnpaul.gptinvestor.news_cold_start_title
+import com.thejawnpaul.gptinvestor.news_connected_stocks
 import com.thejawnpaul.gptinvestor.news_empty_body
 import com.thejawnpaul.gptinvestor.news_empty_title
 import com.thejawnpaul.gptinvestor.news_error_title
@@ -430,13 +431,17 @@ private fun ConnectedLogos(card: StoryCardUi, modifier: Modifier = Modifier) {
                 .height(1.dp)
                 .background(GiTheme.colors.line)
         )
-        LogoStack(stocks = card.connected, modifier = Modifier.padding(top = GiSpace.x3))
+        LogoStack(
+            stocks = card.connected,
+            modifier = Modifier.padding(top = GiSpace.x3),
+            spokenLabel = stringResource(Res.string.news_connected_stocks, card.connectedNames)
+        )
     }
 }
 
 @Composable
-internal fun LogoStack(stocks: List<StoryStock>, modifier: Modifier = Modifier) {
-    Box(modifier = modifier.clearAndSetSemantics {}) {
+internal fun LogoStack(stocks: List<StoryStock>, modifier: Modifier = Modifier, spokenLabel: String? = null) {
+    Box(modifier = modifier.clearAndSetSemantics { if (spokenLabel != null) contentDescription = spokenLabel }) {
         stocks.forEachIndexed { index, stock ->
             GiLogoTile(
                 initials = stock.ticker.take(2),
@@ -572,7 +577,12 @@ internal fun DiscoverStoryCard(card: StoryCardUi, onOpen: () -> Unit, modifier: 
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
-                if (card.connected.isNotEmpty()) LogoStack(stocks = card.connected)
+                if (card.connected.isNotEmpty()) {
+                    LogoStack(
+                        stocks = card.connected,
+                        spokenLabel = stringResource(Res.string.news_connected_stocks, card.connectedNames)
+                    )
+                }
             }
         }
     }
@@ -666,8 +676,6 @@ private val previewCard = StoryCardUi(
     title = "Chipmakers rally as demand for AI hardware outpaces supply forecasts",
     imageUrl = null,
     movers = listOf(previewStock("NVDA", "NVIDIA"), previewStock("AVGO", "Broadcom"), previewStock("AMD", "AMD")),
-    moverNames = "NVIDIA, Broadcom, AMD",
-    moreMovers = 2,
     movedCount = 5,
     connectedCount = 7,
     watchedTickers = listOf("NVDA"),
@@ -685,8 +693,7 @@ private fun StoryCardPreview() {
                 card = previewCard.copy(
                     movers = emptyList(),
                     watchedTickers = emptyList(),
-                    topic = null,
-                    moreMovers = 0
+                    topic = null
                 ),
                 onClick = {}
             )

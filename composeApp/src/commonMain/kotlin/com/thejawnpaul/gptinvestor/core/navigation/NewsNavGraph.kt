@@ -68,6 +68,16 @@ fun NavGraphBuilder.newsNavGraph(navController: NavHostController, platformActio
             navArgument("guest") {
                 type = NavType.BoolType
                 defaultValue = false
+            },
+            navArgument("filter") {
+                type = NavType.StringType
+                nullable = true
+                defaultValue = null
+            },
+            navArgument("topic") {
+                type = NavType.StringType
+                nullable = true
+                defaultValue = null
             }
         )
     ) { entry ->
@@ -294,7 +304,7 @@ private fun NavHostController.openWatchlist(isGuest: Boolean) = if (isGuest) {
     navigateToTab(Screen.WatchlistTabScreen.route, Screen.HomeTabScreen.route)
 }
 
-internal suspend fun handleNewsFeedAction(action: NewsFeedAction, navController: NavHostController, isGuest: Boolean) {
+internal fun handleNewsFeedAction(action: NewsFeedAction, navController: NavHostController, isGuest: Boolean) {
     when (action) {
         is NewsFeedAction.OpenStory -> navController.openStory(action.id, isGuest)
         NewsFeedAction.OpenChat -> navController.openChat(input = "", title = null, isGuest = isGuest)

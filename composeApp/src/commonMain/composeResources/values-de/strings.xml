@@ -695,13 +695,10 @@
     </string-array>
     <string name="ask_placeholder_understand">Was möchten Sie verstehen?</string>
     <string name="home_digest_label_morning">Ihr Morgen-Briefing</string>
-    <plurals name="home_digest_title_many">
-        <item quantity="one">Ihre %1$d Aktie, erklärt</item>
-        <item quantity="other">Ihre %1$d Aktien, erklärt</item>
-    </plurals>
-    <string name="home_digest_title_one">%1$s, erklärt</string>
+    <string name="home_digest_title">Neues zu Ihren Aktien</string>
     <string name="home_digest_read">Briefing lesen</string>
-    <string name="home_digest_add_first">Fügen Sie Ihre erste Aktie hinzu</string>
+    <string name="home_digest_empty_title">Neues zu Ihren Aktien – jeden Morgen</string>
+    <string name="home_digest_empty_subtitle">Fügen Sie eine Aktie hinzu, um Ihr erstes Briefing zu erhalten.</string>
     <string name="home_add_a_stock">Aktie hinzufügen</string>
     <string name="home_digest_get_notified">Benachrichtigen</string>
     <string name="home_your_stocks">Ihre Aktien</string>

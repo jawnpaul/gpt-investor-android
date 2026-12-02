@@ -2,6 +2,9 @@ package com.thejawnpaul.gptinvestor.features.investor.presentation.ui.component
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -23,10 +26,14 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -59,12 +66,12 @@ import com.thejawnpaul.gptinvestor.features.investor.presentation.state.HomeStoc
 import com.thejawnpaul.gptinvestor.features.investor.presentation.state.toHomeDigestUi
 import com.thejawnpaul.gptinvestor.full_summaries_with_premium
 import com.thejawnpaul.gptinvestor.home_add_a_stock
-import com.thejawnpaul.gptinvestor.home_digest_add_first
+import com.thejawnpaul.gptinvestor.home_digest_empty_subtitle
+import com.thejawnpaul.gptinvestor.home_digest_empty_title
 import com.thejawnpaul.gptinvestor.home_digest_get_notified
 import com.thejawnpaul.gptinvestor.home_digest_label_morning
 import com.thejawnpaul.gptinvestor.home_digest_read
-import com.thejawnpaul.gptinvestor.home_digest_title_many
-import com.thejawnpaul.gptinvestor.home_digest_title_one
+import com.thejawnpaul.gptinvestor.home_digest_title
 import com.thejawnpaul.gptinvestor.home_popular_to_start
 import com.thejawnpaul.gptinvestor.home_your_stocks
 import com.thejawnpaul.gptinvestor.latest_digest
@@ -72,6 +79,7 @@ import com.thejawnpaul.gptinvestor.retry
 import com.thejawnpaul.gptinvestor.stocks_locked
 import com.thejawnpaul.gptinvestor.theme.GPTInvestorTheme
 import com.thejawnpaul.gptinvestor.theme.GiIconSize
+import com.thejawnpaul.gptinvestor.theme.GiMotion
 import com.thejawnpaul.gptinvestor.theme.GiRadius
 import com.thejawnpaul.gptinvestor.theme.GiSpace
 import com.thejawnpaul.gptinvestor.theme.GiTheme
@@ -90,7 +98,6 @@ import com.thejawnpaul.gptinvestor.theme.components.GiTextStyle
 import com.thejawnpaul.gptinvestor.theme.rememberGiStateFade
 import com.thejawnpaul.gptinvestor.today_s_digest
 import com.thejawnpaul.gptinvestor.unlock
-import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 private val HeroArt = 168.dp
@@ -124,14 +131,17 @@ fun HomeDigestCard(
                 subtitle = stringResource(Res.string.check_connection_try_again),
                 action = stringResource(Res.string.retry),
                 onAction = onRetry,
+                onClick = onRetry,
                 modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                 showArt = false
             )
             DigestCardUi.Empty -> HeroCard(
                 label = stringResource(Res.string.home_digest_label_morning),
-                title = stringResource(Res.string.home_digest_add_first),
+                title = stringResource(Res.string.home_digest_empty_title),
+                subtitle = stringResource(Res.string.home_digest_empty_subtitle),
                 action = stringResource(Res.string.home_add_a_stock),
-                onAction = onAddStock
+                onAction = onAddStock,
+                onClick = onAddStock
             )
             is DigestCardUi.Pending -> HeroCard(
                 label = stringResource(Res.string.home_digest_label_morning),
@@ -142,10 +152,10 @@ fun HomeDigestCard(
             )
             is DigestCardUi.Ready -> HeroCard(
                 label = stringResource(if (current.isStale) Res.string.latest_digest else Res.string.today_s_digest),
-                title = current.singleStockName?.let { stringResource(Res.string.home_digest_title_one, it) }
-                    ?: pluralStringResource(Res.plurals.home_digest_title_many, current.stockCount, current.stockCount),
+                title = stringResource(Res.string.home_digest_title),
                 action = stringResource(Res.string.home_digest_read),
-                onAction = onOpenDigest
+                onAction = onOpenDigest,
+                onClick = onOpenDigest
             )
         }
     }
@@ -169,16 +179,32 @@ private fun HeroCard(
     action: String?,
     onAction: () -> Unit,
     modifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null,
     subtitle: String? = null,
     showArt: Boolean = true
 ) {
     val colors = GiTheme.colors
+    val interactionSource = remember { MutableInteractionSource() }
+    val isPressed by interactionSource.collectIsPressedAsState()
     Box(
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = 148.dp)
             .clip(GiRadius.lg)
             .background(colors.violetSoft)
+            .then(
+                if (onClick != null) {
+                    Modifier.clickable(
+                        interactionSource = interactionSource,
+                        indication = null,
+                        role = Role.Button,
+                        onClick = onClick
+                    )
+                } else {
+                    Modifier
+                }
+            )
+            .background(if (isPressed) colors.ink.copy(alpha = GiMotion.PRESSED_ALPHA) else Color.Transparent)
     ) {
         if (showArt) {
             Brand3dImage(

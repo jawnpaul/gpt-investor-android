@@ -42,23 +42,10 @@ class HomeDigestTest {
     private val locked = LockedStockDigestPresentation("MTNN", "MTN Nigeria", priceChange = 2.3)
 
     @Test
-    fun `should name the one stock even when it is locked`() {
+    fun `should show a ready card when only locked stocks are in the digest`() {
         val view = DailyDigestView(lockedStocks = listOf(locked), lockedStocksCount = 1, isPremium = false)
 
-        assertEquals(
-            DigestCardUi.Ready(isStale = false, singleStockName = "MTN Nigeria", stockCount = 1),
-            view.toHomeDigestUi(false).card
-        )
-    }
-
-    @Test
-    fun `should count unlocked and locked stocks for the title`() {
-        val view = DailyDigestView(stocks = listOf(apple), lockedStocks = listOf(locked), lockedStocksCount = 1)
-
-        assertEquals(
-            DigestCardUi.Ready(isStale = false, singleStockName = null, stockCount = 2),
-            view.toHomeDigestUi(false).card
-        )
+        assertEquals(DigestCardUi.Ready(isStale = false), view.toHomeDigestUi(false).card)
     }
 
     @Test

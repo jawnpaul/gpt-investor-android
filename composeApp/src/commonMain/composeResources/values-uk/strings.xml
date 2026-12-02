@@ -723,15 +723,10 @@
     </string-array>
     <string name="ask_placeholder_understand">Що ви хочете зрозуміти?</string>
     <string name="home_digest_label_morning">Ваш ранковий дайджест</string>
-    <plurals name="home_digest_title_many">
-        <item quantity="one">Ваша %1$d акція — пояснення</item>
-        <item quantity="few">Ваші %1$d акції — пояснення</item>
-        <item quantity="many">Ваші %1$d акцій — пояснення</item>
-        <item quantity="other">Ваші %1$d акції — пояснення</item>
-    </plurals>
-    <string name="home_digest_title_one">%1$s — пояснення</string>
+    <string name="home_digest_title">Що нового з вашими акціями</string>
     <string name="home_digest_read">Читати дайджест</string>
-    <string name="home_digest_add_first">Додайте першу акцію</string>
+    <string name="home_digest_empty_title">Що нового з вашими акціями — щоранку</string>
+    <string name="home_digest_empty_subtitle">Додайте акцію, щоб отримати перший дайджест.</string>
     <string name="home_add_a_stock">Додати акцію</string>
     <string name="home_digest_get_notified">Сповістити мене</string>
     <string name="home_your_stocks">Ваші акції</string>

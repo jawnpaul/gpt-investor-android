@@ -40,6 +40,19 @@
                     android:host="gpt-investor"
                     android:scheme="app" />
             </intent-filter>
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+
+                <data android:scheme="https" />
+                <data android:host="gptinvestorapp.com" />
+                <data android:host="www.gptinvestorapp.com" />
+                <data android:pathPrefix="/brief/" />
+                <data android:pathPrefix="/tidbit/" />
+                <data android:pathPrefix="/news/" />
+            </intent-filter>
         </activity>
 
         <provider

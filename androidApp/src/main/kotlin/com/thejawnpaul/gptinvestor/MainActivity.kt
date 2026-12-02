@@ -91,7 +91,7 @@ class MainActivity : ComponentActivity() {
 
     private fun handleDeepLinkFromIntent(intent: Intent?, onDeepLink: (String) -> Unit) {
         intent?.let {
-            val deepLinkRoute = it.pushDeepLink()
+            val deepLinkRoute = it.pushDeepLink() ?: it.openedLink()
             val notificationData = it.getStringExtra("notification_data")
 
             deepLinkRoute?.let { route ->
@@ -147,3 +147,5 @@ class MainActivity : ComponentActivity() {
 
 private fun Intent.pushDeepLink(): String? =
     pushDeepLink(inboxMessageId = getStringExtra("inbox_message_id"), deepLink = getStringExtra("deep_link"))
+
+private fun Intent.openedLink(): String? = if (action == Intent.ACTION_VIEW) data?.toString() else null

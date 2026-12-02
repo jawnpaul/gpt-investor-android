@@ -106,4 +106,14 @@ class DeepLinkRoutingTest {
         assertThat(getNavigationRouteFromDeepLink("https://gptinvestorapp.com/single-pick/7", isGuest = false))
             .isEqualTo(Screen.HomeTabScreen.route)
     }
+
+    @Test
+    fun `malformed or unknown site links fall back to home`() {
+        assertThat(getNavigationRouteFromDeepLink("https://gptinvestorapp.com/news/50%off", isGuest = false))
+            .isEqualTo(Screen.HomeTabScreen.route)
+        assertThat(getNavigationRouteFromDeepLink("https://gptinvestorapp.com/news/markets/discover", isGuest = false))
+            .isEqualTo(Screen.HomeTabScreen.route)
+        assertThat(getNavigationRouteFromDeepLink("https://gptinvestorapp.com/brief/AAPL/x", isGuest = true))
+            .isEqualTo(GuestScreen.GuestHomeTab.route)
+    }
 }

@@ -250,8 +250,11 @@ internal fun currentTimezoneSettings(): UpdateUserSettingsRequest {
 }
 
 internal fun getNavigationRouteFromDeepLink(deepLink: String, isGuest: Boolean): String {
-    val link = appLinkFromWebLink(deepLink) ?: deepLink
-    return routeFromAppLink(link, isGuest)
+    if (deepLink.startsWith("https://")) {
+        val link = appLinkFromWebLink(deepLink) ?: return homeRoute(isGuest)
+        return routeFromAppLink(link, isGuest)
+    }
+    return routeFromAppLink(deepLink, isGuest)
 }
 
 internal fun appLinkFromWebLink(webLink: String): String? {
@@ -281,7 +284,8 @@ private fun routeFromAppLink(deepLink: String, isGuest: Boolean): String = when 
     }
 
     deepLink.contains("story_screen") -> {
-        val storyId = extractIdFromDeepLink(deepLink, screen = "story_screen")?.decodeURLPart()
+        val storyId = extractIdFromDeepLink(deepLink, screen = "story_screen")
+            ?.let { runCatching { it.decodeURLPart() }.getOrNull() }
         when {
             storyId == null -> homeRoute(isGuest)
             isGuest -> GuestScreen.GuestStory.createRoute(storyId)
@@ -290,7 +294,7 @@ private fun routeFromAppLink(deepLink: String, isGuest: Boolean): String = when 
     }
 
     deepLink.contains("company_detail_screen") -> {
-        val ticker = extractIdFromDeepLink(deepLink, screen = "company_detail_screen")?.decodeURLPart()
+        val ticker = extractIdFromDeepLink(deepLink, screen = "company_detail_screen")
         when {
             ticker == null -> homeRoute(isGuest)
             isGuest -> GuestScreen.GuestCompanyDetail.createRoute(ticker)

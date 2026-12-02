@@ -210,13 +210,10 @@
     <string name="trending_today">Trending today</string>
     <string name="movers_right_now">Movers right now</string>
     <string name="top_picks_today">Top picks today</string>
-    <string name="curated_for_you">Curated for you</string>
-    <string name="daily_learn_tidbit">Daily learn · Tidbit</string>
     <string name="couldn_t_load">Couldn't load</string>
     <string name="live_prices_unavailable">Live prices are unavailable right now</string>
     <string name="you_re_browsing_as_a_guest">You're browsing as a guest</string>
     <string name="sign_in_to_save_stocks">Sign in to save stocks and track performance</string>
-    <string name="tidbit_min_read">Tidbit · 2 min read</string>
     <string name="good_morning">Good morning</string>
     <string name="good_afternoon">Good afternoon</string>
     <string name="good_evening">Good evening</string>
@@ -315,7 +312,6 @@
     <string name="removed_from_watchlist">%1$s removed from watchlist</string>
     <string name="failed_to_remove_from_watchlist">Couldn’t remove %1$s</string>
     <string name="browse_stocks_empty">No stocks found</string>
-    <string name="browse_stocks_filter_by_sector">Filter by sector</string>
 
     <string name="premium_sheet_title">Go Premium</string>
     <string name="premium_sheet_subtitle">Unlock the full GPT Investor experience.</string>
@@ -415,8 +411,6 @@
     <string name="history_loading">Loading your chats</string>
     <string name="discover_loading_picks">Loading today’s picks</string>
     <string name="discover_picks_error_title">Couldn’t load picks</string>
-    <string name="discover_lesson_error_title">Couldn’t load the lesson</string>
-    <string name="discover_lesson_error_body">Your saved tidbits still work offline.</string>
     <string name="discover_ask_about">Ask GPT Investor about “%1$s”</string>
     <string name="discover_ask_subtitle">Get a plain-English answer with sources</string>
     <string name="discover_no_matches_title">No matches for “%1$s”</string>
@@ -542,8 +536,6 @@
         <item quantity="one">Slow down a little. Try again in %1$d hour.</item>
         <item quantity="other">Slow down a little. Try again in %1$d hours.</item>
     </plurals>
-    <string name="news_section_picks">Picks</string>
-    <string name="news_section_news">Market updates</string>
     <string name="news_paste_link_title">Saw a story somewhere else?</string>
     <string name="news_paste_link_body">Paste the link in chat to see its stocks</string>
     <string name="news_filter_all">All</string>
@@ -710,8 +702,11 @@
         <item>Nov</item>
         <item>Dec</item>
     </string-array>
+    <string name="discover_search_stocks">Search stocks or companies</string>
+    <string name="discover_todays_news">Today’s news</string>
     <string name="discover_breakdown_title">Breakdown</string>
     <string name="discover_breakdown_subtitle">Coming soon · join the waitlist</string>
+    <string name="tag_new">New</string>
     <string name="breakdown_coming_soon">Coming soon</string>
     <string name="breakdown_headline">Something powerful\nis coming</string>
     <string name="breakdown_questions_label">Built for the questions you ask</string>
@@ -725,4 +720,5 @@
     <string name="breakdown_joined_body_no_email">We’ll let you know when Breakdown is ready.</string>
     <string name="breakdown_back_to_discover">Back to Discover</string>
     <string name="breakdown_join_failed">Couldn’t join the waitlist. Check your connection and try again.</string>
+    <string name="browse_filter_by_sector_or_market">Filter by sector or market</string>
 </resources>

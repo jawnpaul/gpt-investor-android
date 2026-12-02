@@ -180,13 +180,10 @@
     <string name="trending_today">У тренді сьогодні</string>
     <string name="movers_right_now">Лідери руху зараз</string>
     <string name="top_picks_today">Найкращі вибори сьогодні</string>
-    <string name="curated_for_you">Відібрано для вас</string>
-    <string name="daily_learn_tidbit">Щоденне навчання · Цікавинка</string>
     <string name="couldn_t_load">Не вдалося завантажити</string>
     <string name="live_prices_unavailable">Поточні ціни наразі недоступні</string>
     <string name="you_re_browsing_as_a_guest">Ви переглядаєте як гість</string>
     <string name="sign_in_to_save_stocks">Увійдіть, щоб зберігати акції та відстежувати їхню ефективність</string>
-    <string name="tidbit_min_read">Цікавинка · 2 хв читання</string>
     <string name="good_morning">Доброго ранку</string>
     <string name="good_afternoon">Добрий день</string>
     <string name="good_evening">Добрий вечір</string>
@@ -271,7 +268,6 @@
     <string name="removed_from_watchlist">%1$s видалено зі списку спостереження</string>
     <string name="failed_to_remove_from_watchlist">Не вдалося видалити %1$s</string>
     <string name="browse_stocks_empty">Акцій не знайдено</string>
-    <string name="browse_stocks_filter_by_sector">Фільтрувати за сектором</string>
     <string name="premium_sheet_title">Перейти на Premium</string>
     <string name="premium_sheet_subtitle">Розблокуйте всі можливості GPT Investor.</string>
     <string name="premium_sheet_subtitle_watchlist_full">Ви використали %1$d з %2$d безкоштовних місць у списку спостереження.</string>
@@ -397,8 +393,6 @@
     <string name="history_loading">Завантаження ваших чатів</string>
     <string name="discover_loading_picks">Завантаження сьогоднішніх виборів</string>
     <string name="discover_picks_error_title">Не вдалося завантажити вибори</string>
-    <string name="discover_lesson_error_title">Не вдалося завантажити урок</string>
-    <string name="discover_lesson_error_body">Збережені цікавинки працюють і офлайн.</string>
     <string name="discover_ask_about">Запитати GPT Investor про «%1$s»</string>
     <string name="discover_ask_subtitle">Отримайте зрозумілу відповідь із джерелами</string>
     <string name="discover_no_matches_title">Немає збігів для «%1$s»</string>
@@ -555,8 +549,6 @@
     <string name="system">Системний</string>
     <string name="log_in_with_apple">Увійти з Apple</string>
     <string name="sign_up_with_apple">Зареєструватися з Apple</string>
-    <string name="news_section_picks">Вибори</string>
-    <string name="news_section_news">Оновлення ринку</string>
     <string name="news_paste_link_title">Бачили новину деінде?</string>
     <string name="news_paste_link_body">Вставте посилання в чат, щоб побачити пов’язані акції</string>
     <string name="news_filter_all">Усі</string>
@@ -737,8 +729,11 @@
         <item>лист.</item>
         <item>груд.</item>
     </string-array>
+    <string name="discover_search_stocks">Пошук акцій або компаній</string>
+    <string name="discover_todays_news">Новини дня</string>
     <string name="discover_breakdown_title">Breakdown</string>
     <string name="discover_breakdown_subtitle">Незабаром · приєднуйтеся до списку очікування</string>
+    <string name="tag_new">Нове</string>
     <string name="breakdown_coming_soon">Незабаром</string>
     <string name="breakdown_headline">Наближається\nщось потужне</string>
     <string name="breakdown_questions_label">Створено для ваших запитань</string>
@@ -752,4 +747,5 @@
     <string name="breakdown_joined_body_no_email">Ми повідомимо вас, коли Breakdown буде готовий.</string>
     <string name="breakdown_back_to_discover">Назад до огляду</string>
     <string name="breakdown_join_failed">Не вдалося приєднатися до списку очікування. Перевірте з’єднання і спробуйте ще раз.</string>
+    <string name="browse_filter_by_sector_or_market">Фільтр за сектором або ринком</string>
 </resources>

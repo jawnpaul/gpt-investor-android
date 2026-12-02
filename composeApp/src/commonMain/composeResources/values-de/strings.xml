@@ -180,13 +180,10 @@
     <string name="trending_today">Heute im Trend</string>
     <string name="movers_right_now">Aktuelle Kursbewegungen</string>
     <string name="top_picks_today">Top-Empfehlungen heute</string>
-    <string name="curated_for_you">Für Sie zusammengestellt</string>
-    <string name="daily_learn_tidbit">Tägliches Lernen · Wissenshäppchen</string>
     <string name="couldn_t_load">Laden nicht möglich</string>
     <string name="live_prices_unavailable">Live-Kurse sind derzeit nicht verfügbar</string>
     <string name="you_re_browsing_as_a_guest">Sie durchsuchen die App als Gast</string>
     <string name="sign_in_to_save_stocks">Melden Sie sich an, um Aktien zu speichern und die Performance zu verfolgen</string>
-    <string name="tidbit_min_read">Wissenshäppchen · 2 Min. Lesezeit</string>
     <string name="good_morning">Guten Morgen</string>
     <string name="good_afternoon">Guten Tag</string>
     <string name="good_evening">Guten Abend</string>
@@ -271,7 +268,6 @@
     <string name="removed_from_watchlist">%1$s aus der Watchlist entfernt</string>
     <string name="failed_to_remove_from_watchlist">%1$s konnte nicht entfernt werden</string>
     <string name="browse_stocks_empty">Keine Aktien gefunden</string>
-    <string name="browse_stocks_filter_by_sector">Nach Sektor filtern</string>
     <string name="premium_sheet_title">Zu Premium wechseln</string>
     <string name="premium_sheet_subtitle">Schalte das volle GPT Investor-Erlebnis frei.</string>
     <string name="premium_sheet_subtitle_watchlist_full">Du hast %1$d von %2$d kostenlosen Watchlist-Plätzen belegt.</string>
@@ -393,8 +389,6 @@
     <string name="history_loading">Ihre Chats werden geladen</string>
     <string name="discover_loading_picks">Die heutigen Empfehlungen werden geladen</string>
     <string name="discover_picks_error_title">Empfehlungen konnten nicht geladen werden</string>
-    <string name="discover_lesson_error_title">Die Lektion konnte nicht geladen werden</string>
-    <string name="discover_lesson_error_body">Ihre gespeicherten Wissenshäppchen funktionieren auch offline.</string>
     <string name="discover_ask_about">GPT Investor zu „%1$s“ fragen</string>
     <string name="discover_ask_subtitle">Erhalten Sie eine verständliche Antwort mit Quellen</string>
     <string name="discover_no_matches_title">Keine Treffer für „%1$s“</string>
@@ -541,8 +535,6 @@
     <string name="system">System</string>
     <string name="log_in_with_apple">Mit Apple anmelden</string>
     <string name="sign_up_with_apple">Mit Apple registrieren</string>
-    <string name="news_section_picks">Empfehlungen</string>
-    <string name="news_section_news">Markt-Updates</string>
     <string name="news_paste_link_title">Eine Meldung woanders gesehen?</string>
     <string name="news_paste_link_body">Fügen Sie den Link in den Chat ein, um die zugehörigen Aktien zu sehen</string>
     <string name="news_filter_all">Alle</string>
@@ -709,8 +701,11 @@
         <item>Nov.</item>
         <item>Dez.</item>
     </string-array>
+    <string name="discover_search_stocks">Aktien oder Unternehmen suchen</string>
+    <string name="discover_todays_news">Nachrichten von heute</string>
     <string name="discover_breakdown_title">Breakdown</string>
     <string name="discover_breakdown_subtitle">Demnächst · auf die Warteliste</string>
+    <string name="tag_new">Neu</string>
     <string name="breakdown_coming_soon">Demnächst</string>
     <string name="breakdown_headline">Etwas Großes\nkommt</string>
     <string name="breakdown_questions_label">Gemacht für Ihre Fragen</string>
@@ -724,4 +719,5 @@
     <string name="breakdown_joined_body_no_email">Wir sagen Ihnen Bescheid, sobald der Breakdown bereit ist.</string>
     <string name="breakdown_back_to_discover">Zurück zu Entdecken</string>
     <string name="breakdown_join_failed">Beitritt zur Warteliste fehlgeschlagen. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.</string>
+    <string name="browse_filter_by_sector_or_market">Nach Sektor oder Markt filtern</string>
 </resources>

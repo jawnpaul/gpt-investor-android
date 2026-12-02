@@ -141,6 +141,10 @@ class DiscoverViewModel(
                 processAction(DiscoveryAction.OnGoToBrowse)
             }
             DiscoveryEvent.GoToAllTopPicks -> processAction(DiscoveryAction.OnGoToAllTopPicks)
+            DiscoveryEvent.GoToBreakdown -> {
+                analyticsLogger.logEvent("breakdown-row-tapped", mapOf("source" to "discover"))
+                processAction(DiscoveryAction.OnGoToBreakdown)
+            }
             DiscoveryEvent.RetryTidbit -> getTodayTidbit()
             DiscoveryEvent.RetryTopPicks -> getTopPicks()
             is DiscoveryEvent.ClickTidbit -> {
@@ -277,6 +281,7 @@ sealed interface DiscoveryEvent {
     data object GoToSearch : DiscoveryEvent
     data object GoToBrowse : DiscoveryEvent
     data object GoToAllTopPicks : DiscoveryEvent
+    data object GoToBreakdown : DiscoveryEvent
     data object RetryTopPicks : DiscoveryEvent
     data object RetryTidbit : DiscoveryEvent
 }
@@ -289,5 +294,6 @@ sealed interface DiscoveryAction {
     data object OnGoToSearch : DiscoveryAction
     data object OnGoToBrowse : DiscoveryAction
     data object OnGoToAllTopPicks : DiscoveryAction
+    data object OnGoToBreakdown : DiscoveryAction
     data class OnGoToTidbitDetail(val id: String) : DiscoveryAction
 }

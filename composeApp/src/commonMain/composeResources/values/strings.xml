@@ -713,4 +713,19 @@
         <item>Nov</item>
         <item>Dec</item>
     </string-array>
+    <string name="discover_breakdown_title">Breakdown</string>
+    <string name="discover_breakdown_subtitle">Coming soon · join the waitlist</string>
+    <string name="breakdown_coming_soon">Coming soon</string>
+    <string name="breakdown_headline">Something powerful\nis coming</string>
+    <string name="breakdown_questions_label">Built for the questions you ask</string>
+    <string name="breakdown_question_buy">What can I buy?</string>
+    <string name="breakdown_question_safe">Is it safe to buy?</string>
+    <string name="breakdown_question_price">Is this a good price?</string>
+    <string name="breakdown_closing">Check any stock. Decide for yourself.</string>
+    <string name="breakdown_sign_in_to_join">Sign in to join</string>
+    <string name="breakdown_joined_title">You’re on the list</string>
+    <string name="breakdown_joined_body">We’ll email %1$s when Breakdown is ready.</string>
+    <string name="breakdown_joined_body_no_email">We’ll let you know when Breakdown is ready.</string>
+    <string name="breakdown_back_to_discover">Back to Discover</string>
+    <string name="breakdown_join_failed">Couldn’t join the waitlist. Check your connection and try again.</string>
 </resources>

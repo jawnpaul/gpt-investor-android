@@ -712,4 +712,19 @@
         <item>Nov.</item>
         <item>Dez.</item>
     </string-array>
+    <string name="discover_breakdown_title">Breakdown</string>
+    <string name="discover_breakdown_subtitle">Demnächst · auf die Warteliste</string>
+    <string name="breakdown_coming_soon">Demnächst</string>
+    <string name="breakdown_headline">Etwas Großes\nkommt</string>
+    <string name="breakdown_questions_label">Gemacht für Ihre Fragen</string>
+    <string name="breakdown_question_buy">Was kann ich kaufen?</string>
+    <string name="breakdown_question_safe">Ist der Kauf sicher?</string>
+    <string name="breakdown_question_price">Ist das ein guter Preis?</string>
+    <string name="breakdown_closing">Jede Aktie prüfen. Selbst entscheiden.</string>
+    <string name="breakdown_sign_in_to_join">Zum Beitreten anmelden</string>
+    <string name="breakdown_joined_title">Sie stehen auf der Liste</string>
+    <string name="breakdown_joined_body">Wir schreiben an %1$s, sobald der Breakdown bereit ist.</string>
+    <string name="breakdown_joined_body_no_email">Wir sagen Ihnen Bescheid, sobald der Breakdown bereit ist.</string>
+    <string name="breakdown_back_to_discover">Zurück zu Entdecken</string>
+    <string name="breakdown_join_failed">Beitritt zur Warteliste fehlgeschlagen. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.</string>
 </resources>

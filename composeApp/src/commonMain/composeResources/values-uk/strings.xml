@@ -740,4 +740,19 @@
         <item>лист.</item>
         <item>груд.</item>
     </string-array>
+    <string name="discover_breakdown_title">Breakdown</string>
+    <string name="discover_breakdown_subtitle">Незабаром · приєднуйтеся до списку очікування</string>
+    <string name="breakdown_coming_soon">Незабаром</string>
+    <string name="breakdown_headline">Наближається\nщось потужне</string>
+    <string name="breakdown_questions_label">Створено для ваших запитань</string>
+    <string name="breakdown_question_buy">Що я можу купити?</string>
+    <string name="breakdown_question_safe">Чи безпечно це купувати?</string>
+    <string name="breakdown_question_price">Чи це добра ціна?</string>
+    <string name="breakdown_closing">Перевіряйте будь-яку акцію. Вирішуйте самі.</string>
+    <string name="breakdown_sign_in_to_join">Увійдіть, щоб приєднатися</string>
+    <string name="breakdown_joined_title">Ви в списку</string>
+    <string name="breakdown_joined_body">Ми напишемо на %1$s, коли Breakdown буде готовий.</string>
+    <string name="breakdown_joined_body_no_email">Ми повідомимо вас, коли Breakdown буде готовий.</string>
+    <string name="breakdown_back_to_discover">Назад до огляду</string>
+    <string name="breakdown_join_failed">Не вдалося приєднатися до списку очікування. Перевірте з’єднання і спробуйте ще раз.</string>
 </resources>

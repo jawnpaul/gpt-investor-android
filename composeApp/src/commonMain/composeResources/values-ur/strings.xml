@@ -712,4 +712,19 @@
         <item>نومبر</item>
         <item>دسمبر</item>
     </string-array>
+    <string name="discover_breakdown_title">Breakdown</string>
+    <string name="discover_breakdown_subtitle">جلد آ رہا ہے · ویٹ لسٹ میں شامل ہوں</string>
+    <string name="breakdown_coming_soon">جلد آ رہا ہے</string>
+    <string name="breakdown_headline">کچھ طاقتور\nآ رہا ہے</string>
+    <string name="breakdown_questions_label">آپ کے سوالوں کے لیے بنایا گیا</string>
+    <string name="breakdown_question_buy">میں کیا خرید سکتا ہوں؟</string>
+    <string name="breakdown_question_safe">کیا خریدنا محفوظ ہے؟</string>
+    <string name="breakdown_question_price">کیا یہ اچھی قیمت ہے؟</string>
+    <string name="breakdown_closing">کوئی بھی اسٹاک چیک کریں۔ فیصلہ خود کریں۔</string>
+    <string name="breakdown_sign_in_to_join">شامل ہونے کے لیے سائن ان کریں</string>
+    <string name="breakdown_joined_title">آپ فہرست میں شامل ہیں</string>
+    <string name="breakdown_joined_body">Breakdown تیار ہونے پر ہم %1$s پر ای میل کریں گے۔</string>
+    <string name="breakdown_joined_body_no_email">Breakdown تیار ہونے پر ہم آپ کو بتائیں گے۔</string>
+    <string name="breakdown_back_to_discover">واپس دریافت پر</string>
+    <string name="breakdown_join_failed">ویٹ لسٹ میں شامل نہیں ہو سکے۔ اپنا کنکشن چیک کریں اور دوبارہ کوشش کریں۔</string>
 </resources>

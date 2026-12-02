@@ -100,6 +100,10 @@ sealed class Screen(val route: String, val isTopLevel: Boolean) {
     data object SearchScreen : Screen("search_screen", false)
     data object AllTrendingScreen : Screen("all_trending_screen", false)
     data object DigestDetailScreen : Screen("digest_detail_screen", false)
+    data object NewsFeedScreen : Screen("news_feed_screen?guest={guest}", false) {
+        fun createRoute(isGuest: Boolean) = "news_feed_screen?guest=$isGuest"
+    }
+    data object BreakdownScreen : Screen("breakdown_screen", false)
     data object InboxScreen : Screen("inbox_screen", false)
     data object InboxMessageScreen : Screen("inbox_message_screen/{messageId}", false) {
         fun createRoute(messageId: String) = "inbox_message_screen/$messageId"

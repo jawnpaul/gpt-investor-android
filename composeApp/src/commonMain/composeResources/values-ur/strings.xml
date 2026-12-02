@@ -178,7 +178,6 @@
 
     <string name="ask_me_anything_about_markets">مجھ سے مارکیٹس کے بارے میں کچھ بھی پوچھیں…</string>
     <string name="trending_today">آج ٹرینڈنگ میں</string>
-    <string name="movers_right_now">اس وقت نمایاں تبدیلی والے اسٹاکس</string>
     <string name="top_picks_today">آج کے بہترین انتخاب</string>
     <string name="couldn_t_load">لوڈ نہیں ہو سکا</string>
     <string name="live_prices_unavailable">لائیو قیمتیں فی الحال دستیاب نہیں ہیں</string>
@@ -701,6 +700,18 @@
         <item>نومبر</item>
         <item>دسمبر</item>
     </string-array>
+    <string name="ask_placeholder_understand">آپ کیا سمجھنا چاہتے ہیں؟</string>
+    <string name="home_brief_label_morning">آپ کا صبح کا خلاصہ</string>
+    <string name="home_brief_title_many">آپ کے %1$d اسٹاکس کی وضاحت</string>
+    <string name="home_brief_title_one">%1$s کی وضاحت</string>
+    <string name="home_brief_read">خلاصہ پڑھیں</string>
+    <string name="home_brief_add_first">اپنا پہلا اسٹاک شامل کریں</string>
+    <string name="home_add_a_stock">اسٹاک شامل کریں</string>
+    <string name="home_add_stock_hint">یہ کل کے خلاصے میں ہوگا</string>
+    <string name="home_brief_get_notified">مجھے مطلع کریں</string>
+    <string name="home_your_stocks">آپ کے اسٹاکس</string>
+    <string name="home_popular_to_start">شروع کرنے کے لیے مقبول</string>
+    <string name="home_top_story_meta">اہم خبر · %1$s</string>
     <string name="discover_search_stocks">اسٹاکس یا کمپنیاں تلاش کریں</string>
     <string name="discover_todays_news">آج کی خبریں</string>
     <string name="discover_breakdown_title">Breakdown</string>

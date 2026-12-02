@@ -27,6 +27,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -35,9 +36,10 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import com.thejawnpaul.gptinvestor.Res
-import com.thejawnpaul.gptinvestor.ask_me_anything_about_markets
+import com.thejawnpaul.gptinvestor.ask_placeholder_understand
 import com.thejawnpaul.gptinvestor.choose_the_capabilities_you_d_love_in_the_advanced_ai_model
 import com.thejawnpaul.gptinvestor.close
 import com.thejawnpaul.gptinvestor.continue_
@@ -45,13 +47,15 @@ import com.thejawnpaul.gptinvestor.core.platform.NotificationPermissionControlle
 import com.thejawnpaul.gptinvestor.features.company.presentation.model.TrendingStockPresentation
 import com.thejawnpaul.gptinvestor.features.guest.presentation.TopGuestLabel
 import com.thejawnpaul.gptinvestor.features.investor.presentation.state.TrendingCompaniesView
-import com.thejawnpaul.gptinvestor.features.investor.presentation.ui.component.DailyDigestCard
+import com.thejawnpaul.gptinvestor.features.investor.presentation.state.homeTickers
+import com.thejawnpaul.gptinvestor.features.investor.presentation.ui.component.HomeBriefCard
+import com.thejawnpaul.gptinvestor.features.investor.presentation.ui.component.HomeStocksSection
 import com.thejawnpaul.gptinvestor.features.investor.presentation.ui.component.HomeTrendingSection
 import com.thejawnpaul.gptinvestor.features.investor.presentation.ui.component.homeGreeting
 import com.thejawnpaul.gptinvestor.features.investor.presentation.viewmodel.HomeEvent
 import com.thejawnpaul.gptinvestor.features.investor.presentation.viewmodel.HomeUiState
 import com.thejawnpaul.gptinvestor.features.news.presentation.StoryCardUi
-import com.thejawnpaul.gptinvestor.features.news.presentation.ui.HomeTopStory
+import com.thejawnpaul.gptinvestor.features.news.presentation.ui.HomeTopStoryRow
 import com.thejawnpaul.gptinvestor.features.notification.presentation.ui.NotificationBell
 import com.thejawnpaul.gptinvestor.features.onboarding.presentation.ui.ExperienceQuestionSheet
 import com.thejawnpaul.gptinvestor.features.tidbit.presentation.state.HomeTidbitView
@@ -59,7 +63,6 @@ import com.thejawnpaul.gptinvestor.features.toppick.presentation.model.TopPickPr
 import com.thejawnpaul.gptinvestor.features.toppick.presentation.state.TopPicksView
 import com.thejawnpaul.gptinvestor.join_list
 import com.thejawnpaul.gptinvestor.join_the_waitlist
-import com.thejawnpaul.gptinvestor.movers_right_now
 import com.thejawnpaul.gptinvestor.profile
 import com.thejawnpaul.gptinvestor.send
 import com.thejawnpaul.gptinvestor.theme.GPTInvestorTheme
@@ -72,18 +75,19 @@ import com.thejawnpaul.gptinvestor.theme.components.GiBottomSheet
 import com.thejawnpaul.gptinvestor.theme.components.GiButton
 import com.thejawnpaul.gptinvestor.theme.components.GiCheckbox
 import com.thejawnpaul.gptinvestor.theme.components.GiDivider
+import com.thejawnpaul.gptinvestor.theme.components.GiEyebrow
 import com.thejawnpaul.gptinvestor.theme.components.GiGreetingHeader
 import com.thejawnpaul.gptinvestor.theme.components.GiIconTile
 import com.thejawnpaul.gptinvestor.theme.components.GiIconTileSize
 import com.thejawnpaul.gptinvestor.theme.components.GiIconTileTone
 import com.thejawnpaul.gptinvestor.theme.components.GiIcons
 import com.thejawnpaul.gptinvestor.theme.components.GiListGroup
-import com.thejawnpaul.gptinvestor.theme.components.GiSectionHeader
 import com.thejawnpaul.gptinvestor.theme.components.GiText
 import com.thejawnpaul.gptinvestor.theme.components.GiTextStyle
 import com.thejawnpaul.gptinvestor.theme.components.GiToastHost
 import com.thejawnpaul.gptinvestor.theme.components.GiToastState
 import com.thejawnpaul.gptinvestor.theme.components.rememberGiToastState
+import com.thejawnpaul.gptinvestor.theme.giAnimatePlacement
 import com.thejawnpaul.gptinvestor.theme.isReducedMotionEnabled
 import com.thejawnpaul.gptinvestor.trending_today
 import com.thejawnpaul.gptinvestor.you_re_on_the_list
@@ -144,7 +148,7 @@ private fun HomeScreenContent(
                     value = state.chatInput ?: "",
                     onValueChange = { onEvent(HomeEvent.ChatInputChanged(it)) },
                     onSend = { onEvent(HomeEvent.SendClick) },
-                    placeholder = stringResource(Res.string.ask_me_anything_about_markets),
+                    placeholder = stringResource(Res.string.ask_placeholder_understand),
                     sendContentDescription = stringResource(Res.string.send),
                     modifier = composerModifier
                 )
@@ -168,6 +172,8 @@ private fun HomeScreenContent(
                     onAvatarClick = { onEvent(HomeEvent.GoToProfile) },
                     modifier = gutter,
                     overline = state.todayLabel,
+                    titleStyle = GiTextStyle.StatNumber,
+                    titleWeight = FontWeight.Medium,
                     actions = if (state.isGuestSession) {
                         null
                     } else {
@@ -184,36 +190,44 @@ private fun HomeScreenContent(
                     TopGuestLabel(modifier = gutter, onClick = { onEvent(HomeEvent.GoToLogin) })
                 }
 
-                DailyDigestCard(
-                    modifier = gutter,
+                HomeBriefCard(
                     view = state.dailyDigestView,
-                    onAddStock = { onEvent(HomeEvent.AddStockToDigest(it)) },
-                    onBrowseAll = { onEvent(HomeEvent.BrowseAllCompanies) },
-                    onSeeFullDigest = { onEvent(HomeEvent.SeeFullDigest) },
-                    onUnlockPremiumPending = { onEvent(HomeEvent.UnlockPremium("digest_pending_card")) },
-                    onUnlockPremiumReady = { onEvent(HomeEvent.UnlockPremium("digest_ready_card")) },
-                    onRetry = { onEvent(HomeEvent.RetryDailyDigest) }
+                    onOpenBrief = { onEvent(HomeEvent.SeeFullDigest) },
+                    onAddStock = { onEvent(HomeEvent.BrowseAllCompanies) },
+                    onNotifyMe = { onEvent(HomeEvent.UnlockPremium("digest_pending_card")) },
+                    onRetry = { onEvent(HomeEvent.RetryDailyDigest) },
+                    modifier = gutter
                 )
 
-                TopStorySection(
-                    story = state.topStory,
-                    onOpen = { onEvent(HomeEvent.OpenTopStory) },
-                    onSeeAll = { onEvent(HomeEvent.SeeAllNews) }
+                HomeStocksSection(
+                    view = state.dailyDigestView,
+                    onClickStock = { onEvent(HomeEvent.ClickHomeStock(it)) },
+                    onAddStock = { onEvent(HomeEvent.BrowseAllCompanies) },
+                    onAddSuggestion = { onEvent(HomeEvent.AddStockToDigest(it)) },
+                    onUnlock = { onEvent(HomeEvent.UnlockPremium("digest_ready_card")) },
+                    modifier = gutter
                 )
 
-                Column(verticalArrangement = Arrangement.spacedBy(GiSpace.titleToContent)) {
-                    GiSectionHeader(
-                        title = stringResource(Res.string.movers_right_now),
-                        modifier = gutter,
-                        eyebrow = stringResource(Res.string.trending_today),
-                        eyebrowIcon = GiIcons.fire
+                val homeTickers = remember(state.dailyDigestView) { state.dailyDigestView.homeTickers() }
+                val reflow = if (isReducedMotionEnabled()) Modifier else Modifier.giAnimatePlacement()
+                Column(modifier = reflow, verticalArrangement = Arrangement.spacedBy(GiSpace.x2)) {
+                    GiEyebrow(
+                        text = stringResource(Res.string.trending_today),
+                        modifier = gutter.semantics { heading() }
                     )
                     HomeTrendingSection(
                         view = state.trendingCompaniesView,
                         onRetry = { onEvent(HomeEvent.RetryTrendingCompanies) },
-                        onClick = { onEvent(HomeEvent.ClickTrendingCompany(it)) }
+                        onClick = { onEvent(HomeEvent.ClickTrendingCompany(it)) },
+                        excludeTickers = homeTickers
                     )
                 }
+
+                TopStorySection(
+                    story = state.topStory,
+                    onOpen = { onEvent(HomeEvent.OpenTopStory) },
+                    modifier = reflow
+                )
             }
 
             if (state.showWaitlistBottomSheet) {
@@ -240,12 +254,7 @@ private fun HomeScreenContent(
 }
 
 @Composable
-private fun TopStorySection(
-    story: StoryCardUi?,
-    onOpen: () -> Unit,
-    onSeeAll: () -> Unit,
-    modifier: Modifier = Modifier
-) {
+private fun TopStorySection(story: StoryCardUi?, onOpen: () -> Unit, modifier: Modifier = Modifier) {
     val reducedMotion = isReducedMotionEnabled()
     AnimatedVisibility(
         visible = story != null,
@@ -259,10 +268,9 @@ private fun TopStorySection(
         exit = ExitTransition.None
     ) {
         if (story != null) {
-            HomeTopStory(
+            HomeTopStoryRow(
                 card = story,
                 onOpen = onOpen,
-                onSeeAll = onSeeAll,
                 modifier = Modifier.padding(horizontal = GiSpace.gutter)
             )
         }

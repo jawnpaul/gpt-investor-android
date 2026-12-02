@@ -558,7 +558,13 @@ class HomeViewModel(
                     _actions.emit(HomeAction.NavigateToNewsStory(story.id))
                 }
 
-                HomeEvent.SeeAllNews -> _actions.emit(HomeAction.NavigateToDiscoverNews)
+                is HomeEvent.ClickHomeStock -> {
+                    analyticsLogger.logEvent(
+                        eventName = "digest-stock-tapped",
+                        params = mapOf("ticker" to event.ticker, "source" to "home_tile")
+                    )
+                    _actions.emit(HomeAction.OnGoToCompanyDetail(event.ticker))
+                }
 
                 is HomeEvent.ClickDigestStock -> {
                     analyticsLogger.logEvent(
@@ -830,8 +836,8 @@ sealed interface HomeEvent {
     data object DigestDetailUnlockPremium : HomeEvent
     data object RetryDailyDigest : HomeEvent
     data class ClickDigestStock(val ticker: String) : HomeEvent
+    data class ClickHomeStock(val ticker: String) : HomeEvent
     data object OpenTopStory : HomeEvent
-    data object SeeAllNews : HomeEvent
     data class SelectExperience(val experience: InvestingExperience) : HomeEvent
     data object ConfirmExperience : HomeEvent
     data object DismissExperienceQuestion : HomeEvent
@@ -849,6 +855,5 @@ sealed interface HomeAction {
     data object NavigateToDigestDetail : HomeAction
     data object NavigateToProfile : HomeAction
     data class NavigateToNewsStory(val id: String) : HomeAction
-    data object NavigateToDiscoverNews : HomeAction
     data object NavigateToNotifications : HomeAction
 }

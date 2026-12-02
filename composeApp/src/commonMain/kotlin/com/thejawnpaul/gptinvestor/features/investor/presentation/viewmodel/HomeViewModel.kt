@@ -562,7 +562,7 @@ class HomeViewModel(
 
                 HomeEvent.BrowseAllCompanies -> {
                     analyticsLogger.logEvent("digest-browse-all-companies-tapped", emptyMap())
-                    _actions.emit(HomeAction.NavigateToDiscover)
+                    _actions.emit(HomeAction.NavigateToBrowseStocks)
                 }
 
                 is HomeEvent.UnlockPremium -> {
@@ -923,7 +923,7 @@ sealed interface HomeAction {
     data class AddStockFinished(val added: Boolean) : HomeAction
     data object OnGoToSignUp : HomeAction
     data object OnGoToLogin : HomeAction
-    data object NavigateToDiscover : HomeAction
+    data object NavigateToBrowseStocks : HomeAction
     data object NavigateToDigestDetail : HomeAction
     data object NavigateToProfile : HomeAction
     data class NavigateToNewsStory(val id: String) : HomeAction

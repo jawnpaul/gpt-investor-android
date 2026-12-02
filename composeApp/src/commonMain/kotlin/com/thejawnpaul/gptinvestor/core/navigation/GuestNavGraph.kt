@@ -118,11 +118,8 @@ fun NavGraphBuilder.guestNavGraph(
                         navController.navigateClearingBackStack(Screen.LoginScreen.route)
                     }
 
-                    HomeAction.NavigateToDiscover -> {
-                        navController.navigateToTab(
-                            route = GuestScreen.GuestDiscoverTab.createRoute(),
-                            homeRoute = GuestScreen.GuestHomeTab.route
-                        )
+                    HomeAction.NavigateToBrowseStocks -> {
+                        navController.navigate(GuestScreen.GuestBrowseStocks.createRoute())
                     }
 
                     is HomeAction.NavigateToNewsStory -> navController.openStory(action.id, isGuest = true)

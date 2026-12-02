@@ -59,8 +59,8 @@ fun NavGraphBuilder.investorNavGraph(navController: NavHostController) {
 
                     HomeAction.OnGoToLogin -> {}
 
-                    HomeAction.NavigateToDiscover -> {
-                        navController.navigateToTab(Screen.DiscoverTabScreen.route, Screen.HomeTabScreen.route)
+                    HomeAction.NavigateToBrowseStocks -> {
+                        navController.navigate(Screen.BrowseStocksScreen.createRoute())
                     }
 
                     is HomeAction.NavigateToNewsStory -> navController.openStory(action.id, isGuest = false)

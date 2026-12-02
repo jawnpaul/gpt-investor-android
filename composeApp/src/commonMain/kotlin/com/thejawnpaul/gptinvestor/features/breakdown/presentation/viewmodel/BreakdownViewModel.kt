@@ -42,6 +42,7 @@ class BreakdownViewModel(
             val isGuest = preferences.isGuestLoggedIn.first() == true
             _state.update {
                 it.copy(
+                    isReady = true,
                     isGuest = isGuest,
                     email = authenticationRepository.currentUser?.email?.takeIf { email -> email.isNotBlank() }
                 )
@@ -67,7 +68,7 @@ class BreakdownViewModel(
 
     private fun join() {
         val current = _state.value
-        if (current.isJoinBusy || current.joined) return
+        if (!current.canJoin) return
         if (current.isGuest) {
             analyticsLogger.logEvent("breakdown-sign-in-tapped", emptyMap())
             emit(BreakdownAction.GoToLogin)

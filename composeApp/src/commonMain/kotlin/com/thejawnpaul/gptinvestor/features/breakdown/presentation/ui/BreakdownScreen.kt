@@ -216,6 +216,7 @@ private fun JoinBar(state: BreakdownUiState, onJoin: () -> Unit) {
                 ),
                 onClick = onJoin,
                 modifier = Modifier.fillMaxWidth(),
+                enabled = state.isReady,
                 loading = state.isJoinBusy
             )
         }

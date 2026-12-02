@@ -51,7 +51,7 @@ import com.thejawnpaul.gptinvestor.features.digest.presentation.ui.DailyDigestVi
 import com.thejawnpaul.gptinvestor.features.digest.presentation.ui.LockedStockDigestPresentation
 import com.thejawnpaul.gptinvestor.features.digest.presentation.ui.StockDigestPresentation
 import com.thejawnpaul.gptinvestor.features.investor.presentation.state.DigestCardUi
-import com.thejawnpaul.gptinvestor.features.investor.presentation.state.HOME_STOCK_SLOTS
+import com.thejawnpaul.gptinvestor.features.investor.presentation.state.HOME_STOCK_COLUMNS
 import com.thejawnpaul.gptinvestor.features.investor.presentation.state.HomeStockTile
 import com.thejawnpaul.gptinvestor.features.investor.presentation.state.HomeStocksUi
 import com.thejawnpaul.gptinvestor.features.investor.presentation.state.toHomeDigestUi
@@ -286,6 +286,11 @@ private fun YourStocks(
                         modifier = Modifier.width(RailTileWidth)
                     )
                 }
+                if (stocks.canAdd) {
+                    item(key = "add") {
+                        AddStockTile(onClick = onAddStock, wide = false, modifier = Modifier.width(RailTileWidth))
+                    }
+                }
             }
         } else {
             EqualRow {
@@ -296,11 +301,11 @@ private fun YourStocks(
                         modifier = Modifier.weight(1f).fillMaxHeight()
                     )
                 }
-                if (stocks.addSlots > 0) {
+                if (stocks.canAdd) {
                     AddStockTile(
                         onClick = onAddStock,
-                        wide = stocks.addSlots > 1,
-                        modifier = Modifier.weight(stocks.addSlots.toFloat()).fillMaxHeight()
+                        wide = stocks.showAddHint,
+                        modifier = Modifier.weight(1f).fillMaxHeight()
                     )
                 }
             }
@@ -442,7 +447,7 @@ private fun TilesSkeleton(modifier: Modifier = Modifier) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(GiSpace.x2)) {
         GiSkeleton(modifier = Modifier.width(88.dp).height(16.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(GiSpace.x3)) {
-            repeat(HOME_STOCK_SLOTS) { GiSkeleton(modifier = Modifier.weight(1f).height(124.dp)) }
+            repeat(HOME_STOCK_COLUMNS) { GiSkeleton(modifier = Modifier.weight(1f).height(124.dp)) }
         }
     }
 }

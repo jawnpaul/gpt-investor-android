@@ -80,27 +80,31 @@ class HomeDigestTest {
     }
 
     @Test
-    fun `should fill the free slots with an add tile and show the locked row`() {
+    fun `should offer the add tile only while the watchlist has room`() {
         val view = DailyDigestView(
             stocks = listOf(apple),
             lockedStocks = listOf(locked),
             lockedStocksCount = 1,
-            lockedStocksSummary = "MTNN"
+            lockedStocksSummary = "MTNN",
+            canAddStock = true
         )
 
-        val stocks = view.toHomeDigestUi(false).stocks as HomeStocksUi.YourStocks
-        assertEquals(1, stocks.addSlots)
-        assertEquals(LockedStocksUi("MTNN"), stocks.locked)
-        assertEquals(false, stocks.scrolls)
+        val withRoom = view.toHomeDigestUi(false).stocks as HomeStocksUi.YourStocks
+        val full = view.copy(canAddStock = false).toHomeDigestUi(false).stocks as HomeStocksUi.YourStocks
+        assertEquals(true, withRoom.canAdd)
+        assertEquals(false, full.canAdd)
+        assertEquals(LockedStocksUi("MTNN"), withRoom.locked)
     }
 
     @Test
-    fun `should scroll and drop the add tile above three stocks`() {
-        val view = DailyDigestView(stocks = List(4) { apple.copy(ticker = "T$it") })
+    fun `should scroll once the tiles and the add tile don't fit in a row`() {
+        val three = DailyDigestView(stocks = List(3) { apple.copy(ticker = "T$it") })
 
-        val stocks = view.toHomeDigestUi(false).stocks as HomeStocksUi.YourStocks
-        assertEquals(0, stocks.addSlots)
-        assertEquals(true, stocks.scrolls)
+        assertEquals(
+            true,
+            (three.copy(canAddStock = true).toHomeDigestUi(false).stocks as HomeStocksUi.YourStocks).scrolls
+        )
+        assertEquals(false, (three.toHomeDigestUi(false).stocks as HomeStocksUi.YourStocks).scrolls)
     }
 
     @Test

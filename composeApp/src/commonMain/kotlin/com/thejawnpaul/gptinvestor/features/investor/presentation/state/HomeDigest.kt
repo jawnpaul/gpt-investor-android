@@ -4,7 +4,7 @@ import com.thejawnpaul.gptinvestor.features.digest.data.remote.model.Recommended
 import com.thejawnpaul.gptinvestor.features.digest.presentation.ui.DailyDigestStatus
 import com.thejawnpaul.gptinvestor.features.digest.presentation.ui.DailyDigestView
 
-const val HOME_STOCK_SLOTS = 3
+const val HOME_STOCK_COLUMNS = 3
 
 data class HomeStockTile(val ticker: String, val name: String?, val priceChange: Double?)
 
@@ -24,9 +24,11 @@ sealed interface HomeStocksUi {
     data object Loading : HomeStocksUi
     data object Hidden : HomeStocksUi
     data class Suggestions(val stocks: List<SuggestedStockUi>) : HomeStocksUi
-    data class YourStocks(val tiles: List<HomeStockTile>, val addSlots: Int, val locked: LockedStocksUi?) :
+    data class YourStocks(val tiles: List<HomeStockTile>, val canAdd: Boolean, val locked: LockedStocksUi?) :
         HomeStocksUi {
-        val scrolls: Boolean get() = tiles.size > HOME_STOCK_SLOTS
+        private val cells: Int get() = tiles.size + if (canAdd) 1 else 0
+        val scrolls: Boolean get() = cells > HOME_STOCK_COLUMNS
+        val showAddHint: Boolean get() = canAdd && cells <= 2
     }
 }
 
@@ -73,7 +75,7 @@ private fun DailyDigestView.toHomeStocksUi(): HomeStocksUi = when {
         HomeStocksUi.Hidden
     } else {
         HomeStocksUi.Suggestions(
-            suggestedStocks.take(HOME_STOCK_SLOTS).map {
+            suggestedStocks.take(HOME_STOCK_COLUMNS).map {
                 SuggestedStockUi(stock = it, isAdding = it.ticker in addingTickers, isAdded = it.ticker in addedTickers)
             }
         )
@@ -85,7 +87,7 @@ private fun DailyDigestView.toHomeStocksUi(): HomeStocksUi = when {
         } else {
             HomeStocksUi.YourStocks(
                 tiles = tiles,
-                addSlots = (HOME_STOCK_SLOTS - tiles.size).coerceAtLeast(0),
+                canAdd = canAddStock,
                 locked = LockedStocksUi(lockedStocksSummary).takeIf {
                     status == DailyDigestStatus.READY && lockedStocksCount > 0
                 }

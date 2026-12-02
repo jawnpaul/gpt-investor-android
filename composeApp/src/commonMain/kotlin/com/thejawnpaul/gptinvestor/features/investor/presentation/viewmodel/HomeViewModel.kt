@@ -749,14 +749,29 @@ class HomeViewModel(
                         )
                     )
                 }
-                if (digestStatus == DailyDigestStatus.PENDING) {
+                if (digestStatus != DailyDigestStatus.EMPTY) {
                     // The pending card lists what the brief will cover; that's only known from the watchlist.
-                    watchlistRepository.getWatchlist().onSuccess { watchlist ->
-                        val tickers = watchlist.items.filterNot { it.locked }.map { it.ticker }
-                        _uiState.update { state ->
-                            state.copy(dailyDigestView = state.dailyDigestView.copy(trackedTickers = tickers))
+                    watchlistRepository.getWatchlist()
+                        .onSuccess { watchlist ->
+                            val tickers = watchlist.items.filterNot { it.locked }.map { it.ticker }
+                            _uiState.update { state ->
+                                state.copy(
+                                    dailyDigestView = state.dailyDigestView.copy(
+                                        trackedTickers = if (digestStatus == DailyDigestStatus.PENDING) {
+                                            tickers
+                                        } else {
+                                            state.dailyDigestView.trackedTickers
+                                        },
+                                        canAddStock = watchlist.hasRoom
+                                    )
+                                )
+                            }
                         }
-                    }
+                        .onFailure {
+                            _uiState.update { state ->
+                                state.copy(dailyDigestView = state.dailyDigestView.copy(canAddStock = true))
+                            }
+                        }
                 }
             }.onFailure { failure ->
                 Logger.e(failure.stackTraceToString())

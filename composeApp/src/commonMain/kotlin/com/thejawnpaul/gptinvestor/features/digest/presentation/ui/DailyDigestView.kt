@@ -19,7 +19,8 @@ data class DailyDigestView(
     val addingTickers: Set<String> = emptySet(),
     val addedTickers: Set<String> = emptySet(),
     val lockedStocks: List<LockedStockDigestPresentation> = emptyList(),
-    val trackedTickers: List<String> = emptyList()
+    val trackedTickers: List<String> = emptyList(),
+    val canAddStock: Boolean = false
 )
 
 enum class DailyDigestStatus { EMPTY, PENDING, READY }

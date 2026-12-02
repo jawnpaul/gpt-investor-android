@@ -101,7 +101,7 @@ fun HomeScreen(
 ) {
     val notificationPermissionController: NotificationPermissionController = koinInject()
     notificationPermissionController.RequestPermissionIfNeeded(
-        shouldRequest = state.requestForNotificationPermission == null && !state.isGuestSession,
+        shouldRequest = state.shouldRequestNotificationPermission,
         onGrant = { onEvent(HomeEvent.NotificationPermissionGranted) },
         onDeny = { onEvent(HomeEvent.NotificationPermissionDenied) }
     )

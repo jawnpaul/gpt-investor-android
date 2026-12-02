@@ -110,10 +110,13 @@ class HomeViewModel(
         _uiState.asStateFlow(),
         preferences.userName,
         preferences.isGuestLoggedIn,
-        inboxRepository.inbox
-    ) { state, userName, isGuestLoggedIn, inbox ->
+        inboxRepository.inbox,
+        preferences.notificationPermission
+    ) { state, userName, isGuestLoggedIn, inbox, notificationPermission ->
         state.copy(
             isGuestSession = isGuestLoggedIn == true,
+            requestForNotificationPermission = notificationPermission,
+            preferencesLoaded = true,
             firstName = extractFirstName(userName),
             unreadNotifications = if (isGuestLoggedIn == true) 0 else inbox?.unreadCount ?: 0
         )
@@ -153,12 +156,6 @@ class HomeViewModel(
         viewModelScope.launch {
             preferences.themePreference.collect { theme ->
                 _uiState.update { it.copy(theme = theme) }
-            }
-        }
-
-        viewModelScope.launch {
-            preferences.notificationPermission.collect { permission ->
-                _uiState.update { it.copy(requestForNotificationPermission = permission) }
             }
         }
     }
@@ -266,12 +263,16 @@ class HomeViewModel(
 
     private fun syncOnboarding() {
         viewModelScope.launch {
-            if (preferences.isUserLoggedIn.first() != true || preferences.isGuestLoggedIn.first() == true) return@launch
+            if (preferences.isUserLoggedIn.first() != true || preferences.isGuestLoggedIn.first() == true) {
+                _uiState.update { it.copy(homeQuestionSettled = true) }
+                return@launch
+            }
             syncOnboardingQuestions(SyncOnboardingQuestionsUseCase.None()) { result ->
                 result.onSuccess { sync ->
                     sync.addedStock?.let(::onOnboardingStockAdded)
                     askExperienceQuestion()
                 }
+                result.onFailure { _uiState.update { it.copy(homeQuestionSettled = true) } }
             }
         }
     }
@@ -292,8 +293,12 @@ class HomeViewModel(
                 markQuestionAsked(question)
                 logExperienceQuestionEvent(EVENT_QUESTION_SHOWN)
             }
+            _uiState.update { it.copy(homeQuestionSettled = true) }
         }
     }
+
+    private suspend fun isNotificationPermissionUnanswered(): Boolean =
+        preferences.isGuestLoggedIn.first() != true && preferences.notificationPermission.first() == null
 
     private fun logExperienceQuestionEvent(event: String, extra: Map<String, Any> = emptyMap()) {
         analyticsLogger.logEvent(event, mapOf("question" to "experience", "source" to "home_sheet") + extra)
@@ -331,13 +336,12 @@ class HomeViewModel(
                 }
 
                 HomeEvent.NotificationPermissionDenied -> {
+                    if (!isNotificationPermissionUnanswered()) return@launch
                     preferences.setNotificationPermission(false)
                 }
 
                 HomeEvent.NotificationPermissionGranted -> {
-                    if (preferences.notificationPermission.first() == true) {
-                        return@launch
-                    }
+                    if (!isNotificationPermissionUnanswered()) return@launch
                     preferences.setNotificationPermission(true)
                     analyticsLogger.logEvent(
                         eventName = "notification-permission-granted",
@@ -786,8 +790,17 @@ data class HomeUiState(
     val topStory: StoryCardUi? = null,
     val showExperienceQuestion: Boolean = false,
     val selectedExperience: InvestingExperience? = null,
-    val unreadNotifications: Int = 0
+    val unreadNotifications: Int = 0,
+    val preferencesLoaded: Boolean = false,
+    val homeQuestionSettled: Boolean = false
 ) {
+    val shouldRequestNotificationPermission: Boolean
+        get() = preferencesLoaded &&
+            homeQuestionSettled &&
+            !showExperienceQuestion &&
+            !isGuestSession &&
+            requestForNotificationPermission == null
+
     val canConfirmExperience: Boolean
         get() = selectedExperience != null
 }

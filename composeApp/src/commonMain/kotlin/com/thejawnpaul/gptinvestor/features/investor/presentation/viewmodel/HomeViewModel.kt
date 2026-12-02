@@ -34,6 +34,7 @@ import com.thejawnpaul.gptinvestor.features.investor.presentation.viewmodel.Home
 import com.thejawnpaul.gptinvestor.features.news.domain.NewsRepository
 import com.thejawnpaul.gptinvestor.features.news.presentation.StoryCardUi
 import com.thejawnpaul.gptinvestor.features.news.presentation.toCard
+import com.thejawnpaul.gptinvestor.features.notification.domain.NotificationRepository
 import com.thejawnpaul.gptinvestor.features.notification.domain.repository.IInboxRepository
 import com.thejawnpaul.gptinvestor.features.notification.domain.usecases.RefreshInboxUseCase
 import com.thejawnpaul.gptinvestor.features.onboarding.domain.model.AskTrigger
@@ -83,6 +84,7 @@ class HomeViewModel(
     remoteConfig: RemoteConfigClient,
     private val preferences: AppPreferences,
     @Provided private val analyticsLogger: AnalyticsLogger,
+    private val notificationRepository: NotificationRepository,
     private val modelsRepository: ModelsRepository,
     private val digestRepository: DigestRepository,
     private val watchlistRepository: WatchlistRepository,
@@ -151,6 +153,12 @@ class HomeViewModel(
         viewModelScope.launch {
             preferences.themePreference.collect { theme ->
                 _uiState.update { it.copy(theme = theme) }
+            }
+        }
+
+        viewModelScope.launch {
+            preferences.notificationPermission.collect { permission ->
+                _uiState.update { it.copy(requestForNotificationPermission = permission) }
             }
         }
     }
@@ -320,6 +328,22 @@ class HomeViewModel(
                 is HomeEvent.SendClick -> {
                     _actions.emit(OnStartConversation(_uiState.value.chatInput))
                     _uiState.update { it.copy(chatInput = null) }
+                }
+
+                HomeEvent.NotificationPermissionDenied -> {
+                    preferences.setNotificationPermission(false)
+                }
+
+                HomeEvent.NotificationPermissionGranted -> {
+                    if (preferences.notificationPermission.first() == true) {
+                        return@launch
+                    }
+                    preferences.setNotificationPermission(true)
+                    analyticsLogger.logEvent(
+                        eventName = "notification-permission-granted",
+                        params = mapOf("permission" to true)
+                    )
+                    notificationRepository.syncTokenIfNeeded()
                 }
 
                 is HomeEvent.ModelChanged -> {
@@ -739,6 +763,7 @@ data class HomeUiState(
     val currentUser: User? = null,
     val chatInput: String? = null,
     val theme: String? = "Dark",
+    val requestForNotificationPermission: Boolean? = null,
     val availableModels: List<AvailableModel> = emptyList(),
     val selectedModel: AvailableModel = DefaultModel(),
     val showWaitlistBottomSheet: Boolean = false,
@@ -770,6 +795,8 @@ data class HomeUiState(
 sealed interface HomeEvent {
     data class ChatInputChanged(val input: String) : HomeEvent
     data object SendClick : HomeEvent
+    data object NotificationPermissionGranted : HomeEvent
+    data object NotificationPermissionDenied : HomeEvent
     data class ModelChanged(val model: AvailableModel) : HomeEvent
     data class UpgradeModel(val showBottomSheet: Boolean, val modelId: String? = null) : HomeEvent
     data class SelectWaitListOption(val option: String) : HomeEvent

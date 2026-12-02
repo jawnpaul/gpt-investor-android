@@ -254,13 +254,13 @@
     <string name="guest_session_expired_sign_up">Sign up</string>
     <string name="guest_session_expired_have_account">I have an account</string>
 
-    <string name="morning_brief">Morning brief</string>
-    <string name="build_your_digest">Pick stocks for your brief</string>
+    <string name="morning_digest">Morning digest</string>
+    <string name="build_your_digest">Pick stocks for your digest</string>
     <string name="you_re_not_tracking_any_companies_yet">Add a few companies and your first brief arrives within the hour.</string>
     <string name="add">Add</string>
     <string name="browse_all_companies">Browse all companies</string>
-    <string name="today_s_digest">Today’s brief</string>
-    <string name="digest_pending_title">Your brief is on its way</string>
+    <string name="today_s_digest">Today’s digest</string>
+    <string name="digest_pending_title">Your digest is on its way</string>
     <string name="digest_pending_description">Expect it within the hour. Check back soon.</string>
     <string name="digest_pending_description_premium">Expect it within the hour — we’ll notify you when it’s ready.</string>
     <string name="digest_pending_description_at">Expect it by %1$s. Check back soon.</string>
@@ -269,10 +269,10 @@
     <string name="digest_sentiment_positive">Positive</string>
     <string name="digest_sentiment_neutral">Neutral</string>
     <string name="digest_sentiment_negative">Negative</string>
-    <string name="latest_digest">Latest brief</string>
-    <string name="your_digest">Your brief</string>
-    <string name="next_digest_by">Next brief by %1$s</string>
-    <string name="new_digest_on_the_way">A new brief is on the way</string>
+    <string name="latest_digest">Latest digest</string>
+    <string name="your_digest">Your digest</string>
+    <string name="next_digest_by">Next digest by %1$s</string>
+    <string name="new_digest_on_the_way">A new digest is on the way</string>
     <string name="updated_at">Updated %1$s</string>
     <string name="stocks_locked">%1$s locked</string>
     <string name="full_summaries_with_premium">Full summaries with Premium</string>
@@ -288,7 +288,7 @@
     <string name="digest_pending_notify_title">Get notified when it’s ready</string>
     <string name="digest_pending_notify_subtitle">Plus, set your preferred delivery time</string>
     <string name="key_event">Key event</string>
-    <string name="x_more_stocks_in_your_digest">%1$d more stocks in your brief</string>
+    <string name="x_more_stocks_in_your_digest">%1$d more stocks in your digest</string>
     <string name="x_more_stocks_are_locked">%1$d more stocks are locked</string>
     <string name="locked_stock_premium_upsell">%1$s — included with Premium</string>
     <string name="unlock">Unlock</string>
@@ -296,7 +296,7 @@
     <string name="unlock_full_summaries">Unlock full summaries</string>
     <string name="every_stock_every_morning">Every stock in your watchlist, every morning</string>
     <string name="locked">Locked</string>
-    <string name="couldn_t_load_your_brief">Couldn’t load your brief</string>
+    <string name="couldn_t_load_your_digest">Couldn’t load your digest</string>
     <string name="check_connection_try_again">Check your connection and try again.</string>
     <string name="x_of_y">%1$d of %2$d</string>
     <string name="x_companies">%1$d companies</string>
@@ -315,8 +315,8 @@
     <string name="premium_sheet_title">Go Premium</string>
     <string name="premium_sheet_subtitle">Unlock the full GPT Investor experience.</string>
     <string name="premium_sheet_subtitle_watchlist_full">You’ve used %1$d of %2$d free watchlist slots.</string>
-    <string name="premium_feature_digest_title">Daily Market Brief</string>
-    <string name="premium_feature_digest_desc">Personalized stock briefings every morning</string>
+    <string name="premium_feature_digest_title">Daily Market Digest</string>
+    <string name="premium_feature_digest_desc">Personalized stock digests every morning</string>
     <string name="premium_feature_queries_title">Unlimited AI questions</string>
     <string name="premium_feature_queries_desc">Ask anything, as many times as you want</string>
     <string name="premium_feature_coverage_title">Full brief coverage</string>
@@ -367,8 +367,8 @@
     <string name="ask_a_follow_up">Ask a follow-up…</string>
     <string name="thinking">Thinking…</string>
     <string name="guest_session_started">Guest session started</string>
-    <string name="digest_detail_empty_title">No stocks in this brief yet</string>
-    <string name="digest_detail_empty_body">Add companies to your watchlist and they’ll appear in your next brief.</string>
+    <string name="digest_detail_empty_title">No stocks in this digest yet</string>
+    <string name="digest_detail_empty_body">Add companies to your watchlist and they’ll appear in your next digest.</string>
     <string name="digest_detail_empty_action">Back to Home</string>
     <string name="offline_opening_saved">No connection. Opening your saved data…</string>
     <string name="loading_company_brief">Loading the %1$s brief</string>
@@ -452,14 +452,14 @@
     <string name="settings_off">Off</string>
     <string name="sign_out_title">Sign out?</string>
     <string name="sign_out_body">Your watchlist, saved items and history stay in your account. Log in again to pick up where you left off.</string>
-    <string name="settings_digest_footnote">Your brief arrives at this time each day, in your phone’s time zone.</string>
+    <string name="settings_digest_footnote">Your digest arrives at this time each day, in your phone’s time zone.</string>
     <string name="settings_account">Account</string>
     <string name="settings_delete_account">Delete account</string>
     <string name="settings_delete_footnote">Permanently removes your account, watchlist and history.</string>
     <string name="delete_account_title">Delete your account?</string>
     <string name="delete_account_body">This permanently removes your watchlist, saved picks and tidbits, and your question history. You can’t undo this.</string>
     <string name="keep_my_account">Keep my account</string>
-    <string name="digest_picker_body">Pick when your morning brief arrives.</string>
+    <string name="digest_picker_body">Pick when your morning digest arrives.</string>
     <string name="digest_picker_save">Save time</string>
     <string name="digest_picker_hour">Hour</string>
     <string name="digest_picker_minute">Minute</string>
@@ -699,14 +699,17 @@
         <item>Dec</item>
     </string-array>
     <string name="ask_placeholder_understand">What do you want to understand?</string>
-    <string name="home_brief_label_morning">Your morning brief</string>
-    <string name="home_brief_title_many">Your %1$d stocks, explained</string>
-    <string name="home_brief_title_one">%1$s, explained</string>
-    <string name="home_brief_read">Read the brief</string>
-    <string name="home_brief_add_first">Add your first stock</string>
+    <string name="home_digest_label_morning">Your morning digest</string>
+    <plurals name="home_digest_title_many">
+        <item quantity="one">Your %1$d stock, explained</item>
+        <item quantity="other">Your %1$d stocks, explained</item>
+    </plurals>
+    <string name="home_digest_title_one">%1$s, explained</string>
+    <string name="home_digest_read">Read the digest</string>
+    <string name="home_digest_add_first">Add your first stock</string>
     <string name="home_add_a_stock">Add a stock</string>
-    <string name="home_add_stock_hint">Get it in tomorrow’s brief</string>
-    <string name="home_brief_get_notified">Get notified</string>
+    <string name="home_add_stock_hint">Get it in tomorrow’s digest</string>
+    <string name="home_digest_get_notified">Get notified</string>
     <string name="home_your_stocks">Your stocks</string>
     <string name="home_popular_to_start">Popular to start with</string>
     <string name="home_top_story_meta">Top story · %1$s</string>
@@ -729,5 +732,7 @@
     <string name="breakdown_back_to_discover">Back to Discover</string>
     <string name="breakdown_join_failed">Couldn’t join the waitlist. Check your connection and try again.</string>
     <string name="browse_filter_by_sector_or_market">Filter by sector or market</string>
+    <string name="home_digest_notify_on">We’ll notify you when it’s ready</string>
+    <string name="home_digest_notify_off">Turn on notifications in Settings</string>
     <string name="news_connected_stocks">Connected stocks: %1$s</string>
 </resources>

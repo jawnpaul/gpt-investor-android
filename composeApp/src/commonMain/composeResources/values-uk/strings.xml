@@ -211,13 +211,13 @@
     <string name="guest_session_expired_sign_up">Зареєструватися</string>
     <string name="guest_session_expired_have_account">У мене є обліковий запис</string>
 
-    <string name="morning_brief">Ранковий огляд</string>
-    <string name="build_your_digest">Оберіть акції для свого огляду</string>
+    <string name="morning_digest">Ранковий дайджест</string>
+    <string name="build_your_digest">Оберіть акції для свого дайджесту</string>
     <string name="you_re_not_tracking_any_companies_yet">Додайте кілька компаній, і ваш перший огляд надійде протягом години.</string>
     <string name="add">Додати</string>
     <string name="browse_all_companies">Переглянути всі компанії</string>
-    <string name="today_s_digest">Сьогоднішній огляд</string>
-    <string name="digest_pending_title">Ваш огляд уже готується</string>
+    <string name="today_s_digest">Сьогоднішній дайджест</string>
+    <string name="digest_pending_title">Ваш дайджест уже готується</string>
     <string name="digest_pending_description">Очікуйте протягом години. Перевірте пізніше.</string>
     <string name="digest_pending_description_premium">Очікуйте протягом години — ми сповістимо вас, коли він буде готовий.</string>
     <string name="digest_pending_description_at">Очікуйте до %1$s. Перевірте пізніше.</string>
@@ -225,10 +225,10 @@
     <string name="digest_sentiment_positive">Позитивний</string>
     <string name="digest_sentiment_neutral">Нейтральний</string>
     <string name="digest_sentiment_negative">Негативний</string>
-    <string name="latest_digest">Останній огляд</string>
-    <string name="your_digest">Ваш огляд</string>
-    <string name="next_digest_by">Наступний огляд до %1$s</string>
-    <string name="new_digest_on_the_way">Новий огляд уже готується</string>
+    <string name="latest_digest">Останній дайджест</string>
+    <string name="your_digest">Ваш дайджест</string>
+    <string name="next_digest_by">Наступний дайджест до %1$s</string>
+    <string name="new_digest_on_the_way">Новий дайджест уже готується</string>
     <string name="updated_at">Оновлено %1$s</string>
     <string name="stocks_locked">%1$s заблоковано</string>
     <string name="full_summaries_with_premium">Повні огляди з Premium</string>
@@ -244,7 +244,7 @@
     <string name="digest_pending_notify_title">Отримати сповіщення, коли буде готово</string>
     <string name="digest_pending_notify_subtitle">А також встановити бажаний час доставки</string>
     <string name="key_event">КЛЮЧОВА ПОДІЯ</string>
-    <string name="x_more_stocks_in_your_digest">Ще %1$d акцій у вашому огляді</string>
+    <string name="x_more_stocks_in_your_digest">Ще %1$d акцій у вашому дайджесті</string>
     <string name="x_more_stocks_are_locked">%1$d акцій заблоковано</string>
     <string name="locked_stock_premium_upsell">%1$s — включено в Premium</string>
     <string name="unlock">Розблокувати</string>
@@ -252,7 +252,7 @@
     <string name="unlock_full_summaries">Розблокувати повні огляди</string>
     <string name="every_stock_every_morning">Кожна акція у вашому списку спостереження, щоранку</string>
     <string name="locked">Заблоковано</string>
-    <string name="couldn_t_load_your_brief">Не вдалося завантажити огляд</string>
+    <string name="couldn_t_load_your_digest">Не вдалося завантажити дайджест</string>
     <string name="check_connection_try_again">Перевірте з’єднання та спробуйте ще раз.</string>
     <string name="x_of_y">%1$d з %2$d</string>
     <string name="x_companies">%1$d компаній</string>
@@ -270,8 +270,8 @@
     <string name="premium_sheet_title">Перейти на Premium</string>
     <string name="premium_sheet_subtitle">Розблокуйте всі можливості GPT Investor.</string>
     <string name="premium_sheet_subtitle_watchlist_full">Ви використали %1$d з %2$d безкоштовних місць у списку спостереження.</string>
-    <string name="premium_feature_digest_title">Щоденний огляд ринку</string>
-    <string name="premium_feature_digest_desc">Персоналізовані огляди акцій щоранку</string>
+    <string name="premium_feature_digest_title">Щоденний дайджест ринку</string>
+    <string name="premium_feature_digest_desc">Персоналізовані дайджести акцій щоранку</string>
     <string name="premium_feature_queries_title">Необмежені запитання до ШІ</string>
     <string name="premium_feature_queries_desc">Запитуйте будь-що, скільки завгодно разів</string>
     <string name="premium_feature_coverage_title">Усі короткі огляди</string>
@@ -347,8 +347,8 @@
     <string name="try_again">Повторити спробу</string>
     <string name="onboarding_cta_go_to_app_short">До застосунку</string>
     <string name="guest_session_started">Гостьовий сеанс розпочато</string>
-    <string name="digest_detail_empty_title">У цьому огляді ще немає акцій</string>
-    <string name="digest_detail_empty_body">Додайте компанії до списку спостереження, і вони з’являться у вашому наступному огляді.</string>
+    <string name="digest_detail_empty_title">У цьому дайджесті ще немає акцій</string>
+    <string name="digest_detail_empty_body">Додайте компанії до списку спостереження, і вони з’являться у вашому наступному дайджесті.</string>
     <string name="digest_detail_empty_action">Назад на головну</string>
     <string name="offline_opening_saved">Немає з’єднання. Відкриваємо ваші збережені дані…</string>
     <string name="loading_company_brief">Завантажуємо огляд %1$s</string>
@@ -445,14 +445,14 @@
     <string name="settings_off">Вимк.</string>
     <string name="sign_out_title">Вийти?</string>
     <string name="sign_out_body">Ваш список спостереження, збережене та історія залишаться у вашому обліковому записі. Увійдіть знову, щоб продовжити з того самого місця.</string>
-    <string name="settings_digest_footnote">Ваш огляд надходить щодня в цей час за часовим поясом телефона.</string>
+    <string name="settings_digest_footnote">Ваш дайджест надходить щодня в цей час за часовим поясом телефона.</string>
     <string name="settings_account">Обліковий запис</string>
     <string name="settings_delete_account">Видалити обліковий запис</string>
     <string name="settings_delete_footnote">Назавжди видаляє ваш обліковий запис, список спостереження та історію.</string>
     <string name="delete_account_title">Видалити обліковий запис?</string>
     <string name="delete_account_body">Це назавжди видалить ваш список спостереження, збережені вибори й цікавинки та історію запитань. Цю дію не можна скасувати.</string>
     <string name="keep_my_account">Залишити обліковий запис</string>
-    <string name="digest_picker_body">Виберіть, коли надходитиме ранковий огляд.</string>
+    <string name="digest_picker_body">Виберіть, коли надходитиме ранковий дайджест.</string>
     <string name="digest_picker_save">Зберегти час</string>
     <string name="digest_picker_hour">Година</string>
     <string name="digest_picker_minute">Хвилина</string>
@@ -726,14 +726,19 @@
         <item>груд.</item>
     </string-array>
     <string name="ask_placeholder_understand">Що ви хочете зрозуміти?</string>
-    <string name="home_brief_label_morning">Ваш ранковий огляд</string>
-    <string name="home_brief_title_many">Ваші акції (%1$d) — пояснення</string>
-    <string name="home_brief_title_one">%1$s — пояснення</string>
-    <string name="home_brief_read">Читати огляд</string>
-    <string name="home_brief_add_first">Додайте першу акцію</string>
+    <string name="home_digest_label_morning">Ваш ранковий дайджест</string>
+    <plurals name="home_digest_title_many">
+        <item quantity="one">Ваша %1$d акція — пояснення</item>
+        <item quantity="few">Ваші %1$d акції — пояснення</item>
+        <item quantity="many">Ваші %1$d акцій — пояснення</item>
+        <item quantity="other">Ваші %1$d акції — пояснення</item>
+    </plurals>
+    <string name="home_digest_title_one">%1$s — пояснення</string>
+    <string name="home_digest_read">Читати дайджест</string>
+    <string name="home_digest_add_first">Додайте першу акцію</string>
     <string name="home_add_a_stock">Додати акцію</string>
-    <string name="home_add_stock_hint">Вона буде в завтрашньому огляді</string>
-    <string name="home_brief_get_notified">Сповістити мене</string>
+    <string name="home_add_stock_hint">Вона буде в завтрашньому дайджесті</string>
+    <string name="home_digest_get_notified">Сповістити мене</string>
     <string name="home_your_stocks">Ваші акції</string>
     <string name="home_popular_to_start">Популярні для початку</string>
     <string name="home_top_story_meta">Головна новина · %1$s</string>
@@ -756,5 +761,7 @@
     <string name="breakdown_back_to_discover">Назад до огляду</string>
     <string name="breakdown_join_failed">Не вдалося приєднатися до списку очікування. Перевірте з’єднання і спробуйте ще раз.</string>
     <string name="browse_filter_by_sector_or_market">Фільтр за сектором або ринком</string>
+    <string name="home_digest_notify_on">Сповістимо, щойно він буде готовий</string>
+    <string name="home_digest_notify_off">Увімкніть сповіщення в налаштуваннях</string>
     <string name="news_connected_stocks">Пов’язані акції: %1$s</string>
 </resources>

@@ -211,7 +211,7 @@
     <string name="guest_session_expired_sign_up">سائن اپ</string>
     <string name="guest_session_expired_have_account">میرا اکاؤنٹ ہے</string>
 
-    <string name="morning_brief">صبح کا خلاصہ</string>
+    <string name="morning_digest">صبح کا خلاصہ</string>
     <string name="build_your_digest">اپنے خلاصے کے لیے اسٹاک چنیں</string>
     <string name="you_re_not_tracking_any_companies_yet">چند کمپنیاں شامل کریں اور آپ کا پہلا خلاصہ ایک گھنٹے کے اندر آ جائے گا۔</string>
     <string name="add">شامل کریں</string>
@@ -252,7 +252,7 @@
     <string name="unlock_full_summaries">مکمل خلاصے کھولیں</string>
     <string name="every_stock_every_morning">آپ کی واچ لسٹ کا ہر اسٹاک، ہر صبح</string>
     <string name="locked">مقفل</string>
-    <string name="couldn_t_load_your_brief">آپ کا خلاصہ لوڈ نہیں ہو سکا</string>
+    <string name="couldn_t_load_your_digest">آپ کا خلاصہ لوڈ نہیں ہو سکا</string>
     <string name="check_connection_try_again">اپنا کنکشن چیک کریں اور دوبارہ کوشش کریں۔</string>
     <string name="x_of_y">%2$d میں سے %1$d</string>
     <string name="x_companies">%1$d کمپنیاں</string>
@@ -698,14 +698,17 @@
         <item>دسمبر</item>
     </string-array>
     <string name="ask_placeholder_understand">آپ کیا سمجھنا چاہتے ہیں؟</string>
-    <string name="home_brief_label_morning">آپ کا صبح کا خلاصہ</string>
-    <string name="home_brief_title_many">آپ کے %1$d اسٹاکس کی وضاحت</string>
-    <string name="home_brief_title_one">%1$s کی وضاحت</string>
-    <string name="home_brief_read">خلاصہ پڑھیں</string>
-    <string name="home_brief_add_first">اپنا پہلا اسٹاک شامل کریں</string>
+    <string name="home_digest_label_morning">آپ کا صبح کا خلاصہ</string>
+    <plurals name="home_digest_title_many">
+        <item quantity="one">آپ کا %1$d اسٹاک، وضاحت کے ساتھ</item>
+        <item quantity="other">آپ کے %1$d اسٹاکس کی وضاحت</item>
+    </plurals>
+    <string name="home_digest_title_one">%1$s کی وضاحت</string>
+    <string name="home_digest_read">خلاصہ پڑھیں</string>
+    <string name="home_digest_add_first">اپنا پہلا اسٹاک شامل کریں</string>
     <string name="home_add_a_stock">اسٹاک شامل کریں</string>
     <string name="home_add_stock_hint">یہ کل کے خلاصے میں ہوگا</string>
-    <string name="home_brief_get_notified">مجھے مطلع کریں</string>
+    <string name="home_digest_get_notified">مجھے مطلع کریں</string>
     <string name="home_your_stocks">آپ کے اسٹاکس</string>
     <string name="home_popular_to_start">شروع کرنے کے لیے مقبول</string>
     <string name="home_top_story_meta">اہم خبر · %1$s</string>
@@ -728,5 +731,7 @@
     <string name="breakdown_back_to_discover">واپس دریافت پر</string>
     <string name="breakdown_join_failed">ویٹ لسٹ میں شامل نہیں ہو سکے۔ اپنا کنکشن چیک کریں اور دوبارہ کوشش کریں۔</string>
     <string name="browse_filter_by_sector_or_market">شعبے یا مارکیٹ کے لحاظ سے فلٹر کریں</string>
+    <string name="home_digest_notify_on">تیار ہوتے ہی ہم آپ کو مطلع کریں گے</string>
+    <string name="home_digest_notify_off">سیٹنگز میں اطلاعات آن کریں</string>
     <string name="news_connected_stocks">منسلک اسٹاکس: %1$s</string>
 </resources>

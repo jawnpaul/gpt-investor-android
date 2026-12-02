@@ -29,7 +29,10 @@ import com.thejawnpaul.gptinvestor.features.digest.presentation.ui.DailyDigestSt
 import com.thejawnpaul.gptinvestor.features.digest.presentation.ui.DailyDigestView
 import com.thejawnpaul.gptinvestor.features.digest.presentation.ui.LockedStockDigestPresentation
 import com.thejawnpaul.gptinvestor.features.digest.presentation.ui.StockDigestPresentation
+import com.thejawnpaul.gptinvestor.features.investor.presentation.state.HomeDigestUi
 import com.thejawnpaul.gptinvestor.features.investor.presentation.state.TrendingCompaniesView
+import com.thejawnpaul.gptinvestor.features.investor.presentation.state.homeTickers
+import com.thejawnpaul.gptinvestor.features.investor.presentation.state.toHomeDigestUi
 import com.thejawnpaul.gptinvestor.features.investor.presentation.viewmodel.HomeAction.OnStartConversation
 import com.thejawnpaul.gptinvestor.features.news.domain.NewsRepository
 import com.thejawnpaul.gptinvestor.features.news.presentation.StoryCardUi
@@ -57,6 +60,8 @@ import com.thejawnpaul.gptinvestor.features.toppick.presentation.model.TopPickPr
 import com.thejawnpaul.gptinvestor.features.toppick.presentation.state.TopPicksView
 import com.thejawnpaul.gptinvestor.features.watchlist.domain.WatchlistFailure
 import com.thejawnpaul.gptinvestor.features.watchlist.domain.WatchlistRepository
+import com.thejawnpaul.gptinvestor.home_digest_notify_off
+import com.thejawnpaul.gptinvestor.home_digest_notify_on
 import kotlin.time.Clock
 import kotlin.time.Instant
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -64,7 +69,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -106,6 +113,21 @@ class HomeViewModel(
             todayLabel = formatTodayLabel(Clock.System.todayIn(TimeZone.currentSystemDefault()))
         )
     )
+    private val trendingToShow = combine(
+        _uiState.map { it.trendingCompaniesView.companies }.distinctUntilChanged(),
+        _uiState.map { it.dailyDigestView }.distinctUntilChanged()
+    ) { companies, digest ->
+        val homeTickers = digest.homeTickers()
+        companies.filterNot { it.tickerSymbol.uppercase() in homeTickers }
+    }
+
+    private val digestUi = combine(
+        _uiState.map { it.dailyDigestView }.distinctUntilChanged(),
+        preferences.notificationPermission
+    ) { digest, permission ->
+        digest.toHomeDigestUi(notificationsOn = permission == true)
+    }
+
     val uiState = combine(
         _uiState.asStateFlow(),
         preferences.userName,
@@ -120,6 +142,10 @@ class HomeViewModel(
             firstName = extractFirstName(userName),
             unreadNotifications = if (isGuestLoggedIn == true) 0 else inbox?.unreadCount ?: 0
         )
+    }.combine(trendingToShow) { state, trending ->
+        state.copy(trendingToShow = trending)
+    }.combine(digestUi) { state, digest ->
+        state.copy(digest = digest)
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000),
@@ -338,6 +364,28 @@ class HomeViewModel(
                 HomeEvent.NotificationPermissionDenied -> {
                     if (!isNotificationPermissionUnanswered()) return@launch
                     preferences.setNotificationPermission(false)
+                }
+
+                HomeEvent.NotifyWhenDigestReady -> {
+                    analyticsLogger.logEvent("digest-notify-me-tapped", emptyMap())
+                    _uiState.update { it.copy(digestReminderRequested = true) }
+                }
+
+                HomeEvent.DigestReminderGranted -> {
+                    _uiState.update { it.copy(digestReminderRequested = false) }
+                    preferences.setNotificationPermission(true)
+                    analyticsLogger.logEvent(
+                        eventName = "notification-permission-granted",
+                        params = mapOf("permission" to true, "source" to "digest_pending_card")
+                    )
+                    notificationRepository.syncTokenIfNeeded()
+                    _actions.emit(HomeAction.ShowToast(getString(Res.string.home_digest_notify_on)))
+                }
+
+                HomeEvent.DigestReminderDenied -> {
+                    _uiState.update { it.copy(digestReminderRequested = false) }
+                    if (isNotificationPermissionUnanswered()) preferences.setNotificationPermission(false)
+                    _actions.emit(HomeAction.ShowToast(getString(Res.string.home_digest_notify_off)))
                 }
 
                 HomeEvent.NotificationPermissionGranted -> {
@@ -798,8 +846,14 @@ data class HomeUiState(
     val selectedExperience: InvestingExperience? = null,
     val unreadNotifications: Int = 0,
     val preferencesLoaded: Boolean = false,
-    val homeQuestionSettled: Boolean = false
+    val homeQuestionSettled: Boolean = false,
+    val trendingToShow: List<TrendingStockPresentation> = emptyList(),
+    val digest: HomeDigestUi = HomeDigestUi(),
+    val digestReminderRequested: Boolean = false
 ) {
+    val showTrendingSection: Boolean
+        get() = trendingCompaniesView.loading || trendingCompaniesView.showError || trendingToShow.isNotEmpty()
+
     val shouldRequestNotificationPermission: Boolean
         get() = preferencesLoaded &&
             homeQuestionSettled &&
@@ -832,6 +886,9 @@ sealed interface HomeEvent {
     data object RefreshNotifications : HomeEvent
     data class UnlockPremium(val source: String) : HomeEvent
     data object SeeFullDigest : HomeEvent
+    data object NotifyWhenDigestReady : HomeEvent
+    data object DigestReminderGranted : HomeEvent
+    data object DigestReminderDenied : HomeEvent
     data object DigestDetailViewed : HomeEvent
     data object DigestDetailUnlockPremium : HomeEvent
     data object RetryDailyDigest : HomeEvent

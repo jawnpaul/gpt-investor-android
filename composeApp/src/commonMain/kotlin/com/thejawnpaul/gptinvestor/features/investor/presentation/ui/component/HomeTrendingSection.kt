@@ -54,10 +54,9 @@ fun HomeTrendingSection(
     view: TrendingCompaniesView,
     onRetry: () -> Unit,
     onClick: (String) -> Unit,
-    modifier: Modifier = Modifier,
-    excludeTickers: Set<String> = emptySet()
+    companies: List<TrendingStockPresentation>,
+    modifier: Modifier = Modifier
 ) {
-    val companies = view.companies.filterNot { it.tickerSymbol.uppercase() in excludeTickers }
     val display = when {
         view.loading -> TrendingDisplay.Loading
         view.showError -> TrendingDisplay.Error
@@ -167,16 +166,16 @@ private fun MoverSkeleton() {
 @PreviewLightDark
 @Composable
 private fun HomeTrendingSectionPreview() {
+    val companies = listOf(
+        TrendingStockPresentation("NVIDIA Corporation", "NVDA", "", 2.84f),
+        TrendingStockPresentation("Skydance Corporation", "SKYD", "", -23.84f)
+    )
     GPTInvestorTheme {
         HomeTrendingSection(
-            view = TrendingCompaniesView(
-                companies = listOf(
-                    TrendingStockPresentation("NVIDIA Corporation", "NVDA", "", 2.84f),
-                    TrendingStockPresentation("Skydance Corporation", "SKYD", "", -23.84f)
-                )
-            ),
+            view = TrendingCompaniesView(companies = companies),
             onRetry = {},
-            onClick = {}
+            onClick = {},
+            companies = companies
         )
     }
 }
@@ -185,7 +184,8 @@ private fun HomeTrendingSectionPreview() {
 @Composable
 private fun HomeTrendingSectionLoadingPreview() {
     GPTInvestorTheme {
-        HomeTrendingSection(view = TrendingCompaniesView(loading = true), onRetry = {}, onClick = {})
+        HomeTrendingSection(view = TrendingCompaniesView(loading = true), onRetry = {
+        }, onClick = {}, companies = emptyList())
     }
 }
 
@@ -193,6 +193,11 @@ private fun HomeTrendingSectionLoadingPreview() {
 @Composable
 private fun HomeTrendingSectionErrorPreview() {
     GPTInvestorTheme {
-        HomeTrendingSection(view = TrendingCompaniesView(error = "Network"), onRetry = {}, onClick = {})
+        HomeTrendingSection(
+            view = TrendingCompaniesView(error = "Network"),
+            onRetry = {},
+            onClick = {},
+            companies = emptyList()
+        )
     }
 }

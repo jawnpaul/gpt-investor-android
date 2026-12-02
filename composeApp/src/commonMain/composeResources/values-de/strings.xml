@@ -211,7 +211,7 @@
     <string name="guest_session_expired_sign_up">Registrieren</string>
     <string name="guest_session_expired_have_account">Ich habe bereits ein Konto</string>
 
-    <string name="morning_brief">Morgenbericht</string>
+    <string name="morning_digest">Morgenbericht</string>
     <string name="build_your_digest">Aktien für Ihr Briefing auswählen</string>
     <string name="you_re_not_tracking_any_companies_yet">Fügen Sie einige Unternehmen hinzu, und Ihr erstes Briefing kommt innerhalb einer Stunde.</string>
     <string name="add">Hinzufügen</string>
@@ -252,7 +252,7 @@
     <string name="unlock_full_summaries">Vollständige Zusammenfassungen freischalten</string>
     <string name="every_stock_every_morning">Jede Aktie auf Ihrer Watchlist, jeden Morgen</string>
     <string name="locked">Gesperrt</string>
-    <string name="couldn_t_load_your_brief">Briefing konnte nicht geladen werden</string>
+    <string name="couldn_t_load_your_digest">Briefing konnte nicht geladen werden</string>
     <string name="check_connection_try_again">Überprüfen Sie Ihre Verbindung und versuchen Sie es erneut.</string>
     <string name="x_of_y">%1$d von %2$d</string>
     <string name="x_companies">%1$d Unternehmen</string>
@@ -698,14 +698,17 @@
         <item>Dez.</item>
     </string-array>
     <string name="ask_placeholder_understand">Was möchten Sie verstehen?</string>
-    <string name="home_brief_label_morning">Ihr Morgen-Briefing</string>
-    <string name="home_brief_title_many">Ihre %1$d Aktien, erklärt</string>
-    <string name="home_brief_title_one">%1$s, erklärt</string>
-    <string name="home_brief_read">Briefing lesen</string>
-    <string name="home_brief_add_first">Fügen Sie Ihre erste Aktie hinzu</string>
+    <string name="home_digest_label_morning">Ihr Morgen-Briefing</string>
+    <plurals name="home_digest_title_many">
+        <item quantity="one">Ihre %1$d Aktie, erklärt</item>
+        <item quantity="other">Ihre %1$d Aktien, erklärt</item>
+    </plurals>
+    <string name="home_digest_title_one">%1$s, erklärt</string>
+    <string name="home_digest_read">Briefing lesen</string>
+    <string name="home_digest_add_first">Fügen Sie Ihre erste Aktie hinzu</string>
     <string name="home_add_a_stock">Aktie hinzufügen</string>
     <string name="home_add_stock_hint">Im Briefing von morgen dabei</string>
-    <string name="home_brief_get_notified">Benachrichtigen</string>
+    <string name="home_digest_get_notified">Benachrichtigen</string>
     <string name="home_your_stocks">Ihre Aktien</string>
     <string name="home_popular_to_start">Beliebt für den Einstieg</string>
     <string name="home_top_story_meta">Top-Meldung · %1$s</string>
@@ -728,5 +731,7 @@
     <string name="breakdown_back_to_discover">Zurück zu Entdecken</string>
     <string name="breakdown_join_failed">Beitritt zur Warteliste fehlgeschlagen. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.</string>
     <string name="browse_filter_by_sector_or_market">Nach Sektor oder Markt filtern</string>
+    <string name="home_digest_notify_on">Wir benachrichtigen Sie, sobald es da ist</string>
+    <string name="home_digest_notify_off">Aktivieren Sie Mitteilungen in den Einstellungen</string>
     <string name="news_connected_stocks">Verbundene Aktien: %1$s</string>
 </resources>

@@ -38,7 +38,7 @@ import com.thejawnpaul.gptinvestor.add
 import com.thejawnpaul.gptinvestor.check_connection_try_again
 import com.thejawnpaul.gptinvestor.core.ui.Brand3dIcon
 import com.thejawnpaul.gptinvestor.core.ui.Brand3dImage
-import com.thejawnpaul.gptinvestor.couldn_t_load_your_brief
+import com.thejawnpaul.gptinvestor.couldn_t_load_your_digest
 import com.thejawnpaul.gptinvestor.digest_pending_description
 import com.thejawnpaul.gptinvestor.digest_pending_description_at
 import com.thejawnpaul.gptinvestor.digest_pending_description_premium
@@ -50,17 +50,20 @@ import com.thejawnpaul.gptinvestor.features.digest.presentation.ui.DailyDigestSt
 import com.thejawnpaul.gptinvestor.features.digest.presentation.ui.DailyDigestView
 import com.thejawnpaul.gptinvestor.features.digest.presentation.ui.LockedStockDigestPresentation
 import com.thejawnpaul.gptinvestor.features.digest.presentation.ui.StockDigestPresentation
+import com.thejawnpaul.gptinvestor.features.investor.presentation.state.DigestCardUi
+import com.thejawnpaul.gptinvestor.features.investor.presentation.state.HOME_STOCK_SLOTS
 import com.thejawnpaul.gptinvestor.features.investor.presentation.state.HomeStockTile
-import com.thejawnpaul.gptinvestor.features.investor.presentation.state.homeTiles
+import com.thejawnpaul.gptinvestor.features.investor.presentation.state.HomeStocksUi
+import com.thejawnpaul.gptinvestor.features.investor.presentation.state.toHomeDigestUi
 import com.thejawnpaul.gptinvestor.full_summaries_with_premium
 import com.thejawnpaul.gptinvestor.home_add_a_stock
 import com.thejawnpaul.gptinvestor.home_add_stock_hint
-import com.thejawnpaul.gptinvestor.home_brief_add_first
-import com.thejawnpaul.gptinvestor.home_brief_get_notified
-import com.thejawnpaul.gptinvestor.home_brief_label_morning
-import com.thejawnpaul.gptinvestor.home_brief_read
-import com.thejawnpaul.gptinvestor.home_brief_title_many
-import com.thejawnpaul.gptinvestor.home_brief_title_one
+import com.thejawnpaul.gptinvestor.home_digest_add_first
+import com.thejawnpaul.gptinvestor.home_digest_get_notified
+import com.thejawnpaul.gptinvestor.home_digest_label_morning
+import com.thejawnpaul.gptinvestor.home_digest_read
+import com.thejawnpaul.gptinvestor.home_digest_title_many
+import com.thejawnpaul.gptinvestor.home_digest_title_one
 import com.thejawnpaul.gptinvestor.home_popular_to_start
 import com.thejawnpaul.gptinvestor.home_your_stocks
 import com.thejawnpaul.gptinvestor.latest_digest
@@ -86,107 +89,74 @@ import com.thejawnpaul.gptinvestor.theme.components.GiTextStyle
 import com.thejawnpaul.gptinvestor.theme.rememberGiStateFade
 import com.thejawnpaul.gptinvestor.today_s_digest
 import com.thejawnpaul.gptinvestor.unlock
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 private val HeroArt = 168.dp
 private val HeroTextWidth = 210.dp
 private val TileLogo = 32.dp
 private val RailTileWidth = 108.dp
-private const val GRID_MAX = 3
 private const val GLASS_ALPHA = 0.55f
 
 @Composable
-fun HomeBriefCard(
-    view: DailyDigestView,
-    onOpenBrief: () -> Unit,
+fun HomeDigestCard(
+    card: DigestCardUi,
+    onOpenDigest: () -> Unit,
     onAddStock: () -> Unit,
     onNotifyMe: () -> Unit,
     onRetry: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     AnimatedContent(
-        targetState = view,
+        targetState = card,
         modifier = modifier,
         transitionSpec = rememberGiStateFade(),
-        contentKey = { it.briefDisplay() },
-        label = "homeBrief"
+        contentKey = { it::class },
+        label = "homeDigest"
     ) { current ->
-        HomeBriefContent(
-            view = current,
-            onOpenBrief = onOpenBrief,
-            onAddStock = onAddStock,
-            onNotifyMe = onNotifyMe,
-            onRetry = onRetry
-        )
+        when (current) {
+            DigestCardUi.Loading -> GiSkeleton(modifier = Modifier.fillMaxWidth().height(172.dp))
+            DigestCardUi.Error -> HeroCard(
+                label = stringResource(Res.string.home_digest_label_morning),
+                title = stringResource(Res.string.couldn_t_load_your_digest),
+                subtitle = stringResource(Res.string.check_connection_try_again),
+                action = stringResource(Res.string.retry),
+                onAction = onRetry,
+                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                showArt = false
+            )
+            DigestCardUi.Empty -> HeroCard(
+                label = stringResource(Res.string.home_digest_label_morning),
+                title = stringResource(Res.string.home_digest_add_first),
+                action = stringResource(Res.string.home_add_a_stock),
+                onAction = onAddStock
+            )
+            is DigestCardUi.Pending -> HeroCard(
+                label = stringResource(Res.string.home_digest_label_morning),
+                title = stringResource(Res.string.digest_pending_title),
+                subtitle = pendingSubtitle(current),
+                action = if (current.canNotify) stringResource(Res.string.home_digest_get_notified) else null,
+                onAction = onNotifyMe
+            )
+            is DigestCardUi.Ready -> HeroCard(
+                label = stringResource(if (current.isStale) Res.string.latest_digest else Res.string.today_s_digest),
+                title = current.singleStockName?.let { stringResource(Res.string.home_digest_title_one, it) }
+                    ?: pluralStringResource(Res.plurals.home_digest_title_many, current.stockCount, current.stockCount),
+                action = stringResource(Res.string.home_digest_read),
+                onAction = onOpenDigest
+            )
+        }
     }
 }
 
-private enum class BriefDisplay { Loading, Error, Empty, Pending, Ready }
-
-private fun DailyDigestView.briefDisplay(): BriefDisplay = when {
-    loading -> BriefDisplay.Loading
-    error -> BriefDisplay.Error
-    status == DailyDigestStatus.EMPTY -> BriefDisplay.Empty
-    status == DailyDigestStatus.PENDING -> BriefDisplay.Pending
-    else -> BriefDisplay.Ready
-}
-
 @Composable
-private fun HomeBriefContent(
-    view: DailyDigestView,
-    onOpenBrief: () -> Unit,
-    onAddStock: () -> Unit,
-    onNotifyMe: () -> Unit,
-    onRetry: () -> Unit
-) {
-    when (view.briefDisplay()) {
-        BriefDisplay.Loading -> GiSkeleton(modifier = Modifier.fillMaxWidth().height(172.dp))
-        BriefDisplay.Error -> HeroCard(
-            label = stringResource(Res.string.home_brief_label_morning),
-            title = stringResource(Res.string.couldn_t_load_your_brief),
-            subtitle = stringResource(Res.string.check_connection_try_again),
-            action = stringResource(Res.string.retry),
-            onAction = onRetry,
-            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-            showArt = false
-        )
-        BriefDisplay.Empty -> HeroCard(
-            label = stringResource(Res.string.home_brief_label_morning),
-            title = stringResource(Res.string.home_brief_add_first),
-            action = stringResource(Res.string.home_add_a_stock),
-            onAction = onAddStock
-        )
-        BriefDisplay.Pending -> {
-            val next = view.nextDigestLabel
-            HeroCard(
-                label = stringResource(Res.string.home_brief_label_morning),
-                title = stringResource(Res.string.digest_pending_title),
-                subtitle = when {
-                    next == null && view.isPremium -> stringResource(Res.string.digest_pending_description_premium)
-                    next == null -> stringResource(Res.string.digest_pending_description)
-                    view.isPremium -> stringResource(Res.string.digest_pending_description_premium_at, next)
-                    else -> stringResource(Res.string.digest_pending_description_at, next)
-                },
-                action = if (view.isPremium) null else stringResource(Res.string.home_brief_get_notified),
-                onAction = onNotifyMe
-            )
-        }
-        BriefDisplay.Ready -> {
-            val total = view.stocks.size + view.lockedStocksCount
-            val single = view.stocks.singleOrNull()?.takeIf { total == 1 }
-            HeroCard(
-                label = stringResource(
-                    if (view.isStale) Res.string.latest_digest else Res.string.today_s_digest
-                ),
-                title = if (single != null) {
-                    stringResource(Res.string.home_brief_title_one, single.name)
-                } else {
-                    stringResource(Res.string.home_brief_title_many, total)
-                },
-                action = stringResource(Res.string.home_brief_read),
-                onAction = onOpenBrief
-            )
-        }
+private fun pendingSubtitle(card: DigestCardUi.Pending): String {
+    val next = card.nextTime
+    return when {
+        next == null && card.isPremium -> stringResource(Res.string.digest_pending_description_premium)
+        next == null -> stringResource(Res.string.digest_pending_description)
+        card.isPremium -> stringResource(Res.string.digest_pending_description_premium_at, next)
+        else -> stringResource(Res.string.digest_pending_description_at, next)
     }
 }
 
@@ -247,7 +217,7 @@ private fun HeroCard(
 
 @Composable
 fun HomeStocksSection(
-    view: DailyDigestView,
+    stocks: HomeStocksUi,
     onClickStock: (String) -> Unit,
     onAddStock: () -> Unit,
     onAddSuggestion: (String) -> Unit,
@@ -255,18 +225,18 @@ fun HomeStocksSection(
     modifier: Modifier = Modifier
 ) {
     AnimatedContent(
-        targetState = view,
+        targetState = stocks,
         modifier = modifier,
         transitionSpec = rememberGiStateFade(),
-        contentKey = { it.stocksDisplay() },
+        contentKey = { it::class },
         label = "homeStocks"
     ) { current ->
-        when (current.stocksDisplay()) {
-            StocksDisplay.Loading -> TilesSkeleton()
-            StocksDisplay.None -> Unit
-            StocksDisplay.Suggestions -> SuggestedStocks(view = current, onAdd = onAddSuggestion)
-            StocksDisplay.YourStocks -> YourStocks(
-                view = current,
+        when (current) {
+            HomeStocksUi.Loading -> TilesSkeleton()
+            HomeStocksUi.Hidden -> Unit
+            is HomeStocksUi.Suggestions -> SuggestedStocks(suggestions = current, onAdd = onAddSuggestion)
+            is HomeStocksUi.YourStocks -> YourStocks(
+                stocks = current,
                 onClickStock = onClickStock,
                 onAddStock = onAddStock,
                 onUnlock = onUnlock
@@ -275,27 +245,21 @@ fun HomeStocksSection(
     }
 }
 
-private enum class StocksDisplay { Loading, None, Suggestions, YourStocks }
-
-private fun DailyDigestView.stocksDisplay(): StocksDisplay = when {
-    loading -> StocksDisplay.Loading
-    error -> StocksDisplay.None
-    status == DailyDigestStatus.EMPTY -> StocksDisplay.Suggestions
-    else -> StocksDisplay.YourStocks
-}
-
 @Composable
-private fun SuggestedStocks(view: DailyDigestView, onAdd: (String) -> Unit, modifier: Modifier = Modifier) {
-    if (view.suggestedStocks.isEmpty()) return
+private fun SuggestedStocks(
+    suggestions: HomeStocksUi.Suggestions,
+    onAdd: (String) -> Unit,
+    modifier: Modifier = Modifier
+) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(GiSpace.x2)) {
         GiEyebrow(text = stringResource(Res.string.home_popular_to_start), modifier = Modifier.semantics { heading() })
         EqualRow {
-            view.suggestedStocks.take(GRID_MAX).forEach { stock ->
+            suggestions.stocks.forEach { suggestion ->
                 SuggestionTile(
-                    stock = stock,
-                    isAdding = stock.ticker in view.addingTickers,
-                    isAdded = stock.ticker in view.addedTickers,
-                    onAdd = { onAdd(stock.ticker) },
+                    stock = suggestion.stock,
+                    isAdding = suggestion.isAdding,
+                    isAdded = suggestion.isAdded,
+                    onAdd = { onAdd(suggestion.stock.ticker) },
                     modifier = Modifier.weight(1f).fillMaxHeight()
                 )
             }
@@ -305,19 +269,17 @@ private fun SuggestedStocks(view: DailyDigestView, onAdd: (String) -> Unit, modi
 
 @Composable
 private fun YourStocks(
-    view: DailyDigestView,
+    stocks: HomeStocksUi.YourStocks,
     onClickStock: (String) -> Unit,
     onAddStock: () -> Unit,
     onUnlock: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val tiles = view.homeTiles()
-    if (tiles.isEmpty()) return
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(GiSpace.x2)) {
         GiEyebrow(text = stringResource(Res.string.home_your_stocks), modifier = Modifier.semantics { heading() })
-        if (tiles.size > GRID_MAX) {
+        if (stocks.scrolls) {
             LazyRow(horizontalArrangement = Arrangement.spacedBy(GiSpace.x3)) {
-                items(tiles, key = { it.ticker }) { tile ->
+                items(stocks.tiles, key = { it.ticker }) { tile ->
                     StockTile(
                         tile = tile,
                         onClick = { onClickStock(tile.ticker) },
@@ -327,26 +289,23 @@ private fun YourStocks(
             }
         } else {
             EqualRow {
-                tiles.forEach { tile ->
+                stocks.tiles.forEach { tile ->
                     StockTile(
                         tile = tile,
                         onClick = { onClickStock(tile.ticker) },
                         modifier = Modifier.weight(1f).fillMaxHeight()
                     )
                 }
-                if (tiles.size < GRID_MAX) {
-                    val span = (GRID_MAX - tiles.size).toFloat()
+                if (stocks.addSlots > 0) {
                     AddStockTile(
                         onClick = onAddStock,
-                        wide = span > 1f,
-                        modifier = Modifier.weight(span).fillMaxHeight()
+                        wide = stocks.addSlots > 1,
+                        modifier = Modifier.weight(stocks.addSlots.toFloat()).fillMaxHeight()
                     )
                 }
             }
         }
-        if (view.status == DailyDigestStatus.READY && view.lockedStocksCount > 0) {
-            LockedRow(summary = view.lockedStocksSummary, onUnlock = onUnlock)
-        }
+        stocks.locked?.let { LockedRow(summary = it.summary, onUnlock = onUnlock) }
     }
 }
 
@@ -483,7 +442,7 @@ private fun TilesSkeleton(modifier: Modifier = Modifier) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(GiSpace.x2)) {
         GiSkeleton(modifier = Modifier.width(88.dp).height(16.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(GiSpace.x3)) {
-            repeat(GRID_MAX) { GiSkeleton(modifier = Modifier.weight(1f).height(124.dp)) }
+            repeat(HOME_STOCK_SLOTS) { GiSkeleton(modifier = Modifier.weight(1f).height(124.dp)) }
         }
     }
 }
@@ -499,22 +458,29 @@ private val previewStocks = listOf(
 )
 
 @Composable
-private fun HomeBriefPreviewHost(view: DailyDigestView) {
+private fun HomeDigestPreviewHost(view: DailyDigestView) {
     GPTInvestorTheme {
         Column(
             modifier = Modifier.padding(GiSpace.gutter),
             verticalArrangement = Arrangement.spacedBy(GiSpace.sectionGap)
         ) {
-            HomeBriefCard(view = view, onOpenBrief = {}, onAddStock = {}, onNotifyMe = {}, onRetry = {})
-            HomeStocksSection(view = view, onClickStock = {}, onAddStock = {}, onAddSuggestion = {}, onUnlock = {})
+            val ui = view.toHomeDigestUi(notificationsOn = false)
+            HomeDigestCard(card = ui.card, onOpenDigest = {}, onAddStock = {}, onNotifyMe = {}, onRetry = {})
+            HomeStocksSection(
+                stocks = ui.stocks,
+                onClickStock = {},
+                onAddStock = {},
+                onAddSuggestion = {},
+                onUnlock = {}
+            )
         }
     }
 }
 
 @PreviewLightDark
 @Composable
-private fun HomeBriefReadyPreview() {
-    HomeBriefPreviewHost(
+private fun HomeDigestReadyPreview() {
+    HomeDigestPreviewHost(
         DailyDigestView(
             stocks = previewStocks,
             lockedStocks = listOf(LockedStockDigestPresentation("MTNN", "MTN Nigeria", priceChange = 2.3)),
@@ -527,8 +493,8 @@ private fun HomeBriefReadyPreview() {
 
 @PreviewLightDark
 @Composable
-private fun HomeBriefEmptyPreview() {
-    HomeBriefPreviewHost(
+private fun HomeDigestEmptyPreview() {
+    HomeDigestPreviewHost(
         DailyDigestView(
             status = DailyDigestStatus.EMPTY,
             suggestedStocks = listOf(
@@ -542,8 +508,8 @@ private fun HomeBriefEmptyPreview() {
 
 @PreviewLightDark
 @Composable
-private fun HomeBriefPendingPreview() {
-    HomeBriefPreviewHost(
+private fun HomeDigestPendingPreview() {
+    HomeDigestPreviewHost(
         DailyDigestView(status = DailyDigestStatus.PENDING, trackedTickers = listOf("AAPL"), isPremium = false)
     )
 }

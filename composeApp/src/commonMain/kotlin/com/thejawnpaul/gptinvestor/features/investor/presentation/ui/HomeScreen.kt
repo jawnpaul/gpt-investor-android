@@ -27,7 +27,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -47,8 +46,7 @@ import com.thejawnpaul.gptinvestor.core.platform.NotificationPermissionControlle
 import com.thejawnpaul.gptinvestor.features.company.presentation.model.TrendingStockPresentation
 import com.thejawnpaul.gptinvestor.features.guest.presentation.TopGuestLabel
 import com.thejawnpaul.gptinvestor.features.investor.presentation.state.TrendingCompaniesView
-import com.thejawnpaul.gptinvestor.features.investor.presentation.state.homeTickers
-import com.thejawnpaul.gptinvestor.features.investor.presentation.ui.component.HomeBriefCard
+import com.thejawnpaul.gptinvestor.features.investor.presentation.ui.component.HomeDigestCard
 import com.thejawnpaul.gptinvestor.features.investor.presentation.ui.component.HomeStocksSection
 import com.thejawnpaul.gptinvestor.features.investor.presentation.ui.component.HomeTrendingSection
 import com.thejawnpaul.gptinvestor.features.investor.presentation.ui.component.homeGreeting
@@ -108,6 +106,11 @@ fun HomeScreen(
         shouldRequest = state.shouldRequestNotificationPermission,
         onGrant = { onEvent(HomeEvent.NotificationPermissionGranted) },
         onDeny = { onEvent(HomeEvent.NotificationPermissionDenied) }
+    )
+    notificationPermissionController.RequestPermissionIfNeeded(
+        shouldRequest = state.digestReminderRequested,
+        onGrant = { onEvent(HomeEvent.DigestReminderGranted) },
+        onDeny = { onEvent(HomeEvent.DigestReminderDenied) }
     )
     HomeScreenContent(
         state = state,
@@ -190,17 +193,17 @@ private fun HomeScreenContent(
                     TopGuestLabel(modifier = gutter, onClick = { onEvent(HomeEvent.GoToLogin) })
                 }
 
-                HomeBriefCard(
-                    view = state.dailyDigestView,
-                    onOpenBrief = { onEvent(HomeEvent.SeeFullDigest) },
+                HomeDigestCard(
+                    card = state.digest.card,
+                    onOpenDigest = { onEvent(HomeEvent.SeeFullDigest) },
                     onAddStock = { onEvent(HomeEvent.BrowseAllCompanies) },
-                    onNotifyMe = { onEvent(HomeEvent.UnlockPremium("digest_pending_card")) },
+                    onNotifyMe = { onEvent(HomeEvent.NotifyWhenDigestReady) },
                     onRetry = { onEvent(HomeEvent.RetryDailyDigest) },
                     modifier = gutter
                 )
 
                 HomeStocksSection(
-                    view = state.dailyDigestView,
+                    stocks = state.digest.stocks,
                     onClickStock = { onEvent(HomeEvent.ClickHomeStock(it)) },
                     onAddStock = { onEvent(HomeEvent.BrowseAllCompanies) },
                     onAddSuggestion = { onEvent(HomeEvent.AddStockToDigest(it)) },
@@ -208,19 +211,23 @@ private fun HomeScreenContent(
                     modifier = gutter
                 )
 
-                val homeTickers = remember(state.dailyDigestView) { state.dailyDigestView.homeTickers() }
                 val reflow = if (isReducedMotionEnabled()) Modifier else Modifier.giAnimatePlacement()
-                Column(modifier = reflow, verticalArrangement = Arrangement.spacedBy(GiSpace.x2)) {
-                    GiEyebrow(
-                        text = stringResource(Res.string.trending_today),
-                        modifier = gutter.semantics { heading() }
-                    )
-                    HomeTrendingSection(
-                        view = state.trendingCompaniesView,
-                        onRetry = { onEvent(HomeEvent.RetryTrendingCompanies) },
-                        onClick = { onEvent(HomeEvent.ClickTrendingCompany(it)) },
-                        excludeTickers = homeTickers
-                    )
+                if (state.showTrendingSection) {
+                    Column(
+                        modifier = reflow,
+                        verticalArrangement = Arrangement.spacedBy(GiSpace.x2)
+                    ) {
+                        GiEyebrow(
+                            text = stringResource(Res.string.trending_today),
+                            modifier = gutter.semantics { heading() }
+                        )
+                        HomeTrendingSection(
+                            view = state.trendingCompaniesView,
+                            onRetry = { onEvent(HomeEvent.RetryTrendingCompanies) },
+                            onClick = { onEvent(HomeEvent.ClickTrendingCompany(it)) },
+                            companies = state.trendingToShow
+                        )
+                    }
                 }
 
                 TopStorySection(

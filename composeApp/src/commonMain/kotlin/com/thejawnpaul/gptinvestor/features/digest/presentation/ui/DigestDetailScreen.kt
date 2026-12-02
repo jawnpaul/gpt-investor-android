@@ -24,7 +24,7 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import com.thejawnpaul.gptinvestor.Res
 import com.thejawnpaul.gptinvestor.back
 import com.thejawnpaul.gptinvestor.check_connection_try_again
-import com.thejawnpaul.gptinvestor.couldn_t_load_your_brief
+import com.thejawnpaul.gptinvestor.couldn_t_load_your_digest
 import com.thejawnpaul.gptinvestor.digest_detail_empty_action
 import com.thejawnpaul.gptinvestor.digest_detail_empty_body
 import com.thejawnpaul.gptinvestor.digest_detail_empty_title
@@ -99,7 +99,7 @@ fun DigestDetailScreen(
                 digestView.error -> {
                     item(key = "error") {
                         GiBanner(
-                            title = stringResource(Res.string.couldn_t_load_your_brief),
+                            title = stringResource(Res.string.couldn_t_load_your_digest),
                             modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                             subtitle = stringResource(Res.string.check_connection_try_again),
                             tone = GiBannerTone.Error

@@ -704,7 +704,6 @@
     <string name="home_digest_read">Read the digest</string>
     <string name="home_digest_add_first">Add your first stock</string>
     <string name="home_add_a_stock">Add a stock</string>
-    <string name="home_add_stock_hint">Get it in tomorrow’s digest</string>
     <string name="home_digest_get_notified">Get notified</string>
     <string name="home_your_stocks">Your stocks</string>
     <string name="home_popular_to_start">Popular to start with</string>

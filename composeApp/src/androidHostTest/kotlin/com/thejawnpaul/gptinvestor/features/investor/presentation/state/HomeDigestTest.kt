@@ -91,20 +91,9 @@ class HomeDigestTest {
 
         val withRoom = view.toHomeDigestUi(false).stocks as HomeStocksUi.YourStocks
         val full = view.copy(canAddStock = false).toHomeDigestUi(false).stocks as HomeStocksUi.YourStocks
-        assertEquals(true, withRoom.canAdd)
-        assertEquals(false, full.canAdd)
+        assertEquals(HomeStockItem.Add, withRoom.items.last())
+        assertEquals(false, HomeStockItem.Add in full.items)
         assertEquals(LockedStocksUi("MTNN"), withRoom.locked)
-    }
-
-    @Test
-    fun `should scroll once the tiles and the add tile don't fit in a row`() {
-        val three = DailyDigestView(stocks = List(3) { apple.copy(ticker = "T$it") })
-
-        assertEquals(
-            true,
-            (three.copy(canAddStock = true).toHomeDigestUi(false).stocks as HomeStocksUi.YourStocks).scrolls
-        )
-        assertEquals(false, (three.toHomeDigestUi(false).stocks as HomeStocksUi.YourStocks).scrolls)
     }
 
     @Test

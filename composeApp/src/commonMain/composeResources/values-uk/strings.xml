@@ -733,7 +733,6 @@
     <string name="home_digest_read">Читати дайджест</string>
     <string name="home_digest_add_first">Додайте першу акцію</string>
     <string name="home_add_a_stock">Додати акцію</string>
-    <string name="home_add_stock_hint">Вона буде в завтрашньому дайджесті</string>
     <string name="home_digest_get_notified">Сповістити мене</string>
     <string name="home_your_stocks">Ваші акції</string>
     <string name="home_popular_to_start">Популярні для початку</string>

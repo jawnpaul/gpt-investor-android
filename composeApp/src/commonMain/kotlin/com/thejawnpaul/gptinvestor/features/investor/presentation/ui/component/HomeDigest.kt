@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -52,12 +53,12 @@ import com.thejawnpaul.gptinvestor.features.digest.presentation.ui.LockedStockDi
 import com.thejawnpaul.gptinvestor.features.digest.presentation.ui.StockDigestPresentation
 import com.thejawnpaul.gptinvestor.features.investor.presentation.state.DigestCardUi
 import com.thejawnpaul.gptinvestor.features.investor.presentation.state.HOME_STOCK_COLUMNS
+import com.thejawnpaul.gptinvestor.features.investor.presentation.state.HomeStockItem
 import com.thejawnpaul.gptinvestor.features.investor.presentation.state.HomeStockTile
 import com.thejawnpaul.gptinvestor.features.investor.presentation.state.HomeStocksUi
 import com.thejawnpaul.gptinvestor.features.investor.presentation.state.toHomeDigestUi
 import com.thejawnpaul.gptinvestor.full_summaries_with_premium
 import com.thejawnpaul.gptinvestor.home_add_a_stock
-import com.thejawnpaul.gptinvestor.home_add_stock_hint
 import com.thejawnpaul.gptinvestor.home_digest_add_first
 import com.thejawnpaul.gptinvestor.home_digest_get_notified
 import com.thejawnpaul.gptinvestor.home_digest_label_morning
@@ -96,6 +97,7 @@ private val HeroArt = 168.dp
 private val HeroTextWidth = 210.dp
 private val TileLogo = 32.dp
 private val RailTileWidth = 108.dp
+private val RailTileHeight = 144.dp
 private const val GLASS_ALPHA = 0.55f
 
 @Composable
@@ -232,9 +234,13 @@ fun HomeStocksSection(
         label = "homeStocks"
     ) { current ->
         when (current) {
-            HomeStocksUi.Loading -> TilesSkeleton()
+            HomeStocksUi.Loading -> TilesSkeleton(modifier = Modifier.padding(horizontal = GiSpace.gutter))
             HomeStocksUi.Hidden -> Unit
-            is HomeStocksUi.Suggestions -> SuggestedStocks(suggestions = current, onAdd = onAddSuggestion)
+            is HomeStocksUi.Suggestions -> SuggestedStocks(
+                suggestions = current,
+                onAdd = onAddSuggestion,
+                modifier = Modifier.padding(horizontal = GiSpace.gutter)
+            )
             is HomeStocksUi.YourStocks -> YourStocks(
                 stocks = current,
                 onClickStock = onClickStock,
@@ -276,41 +282,35 @@ private fun YourStocks(
     modifier: Modifier = Modifier
 ) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(GiSpace.x2)) {
-        GiEyebrow(text = stringResource(Res.string.home_your_stocks), modifier = Modifier.semantics { heading() })
-        if (stocks.scrolls) {
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(GiSpace.x3)) {
-                items(stocks.tiles, key = { it.ticker }) { tile ->
-                    StockTile(
-                        tile = tile,
-                        onClick = { onClickStock(tile.ticker) },
-                        modifier = Modifier.width(RailTileWidth)
+        GiEyebrow(
+            text = stringResource(Res.string.home_your_stocks),
+            modifier = Modifier.padding(horizontal = GiSpace.gutter).semantics { heading() }
+        )
+        LazyRow(
+            contentPadding = PaddingValues(horizontal = GiSpace.gutter),
+            horizontalArrangement = Arrangement.spacedBy(GiSpace.x3)
+        ) {
+            items(stocks.items, key = { it.key }, contentType = { it::class }) { item ->
+                when (item) {
+                    is HomeStockItem.Stock -> StockTile(
+                        tile = item.tile,
+                        onClick = { onClickStock(item.tile.ticker) },
+                        modifier = Modifier.width(RailTileWidth).heightIn(min = RailTileHeight)
                     )
-                }
-                if (stocks.canAdd) {
-                    item(key = "add") {
-                        AddStockTile(onClick = onAddStock, wide = false, modifier = Modifier.width(RailTileWidth))
-                    }
-                }
-            }
-        } else {
-            EqualRow {
-                stocks.tiles.forEach { tile ->
-                    StockTile(
-                        tile = tile,
-                        onClick = { onClickStock(tile.ticker) },
-                        modifier = Modifier.weight(1f).fillMaxHeight()
-                    )
-                }
-                if (stocks.canAdd) {
-                    AddStockTile(
+                    HomeStockItem.Add -> AddStockTile(
                         onClick = onAddStock,
-                        wide = stocks.showAddHint,
-                        modifier = Modifier.weight(1f).fillMaxHeight()
+                        modifier = Modifier.width(RailTileWidth).height(RailTileHeight)
                     )
                 }
             }
         }
-        stocks.locked?.let { LockedRow(summary = it.summary, onUnlock = onUnlock) }
+        stocks.locked?.let {
+            LockedRow(
+                summary = it.summary,
+                onUnlock = onUnlock,
+                modifier = Modifier.padding(horizontal = GiSpace.gutter)
+            )
+        }
     }
 }
 
@@ -345,7 +345,7 @@ private fun StockTile(tile: HomeStockTile, onClick: () -> Unit, modifier: Modifi
 }
 
 @Composable
-private fun AddStockTile(onClick: () -> Unit, wide: Boolean, modifier: Modifier = Modifier) {
+private fun AddStockTile(onClick: () -> Unit, modifier: Modifier = Modifier) {
     GiCard(modifier = modifier, onClick = onClick, contentPadding = PaddingValues(GiSpace.x3)) {
         Box(
             modifier = Modifier
@@ -361,22 +361,13 @@ private fun AddStockTile(onClick: () -> Unit, wide: Boolean, modifier: Modifier 
                 tint = GiTheme.colors.ink
             )
         }
-        Column(modifier = Modifier.weight(1f, fill = false)) {
-            GiText(
-                text = stringResource(Res.string.home_add_a_stock),
-                style = GiTextStyle.Label,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-            if (wide) {
-                GiText(
-                    text = stringResource(Res.string.home_add_stock_hint),
-                    style = GiTextStyle.Meta,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-        }
+        Spacer(modifier = Modifier.weight(1f))
+        GiText(
+            text = stringResource(Res.string.home_add_a_stock),
+            style = GiTextStyle.Label,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis
+        )
     }
 }
 
@@ -422,9 +413,9 @@ private fun SuggestionTile(
 }
 
 @Composable
-private fun LockedRow(summary: String?, onUnlock: () -> Unit) {
+private fun LockedRow(summary: String?, onUnlock: () -> Unit, modifier: Modifier = Modifier) {
     GiCard(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth(),
         onClick = onUnlock,
         contentPadding = PaddingValues(horizontal = GiSpace.x4, vertical = GiSpace.x3)
     ) {
@@ -447,7 +438,7 @@ private fun TilesSkeleton(modifier: Modifier = Modifier) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(GiSpace.x2)) {
         GiSkeleton(modifier = Modifier.width(88.dp).height(16.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(GiSpace.x3)) {
-            repeat(HOME_STOCK_COLUMNS) { GiSkeleton(modifier = Modifier.weight(1f).height(124.dp)) }
+            repeat(HOME_STOCK_COLUMNS) { GiSkeleton(modifier = Modifier.width(RailTileWidth).height(RailTileHeight)) }
         }
     }
 }

@@ -20,16 +20,23 @@ data class LockedStocksUi(val summary: String?)
 
 data class SuggestedStockUi(val stock: RecommendedDigestCompany, val isAdding: Boolean, val isAdded: Boolean)
 
+sealed interface HomeStockItem {
+    val key: String
+
+    data class Stock(val tile: HomeStockTile) : HomeStockItem {
+        override val key: String get() = tile.ticker
+    }
+
+    data object Add : HomeStockItem {
+        override val key: String = "add"
+    }
+}
+
 sealed interface HomeStocksUi {
     data object Loading : HomeStocksUi
     data object Hidden : HomeStocksUi
     data class Suggestions(val stocks: List<SuggestedStockUi>) : HomeStocksUi
-    data class YourStocks(val tiles: List<HomeStockTile>, val canAdd: Boolean, val locked: LockedStocksUi?) :
-        HomeStocksUi {
-        private val cells: Int get() = tiles.size + if (canAdd) 1 else 0
-        val scrolls: Boolean get() = cells > HOME_STOCK_COLUMNS
-        val showAddHint: Boolean get() = canAdd && cells <= 2
-    }
+    data class YourStocks(val items: List<HomeStockItem>, val locked: LockedStocksUi?) : HomeStocksUi
 }
 
 data class HomeDigestUi(val card: DigestCardUi = DigestCardUi.Loading, val stocks: HomeStocksUi = HomeStocksUi.Loading)
@@ -86,8 +93,7 @@ private fun DailyDigestView.toHomeStocksUi(): HomeStocksUi = when {
             HomeStocksUi.Hidden
         } else {
             HomeStocksUi.YourStocks(
-                tiles = tiles,
-                canAdd = canAddStock,
+                items = tiles.map { HomeStockItem.Stock(it) } + listOfNotNull(HomeStockItem.Add.takeIf { canAddStock }),
                 locked = LockedStocksUi(lockedStocksSummary).takeIf {
                     status == DailyDigestStatus.READY && lockedStocksCount > 0
                 }

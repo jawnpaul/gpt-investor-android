@@ -207,8 +207,7 @@ private fun HomeScreenContent(
                     onClickStock = { onEvent(HomeEvent.ClickHomeStock(it)) },
                     onAddStock = { onEvent(HomeEvent.BrowseAllCompanies) },
                     onAddSuggestion = { onEvent(HomeEvent.AddStockToDigest(it)) },
-                    onUnlock = { onEvent(HomeEvent.UnlockPremium("digest_ready_card")) },
-                    modifier = gutter
+                    onUnlock = { onEvent(HomeEvent.UnlockPremium("digest_ready_card")) }
                 )
 
                 val reflow = if (isReducedMotionEnabled()) Modifier else Modifier.giAnimatePlacement()

@@ -49,9 +49,11 @@ class MainActivity : ComponentActivity() {
         appUpdateManager = AppUpdateManagerFactory.create(this)
         checkForUpdates()
 
-        if (savedInstanceState == null) trackNotificationOpen(intent)
-        handleDeepLinkFromIntent(intent) { route ->
-            deepLinkRouteState.value = route
+        if (savedInstanceState == null) {
+            trackNotificationOpen(intent)
+            handleDeepLinkFromIntent(intent) { route ->
+                deepLinkRouteState.value = route
+            }
         }
 
         setContent {
@@ -90,8 +92,9 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun handleDeepLinkFromIntent(intent: Intent?, onDeepLink: (String) -> Unit) {
-        intent?.let {
-            val deepLinkRoute = it.pushDeepLink()
+        if (intent == null || intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
+        intent.let {
+            val deepLinkRoute = it.pushDeepLink() ?: it.openedLink()
             val notificationData = it.getStringExtra("notification_data")
 
             deepLinkRoute?.let { route ->
@@ -147,3 +150,6 @@ class MainActivity : ComponentActivity() {
 
 private fun Intent.pushDeepLink(): String? =
     pushDeepLink(inboxMessageId = getStringExtra("inbox_message_id"), deepLink = getStringExtra("deep_link"))
+
+private fun Intent.openedLink(): String? =
+    data?.takeIf { action == Intent.ACTION_VIEW && it.scheme == "https" }?.toString()

@@ -38,6 +38,7 @@ import com.thejawnpaul.gptinvestor.features.splash.AnimatedSplashScreen
 import com.thejawnpaul.gptinvestor.remote.TokenStorage
 import com.thejawnpaul.gptinvestor.theme.GPTInvestorTheme
 import com.thejawnpaul.gptinvestor.theme.GiMotion
+import io.ktor.http.decodeURLPart
 import kotlin.time.Clock
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -248,12 +249,48 @@ internal fun currentTimezoneSettings(): UpdateUserSettingsRequest {
     )
 }
 
-internal fun getNavigationRouteFromDeepLink(deepLink: String, isGuest: Boolean): String = when {
+internal fun getNavigationRouteFromDeepLink(deepLink: String, isGuest: Boolean): String {
+    if (deepLink.startsWith("https://")) {
+        val link = appLinkFromWebLink(deepLink) ?: return homeRoute(isGuest)
+        return routeFromAppLink(link, isGuest)
+    }
+    return routeFromAppLink(deepLink, isGuest)
+}
+
+internal fun appLinkFromWebLink(webLink: String): String? {
+    val match = WEB_LINK.matchEntire(webLink) ?: return null
+    val (page, id) = match.destructured
+    val screen = WEB_LINK_SCREENS[page] ?: return null
+    return "app://gpt-investor/$screen/$id"
+}
+
+private val WEB_LINK = Regex("""https://(?:www\.)?gptinvestorapp\.com/([a-z-]+)/([^/?#]+)/?(?:[?#].*)?""")
+
+private val WEB_LINK_SCREENS = mapOf(
+    "brief" to "company_detail_screen",
+    "tidbit" to "tidbit_detail_screen",
+    "news" to "story_screen"
+)
+
+private fun routeFromAppLink(deepLink: String, isGuest: Boolean): String = when {
     deepLink.contains("tidbit_detail_screen") -> {
         val tidbitId = extractIdFromDeepLink(deepLink, screen = "tidbit_detail_screen")
-        tidbitId?.let {
-            Screen.TidbitDetailScreen.createRoute(tidbitId = it)
-        } ?: Screen.TidbitScreen.route
+        when {
+            tidbitId == null && isGuest -> GuestScreen.GuestTidbitScreen.route
+            tidbitId == null -> Screen.TidbitScreen.route
+            isGuest -> GuestScreen.GuestTidbitDetail.createRoute(tidbitId)
+            else -> Screen.TidbitDetailScreen.createRoute(tidbitId = tidbitId)
+        }
+    }
+
+    deepLink.contains("story_screen") -> {
+        val storyId = extractIdFromDeepLink(deepLink, screen = "story_screen")
+            ?.let { runCatching { it.decodeURLPart() }.getOrNull() }
+        when {
+            storyId == null -> homeRoute(isGuest)
+            isGuest -> GuestScreen.GuestStory.createRoute(storyId)
+            else -> Screen.StoryScreen.createRoute(storyId)
+        }
     }
 
     deepLink.contains("company_detail_screen") -> {

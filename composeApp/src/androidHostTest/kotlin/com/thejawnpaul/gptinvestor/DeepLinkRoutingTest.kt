@@ -70,4 +70,50 @@ class DeepLinkRoutingTest {
         assertThat(getNavigationRouteFromDeepLink("app://gpt-investor/inbox_screen", isGuest = true))
             .isEqualTo(GuestScreen.GuestHomeTab.route)
     }
+
+    @Test
+    fun `shared brief link opens company detail`() {
+        assertThat(getNavigationRouteFromDeepLink("https://gptinvestorapp.com/brief/AAPL", isGuest = false))
+            .isEqualTo(Screen.CompanyDetailScreen.createRoute("AAPL"))
+        assertThat(
+            getNavigationRouteFromDeepLink("https://www.gptinvestorapp.com/brief/AAPL?utm_source=x", isGuest = true)
+        )
+            .isEqualTo(GuestScreen.GuestCompanyDetail.createRoute("AAPL"))
+    }
+
+    @Test
+    fun `shared news link opens the story with its id decoded`() {
+        assertThat(getNavigationRouteFromDeepLink("https://gptinvestorapp.com/news/abc%20123", isGuest = false))
+            .isEqualTo(Screen.StoryScreen.createRoute("abc 123"))
+        assertThat(getNavigationRouteFromDeepLink("https://gptinvestorapp.com/news/abc/", isGuest = true))
+            .isEqualTo(GuestScreen.GuestStory.createRoute("abc"))
+    }
+
+    @Test
+    fun `shared tidbit link opens tidbit detail for members and guests`() {
+        assertThat(getNavigationRouteFromDeepLink("https://gptinvestorapp.com/tidbit/42", isGuest = false))
+            .isEqualTo(Screen.TidbitDetailScreen.createRoute("42"))
+        assertThat(getNavigationRouteFromDeepLink("https://gptinvestorapp.com/tidbit/42", isGuest = true))
+            .isEqualTo(GuestScreen.GuestTidbitDetail.createRoute("42"))
+    }
+
+    @Test
+    fun `only brief, tidbit and news pages on our site map to the app`() {
+        assertThat(appLinkFromWebLink("https://gptinvestorapp.com/single-pick/7")).isNull()
+        assertThat(appLinkFromWebLink("https://gptinvestorapp.com/privacy")).isNull()
+        assertThat(appLinkFromWebLink("https://example.com/brief/AAPL")).isNull()
+        assertThat(appLinkFromWebLink("http://gptinvestorapp.com/brief/AAPL")).isNull()
+        assertThat(getNavigationRouteFromDeepLink("https://gptinvestorapp.com/single-pick/7", isGuest = false))
+            .isEqualTo(Screen.HomeTabScreen.route)
+    }
+
+    @Test
+    fun `malformed or unknown site links fall back to home`() {
+        assertThat(getNavigationRouteFromDeepLink("https://gptinvestorapp.com/news/50%off", isGuest = false))
+            .isEqualTo(Screen.HomeTabScreen.route)
+        assertThat(getNavigationRouteFromDeepLink("https://gptinvestorapp.com/news/markets/discover", isGuest = false))
+            .isEqualTo(Screen.HomeTabScreen.route)
+        assertThat(getNavigationRouteFromDeepLink("https://gptinvestorapp.com/brief/AAPL/x", isGuest = true))
+            .isEqualTo(GuestScreen.GuestHomeTab.route)
+    }
 }

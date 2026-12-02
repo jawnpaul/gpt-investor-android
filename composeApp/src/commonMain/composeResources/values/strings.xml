@@ -255,7 +255,6 @@
     <string name="guest_session_expired_have_account">I have an account</string>
 
     <string name="morning_digest">Morning digest</string>
-    <string name="build_your_digest">Pick stocks for your digest</string>
     <string name="you_re_not_tracking_any_companies_yet">Add a few companies and your first brief arrives within the hour.</string>
     <string name="add">Add</string>
     <string name="browse_all_companies">Browse all companies</string>
@@ -270,9 +269,6 @@
     <string name="digest_sentiment_neutral">Neutral</string>
     <string name="digest_sentiment_negative">Negative</string>
     <string name="latest_digest">Latest digest</string>
-    <string name="your_digest">Your digest</string>
-    <string name="next_digest_by">Next digest by %1$s</string>
-    <string name="new_digest_on_the_way">A new digest is on the way</string>
     <string name="updated_at">Updated %1$s</string>
     <string name="stocks_locked">%1$s locked</string>
     <string name="full_summaries_with_premium">Full summaries with Premium</string>
@@ -288,7 +284,7 @@
     <string name="digest_pending_notify_title">Get notified when it’s ready</string>
     <string name="digest_pending_notify_subtitle">Plus, set your preferred delivery time</string>
     <string name="key_event">Key event</string>
-    <string name="x_more_stocks_in_your_digest">%1$d more stocks in your digest</string>
+    <string name="x_more_stocks_in_your_digest">%1$d more stocks in your brief</string>
     <string name="x_more_stocks_are_locked">%1$d more stocks are locked</string>
     <string name="locked_stock_premium_upsell">%1$s — included with Premium</string>
     <string name="unlock">Unlock</string>
@@ -315,8 +311,8 @@
     <string name="premium_sheet_title">Go Premium</string>
     <string name="premium_sheet_subtitle">Unlock the full GPT Investor experience.</string>
     <string name="premium_sheet_subtitle_watchlist_full">You’ve used %1$d of %2$d free watchlist slots.</string>
-    <string name="premium_feature_digest_title">Daily Market Digest</string>
-    <string name="premium_feature_digest_desc">Personalized stock digests every morning</string>
+    <string name="premium_feature_digest_title">Daily Market Brief</string>
+    <string name="premium_feature_digest_desc">Personalized stock briefings every morning</string>
     <string name="premium_feature_queries_title">Unlimited AI questions</string>
     <string name="premium_feature_queries_desc">Ask anything, as many times as you want</string>
     <string name="premium_feature_coverage_title">Full brief coverage</string>

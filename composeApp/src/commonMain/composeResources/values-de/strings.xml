@@ -212,7 +212,6 @@
     <string name="guest_session_expired_have_account">Ich habe bereits ein Konto</string>
 
     <string name="morning_digest">Morgenbericht</string>
-    <string name="build_your_digest">Aktien für Ihr Briefing auswählen</string>
     <string name="you_re_not_tracking_any_companies_yet">Fügen Sie einige Unternehmen hinzu, und Ihr erstes Briefing kommt innerhalb einer Stunde.</string>
     <string name="add">Hinzufügen</string>
     <string name="browse_all_companies">Alle Unternehmen durchsuchen</string>
@@ -226,9 +225,6 @@
     <string name="digest_sentiment_neutral">Neutral</string>
     <string name="digest_sentiment_negative">Negativ</string>
     <string name="latest_digest">Letztes Briefing</string>
-    <string name="your_digest">Ihr Briefing</string>
-    <string name="next_digest_by">Nächstes Briefing bis %1$s</string>
-    <string name="new_digest_on_the_way">Ein neues Briefing ist unterwegs</string>
     <string name="updated_at">Aktualisiert %1$s</string>
     <string name="stocks_locked">%1$s gesperrt</string>
     <string name="full_summaries_with_premium">Vollständige Zusammenfassungen mit Premium</string>

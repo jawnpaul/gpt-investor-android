@@ -212,7 +212,6 @@
     <string name="guest_session_expired_have_account">У мене є обліковий запис</string>
 
     <string name="morning_digest">Ранковий дайджест</string>
-    <string name="build_your_digest">Оберіть акції для свого дайджесту</string>
     <string name="you_re_not_tracking_any_companies_yet">Додайте кілька компаній, і ваш перший огляд надійде протягом години.</string>
     <string name="add">Додати</string>
     <string name="browse_all_companies">Переглянути всі компанії</string>
@@ -226,9 +225,6 @@
     <string name="digest_sentiment_neutral">Нейтральний</string>
     <string name="digest_sentiment_negative">Негативний</string>
     <string name="latest_digest">Останній дайджест</string>
-    <string name="your_digest">Ваш дайджест</string>
-    <string name="next_digest_by">Наступний дайджест до %1$s</string>
-    <string name="new_digest_on_the_way">Новий дайджест уже готується</string>
     <string name="updated_at">Оновлено %1$s</string>
     <string name="stocks_locked">%1$s заблоковано</string>
     <string name="full_summaries_with_premium">Повні огляди з Premium</string>
@@ -244,7 +240,7 @@
     <string name="digest_pending_notify_title">Отримати сповіщення, коли буде готово</string>
     <string name="digest_pending_notify_subtitle">А також встановити бажаний час доставки</string>
     <string name="key_event">КЛЮЧОВА ПОДІЯ</string>
-    <string name="x_more_stocks_in_your_digest">Ще %1$d акцій у вашому дайджесті</string>
+    <string name="x_more_stocks_in_your_digest">Ще %1$d акцій у вашому огляді</string>
     <string name="x_more_stocks_are_locked">%1$d акцій заблоковано</string>
     <string name="locked_stock_premium_upsell">%1$s — включено в Premium</string>
     <string name="unlock">Розблокувати</string>
@@ -270,8 +266,8 @@
     <string name="premium_sheet_title">Перейти на Premium</string>
     <string name="premium_sheet_subtitle">Розблокуйте всі можливості GPT Investor.</string>
     <string name="premium_sheet_subtitle_watchlist_full">Ви використали %1$d з %2$d безкоштовних місць у списку спостереження.</string>
-    <string name="premium_feature_digest_title">Щоденний дайджест ринку</string>
-    <string name="premium_feature_digest_desc">Персоналізовані дайджести акцій щоранку</string>
+    <string name="premium_feature_digest_title">Щоденний огляд ринку</string>
+    <string name="premium_feature_digest_desc">Персоналізовані огляди акцій щоранку</string>
     <string name="premium_feature_queries_title">Необмежені запитання до ШІ</string>
     <string name="premium_feature_queries_desc">Запитуйте будь-що, скільки завгодно разів</string>
     <string name="premium_feature_coverage_title">Усі короткі огляди</string>

@@ -544,13 +544,10 @@
     </plurals>
     <string name="news_section_picks">Picks</string>
     <string name="news_section_news">Market updates</string>
-    <string name="news_new_stories">New stories</string>
     <string name="news_paste_link_title">Saw a story somewhere else?</string>
     <string name="news_paste_link_body">Paste the link in chat to see its stocks</string>
     <string name="news_filter_all">All</string>
     <string name="news_filter_for_you">For you</string>
-    <string name="news_connected_moved">%1$d of %2$d connected stocks moved</string>
-    <string name="news_more">+%1$d more</string>
     <string name="news_empty_title">No stories yet</string>
     <string name="news_empty_body">Stories that touch US stocks show up here as they come in.</string>
     <string name="news_filter_empty_title">No stories here this week</string>

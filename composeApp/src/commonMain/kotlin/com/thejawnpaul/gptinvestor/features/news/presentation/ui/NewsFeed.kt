@@ -3,19 +3,24 @@ package com.thejawnpaul.gptinvestor.features.news.presentation.ui
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.lazy.LazyListScope
@@ -23,12 +28,16 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -55,10 +64,10 @@ import com.thejawnpaul.gptinvestor.features.news.presentation.NewsFeedEvent
 import com.thejawnpaul.gptinvestor.features.news.presentation.NewsFeedState
 import com.thejawnpaul.gptinvestor.features.news.presentation.NewsFilter
 import com.thejawnpaul.gptinvestor.features.news.presentation.StoryCardUi
+import com.thejawnpaul.gptinvestor.home_top_story_meta
 import com.thejawnpaul.gptinvestor.news_add_stocks
 import com.thejawnpaul.gptinvestor.news_cold_start_body
 import com.thejawnpaul.gptinvestor.news_cold_start_title
-import com.thejawnpaul.gptinvestor.news_connected_moved
 import com.thejawnpaul.gptinvestor.news_empty_body
 import com.thejawnpaul.gptinvestor.news_empty_title
 import com.thejawnpaul.gptinvestor.news_error_title
@@ -69,18 +78,15 @@ import com.thejawnpaul.gptinvestor.news_filter_for_you
 import com.thejawnpaul.gptinvestor.news_for_you_strip
 import com.thejawnpaul.gptinvestor.news_loading_more
 import com.thejawnpaul.gptinvestor.news_manage
-import com.thejawnpaul.gptinvestor.news_more
 import com.thejawnpaul.gptinvestor.news_more_error
 import com.thejawnpaul.gptinvestor.news_paste_link_body
 import com.thejawnpaul.gptinvestor.news_paste_link_title
 import com.thejawnpaul.gptinvestor.news_popular_now
-import com.thejawnpaul.gptinvestor.news_see_all
 import com.thejawnpaul.gptinvestor.news_show_all
-import com.thejawnpaul.gptinvestor.news_top_story_eyebrow
-import com.thejawnpaul.gptinvestor.news_top_story_title
 import com.thejawnpaul.gptinvestor.news_watch_reason
 import com.thejawnpaul.gptinvestor.theme.GPTInvestorTheme
 import com.thejawnpaul.gptinvestor.theme.GiEasing
+import com.thejawnpaul.gptinvestor.theme.GiEdge
 import com.thejawnpaul.gptinvestor.theme.GiIconSize
 import com.thejawnpaul.gptinvestor.theme.GiMotion
 import com.thejawnpaul.gptinvestor.theme.GiRadius
@@ -97,7 +103,6 @@ import com.thejawnpaul.gptinvestor.theme.components.GiEyebrow
 import com.thejawnpaul.gptinvestor.theme.components.GiIcons
 import com.thejawnpaul.gptinvestor.theme.components.GiImage
 import com.thejawnpaul.gptinvestor.theme.components.GiLogoTile
-import com.thejawnpaul.gptinvestor.theme.components.GiSectionHeader
 import com.thejawnpaul.gptinvestor.theme.components.GiSkeleton
 import com.thejawnpaul.gptinvestor.theme.components.GiSpinner
 import com.thejawnpaul.gptinvestor.theme.components.GiText
@@ -289,7 +294,7 @@ private fun LazyItemScope.newsItemMotion(reducedMotion: Boolean): Modifier = if 
 }
 
 @Composable
-private fun FilterRow(
+internal fun FilterRow(
     filters: List<NewsFilter>,
     selected: NewsFilter,
     onSelect: (NewsFilter) -> Unit,
@@ -315,7 +320,7 @@ private fun FilterRow(
 }
 
 @Composable
-private fun ForYouStrip(onManage: () -> Unit, modifier: Modifier = Modifier) {
+internal fun ForYouStrip(onManage: () -> Unit, modifier: Modifier = Modifier) {
     Row(
         modifier = modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(GiSpace.x3),
@@ -336,7 +341,7 @@ private fun ForYouStrip(onManage: () -> Unit, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun ColdStartCard(onAddStocks: () -> Unit, modifier: Modifier = Modifier) {
+internal fun ColdStartCard(onAddStocks: () -> Unit, modifier: Modifier = Modifier) {
     GiCard(modifier = modifier.fillMaxWidth()) {
         Icon(
             imageVector = GiIcons.sparkle,
@@ -377,7 +382,7 @@ internal fun StoryCard(card: StoryCardUi, onClick: () -> Unit, modifier: Modifie
             }
             StoryThumb(imageUrl = card.imageUrl, size = StoryThumbSize)
         }
-        if (card.hasMovers) MoversLine(card = card, modifier = Modifier.padding(top = GiSpace.x1))
+        if (card.connected.isNotEmpty()) ConnectedLogos(card = card, modifier = Modifier.padding(top = GiSpace.x1))
     }
 }
 
@@ -417,7 +422,7 @@ private fun NewsTag(text: String, icon: ImageVector, accent: Boolean = false) {
 }
 
 @Composable
-private fun MoversLine(card: StoryCardUi, modifier: Modifier = Modifier) {
+private fun ConnectedLogos(card: StoryCardUi, modifier: Modifier = Modifier) {
     Column(modifier = modifier.fillMaxWidth()) {
         Box(
             modifier = Modifier
@@ -425,35 +430,7 @@ private fun MoversLine(card: StoryCardUi, modifier: Modifier = Modifier) {
                 .height(1.dp)
                 .background(GiTheme.colors.line)
         )
-        Row(
-            modifier = Modifier.padding(top = GiSpace.x3),
-            horizontalArrangement = Arrangement.spacedBy(GiSpace.x3),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            LogoStack(stocks = card.movers)
-            Column(modifier = Modifier.weight(1f)) {
-                GiText(
-                    text = stringResource(Res.string.news_connected_moved, card.movedCount, card.connectedCount),
-                    style = GiTextStyle.BodySmall,
-                    color = GiTheme.colors.ink
-                )
-                Row(horizontalArrangement = Arrangement.spacedBy(GiSpace.x1)) {
-                    GiText(
-                        text = card.moverNames,
-                        style = GiTextStyle.Meta,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f, fill = false)
-                    )
-                    if (card.moreMovers > 0) {
-                        GiText(
-                            text = stringResource(Res.string.news_more, card.moreMovers),
-                            style = GiTextStyle.Meta
-                        )
-                    }
-                }
-            }
-        }
+        LogoStack(stocks = card.connected, modifier = Modifier.padding(top = GiSpace.x3))
     }
 }
 
@@ -524,7 +501,7 @@ private fun PasteLinkCard(onClick: () -> Unit, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun StoryCardSkeleton(modifier: Modifier = Modifier) {
+internal fun StoryCardSkeleton(modifier: Modifier = Modifier) {
     GiCard(modifier = modifier.fillMaxWidth()) {
         Row(horizontalArrangement = Arrangement.spacedBy(GiSpace.x4)) {
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(GiSpace.x2)) {
@@ -538,17 +515,107 @@ private fun StoryCardSkeleton(modifier: Modifier = Modifier) {
     }
 }
 
+private val RailCardWidth = 248.dp
+private val TopStoryThumb = 40.dp
+
 @Composable
-fun HomeTopStory(card: StoryCardUi, onOpen: () -> Unit, onSeeAll: () -> Unit, modifier: Modifier = Modifier) {
-    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(GiSpace.titleToContent)) {
-        GiSectionHeader(
-            title = stringResource(Res.string.news_top_story_title),
-            eyebrow = stringResource(Res.string.news_top_story_eyebrow),
-            eyebrowIcon = GiIcons.newspaper,
-            trailingText = stringResource(Res.string.news_see_all),
-            onTrailingClick = onSeeAll
-        )
-        StoryCard(card = card, onClick = onOpen)
+internal fun DiscoverStoryCard(card: StoryCardUi, onOpen: () -> Unit, modifier: Modifier = Modifier) {
+    val colors = GiTheme.colors
+    val interactionSource = remember { MutableInteractionSource() }
+    val isPressed by interactionSource.collectIsPressedAsState()
+    Column(
+        modifier = modifier
+            .width(RailCardWidth)
+            .clip(GiRadius.md)
+            .background(colors.raised)
+            .border(GiEdge.width, colors.line, GiRadius.md)
+    ) {
+        Column(
+            modifier = Modifier
+                .clickable(
+                    interactionSource = interactionSource,
+                    indication = null,
+                    role = Role.Button,
+                    onClick = onOpen
+                )
+                .drawWithContent {
+                    drawContent()
+                    if (isPressed) drawRect(colors.ink.copy(alpha = GiMotion.PRESSED_ALPHA))
+                }
+        ) {
+            GiImage(
+                url = card.imageUrl,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .aspectRatio(2f)
+                    .background(colors.violetSoft)
+                    .clearAndSetSemantics {}
+            ) {
+                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    Icon(
+                        imageVector = GiIcons.mark,
+                        contentDescription = null,
+                        modifier = Modifier.size(GiIconSize.lg),
+                        tint = colors.violet
+                    )
+                }
+            }
+            Column(
+                modifier = Modifier.padding(GiSpace.x3),
+                verticalArrangement = Arrangement.spacedBy(GiSpace.x2)
+            ) {
+                GiText(text = card.meta, style = GiTextStyle.Meta, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                GiText(
+                    text = card.title,
+                    style = GiTextStyle.Label,
+                    minLines = 2,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+                if (card.connected.isNotEmpty()) LogoStack(stocks = card.connected)
+            }
+        }
+    }
+}
+
+@Composable
+internal fun DiscoverStoryCardSkeleton(modifier: Modifier = Modifier) {
+    GiCard(
+        modifier = modifier.width(RailCardWidth).clearAndSetSemantics {},
+        contentPadding = PaddingValues(GiSpace.x3)
+    ) {
+        GiSkeleton(modifier = Modifier.fillMaxWidth().aspectRatio(2f))
+        GiSkeleton(modifier = Modifier.fillMaxWidth(0.4f).height(12.dp))
+        GiSkeleton(modifier = Modifier.fillMaxWidth().height(14.dp))
+        GiSkeleton(modifier = Modifier.fillMaxWidth(0.7f).height(14.dp))
+    }
+}
+
+@Composable
+fun HomeTopStoryRow(card: StoryCardUi, onOpen: () -> Unit, modifier: Modifier = Modifier) {
+    GiCard(
+        modifier = modifier.fillMaxWidth(),
+        onClick = onOpen,
+        contentPadding = PaddingValues(horizontal = GiSpace.x4, vertical = GiSpace.x3)
+    ) {
+        Row(horizontalArrangement = Arrangement.spacedBy(GiSpace.x3), verticalAlignment = Alignment.CenterVertically) {
+            StoryThumb(imageUrl = card.imageUrl, size = TopStoryThumb)
+            Column(modifier = Modifier.weight(1f)) {
+                GiText(
+                    text = stringResource(Res.string.home_top_story_meta, card.meta),
+                    style = GiTextStyle.Meta,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                GiText(text = card.title, style = GiTextStyle.Label, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+            Icon(
+                imageVector = GiIcons.caretRight,
+                contentDescription = null,
+                modifier = Modifier.size(GiIconSize.sm),
+                tint = GiTheme.colors.muted
+            )
+        }
     }
 }
 
@@ -642,13 +709,5 @@ private fun NewsFeedPartsPreview() {
             PasteLinkCard(onClick = {})
             StoryCardSkeleton()
         }
-    }
-}
-
-@PreviewLightDark
-@Composable
-private fun HomeTopStoryPreview() {
-    GPTInvestorTheme {
-        HomeTopStory(card = previewCard, onOpen = {}, onSeeAll = {}, modifier = Modifier.padding(GiSpace.gutter))
     }
 }

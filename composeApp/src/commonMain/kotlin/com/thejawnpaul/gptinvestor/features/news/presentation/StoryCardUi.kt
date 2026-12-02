@@ -35,7 +35,8 @@ data class StoryCardUi(
     val movedCount: Int,
     val connectedCount: Int,
     val watchedTickers: List<String>,
-    val topic: NewsTopic?
+    val topic: NewsTopic?,
+    val connected: List<StoryStock> = movers
 ) {
     val hasMovers: Boolean get() = movers.isNotEmpty()
 
@@ -58,6 +59,7 @@ fun Story.toCard(now: Long, showWhy: Boolean): StoryCardUi {
         movedCount = movedCount,
         connectedCount = connectedCount,
         watchedTickers = if (showWhy) watchedTickers.take(WATCH_TAGS) else emptyList(),
-        topic = if (showWhy) topics.firstOrNull() else null
+        topic = if (showWhy) topics.firstOrNull() else null,
+        connected = (moved + barelyMoved).distinctBy { it.ticker }.take(CARD_MOVERS)
     )
 }

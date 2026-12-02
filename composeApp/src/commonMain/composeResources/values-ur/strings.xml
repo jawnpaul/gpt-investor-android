@@ -543,13 +543,10 @@
     <string name="sign_up_with_apple">‏Apple کے ساتھ سائن اپ کریں</string>
     <string name="news_section_picks">انتخاب</string>
     <string name="news_section_news">مارکیٹ اپ ڈیٹس</string>
-    <string name="news_new_stories">نئی خبریں</string>
     <string name="news_paste_link_title">کوئی خبر کہیں اور دیکھی؟</string>
     <string name="news_paste_link_body">اس کے اسٹاکس دیکھنے کے لیے لنک چیٹ میں پیسٹ کریں</string>
     <string name="news_filter_all">سب</string>
     <string name="news_filter_for_you">آپ کے لیے</string>
-    <string name="news_connected_moved">%2$d متعلقہ اسٹاکس میں سے %1$d میں تبدیلی آئی</string>
-    <string name="news_more">+%1$d مزید</string>
     <string name="news_empty_title">ابھی کوئی خبر نہیں</string>
     <string name="news_empty_body">امریکی اسٹاکس سے متعلق خبریں آتے ہی یہاں نظر آئیں گی۔</string>
     <string name="news_filter_empty_title">اس ہفتے یہاں کوئی خبر نہیں</string>

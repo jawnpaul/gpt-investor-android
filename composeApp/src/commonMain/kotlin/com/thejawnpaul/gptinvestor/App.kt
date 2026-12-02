@@ -302,6 +302,8 @@ private fun routeFromAppLink(deepLink: String, isGuest: Boolean): String = when 
         }
     }
 
+    deepLink.contains("news_feed_screen") -> Screen.NewsFeedScreen.createRoute(isGuest)
+
     deepLink.contains("company_detail_screen") -> {
         val ticker = extractIdFromDeepLink(deepLink, screen = "company_detail_screen")
         when {

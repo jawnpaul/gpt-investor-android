@@ -557,13 +557,10 @@
     <string name="sign_up_with_apple">Зареєструватися з Apple</string>
     <string name="news_section_picks">Вибори</string>
     <string name="news_section_news">Оновлення ринку</string>
-    <string name="news_new_stories">Свіжі новини</string>
     <string name="news_paste_link_title">Бачили новину деінде?</string>
     <string name="news_paste_link_body">Вставте посилання в чат, щоб побачити пов’язані акції</string>
     <string name="news_filter_all">Усі</string>
     <string name="news_filter_for_you">Для вас</string>
-    <string name="news_connected_moved">Ціна змінилася в %1$d з %2$d пов’язаних акцій</string>
-    <string name="news_more">ще %1$d</string>
     <string name="news_empty_title">Новин поки немає</string>
     <string name="news_empty_body">Новини, що стосуються акцій США, з’являтимуться тут щойно надходитимуть.</string>
     <string name="news_filter_empty_title">Цього тижня тут немає новин</string>

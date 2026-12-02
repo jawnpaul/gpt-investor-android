@@ -18,6 +18,7 @@ import io.mockk.mockk
 import io.mockk.verify
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
@@ -66,6 +67,19 @@ class BreakdownViewModelTest {
         advanceUntilIdle()
 
         assertThat(viewModel.state.value.joined).isTrue()
+    }
+
+    @Test
+    fun `should not offer joining until the status is known`() = runTest(testDispatcher) {
+        coEvery { repository.isOnWaitlist() } returns emptyFlow()
+
+        val viewModel = viewModel()
+        advanceUntilIdle()
+        viewModel.handleEvent(BreakdownEvent.Join)
+        advanceUntilIdle()
+
+        assertThat(viewModel.state.value.canJoin).isFalse()
+        coVerify(exactly = 0) { repository.joinWaitlist() }
     }
 
     @Test

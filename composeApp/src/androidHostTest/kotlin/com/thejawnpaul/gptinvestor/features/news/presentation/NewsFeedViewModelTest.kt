@@ -148,6 +148,18 @@ class NewsFeedViewModelTest {
     }
 
     @Test
+    fun `should log whether a story was opened from discover or the full feed`() = runTest(testDispatcher) {
+        viewModel().handleEvent(NewsFeedEvent.OpenStory("s1"))
+        viewModel(SavedStateHandle(mapOf("guest" to false))).handleEvent(NewsFeedEvent.OpenStory("s2"))
+        advanceUntilIdle()
+
+        val fromDiscover = mapOf("story_id" to "s1", "source" to "discover", "filter" to "all")
+        val fromFeed = mapOf("story_id" to "s2", "source" to "news_feed", "filter" to "all")
+        verify { analyticsLogger.logEvent("story-opened", fromDiscover) }
+        verify { analyticsLogger.logEvent("story-opened", fromFeed) }
+    }
+
+    @Test
     fun `should log where browse stocks was opened from`() = runTest(testDispatcher) {
         val vm = viewModel()
         vm.handleEvent(NewsFeedEvent.AddStocks)

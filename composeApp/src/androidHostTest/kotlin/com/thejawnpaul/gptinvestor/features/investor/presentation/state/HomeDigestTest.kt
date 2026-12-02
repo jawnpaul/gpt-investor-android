@@ -49,7 +49,7 @@ class HomeDigestTest {
     }
 
     @Test
-    fun `should offer the reminder only to free users with notifications off`() {
+    fun `should offer the reminder to anyone with notifications off`() {
         val pending = DailyDigestView(status = DailyDigestStatus.PENDING, nextDigestLabel = "7 AM", isPremium = false)
 
         assertEquals(
@@ -61,7 +61,7 @@ class HomeDigestTest {
             pending.toHomeDigestUi(true).card
         )
         assertEquals(
-            DigestCardUi.Pending("7 AM", isPremium = true, canNotify = false),
+            DigestCardUi.Pending("7 AM", isPremium = true, canNotify = true),
             pending.copy(isPremium = true).toHomeDigestUi(false).card
         )
     }

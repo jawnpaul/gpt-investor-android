@@ -42,7 +42,7 @@ class BreakdownViewModel(
             val isGuest = preferences.isGuestLoggedIn.first() == true
             _state.update {
                 it.copy(
-                    isReady = true,
+                    isReady = isGuest,
                     isGuest = isGuest,
                     email = authenticationRepository.currentUser?.email?.takeIf { email -> email.isNotBlank() }
                 )
@@ -52,7 +52,7 @@ class BreakdownViewModel(
             } else {
                 getWaitlistStatus(Unit) { result ->
                     val joined = result.getOrElse(false)
-                    _state.update { it.copy(joined = it.joined || joined) }
+                    _state.update { it.copy(isReady = true, joined = it.joined || joined) }
                     logViewed(isGuest = false, joined = joined)
                 }
             }

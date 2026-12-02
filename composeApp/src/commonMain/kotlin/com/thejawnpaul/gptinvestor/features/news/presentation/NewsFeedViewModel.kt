@@ -45,6 +45,8 @@ class NewsFeedViewModel(
     private val initialFilter =
         newsFilterOf(savedStateHandle.get<String>("filter"), savedStateHandle.get<String>("topic"))
 
+    private val storySource = if (savedStateHandle.contains("guest")) "news_feed" else "discover"
+
     private val _state = MutableStateFlow(NewsFeedState(filter = initialFilter))
 
     val state: StateFlow<NewsFeedState> = combine(
@@ -94,7 +96,7 @@ class NewsFeedViewModel(
             is NewsFeedEvent.OpenStory -> {
                 analyticsLogger.logEvent(
                     "story-opened",
-                    mapOf("story_id" to event.id, "source" to "discover", "filter" to filter.value.id)
+                    mapOf("story_id" to event.id, "source" to storySource, "filter" to filter.value.id)
                 )
                 emit(NewsFeedAction.OpenStory(event.id))
             }

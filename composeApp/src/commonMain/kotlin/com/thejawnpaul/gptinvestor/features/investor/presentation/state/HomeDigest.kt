@@ -63,7 +63,7 @@ private fun DailyDigestView.toDigestCardUi(notificationsOn: Boolean): DigestCard
     status == DailyDigestStatus.PENDING -> DigestCardUi.Pending(
         nextTime = nextDigestLabel,
         isPremium = isPremium,
-        canNotify = !isPremium && !notificationsOn
+        canNotify = !notificationsOn
     )
     else -> DigestCardUi.Ready(isStale = isStale)
 }

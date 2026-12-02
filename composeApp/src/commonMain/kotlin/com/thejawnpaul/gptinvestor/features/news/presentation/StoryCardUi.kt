@@ -34,9 +34,10 @@ data class StoryCardUi(
     val connectedCount: Int,
     val watchedTickers: List<String>,
     val topic: NewsTopic?,
-    val connected: List<StoryStock> = movers,
-    val connectedNames: String = connected.joinToString(", ") { it.name }
+    val connected: List<StoryStock> = movers
 ) {
+    val connectedNames: String get() = connected.joinToString(", ") { it.name }
+
     val hasWhyTags: Boolean get() = watchedTickers.isNotEmpty() || topic != null
 }
 

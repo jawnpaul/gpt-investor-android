@@ -705,7 +705,7 @@
     <string name="home_popular_to_start">شروع کرنے کے لیے مقبول</string>
     <string name="home_top_story_meta">اہم خبر · %1$s</string>
     <string name="discover_search_stocks">اسٹاکس یا کمپنیاں تلاش کریں</string>
-    <string name="discover_todays_news">آج کی خبریں</string>
+    <string name="discover_news">خبریں</string>
     <string name="discover_breakdown_title">Breakdown</string>
     <string name="discover_breakdown_subtitle">جلد آ رہا ہے · ویٹ لسٹ میں شامل ہوں</string>
     <string name="tag_new">نیا</string>

@@ -706,7 +706,7 @@
     <string name="home_popular_to_start">Popular to start with</string>
     <string name="home_top_story_meta">Top story · %1$s</string>
     <string name="discover_search_stocks">Search stocks or companies</string>
-    <string name="discover_todays_news">Today’s news</string>
+    <string name="discover_news">News</string>
     <string name="discover_breakdown_title">Breakdown</string>
     <string name="discover_breakdown_subtitle">Coming soon · join the waitlist</string>
     <string name="tag_new">New</string>

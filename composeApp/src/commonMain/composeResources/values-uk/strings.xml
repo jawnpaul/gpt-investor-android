@@ -733,7 +733,7 @@
     <string name="home_popular_to_start">Популярні для початку</string>
     <string name="home_top_story_meta">Головна новина · %1$s</string>
     <string name="discover_search_stocks">Пошук акцій або компаній</string>
-    <string name="discover_todays_news">Новини дня</string>
+    <string name="discover_news">Новини</string>
     <string name="discover_breakdown_title">Breakdown</string>
     <string name="discover_breakdown_subtitle">Незабаром · приєднуйтеся до списку очікування</string>
     <string name="tag_new">Нове</string>

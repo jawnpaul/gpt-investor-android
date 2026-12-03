@@ -705,7 +705,7 @@
     <string name="home_popular_to_start">Beliebt für den Einstieg</string>
     <string name="home_top_story_meta">Top-Meldung · %1$s</string>
     <string name="discover_search_stocks">Aktien oder Unternehmen suchen</string>
-    <string name="discover_todays_news">Nachrichten von heute</string>
+    <string name="discover_news">Nachrichten</string>
     <string name="discover_breakdown_title">Breakdown</string>
     <string name="discover_breakdown_subtitle">Demnächst · auf die Warteliste</string>
     <string name="tag_new">Neu</string>

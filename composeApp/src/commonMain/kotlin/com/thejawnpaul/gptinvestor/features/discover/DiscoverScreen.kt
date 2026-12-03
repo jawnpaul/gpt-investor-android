@@ -52,9 +52,9 @@ import com.thejawnpaul.gptinvestor.core.ui.Brand3dImage
 import com.thejawnpaul.gptinvestor.discover
 import com.thejawnpaul.gptinvestor.discover_breakdown_subtitle
 import com.thejawnpaul.gptinvestor.discover_breakdown_title
+import com.thejawnpaul.gptinvestor.discover_news
 import com.thejawnpaul.gptinvestor.discover_picks_error_title
 import com.thejawnpaul.gptinvestor.discover_search_stocks
-import com.thejawnpaul.gptinvestor.discover_todays_news
 import com.thejawnpaul.gptinvestor.features.guest.presentation.TopGuestLabel
 import com.thejawnpaul.gptinvestor.features.news.presentation.NewsFeedContent
 import com.thejawnpaul.gptinvestor.features.news.presentation.NewsFeedEvent
@@ -189,7 +189,7 @@ private fun TodaysNewsSection(
     val content = state.content(refresh = stories.loadState.refresh, storyCount = stories.itemCount)
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(GiSpace.titleToContent)) {
         GiSectionHeader(
-            title = stringResource(Res.string.discover_todays_news),
+            title = stringResource(Res.string.discover_news),
             modifier = gutter.semantics { heading() },
             trailingText = stringResource(Res.string.see_all),
             onTrailingClick = onSeeAll

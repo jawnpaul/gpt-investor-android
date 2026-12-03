@@ -21,7 +21,7 @@ import com.thejawnpaul.gptinvestor.added_to_watchlist_error
 import com.thejawnpaul.gptinvestor.added_to_watchlist_success
 import com.thejawnpaul.gptinvestor.back
 import com.thejawnpaul.gptinvestor.core.platform.PlatformActions
-import com.thejawnpaul.gptinvestor.discover_todays_news
+import com.thejawnpaul.gptinvestor.discover_news
 import com.thejawnpaul.gptinvestor.failed_to_remove_from_watchlist
 import com.thejawnpaul.gptinvestor.features.guest.presentation.GuestScreen
 import com.thejawnpaul.gptinvestor.features.news.presentation.ExplainerAction
@@ -111,7 +111,7 @@ private fun NewsFeedDestination(navController: NavHostController, isGuest: Boole
         contentWindowInsets = WindowInsets(0),
         topBar = {
             GiTopBar(
-                title = stringResource(Res.string.discover_todays_news),
+                title = stringResource(Res.string.discover_news),
                 onBack = { navController.navigateUp() },
                 backContentDescription = stringResource(Res.string.back)
             )

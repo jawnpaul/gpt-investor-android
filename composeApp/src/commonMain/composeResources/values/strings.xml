@@ -542,10 +542,7 @@
     <string name="news_show_all">Show all</string>
     <string name="news_error_title">Couldn’t load the news</string>
     <string name="news_read_full_story">Read the full story</string>
-    <string name="news_moved_since">Moved since the news</string>
-    <string name="news_connected_count">%1$d of %2$d connected</string>
-    <string name="news_barely_moved">%1$d within a normal day</string>
-    <string name="news_disclaimer">Moves since the last close before the story. A stock counts as moved when its move is more than twice its usual daily move. Other news can move prices too. For information only. Not financial advice. Do your own research.</string>
+    <string name="news_disclaimer">Moves since the last close before the story. Other news can move prices too. For information only. Not financial advice. Do your own research.</string>
     <string name="news_ask_about_story">Ask about this story</string>
     <string name="news_ask_story_prompt">What does this story mean for its stocks?</string>
     <string name="news_ask_stock_prompt">How is %1$s connected to this story?</string>
@@ -565,7 +562,7 @@
     <string name="news_big_move">A big move. Other news can move prices too.</string>
     <string name="news_cold_start_title">Make this feed yours</string>
     <string name="news_cold_start_body">Add stocks to your watchlist and their news shows up here. Until then, here’s what’s moving the market.</string>
-    <string name="news_disclaimer_story_time">Moves since %1$s, when the story came out. A stock counts as moved when its move is more than twice its usual daily move. Other news can move prices too. For information only. Not financial advice. Do your own research.</string>
+    <string name="news_disclaimer_story_time">Moves since %1$s, when the story came out. Other news can move prices too. For information only. Not financial advice. Do your own research.</string>
     <string name="news_explainer_byline">%1$s · %2$d min read · Updated %3$s</string>
     <string name="news_explainer_disclaimer">Explainers say what happened and why it matters. They don’t tell you to buy or sell. For information only. Not financial advice. Do your own research.</string>
     <string name="news_explainer_error_title">Couldn’t load the explainer</string>
@@ -702,11 +699,11 @@
     <string name="home_digest_empty_subtitle">Add a stock to get your first digest.</string>
     <string name="home_add_a_stock">Add a stock</string>
     <string name="home_digest_get_notified">Get notified</string>
-    <string name="home_your_stocks">Your stocks</string>
+    <string name="home_your_watchlist">Your watchlist</string>
     <string name="home_popular_to_start">Popular to start with</string>
     <string name="home_top_story_meta">Top story · %1$s</string>
     <string name="discover_search_stocks">Search stocks or companies</string>
-    <string name="discover_todays_news">Today’s news</string>
+    <string name="discover_news">News</string>
     <string name="discover_breakdown_title">Breakdown</string>
     <string name="discover_breakdown_subtitle">Coming soon · join the waitlist</string>
     <string name="tag_new">New</string>
@@ -727,4 +724,9 @@
     <string name="home_digest_notify_on">We’ll notify you when it’s ready</string>
     <string name="home_digest_notify_off">Turn on notifications in Settings</string>
     <string name="news_connected_stocks">Connected stocks: %1$s</string>
+    <string name="home_add_card_hint">Get it in tomorrow’s digest</string>
+    <plurals name="news_connected_heading">
+        <item quantity="one">Connected stock</item>
+        <item quantity="other">Connected stocks</item>
+    </plurals>
 </resources>

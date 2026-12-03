@@ -33,10 +33,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.PreviewLightDark
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import com.thejawnpaul.gptinvestor.Res
 import com.thejawnpaul.gptinvestor.ask_placeholder_understand
 import com.thejawnpaul.gptinvestor.choose_the_capabilities_you_d_love_in_the_advanced_ai_model
@@ -130,6 +133,11 @@ private fun HomeScreenContent(
     composerModifier: Modifier = Modifier
 ) {
     val gutter = Modifier.padding(horizontal = GiSpace.gutter)
+    val focusManager = LocalFocusManager.current
+    val hasDraft = !state.chatInput.isNullOrBlank()
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
+        if (!hasDraft) focusManager.clearFocus()
+    }
     Scaffold(
         modifier = modifier,
         containerColor = GiTheme.colors.bg,

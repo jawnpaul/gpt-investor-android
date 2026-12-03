@@ -541,10 +541,7 @@
     <string name="news_show_all">Alle anzeigen</string>
     <string name="news_error_title">Die Nachrichten konnten nicht geladen werden</string>
     <string name="news_read_full_story">Ganze Meldung lesen</string>
-    <string name="news_moved_since">Bewegung seit der Meldung</string>
-    <string name="news_connected_count">%1$d von %2$d verknüpft</string>
-    <string name="news_barely_moved">%1$d im üblichen Rahmen</string>
-    <string name="news_disclaimer">Kursänderungen seit dem letzten Schlusskurs vor der Meldung. Eine Aktie gilt als bewegt, wenn sie sich mehr als doppelt so stark bewegt wie an einem üblichen Tag. Auch andere Nachrichten können Kurse bewegen. Nur zur Information. Keine Finanzberatung. Recherchieren Sie selbst.</string>
+    <string name="news_disclaimer">Kursänderungen seit dem letzten Schlusskurs vor der Meldung. Auch andere Nachrichten können Kurse bewegen. Nur zur Information. Keine Finanzberatung. Recherchieren Sie selbst.</string>
     <string name="news_ask_about_story">Fragen zu dieser Meldung</string>
     <string name="news_ask_story_prompt">Was bedeutet diese Meldung für die betroffenen Aktien?</string>
     <string name="news_ask_stock_prompt">Wie hängt %1$s mit dieser Meldung zusammen?</string>
@@ -564,7 +561,7 @@
     <string name="news_big_move">Eine große Bewegung. Auch andere Nachrichten können Kurse bewegen.</string>
     <string name="news_cold_start_title">Gestalten Sie diesen Feed selbst</string>
     <string name="news_cold_start_body">Fügen Sie Aktien zu Ihrer Watchlist hinzu, dann erscheinen ihre Meldungen hier. Bis dahin sehen Sie, was den Markt bewegt.</string>
-    <string name="news_disclaimer_story_time">Kursänderungen seit %1$s, als die Meldung erschien. Eine Aktie gilt als bewegt, wenn sie sich mehr als doppelt so stark bewegt wie an einem üblichen Tag. Auch andere Nachrichten können Kurse bewegen. Nur zur Information. Keine Finanzberatung. Recherchieren Sie selbst.</string>
+    <string name="news_disclaimer_story_time">Kursänderungen seit %1$s, als die Meldung erschien. Auch andere Nachrichten können Kurse bewegen. Nur zur Information. Keine Finanzberatung. Recherchieren Sie selbst.</string>
     <string name="news_explainer_byline">%1$s · %2$d Min. Lesezeit · Aktualisiert %3$s</string>
     <string name="news_explainer_disclaimer">Erklärungen zeigen, was passiert ist und warum es wichtig ist. Sie sagen Ihnen nicht, ob Sie kaufen oder verkaufen sollen. Nur zur Information. Keine Finanzberatung. Recherchieren Sie selbst.</string>
     <string name="news_explainer_error_title">Die Erklärung konnte nicht geladen werden</string>
@@ -701,11 +698,11 @@
     <string name="home_digest_empty_subtitle">Fügen Sie eine Aktie hinzu, um Ihr erstes Briefing zu erhalten.</string>
     <string name="home_add_a_stock">Aktie hinzufügen</string>
     <string name="home_digest_get_notified">Benachrichtigen</string>
-    <string name="home_your_stocks">Ihre Aktien</string>
+    <string name="home_your_watchlist">Ihre Watchlist</string>
     <string name="home_popular_to_start">Beliebt für den Einstieg</string>
     <string name="home_top_story_meta">Top-Meldung · %1$s</string>
     <string name="discover_search_stocks">Aktien oder Unternehmen suchen</string>
-    <string name="discover_todays_news">Nachrichten von heute</string>
+    <string name="discover_news">Nachrichten</string>
     <string name="discover_breakdown_title">Breakdown</string>
     <string name="discover_breakdown_subtitle">Demnächst · auf die Warteliste</string>
     <string name="tag_new">Neu</string>
@@ -726,4 +723,9 @@
     <string name="home_digest_notify_on">Wir benachrichtigen Sie, sobald es da ist</string>
     <string name="home_digest_notify_off">Aktivieren Sie Mitteilungen in den Einstellungen</string>
     <string name="news_connected_stocks">Verbundene Aktien: %1$s</string>
+    <string name="home_add_card_hint">Ab morgen in Ihrem Briefing</string>
+    <plurals name="news_connected_heading">
+        <item quantity="one">Verbundene Aktie</item>
+        <item quantity="other">Verbundene Aktien</item>
+    </plurals>
 </resources>

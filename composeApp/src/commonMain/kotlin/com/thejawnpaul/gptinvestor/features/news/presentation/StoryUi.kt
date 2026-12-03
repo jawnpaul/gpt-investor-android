@@ -10,7 +10,6 @@ import com.thejawnpaul.gptinvestor.features.news.domain.model.StoryStock
 import com.thejawnpaul.gptinvestor.features.watchlist.presentation.formatPrice
 import kotlinx.datetime.TimeZone
 
-private const val LOGO_STACK_MAX = 3
 private const val CHART_MIN_POINTS = 2
 private const val WATCH_ALL_MIN_STOCKS = 2
 
@@ -18,8 +17,6 @@ sealed interface StoryDisclaimer {
     data class SinceStoryTime(val time: String) : StoryDisclaimer
     data object SinceLastClose : StoryDisclaimer
 }
-
-data class BarelyMovedUi(val count: Int, val logos: List<StoryStock>, val names: String)
 
 sealed interface WatchAllUi {
     val enabled: Boolean
@@ -97,16 +94,6 @@ fun Story.disclaimer(timeZone: TimeZone = TimeZone.currentSystemDefault()): Stor
     } else {
         StoryDisclaimer.SinceLastClose
     }
-
-fun Story.barelyMovedUi(): BarelyMovedUi? = barelyMoved.takeIf { it.isNotEmpty() }?.let { stocks ->
-    BarelyMovedUi(
-        count = stocks.size,
-        logos = stocks.take(LOGO_STACK_MAX),
-        names = stocks.joinToString(", ") {
-            it.name
-        }
-    )
-}
 
 fun watchAllUi(stocks: List<StoryStock>, watch: StockWatchState): WatchAllUi? {
     if (stocks.size < WATCH_ALL_MIN_STOCKS) return null

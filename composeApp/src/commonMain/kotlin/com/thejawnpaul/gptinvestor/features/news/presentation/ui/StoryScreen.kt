@@ -1,16 +1,11 @@
 package com.thejawnpaul.gptinvestor.features.news.presentation.ui
 
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -50,7 +45,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.thejawnpaul.gptinvestor.Res
 import com.thejawnpaul.gptinvestor.back
@@ -60,7 +54,6 @@ import com.thejawnpaul.gptinvestor.features.news.domain.model.ExplainerRef
 import com.thejawnpaul.gptinvestor.features.news.domain.model.Story
 import com.thejawnpaul.gptinvestor.features.news.domain.model.StorySource
 import com.thejawnpaul.gptinvestor.features.news.domain.model.StoryStock
-import com.thejawnpaul.gptinvestor.features.news.presentation.BarelyMovedUi
 import com.thejawnpaul.gptinvestor.features.news.presentation.StockSheetUi
 import com.thejawnpaul.gptinvestor.features.news.presentation.StockWatchState
 import com.thejawnpaul.gptinvestor.features.news.presentation.StoryContent
@@ -68,13 +61,11 @@ import com.thejawnpaul.gptinvestor.features.news.presentation.StoryDisclaimer
 import com.thejawnpaul.gptinvestor.features.news.presentation.StoryEvent
 import com.thejawnpaul.gptinvestor.features.news.presentation.StoryState
 import com.thejawnpaul.gptinvestor.news_ask_about_story
-import com.thejawnpaul.gptinvestor.news_barely_moved
-import com.thejawnpaul.gptinvestor.news_connected_count
+import com.thejawnpaul.gptinvestor.news_connected_heading
 import com.thejawnpaul.gptinvestor.news_disclaimer
 import com.thejawnpaul.gptinvestor.news_disclaimer_story_time
 import com.thejawnpaul.gptinvestor.news_explainer_meta
 import com.thejawnpaul.gptinvestor.news_info_disclaimer
-import com.thejawnpaul.gptinvestor.news_moved_since
 import com.thejawnpaul.gptinvestor.news_read_full_story
 import com.thejawnpaul.gptinvestor.news_share_story
 import com.thejawnpaul.gptinvestor.news_sheet_ask
@@ -114,6 +105,7 @@ import com.thejawnpaul.gptinvestor.theme.components.GiTopBar
 import com.thejawnpaul.gptinvestor.theme.isReducedMotionEnabled
 import com.thejawnpaul.gptinvestor.try_again
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -237,7 +229,6 @@ private fun StoryBody(
     onEvent: (StoryEvent) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val reducedMotion = isReducedMotionEnabled()
     LazyColumn(
         modifier = modifier,
         state = listState,
@@ -260,41 +251,10 @@ private fun StoryBody(
         if (state.hasStocks) {
             item(key = "moved") {
                 Column(verticalArrangement = Arrangement.spacedBy(GiSpace.titleToContent)) {
-                    if (state.hasMoved) {
-                        GiSectionHeader(
-                            title = stringResource(Res.string.news_moved_since),
-                            trailingText = stringResource(
-                                Res.string.news_connected_count,
-                                story.movedCount,
-                                story.connectedCount
-                            )
-                        )
-                        StoryStockList(stocks = story.moved, watch = state.watch, onEvent = onEvent)
-                    }
-                    state.barelyMoved?.let { barelyMoved ->
-                        BarelyMovedCard(
-                            ui = barelyMoved,
-                            expanded = state.showBarelyMoved,
-                            onToggle = { onEvent(StoryEvent.ToggleBarelyMoved) }
-                        )
-                        AnimatedVisibility(
-                            visible = state.showBarelyMoved,
-                            enter = if (reducedMotion) {
-                                EnterTransition.None
-                            } else {
-                                expandVertically(GiMotion.smooth(), expandFrom = Alignment.Top) +
-                                    fadeIn(tween(GiMotion.BASE, easing = GiEasing.emphasised))
-                            },
-                            exit = if (reducedMotion) {
-                                ExitTransition.None
-                            } else {
-                                shrinkVertically(GiMotion.smooth(), shrinkTowards = Alignment.Top) +
-                                    fadeOut(tween(GiMotion.FAST, easing = GiEasing.emphasised))
-                            }
-                        ) {
-                            StoryStockList(stocks = story.barelyMoved, watch = state.watch, onEvent = onEvent)
-                        }
-                    }
+                    GiSectionHeader(
+                        title = pluralStringResource(Res.plurals.news_connected_heading, state.connectedStocks.size)
+                    )
+                    StoryStockList(stocks = state.connectedStocks, watch = state.watch, onEvent = onEvent)
                     state.watchAll?.let { WatchAllButton(ui = it, onClick = { onEvent(StoryEvent.WatchAll) }) }
                 }
             }
@@ -397,34 +357,6 @@ private fun ExplainerCard(explainer: ExplainerRef, onClick: () -> Unit) {
                 imageVector = GiIcons.caretRight,
                 contentDescription = null,
                 modifier = Modifier.size(GiIconSize.sm),
-                tint = GiTheme.colors.muted
-            )
-        }
-    }
-}
-
-@Composable
-private fun BarelyMovedCard(ui: BarelyMovedUi, expanded: Boolean, onToggle: () -> Unit) {
-    val caretRotation by animateFloatAsState(
-        targetValue = if (expanded) 90f else 0f,
-        animationSpec = if (isReducedMotionEnabled()) snap() else GiMotion.snappy()
-    )
-    GiCard(modifier = Modifier.fillMaxWidth(), onClick = onToggle, contentPadding = PaddingValues(GiSpace.x4)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(GiSpace.x3), verticalAlignment = Alignment.CenterVertically) {
-            LogoStack(stocks = ui.logos)
-            Column(modifier = Modifier.weight(1f)) {
-                GiText(text = stringResource(Res.string.news_barely_moved, ui.count), style = GiTextStyle.Label)
-                GiText(
-                    text = ui.names,
-                    style = GiTextStyle.Meta,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-            Icon(
-                imageVector = GiIcons.caretRight,
-                contentDescription = null,
-                modifier = Modifier.size(GiIconSize.sm).graphicsLayer { rotationZ = caretRotation },
                 tint = GiTheme.colors.muted
             )
         }

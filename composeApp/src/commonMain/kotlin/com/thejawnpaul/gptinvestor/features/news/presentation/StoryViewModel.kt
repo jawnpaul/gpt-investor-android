@@ -92,7 +92,6 @@ class StoryViewModel(
         when (event) {
             StoryEvent.Back -> emit(StoryAction.GoBack)
             StoryEvent.Retry -> load()
-            StoryEvent.ToggleBarelyMoved -> _state.update { it.copy(showBarelyMoved = !it.showBarelyMoved) }
             is StoryEvent.TapStock -> {
                 analyticsLogger.logEvent("story-stock-tapped", mapOf("ticker" to event.ticker, "story_id" to storyId))
                 _state.update { it.copy(sheetTicker = event.ticker) }
@@ -214,7 +213,6 @@ data class StoryState(
     val loading: Boolean = story == null,
     val error: Boolean = false,
     val unavailable: Boolean = false,
-    val showBarelyMoved: Boolean = false,
     val sheetTicker: String? = null,
     val sharePreviewOpen: Boolean = false,
     val shareImage: ByteArray? = null,
@@ -232,17 +230,14 @@ data class StoryState(
     val disclaimer: StoryDisclaimer?
         get() = story?.disclaimer()
 
-    val hasMoved: Boolean
-        get() = story?.moved?.isNotEmpty() == true
+    val connectedStocks: List<StoryStock>
+        get() = story?.allStocks.orEmpty()
 
     val hasStocks: Boolean
-        get() = story?.allStocks?.isNotEmpty() == true
+        get() = connectedStocks.isNotEmpty()
 
     val screenToastVisible: Boolean
         get() = sheetTicker == null
-
-    val barelyMoved: BarelyMovedUi?
-        get() = story?.barelyMovedUi()
 
     val watchAll: WatchAllUi?
         get() = story?.let { watchAllUi(it.allStocks, watch) }
@@ -268,7 +263,6 @@ sealed interface StoryContent {
 sealed interface StoryEvent {
     data object Back : StoryEvent
     data object Retry : StoryEvent
-    data object ToggleBarelyMoved : StoryEvent
     data class TapStock(val ticker: String) : StoryEvent
     data object CloseSheet : StoryEvent
     data class ToggleWatch(val ticker: String) : StoryEvent

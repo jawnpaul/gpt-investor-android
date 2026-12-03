@@ -6,7 +6,7 @@ import com.thejawnpaul.gptinvestor.features.digest.presentation.ui.DailyDigestVi
 
 const val HOME_STOCK_COLUMNS = 3
 
-data class HomeStockTile(val ticker: String, val name: String?, val priceChange: Double?)
+data class HomeStockTile(val ticker: String, val name: String?, val priceChange: Double?, val logoUrl: String? = null)
 
 sealed interface DigestCardUi {
     data object Loading : DigestCardUi
@@ -30,18 +30,26 @@ sealed interface HomeStockItem {
     data object Add : HomeStockItem {
         override val key: String = "add"
     }
+
+    data object AddWide : HomeStockItem {
+        override val key: String = "add"
+    }
 }
 
 sealed interface HomeStocksUi {
     data object Loading : HomeStocksUi
     data object Hidden : HomeStocksUi
     data class Suggestions(val stocks: List<SuggestedStockUi>) : HomeStocksUi
-    data class YourStocks(val items: List<HomeStockItem>, val locked: LockedStocksUi?) : HomeStocksUi
+    data class YourStocks(val items: List<HomeStockItem>, val showAddLink: Boolean, val locked: LockedStocksUi?) :
+        HomeStocksUi
 }
 
 data class HomeDigestUi(val card: DigestCardUi = DigestCardUi.Loading, val stocks: HomeStocksUi = HomeStocksUi.Loading)
 
-fun DailyDigestView.homeTiles(): List<HomeStockTile> = when (status) {
+fun DailyDigestView.homeTiles(): List<HomeStockTile> =
+    watchlist?.map { HomeStockTile(it.ticker, it.name, it.priceChange, it.logoUrl) } ?: digestTiles()
+
+private fun DailyDigestView.digestTiles(): List<HomeStockTile> = when (status) {
     DailyDigestStatus.READY -> stocks.map { HomeStockTile(it.ticker, it.name, it.priceChange) } +
         lockedStocks.map { HomeStockTile(it.ticker, it.name, it.priceChange) }
     DailyDigestStatus.PENDING -> trackedTickers.map { HomeStockTile(it, null, null) }
@@ -69,9 +77,10 @@ private fun DailyDigestView.toDigestCardUi(notificationsOn: Boolean): DigestCard
 }
 
 private fun DailyDigestView.toHomeStocksUi(): HomeStocksUi = when {
+    !watchlist.isNullOrEmpty() -> yourStocks()
     loading -> HomeStocksUi.Loading
     error -> HomeStocksUi.Hidden
-    status == DailyDigestStatus.EMPTY -> if (suggestedStocks.isEmpty()) {
+    status == DailyDigestStatus.EMPTY || watchlist?.isEmpty() == true -> if (suggestedStocks.isEmpty()) {
         HomeStocksUi.Hidden
     } else {
         HomeStocksUi.Suggestions(
@@ -80,17 +89,22 @@ private fun DailyDigestView.toHomeStocksUi(): HomeStocksUi = when {
             }
         )
     }
-    else -> {
-        val tiles = homeTiles()
-        if (tiles.isEmpty()) {
-            HomeStocksUi.Hidden
-        } else {
-            HomeStocksUi.YourStocks(
-                items = tiles.map { HomeStockItem.Stock(it) } + listOfNotNull(HomeStockItem.Add.takeIf { canAddStock }),
-                locked = LockedStocksUi(lockedStocksSummary).takeIf {
-                    status == DailyDigestStatus.READY && lockedStocksCount > 0
-                }
-            )
-        }
+    else -> yourStocks()
+}
+
+private fun addItem(stockCount: Int): HomeStockItem = if (stockCount == 1) HomeStockItem.AddWide else HomeStockItem.Add
+
+private fun DailyDigestView.yourStocks(): HomeStocksUi {
+    val tiles = homeTiles()
+    return if (tiles.isEmpty()) {
+        HomeStocksUi.Hidden
+    } else {
+        HomeStocksUi.YourStocks(
+            items = tiles.map { HomeStockItem.Stock(it) } + addItem(tiles.size),
+            showAddLink = tiles.size > 1,
+            locked = LockedStocksUi(lockedStocksSummary).takeIf {
+                status == DailyDigestStatus.READY && lockedStocksCount > 0
+            }
+        )
     }
 }

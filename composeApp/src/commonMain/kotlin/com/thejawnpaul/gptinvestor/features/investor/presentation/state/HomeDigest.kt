@@ -20,15 +20,28 @@ data class LockedStocksUi(val summary: String?)
 
 data class SuggestedStockUi(val stock: RecommendedDigestCompany, val isAdding: Boolean, val isAdded: Boolean)
 
+sealed interface HomeStockItem {
+    val key: String
+
+    data class Stock(val tile: HomeStockTile) : HomeStockItem {
+        override val key: String get() = tile.ticker
+    }
+
+    data object Add : HomeStockItem {
+        override val key: String = "add"
+    }
+
+    data object AddWide : HomeStockItem {
+        override val key: String = "add"
+    }
+}
+
 sealed interface HomeStocksUi {
     data object Loading : HomeStocksUi
     data object Hidden : HomeStocksUi
     data class Suggestions(val stocks: List<SuggestedStockUi>) : HomeStocksUi
-    data class YourStocks(val tiles: List<HomeStockTile>, val canAdd: Boolean, val locked: LockedStocksUi? = null) :
-        HomeStocksUi {
-        val showAddCard: Boolean get() = canAdd && tiles.size == 1
-        val showAddLink: Boolean get() = canAdd && !showAddCard
-    }
+    data class YourStocks(val items: List<HomeStockItem>, val showAddLink: Boolean, val locked: LockedStocksUi?) :
+        HomeStocksUi
 }
 
 data class HomeDigestUi(val card: DigestCardUi = DigestCardUi.Loading, val stocks: HomeStocksUi = HomeStocksUi.Loading)
@@ -79,14 +92,16 @@ private fun DailyDigestView.toHomeStocksUi(): HomeStocksUi = when {
     else -> yourStocks()
 }
 
+private fun addItem(stockCount: Int): HomeStockItem = if (stockCount == 1) HomeStockItem.AddWide else HomeStockItem.Add
+
 private fun DailyDigestView.yourStocks(): HomeStocksUi {
     val tiles = homeTiles()
     return if (tiles.isEmpty()) {
         HomeStocksUi.Hidden
     } else {
         HomeStocksUi.YourStocks(
-            tiles = tiles,
-            canAdd = canAddStock,
+            items = tiles.map { HomeStockItem.Stock(it) } + addItem(tiles.size),
+            showAddLink = tiles.size > 1,
             locked = LockedStocksUi(lockedStocksSummary).takeIf {
                 status == DailyDigestStatus.READY && lockedStocksCount > 0
             }

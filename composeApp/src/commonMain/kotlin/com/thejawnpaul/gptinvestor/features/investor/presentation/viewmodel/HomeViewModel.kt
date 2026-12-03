@@ -572,8 +572,17 @@ class HomeViewModel(
                 }
 
                 HomeEvent.BrowseAllCompanies -> {
-                    analyticsLogger.logEvent("digest-browse-all-companies-tapped", emptyMap())
-                    _actions.emit(HomeAction.NavigateToBrowseStocks)
+                    val digest = _uiState.value.dailyDigestView
+                    if (digest.watchlistFull) {
+                        premiumEventBus.requestPremium(
+                            source = PREMIUM_SOURCE_WATCHLIST_FULL,
+                            watchlistCap = digest.watchlistCap,
+                            watchlistUsed = digest.watchlistUsed
+                        )
+                    } else {
+                        analyticsLogger.logEvent("digest-browse-all-companies-tapped", emptyMap())
+                        _actions.emit(HomeAction.NavigateToBrowseStocks)
+                    }
                 }
 
                 is HomeEvent.UnlockPremium -> {
@@ -803,7 +812,9 @@ class HomeViewModel(
                             } else {
                                 state.dailyDigestView.trackedTickers
                             },
-                            canAddStock = watchlist.hasRoom,
+                            watchlistFull = !watchlist.hasRoom,
+                            watchlistCap = watchlist.cap,
+                            watchlistUsed = watchlist.totalItems ?: watchlist.items.size,
                             suggestedStocks = state.dailyDigestView.suggestedStocks.ifEmpty {
                                 watchlist.recommendations
                             },
@@ -821,7 +832,7 @@ class HomeViewModel(
             }
             .onFailure {
                 _uiState.update { state ->
-                    state.copy(dailyDigestView = state.dailyDigestView.copy(canAddStock = true))
+                    state.copy(dailyDigestView = state.dailyDigestView.copy(watchlistFull = false))
                 }
             }
     }

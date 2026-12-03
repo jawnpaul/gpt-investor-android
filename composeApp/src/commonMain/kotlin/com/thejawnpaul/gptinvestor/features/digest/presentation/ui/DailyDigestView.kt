@@ -20,7 +20,9 @@ data class DailyDigestView(
     val addedTickers: Set<String> = emptySet(),
     val lockedStocks: List<LockedStockDigestPresentation> = emptyList(),
     val trackedTickers: List<String> = emptyList(),
-    val canAddStock: Boolean = false,
+    val watchlistFull: Boolean = false,
+    val watchlistCap: Int? = null,
+    val watchlistUsed: Int? = null,
     val watchlist: List<WatchlistStock>? = null
 )
 

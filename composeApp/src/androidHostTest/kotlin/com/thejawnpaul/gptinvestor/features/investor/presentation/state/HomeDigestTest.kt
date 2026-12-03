@@ -30,7 +30,10 @@ class HomeDigestTest {
         val view = DailyDigestView(error = true, watchlist = listOf(WatchlistStock("MMM", "3M Company", 0.4)))
 
         val stocks = view.toHomeDigestUi(false).stocks as HomeStocksUi.YourStocks
-        assertEquals(listOf(HomeStockTile("MMM", "3M Company", 0.4)), stocks.tiles)
+        assertEquals(
+            listOf(HomeStockItem.Stock(HomeStockTile("MMM", "3M Company", 0.4)), HomeStockItem.AddWide),
+            stocks.items
+        )
     }
 
     @Test
@@ -98,30 +101,30 @@ class HomeDigestTest {
     }
 
     @Test
-    fun `should offer add only while the watchlist has room and show the locked row`() {
+    fun `should keep add at the end of the row, even when the watchlist is full`() {
         val view = DailyDigestView(
             stocks = listOf(apple),
             lockedStocks = listOf(locked),
             lockedStocksCount = 1,
-            lockedStocksSummary = "MTNN",
-            canAddStock = true
+            lockedStocksSummary = "MTNN"
         )
 
         val withRoom = view.toHomeDigestUi(false).stocks as HomeStocksUi.YourStocks
-        val full = view.copy(canAddStock = false).toHomeDigestUi(false).stocks as HomeStocksUi.YourStocks
-        assertEquals(true, withRoom.canAdd)
-        assertEquals(false, full.canAdd)
-        assertEquals(listOf("AAPL", "MTNN"), withRoom.tiles.map { it.ticker })
+        val full = view.copy(watchlistFull = true).toHomeDigestUi(false).stocks as HomeStocksUi.YourStocks
+        assertEquals(listOf("AAPL", "MTNN", "add"), withRoom.items.map { it.key })
+        assertEquals(HomeStockItem.Add, withRoom.items.last())
+        assertEquals(true, withRoom.showAddLink)
+        assertEquals(withRoom.items, full.items)
+        assertEquals(true, full.showAddLink)
         assertEquals(LockedStocksUi("MTNN"), withRoom.locked)
     }
 
     @Test
-    fun `should show the wide add card only beside a single stock with room to add`() {
-        val one = HomeStocksUi.YourStocks(tiles = listOf(HomeStockTile("AAPL", "Apple Inc.", 0.1)), canAdd = true)
+    fun `should offer the wide add card instead of the header link beside a single stock`() {
+        val one = DailyDigestView(stocks = listOf(apple)).toHomeDigestUi(false).stocks as HomeStocksUi.YourStocks
 
-        assertEquals(true, one.showAddCard)
-        assertEquals(false, one.copy(canAdd = false).showAddCard)
-        assertEquals(false, one.copy(tiles = one.tiles + HomeStockTile("AMD", "AMD", 0.2)).showAddCard)
+        assertEquals(HomeStockItem.AddWide, one.items.last())
+        assertEquals(false, one.showAddLink)
     }
 
     @Test

@@ -7,6 +7,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
@@ -64,6 +65,7 @@ import com.thejawnpaul.gptinvestor.features.digest.presentation.ui.StockDigestPr
 import com.thejawnpaul.gptinvestor.features.digest.presentation.ui.WatchlistStock
 import com.thejawnpaul.gptinvestor.features.investor.presentation.state.DigestCardUi
 import com.thejawnpaul.gptinvestor.features.investor.presentation.state.HOME_STOCK_COLUMNS
+import com.thejawnpaul.gptinvestor.features.investor.presentation.state.HomeStockItem
 import com.thejawnpaul.gptinvestor.features.investor.presentation.state.HomeStockTile
 import com.thejawnpaul.gptinvestor.features.investor.presentation.state.HomeStocksUi
 import com.thejawnpaul.gptinvestor.features.investor.presentation.state.toHomeDigestUi
@@ -323,33 +325,28 @@ private fun YourStocks(
             )
             if (stocks.showAddLink) AddStockLink(onClick = onAddStock)
         }
-        if (stocks.showAddCard) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(IntrinsicSize.Max)
-                    .padding(horizontal = GiSpace.gutter),
-                horizontalArrangement = Arrangement.spacedBy(GiSpace.x3)
-            ) {
-                val tile = stocks.tiles.first()
-                StockTile(
-                    tile = tile,
-                    onClick = { onClickStock(tile.ticker) },
-                    modifier = Modifier.width(RailTileWidth).heightIn(min = RailTileHeight).fillMaxHeight()
-                )
-                AddStockCard(onClick = onAddStock, modifier = Modifier.weight(1f).fillMaxHeight())
-            }
-        } else {
+        BoxWithConstraints {
+            val wideAddWidth = maxWidth - GiSpace.gutter * 2 - RailTileWidth - GiSpace.x3
             LazyRow(
                 contentPadding = PaddingValues(horizontal = GiSpace.gutter),
                 horizontalArrangement = Arrangement.spacedBy(GiSpace.x3)
             ) {
-                items(stocks.tiles, key = { it.ticker }) { tile ->
-                    StockTile(
-                        tile = tile,
-                        onClick = { onClickStock(tile.ticker) },
-                        modifier = Modifier.width(RailTileWidth).heightIn(min = RailTileHeight)
-                    )
+                items(stocks.items, key = { it.key }, contentType = { it::class }) { item ->
+                    when (item) {
+                        is HomeStockItem.Stock -> StockTile(
+                            tile = item.tile,
+                            onClick = { onClickStock(item.tile.ticker) },
+                            modifier = Modifier.width(RailTileWidth).heightIn(min = RailTileHeight)
+                        )
+                        HomeStockItem.Add -> AddStockTile(
+                            onClick = onAddStock,
+                            modifier = Modifier.width(RailTileWidth).height(RailTileHeight)
+                        )
+                        HomeStockItem.AddWide -> AddStockCard(
+                            onClick = onAddStock,
+                            modifier = Modifier.width(wideAddWidth).height(RailTileHeight)
+                        )
+                    }
                 }
             }
         }
@@ -360,6 +357,33 @@ private fun YourStocks(
                 modifier = Modifier.padding(horizontal = GiSpace.gutter)
             )
         }
+    }
+}
+
+@Composable
+private fun AddStockTile(onClick: () -> Unit, modifier: Modifier = Modifier) {
+    GiCard(modifier = modifier, onClick = onClick, contentPadding = PaddingValues(GiSpace.x3)) {
+        Box(
+            modifier = Modifier
+                .size(TileLogo)
+                .clip(GiRadius.sm)
+                .background(GiTheme.colors.tile),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = GiIcons.plus,
+                contentDescription = null,
+                modifier = Modifier.size(GiIconSize.sm),
+                tint = GiTheme.colors.ink
+            )
+        }
+        Spacer(modifier = Modifier.weight(1f))
+        GiText(
+            text = stringResource(Res.string.home_add_a_stock),
+            style = GiTextStyle.Label,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis
+        )
     }
 }
 
@@ -563,7 +587,6 @@ private fun HomeDigestReadyPreview() {
             lockedStocksCount = 1,
             lockedStocksSummary = "MTNN",
             isPremium = false,
-            canAddStock = true,
             watchlist = listOf(
                 WatchlistStock("AAPL", "Apple Inc.", 0.1),
                 WatchlistStock("NVDA", "NVIDIA Corp.", -1.2),

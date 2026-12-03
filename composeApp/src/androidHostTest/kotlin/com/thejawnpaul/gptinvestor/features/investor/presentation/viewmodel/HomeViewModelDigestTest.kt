@@ -9,12 +9,15 @@ import com.thejawnpaul.gptinvestor.features.digest.data.remote.model.DigestItemR
 import com.thejawnpaul.gptinvestor.features.digest.data.remote.model.DigestResponse
 import com.thejawnpaul.gptinvestor.features.digest.domain.DigestRepository
 import com.thejawnpaul.gptinvestor.features.notification.domain.repository.IInboxRepository
+import com.thejawnpaul.gptinvestor.features.premium.domain.PREMIUM_SOURCE_WATCHLIST_FULL
+import com.thejawnpaul.gptinvestor.features.premium.domain.PremiumEventBus
 import com.thejawnpaul.gptinvestor.features.watchlist.domain.WatchlistRepository
 import com.thejawnpaul.gptinvestor.features.watchlist.domain.model.WatchlistData
 import com.thejawnpaul.gptinvestor.features.watchlist.domain.model.WatchlistItem
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.verify
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
@@ -53,6 +56,7 @@ class HomeViewModelDigestTest {
     private val billingRepository: IBillingRepository = mockk(relaxed = true) {
         every { purchaseVerified } returns MutableSharedFlow()
     }
+    private val premiumEventBus: PremiumEventBus = mockk(relaxed = true)
     private val inboxRepository: IInboxRepository = mockk(relaxed = true) {
         every { inbox } returns flowOf(null)
     }
@@ -133,6 +137,34 @@ class HomeViewModelDigestTest {
         assertThat(vm.uiState.value.dailyDigestView.stocks.map { it.ticker }).containsExactly("AAPL")
     }
 
+    @Test
+    fun `should open the premium sheet from add when the watchlist is full`() = runTest(testDispatcher) {
+        coEvery { digestRepository.getDailyDigest() } returns Result.success(digest("AAPL"))
+        coEvery { watchlistRepository.getWatchlist() } returns Either.Right(
+            WatchlistData(
+                items = listOf(
+                    WatchlistItem(
+                        ticker = "AAPL",
+                        companyName = "AAPL",
+                        dateAdded = "2026-12-01",
+                        locked = false,
+                        logoUrl = ""
+                    )
+                ),
+                recommendations = emptyList(),
+                cap = 1,
+                totalItems = 1
+            )
+        )
+        val vm = subscribedViewModel()
+        advanceUntilIdle()
+
+        vm.handleEvent(HomeEvent.BrowseAllCompanies)
+        advanceUntilIdle()
+
+        verify { premiumEventBus.requestPremium(PREMIUM_SOURCE_WATCHLIST_FULL, 1, null, 1) }
+    }
+
     private fun TestScope.subscribedViewModel(): HomeViewModel {
         val vm = HomeViewModel(
             getTopPicksUseCase = mockk(relaxed = true),
@@ -145,7 +177,7 @@ class HomeViewModelDigestTest {
             modelsRepository = mockk(relaxed = true),
             digestRepository = digestRepository,
             watchlistRepository = watchlistRepository,
-            premiumEventBus = mockk(relaxed = true),
+            premiumEventBus = premiumEventBus,
             billingRepository = billingRepository,
             newsRepository = mockk(relaxed = true),
             syncOnboardingQuestions = mockk(relaxed = true),

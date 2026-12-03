@@ -116,19 +116,6 @@ class StoryUiTest {
     }
 
     @Test
-    fun `should summarise barely moved stocks`() {
-        val story =
-            testStory("s1", barelyMoved = listOf(testStock("KO"), testStock("FDX"), testStock("DOW"), testStock("UPS")))
-
-        val ui = story.barelyMovedUi()
-
-        assertThat(ui?.count).isEqualTo(4)
-        assertThat(ui?.logos?.map { it.ticker }).containsExactly("KO", "FDX", "DOW").inOrder()
-        assertThat(ui?.names).isEqualTo("KO, FDX, DOW, UPS")
-        assertThat(testStory("s2").barelyMovedUi()).isNull()
-    }
-
-    @Test
     fun `should split explainer sections into paragraphs`() {
         val ui = ExplainerSection(heading = "What happened", body = "One.\n\n  Two.  \n\n\n").toUi()
 

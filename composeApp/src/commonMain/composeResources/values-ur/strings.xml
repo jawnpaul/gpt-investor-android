@@ -541,10 +541,7 @@
     <string name="news_show_all">سب دکھائیں</string>
     <string name="news_error_title">خبریں لوڈ نہیں ہو سکیں</string>
     <string name="news_read_full_story">پوری خبر پڑھیں</string>
-    <string name="news_moved_since">خبر کے بعد سے تبدیلی</string>
-    <string name="news_connected_count">%2$d میں سے %1$d متعلقہ</string>
-    <string name="news_barely_moved">%1$d میں معمول کے مطابق تبدیلی</string>
-    <string name="news_disclaimer">خبر سے پہلے کی آخری بندش قیمت سے تبدیلی۔ کسی اسٹاک کو تب بدلا ہوا مانا جاتا ہے جب اس کی تبدیلی اس کی عام روزانہ تبدیلی سے دگنی سے زیادہ ہو۔ دوسری خبریں بھی قیمتوں پر اثر ڈال سکتی ہیں۔ صرف معلومات کے لیے۔ یہ مالی مشورہ نہیں ہے۔ خود تحقیق کریں۔</string>
+    <string name="news_disclaimer">خبر سے پہلے کی آخری بندش قیمت سے تبدیلی۔ دوسری خبریں بھی قیمتوں پر اثر ڈال سکتی ہیں۔ صرف معلومات کے لیے۔ یہ مالی مشورہ نہیں ہے۔ خود تحقیق کریں۔</string>
     <string name="news_ask_about_story">اس خبر کے بارے میں پوچھیں</string>
     <string name="news_ask_story_prompt">اس خبر کا اس کے اسٹاکس کے لیے کیا مطلب ہے؟</string>
     <string name="news_ask_stock_prompt">%1$s کا اس خبر سے کیا تعلق ہے؟</string>
@@ -564,7 +561,7 @@
     <string name="news_big_move">بڑی تبدیلی۔ دوسری خبریں بھی قیمتوں پر اثر ڈال سکتی ہیں۔</string>
     <string name="news_cold_start_title">اس فیڈ کو اپنا بنائیں</string>
     <string name="news_cold_start_body">اپنی واچ لسٹ میں اسٹاکس شامل کریں اور ان کی خبریں یہاں نظر آئیں گی۔ تب تک، دیکھیں مارکیٹ میں کیا چل رہا ہے۔</string>
-    <string name="news_disclaimer_story_time">%1$s سے تبدیلی، جب خبر آئی۔ کسی اسٹاک کو تب بدلا ہوا مانا جاتا ہے جب اس کی تبدیلی اس کی عام روزانہ تبدیلی سے دگنی سے زیادہ ہو۔ دوسری خبریں بھی قیمتوں پر اثر ڈال سکتی ہیں۔ صرف معلومات کے لیے۔ یہ مالی مشورہ نہیں ہے۔ خود تحقیق کریں۔</string>
+    <string name="news_disclaimer_story_time">%1$s سے تبدیلی، جب خبر آئی۔ دوسری خبریں بھی قیمتوں پر اثر ڈال سکتی ہیں۔ صرف معلومات کے لیے۔ یہ مالی مشورہ نہیں ہے۔ خود تحقیق کریں۔</string>
     <string name="news_explainer_byline">%1$s · %2$d منٹ کا مطالعہ · %3$s کو اپ ڈیٹ ہوا</string>
     <string name="news_explainer_disclaimer">وضاحتیں بتاتی ہیں کہ کیا ہوا اور یہ کیوں اہم ہے۔ یہ خریدنے یا بیچنے کا مشورہ نہیں دیتیں۔ صرف معلومات کے لیے۔ یہ مالی مشورہ نہیں ہے۔ خود تحقیق کریں۔</string>
     <string name="news_explainer_error_title">وضاحت لوڈ نہیں ہو سکی</string>
@@ -727,4 +724,8 @@
     <string name="home_digest_notify_off">سیٹنگز میں اطلاعات آن کریں</string>
     <string name="news_connected_stocks">منسلک اسٹاکس: %1$s</string>
     <string name="home_add_card_hint">کل کے خلاصے میں شامل ہوگا</string>
+    <plurals name="news_connected_heading">
+        <item quantity="one">منسلک اسٹاک</item>
+        <item quantity="other">منسلک اسٹاکس</item>
+    </plurals>
 </resources>

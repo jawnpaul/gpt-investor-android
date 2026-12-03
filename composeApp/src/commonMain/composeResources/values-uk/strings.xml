@@ -729,7 +729,7 @@
     <string name="home_digest_empty_subtitle">Додайте акцію, щоб отримати перший дайджест.</string>
     <string name="home_add_a_stock">Додати акцію</string>
     <string name="home_digest_get_notified">Сповістити мене</string>
-    <string name="home_your_stocks">Ваші акції</string>
+    <string name="home_your_watchlist">Ваш список спостереження</string>
     <string name="home_popular_to_start">Популярні для початку</string>
     <string name="home_top_story_meta">Головна новина · %1$s</string>
     <string name="discover_search_stocks">Пошук акцій або компаній</string>
@@ -754,4 +754,5 @@
     <string name="home_digest_notify_on">Сповістимо, щойно він буде готовий</string>
     <string name="home_digest_notify_off">Увімкніть сповіщення в налаштуваннях</string>
     <string name="news_connected_stocks">Пов’язані акції: %1$s</string>
+    <string name="home_add_card_hint">З’явиться в завтрашньому дайджесті</string>
 </resources>

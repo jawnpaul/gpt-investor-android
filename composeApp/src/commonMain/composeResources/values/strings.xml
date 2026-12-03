@@ -702,7 +702,7 @@
     <string name="home_digest_empty_subtitle">Add a stock to get your first digest.</string>
     <string name="home_add_a_stock">Add a stock</string>
     <string name="home_digest_get_notified">Get notified</string>
-    <string name="home_your_stocks">Your stocks</string>
+    <string name="home_your_watchlist">Your watchlist</string>
     <string name="home_popular_to_start">Popular to start with</string>
     <string name="home_top_story_meta">Top story · %1$s</string>
     <string name="discover_search_stocks">Search stocks or companies</string>
@@ -727,4 +727,5 @@
     <string name="home_digest_notify_on">We’ll notify you when it’s ready</string>
     <string name="home_digest_notify_off">Turn on notifications in Settings</string>
     <string name="news_connected_stocks">Connected stocks: %1$s</string>
+    <string name="home_add_card_hint">Get it in tomorrow’s digest</string>
 </resources>

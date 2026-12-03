@@ -5,6 +5,7 @@ import com.thejawnpaul.gptinvestor.features.digest.presentation.ui.DailyDigestSt
 import com.thejawnpaul.gptinvestor.features.digest.presentation.ui.DailyDigestView
 import com.thejawnpaul.gptinvestor.features.digest.presentation.ui.LockedStockDigestPresentation
 import com.thejawnpaul.gptinvestor.features.digest.presentation.ui.StockDigestPresentation
+import com.thejawnpaul.gptinvestor.features.digest.presentation.ui.WatchlistStock
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -13,7 +14,37 @@ class HomeDigestTest {
     private val apple = StockDigestPresentation(ticker = "AAPL", name = "Apple Inc.", summary = "", priceChange = 0.1)
 
     @Test
-    fun `should list the digest's stocks then the locked ones as tiles`() {
+    fun `should build the tiles from the watchlist, not the digest, once it has loaded`() {
+        val view = DailyDigestView(
+            stocks = listOf(apple),
+            lockedStocks = listOf(LockedStockDigestPresentation("NVDA", "NVIDIA Corp.", priceChange = -1.2)),
+            watchlist = listOf(WatchlistStock("MMM", "3M Company", 0.4))
+        )
+
+        assertEquals(listOf(HomeStockTile("MMM", "3M Company", 0.4)), view.homeTiles())
+        assertEquals(setOf("MMM"), view.homeTickers())
+    }
+
+    @Test
+    fun `should show the watchlist even when the digest failed to load`() {
+        val view = DailyDigestView(error = true, watchlist = listOf(WatchlistStock("MMM", "3M Company", 0.4)))
+
+        val stocks = view.toHomeDigestUi(false).stocks as HomeStocksUi.YourStocks
+        assertEquals(listOf(HomeStockTile("MMM", "3M Company", 0.4)), stocks.tiles)
+    }
+
+    @Test
+    fun `should drop the row for suggestions once the watchlist is empty`() {
+        val companies = listOf(RecommendedDigestCompany(ticker = "S0", companyName = "S0"))
+        val view = DailyDigestView(stocks = listOf(apple), suggestedStocks = companies, watchlist = emptyList())
+
+        assertEquals(true, view.toHomeDigestUi(false).stocks is HomeStocksUi.Suggestions)
+        assertEquals(DigestCardUi.Ready(isStale = false), view.toHomeDigestUi(false).card)
+        assertEquals(HomeStocksUi.Hidden, view.copy(suggestedStocks = emptyList()).toHomeDigestUi(false).stocks)
+    }
+
+    @Test
+    fun `should list the digest's stocks then the locked ones until the watchlist loads`() {
         val view = DailyDigestView(
             stocks = listOf(apple),
             lockedStocks = listOf(LockedStockDigestPresentation("NVDA", "NVIDIA Corp.", priceChange = -1.2))
@@ -67,7 +98,7 @@ class HomeDigestTest {
     }
 
     @Test
-    fun `should offer the add tile only while the watchlist has room`() {
+    fun `should offer add only while the watchlist has room and show the locked row`() {
         val view = DailyDigestView(
             stocks = listOf(apple),
             lockedStocks = listOf(locked),
@@ -78,9 +109,19 @@ class HomeDigestTest {
 
         val withRoom = view.toHomeDigestUi(false).stocks as HomeStocksUi.YourStocks
         val full = view.copy(canAddStock = false).toHomeDigestUi(false).stocks as HomeStocksUi.YourStocks
-        assertEquals(HomeStockItem.Add, withRoom.items.last())
-        assertEquals(false, HomeStockItem.Add in full.items)
+        assertEquals(true, withRoom.canAdd)
+        assertEquals(false, full.canAdd)
+        assertEquals(listOf("AAPL", "MTNN"), withRoom.tiles.map { it.ticker })
         assertEquals(LockedStocksUi("MTNN"), withRoom.locked)
+    }
+
+    @Test
+    fun `should show the wide add card only beside a single stock with room to add`() {
+        val one = HomeStocksUi.YourStocks(tiles = listOf(HomeStockTile("AAPL", "Apple Inc.", 0.1)), canAdd = true)
+
+        assertEquals(true, one.showAddCard)
+        assertEquals(false, one.copy(canAdd = false).showAddCard)
+        assertEquals(false, one.copy(tiles = one.tiles + HomeStockTile("AMD", "AMD", 0.2)).showAddCard)
     }
 
     @Test

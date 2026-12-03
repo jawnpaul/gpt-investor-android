@@ -6,6 +6,8 @@ import co.touchlab.kermit.Logger
 import com.thejawnpaul.gptinvestor.Res
 import com.thejawnpaul.gptinvestor.added_to_watchlist
 import com.thejawnpaul.gptinvestor.analytics.AnalyticsLogger
+import com.thejawnpaul.gptinvestor.core.functional.Either
+import com.thejawnpaul.gptinvestor.core.functional.Failure
 import com.thejawnpaul.gptinvestor.core.functional.onFailure
 import com.thejawnpaul.gptinvestor.core.functional.onSuccess
 import com.thejawnpaul.gptinvestor.core.preferences.AppPreferences
@@ -29,6 +31,7 @@ import com.thejawnpaul.gptinvestor.features.digest.presentation.ui.DailyDigestSt
 import com.thejawnpaul.gptinvestor.features.digest.presentation.ui.DailyDigestView
 import com.thejawnpaul.gptinvestor.features.digest.presentation.ui.LockedStockDigestPresentation
 import com.thejawnpaul.gptinvestor.features.digest.presentation.ui.StockDigestPresentation
+import com.thejawnpaul.gptinvestor.features.digest.presentation.ui.WatchlistStock
 import com.thejawnpaul.gptinvestor.features.investor.presentation.state.HomeDigestUi
 import com.thejawnpaul.gptinvestor.features.investor.presentation.state.TrendingCompaniesView
 import com.thejawnpaul.gptinvestor.features.investor.presentation.state.homeTickers
@@ -60,10 +63,14 @@ import com.thejawnpaul.gptinvestor.features.toppick.presentation.model.TopPickPr
 import com.thejawnpaul.gptinvestor.features.toppick.presentation.state.TopPicksView
 import com.thejawnpaul.gptinvestor.features.watchlist.domain.WatchlistFailure
 import com.thejawnpaul.gptinvestor.features.watchlist.domain.WatchlistRepository
+import com.thejawnpaul.gptinvestor.features.watchlist.domain.model.WatchlistData
 import com.thejawnpaul.gptinvestor.home_digest_notify_off
 import com.thejawnpaul.gptinvestor.home_digest_notify_on
 import kotlin.time.Clock
 import kotlin.time.Instant
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -164,6 +171,7 @@ class HomeViewModel(
     }
 
     private var upgradeModelId: String? = null
+    private var digestJob: Job? = null
 
     init {
         remoteConfig.init()
@@ -177,6 +185,10 @@ class HomeViewModel(
 
         viewModelScope.launch {
             billingRepository.purchaseVerified.collect { getDailyDigest() }
+        }
+
+        viewModelScope.launch {
+            watchlistRepository.changes.collect { getDailyDigest(silent = true) }
         }
 
         viewModelScope.launch {
@@ -491,7 +503,6 @@ class HomeViewModel(
                                     )
                                 )
                             }
-                            getDailyDigest()
                             _uiState.update { state ->
                                 state.copy(
                                     dailyDigestView = state.dailyDigestView.copy(
@@ -695,18 +706,26 @@ class HomeViewModel(
         }
     }
 
-    private fun getDailyDigest() {
-        _uiState.update { state ->
-            state.copy(dailyDigestView = state.dailyDigestView.copy(loading = true, error = false))
+    private fun getDailyDigest(silent: Boolean = false) {
+        val quiet = silent && !_uiState.value.dailyDigestView.loading
+        if (!quiet) {
+            _uiState.update { state ->
+                state.copy(dailyDigestView = state.dailyDigestView.copy(loading = true, error = false))
+            }
         }
-        viewModelScope.launch {
+        digestJob?.cancel()
+        digestJob = viewModelScope.launch {
             val isGuest = preferences.isGuestLoggedIn.first() == true
-            digestRepository.getDailyDigest().onSuccess { digest ->
+            val watchlistResult = async { watchlistRepository.getWatchlist() }
+            val result = digestRepository.getDailyDigest()
+            ensureActive()
+            var digestStatus: DailyDigestStatus? = null
+            result.onSuccess { digest ->
                 val unlockedItems = digest.items?.filter { !it.locked } ?: emptyList()
                 val lockedItems = digest.items?.filter { it.locked } ?: emptyList()
 
                 val timeZone = TimeZone.currentSystemDefault()
-                val digestStatus = when {
+                val status = when {
                     digest.status?.lowercase() == "pending" -> DailyDigestStatus.PENDING
                     digest.items.isNullOrEmpty() -> DailyDigestStatus.EMPTY
                     else -> DailyDigestStatus.READY
@@ -716,7 +735,8 @@ class HomeViewModel(
                     state.copy(
                         dailyDigestView = state.dailyDigestView.copy(
                             loading = false,
-                            status = digestStatus,
+                            error = false,
+                            status = status,
                             // Sent in every state now: the pending card's ETA and the stale banner's next time.
                             nextDigestLabel = formatNextDigestTime(digest.nextDigestAt, timeZone),
                             stocks = unlockedItems.map { item ->
@@ -749,43 +769,61 @@ class HomeViewModel(
                         )
                     )
                 }
-                if (digestStatus != DailyDigestStatus.EMPTY) {
-                    // The pending card lists what the brief will cover; that's only known from the watchlist.
-                    watchlistRepository.getWatchlist()
-                        .onSuccess { watchlist ->
-                            val tickers = watchlist.items.filterNot { it.locked }.map { it.ticker }
-                            _uiState.update { state ->
-                                state.copy(
-                                    dailyDigestView = state.dailyDigestView.copy(
-                                        trackedTickers = if (digestStatus == DailyDigestStatus.PENDING) {
-                                            tickers
-                                        } else {
-                                            state.dailyDigestView.trackedTickers
-                                        },
-                                        canAddStock = watchlist.hasRoom
-                                    )
-                                )
-                            }
-                        }
-                        .onFailure {
-                            _uiState.update { state ->
-                                state.copy(dailyDigestView = state.dailyDigestView.copy(canAddStock = true))
-                            }
-                        }
-                }
+                digestStatus = status
             }.onFailure { failure ->
                 Logger.e(failure.stackTraceToString())
+                if (!quiet) {
+                    _uiState.update { state ->
+                        state.copy(
+                            dailyDigestView = if (isGuest) {
+                                state.dailyDigestView.copy(loading = false, status = DailyDigestStatus.EMPTY)
+                            } else {
+                                state.dailyDigestView.copy(loading = false, error = true)
+                            }
+                        )
+                    }
+                }
+            }
+            val watchlist = watchlistResult.await()
+            ensureActive()
+            applyWatchlist(watchlist, digestStatus)
+        }
+    }
+
+    private fun applyWatchlist(result: Either<Failure, WatchlistData>, digestStatus: DailyDigestStatus?) {
+        result
+            .onSuccess { watchlist ->
+                val tickers = watchlist.items.filterNot { it.locked }.map { it.ticker }
                 _uiState.update { state ->
                     state.copy(
-                        dailyDigestView = if (isGuest) {
-                            state.dailyDigestView.copy(loading = false, status = DailyDigestStatus.EMPTY)
-                        } else {
-                            state.dailyDigestView.copy(loading = false, error = true)
-                        }
+                        dailyDigestView = state.dailyDigestView.copy(
+                            // The pending card lists what the digest will cover; that's only known from the watchlist.
+                            trackedTickers = if (digestStatus == DailyDigestStatus.PENDING) {
+                                tickers
+                            } else {
+                                state.dailyDigestView.trackedTickers
+                            },
+                            canAddStock = watchlist.hasRoom,
+                            suggestedStocks = state.dailyDigestView.suggestedStocks.ifEmpty {
+                                watchlist.recommendations
+                            },
+                            watchlist = watchlist.items.map {
+                                WatchlistStock(
+                                    ticker = it.ticker,
+                                    name = it.companyName,
+                                    priceChange = it.priceChange,
+                                    logoUrl = it.logoUrl
+                                )
+                            }
+                        )
                     )
                 }
             }
-        }
+            .onFailure {
+                _uiState.update { state ->
+                    state.copy(dailyDigestView = state.dailyDigestView.copy(canAddStock = true))
+                }
+            }
     }
 }
 

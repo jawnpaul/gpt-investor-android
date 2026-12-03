@@ -701,7 +701,7 @@
     <string name="home_digest_empty_subtitle">Fügen Sie eine Aktie hinzu, um Ihr erstes Briefing zu erhalten.</string>
     <string name="home_add_a_stock">Aktie hinzufügen</string>
     <string name="home_digest_get_notified">Benachrichtigen</string>
-    <string name="home_your_stocks">Ihre Aktien</string>
+    <string name="home_your_watchlist">Ihre Watchlist</string>
     <string name="home_popular_to_start">Beliebt für den Einstieg</string>
     <string name="home_top_story_meta">Top-Meldung · %1$s</string>
     <string name="discover_search_stocks">Aktien oder Unternehmen suchen</string>
@@ -726,4 +726,5 @@
     <string name="home_digest_notify_on">Wir benachrichtigen Sie, sobald es da ist</string>
     <string name="home_digest_notify_off">Aktivieren Sie Mitteilungen in den Einstellungen</string>
     <string name="news_connected_stocks">Verbundene Aktien: %1$s</string>
+    <string name="home_add_card_hint">Ab morgen in Ihrem Briefing</string>
 </resources>

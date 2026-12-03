@@ -50,7 +50,7 @@ import com.thejawnpaul.gptinvestor.theme.isReducedMotionEnabled
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
 
-private const val SPLASH_DURATION_MS = 2000L
+private const val SPLASH_DURATION_MS = 600L
 private const val WORDMARK_DELAY_MS = 150
 private val EaseOutQuart = CubicBezierEasing(0.25f, 1f, 0.5f, 1f)
 private val SplashMarkSize = 88.dp

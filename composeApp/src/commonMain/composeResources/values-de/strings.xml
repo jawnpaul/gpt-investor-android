@@ -178,15 +178,11 @@
 
     <string name="ask_me_anything_about_markets">Fragen Sie mich alles über die Märkte …</string>
     <string name="trending_today">Heute im Trend</string>
-    <string name="movers_right_now">Aktuelle Kursbewegungen</string>
     <string name="top_picks_today">Top-Empfehlungen heute</string>
-    <string name="curated_for_you">Für Sie zusammengestellt</string>
-    <string name="daily_learn_tidbit">Tägliches Lernen · Wissenshäppchen</string>
     <string name="couldn_t_load">Laden nicht möglich</string>
     <string name="live_prices_unavailable">Live-Kurse sind derzeit nicht verfügbar</string>
     <string name="you_re_browsing_as_a_guest">Sie durchsuchen die App als Gast</string>
     <string name="sign_in_to_save_stocks">Melden Sie sich an, um Aktien zu speichern und die Performance zu verfolgen</string>
-    <string name="tidbit_min_read">Wissenshäppchen · 2 Min. Lesezeit</string>
     <string name="good_morning">Guten Morgen</string>
     <string name="good_afternoon">Guten Tag</string>
     <string name="good_evening">Guten Abend</string>
@@ -215,8 +211,7 @@
     <string name="guest_session_expired_sign_up">Registrieren</string>
     <string name="guest_session_expired_have_account">Ich habe bereits ein Konto</string>
 
-    <string name="morning_brief">Morgenbericht</string>
-    <string name="build_your_digest">Aktien für Ihr Briefing auswählen</string>
+    <string name="morning_digest">Morgenbericht</string>
     <string name="you_re_not_tracking_any_companies_yet">Fügen Sie einige Unternehmen hinzu, und Ihr erstes Briefing kommt innerhalb einer Stunde.</string>
     <string name="add">Hinzufügen</string>
     <string name="browse_all_companies">Alle Unternehmen durchsuchen</string>
@@ -230,9 +225,6 @@
     <string name="digest_sentiment_neutral">Neutral</string>
     <string name="digest_sentiment_negative">Negativ</string>
     <string name="latest_digest">Letztes Briefing</string>
-    <string name="your_digest">Ihr Briefing</string>
-    <string name="next_digest_by">Nächstes Briefing bis %1$s</string>
-    <string name="new_digest_on_the_way">Ein neues Briefing ist unterwegs</string>
     <string name="updated_at">Aktualisiert %1$s</string>
     <string name="stocks_locked">%1$s gesperrt</string>
     <string name="full_summaries_with_premium">Vollständige Zusammenfassungen mit Premium</string>
@@ -256,7 +248,7 @@
     <string name="unlock_full_summaries">Vollständige Zusammenfassungen freischalten</string>
     <string name="every_stock_every_morning">Jede Aktie auf Ihrer Watchlist, jeden Morgen</string>
     <string name="locked">Gesperrt</string>
-    <string name="couldn_t_load_your_brief">Briefing konnte nicht geladen werden</string>
+    <string name="couldn_t_load_your_digest">Briefing konnte nicht geladen werden</string>
     <string name="check_connection_try_again">Überprüfen Sie Ihre Verbindung und versuchen Sie es erneut.</string>
     <string name="x_of_y">%1$d von %2$d</string>
     <string name="x_companies">%1$d Unternehmen</string>
@@ -271,7 +263,6 @@
     <string name="removed_from_watchlist">%1$s aus der Watchlist entfernt</string>
     <string name="failed_to_remove_from_watchlist">%1$s konnte nicht entfernt werden</string>
     <string name="browse_stocks_empty">Keine Aktien gefunden</string>
-    <string name="browse_stocks_filter_by_sector">Nach Sektor filtern</string>
     <string name="premium_sheet_title">Zu Premium wechseln</string>
     <string name="premium_sheet_subtitle">Schalte das volle GPT Investor-Erlebnis frei.</string>
     <string name="premium_sheet_subtitle_watchlist_full">Du hast %1$d von %2$d kostenlosen Watchlist-Plätzen belegt.</string>
@@ -393,8 +384,6 @@
     <string name="history_loading">Ihre Chats werden geladen</string>
     <string name="discover_loading_picks">Die heutigen Empfehlungen werden geladen</string>
     <string name="discover_picks_error_title">Empfehlungen konnten nicht geladen werden</string>
-    <string name="discover_lesson_error_title">Die Lektion konnte nicht geladen werden</string>
-    <string name="discover_lesson_error_body">Ihre gespeicherten Wissenshäppchen funktionieren auch offline.</string>
     <string name="discover_ask_about">GPT Investor zu „%1$s“ fragen</string>
     <string name="discover_ask_subtitle">Erhalten Sie eine verständliche Antwort mit Quellen</string>
     <string name="discover_no_matches_title">Keine Treffer für „%1$s“</string>
@@ -541,15 +530,10 @@
     <string name="system">System</string>
     <string name="log_in_with_apple">Mit Apple anmelden</string>
     <string name="sign_up_with_apple">Mit Apple registrieren</string>
-    <string name="news_section_picks">Empfehlungen</string>
-    <string name="news_section_news">Markt-Updates</string>
-    <string name="news_new_stories">Neue Meldungen</string>
     <string name="news_paste_link_title">Eine Meldung woanders gesehen?</string>
     <string name="news_paste_link_body">Fügen Sie den Link in den Chat ein, um die zugehörigen Aktien zu sehen</string>
     <string name="news_filter_all">Alle</string>
     <string name="news_filter_for_you">Für Sie</string>
-    <string name="news_connected_moved">%1$d von %2$d verknüpften Aktien bewegt</string>
-    <string name="news_more">+%1$d weitere</string>
     <string name="news_empty_title">Noch keine Meldungen</string>
     <string name="news_empty_body">Meldungen zu US-Aktien erscheinen hier, sobald sie eintreffen.</string>
     <string name="news_filter_empty_title">Diese Woche keine Meldungen hier</string>
@@ -557,10 +541,7 @@
     <string name="news_show_all">Alle anzeigen</string>
     <string name="news_error_title">Die Nachrichten konnten nicht geladen werden</string>
     <string name="news_read_full_story">Ganze Meldung lesen</string>
-    <string name="news_moved_since">Bewegung seit der Meldung</string>
-    <string name="news_connected_count">%1$d von %2$d verknüpft</string>
-    <string name="news_barely_moved">%1$d im üblichen Rahmen</string>
-    <string name="news_disclaimer">Kursänderungen seit dem letzten Schlusskurs vor der Meldung. Eine Aktie gilt als bewegt, wenn sie sich mehr als doppelt so stark bewegt wie an einem üblichen Tag. Auch andere Nachrichten können Kurse bewegen. Nur zur Information. Keine Finanzberatung. Recherchieren Sie selbst.</string>
+    <string name="news_disclaimer">Kursänderungen seit dem letzten Schlusskurs vor der Meldung. Auch andere Nachrichten können Kurse bewegen. Nur zur Information. Keine Finanzberatung. Recherchieren Sie selbst.</string>
     <string name="news_ask_about_story">Fragen zu dieser Meldung</string>
     <string name="news_ask_story_prompt">Was bedeutet diese Meldung für die betroffenen Aktien?</string>
     <string name="news_ask_stock_prompt">Wie hängt %1$s mit dieser Meldung zusammen?</string>
@@ -574,16 +555,13 @@
     <string name="news_sheet_view_company">%1$s ansehen</string>
     <string name="news_sheet_ask">Eine Nachfrage stellen</string>
     <string name="news_price_unavailable">Kurs nicht verfügbar</string>
-    <string name="news_top_story_eyebrow">In den Nachrichten</string>
-    <string name="news_top_story_title">Top-Meldung heute</string>
-    <string name="news_see_all">Alle Nachrichten ansehen</string>
     <string name="news_info_disclaimer">Nur zur Information. Keine Finanzberatung. Recherchieren Sie selbst.</string>
     <string name="undo">Rückgängig</string>
     <string name="news_add_stocks">Aktien hinzufügen</string>
     <string name="news_big_move">Eine große Bewegung. Auch andere Nachrichten können Kurse bewegen.</string>
     <string name="news_cold_start_title">Gestalten Sie diesen Feed selbst</string>
     <string name="news_cold_start_body">Fügen Sie Aktien zu Ihrer Watchlist hinzu, dann erscheinen ihre Meldungen hier. Bis dahin sehen Sie, was den Markt bewegt.</string>
-    <string name="news_disclaimer_story_time">Kursänderungen seit %1$s, als die Meldung erschien. Eine Aktie gilt als bewegt, wenn sie sich mehr als doppelt so stark bewegt wie an einem üblichen Tag. Auch andere Nachrichten können Kurse bewegen. Nur zur Information. Keine Finanzberatung. Recherchieren Sie selbst.</string>
+    <string name="news_disclaimer_story_time">Kursänderungen seit %1$s, als die Meldung erschien. Auch andere Nachrichten können Kurse bewegen. Nur zur Information. Keine Finanzberatung. Recherchieren Sie selbst.</string>
     <string name="news_explainer_byline">%1$s · %2$d Min. Lesezeit · Aktualisiert %3$s</string>
     <string name="news_explainer_disclaimer">Erklärungen zeigen, was passiert ist und warum es wichtig ist. Sie sagen Ihnen nicht, ob Sie kaufen oder verkaufen sollen. Nur zur Information. Keine Finanzberatung. Recherchieren Sie selbst.</string>
     <string name="news_explainer_error_title">Die Erklärung konnte nicht geladen werden</string>
@@ -658,4 +636,96 @@
     <string name="experience_hint_beginner">Einfache Sprache, kein Fachjargon</string>
     <string name="experience_hint_intermediate">Einfache Sprache, Fachbegriffe erklärt</string>
     <string name="experience_hint_experienced">Kennzahlen und Marktkontext</string>
+    <plurals name="notifications_unread_badge">
+        <item quantity="one">Benachrichtigungen, %1$d ungelesen</item>
+        <item quantity="other">Benachrichtigungen, %1$d ungelesen</item>
+    </plurals>
+    <plurals name="inbox_unread_count">
+        <item quantity="one">%1$d ungelesen</item>
+        <item quantity="other">%1$d ungelesen</item>
+    </plurals>
+    <string name="inbox_mark_all_read">Alle als gelesen markieren</string>
+    <string name="inbox_group_new">Neu</string>
+    <string name="inbox_group_earlier">Früher</string>
+    <string name="inbox_unread">Ungelesen</string>
+    <string name="inbox_kind_update">Neuigkeit</string>
+    <string name="inbox_kind_alert">Hinweis</string>
+    <string name="inbox_kind_message">Nachricht</string>
+    <string name="inbox_delete_message">Nachricht löschen</string>
+    <string name="inbox_deleted">Nachricht gelöscht</string>
+    <string name="inbox_delete_failed">Nachricht konnte nicht gelöscht werden</string>
+    <string name="inbox_open">Öffnen</string>
+    <string name="inbox_from_team">Vom GPT Investor Team</string>
+    <string name="inbox_empty_title">Noch keine Benachrichtigungen</string>
+    <string name="inbox_empty_body">Neuigkeiten und Nachrichten vom GPT Investor Team werden hier gespeichert, damit Sie sie später wiederfinden.</string>
+    <string name="inbox_error_title">Benachrichtigungen konnten nicht geladen werden</string>
+    <string name="inbox_error_body">Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.</string>
+    <string name="inbox_message_gone_title">Diese Nachricht ist nicht mehr verfügbar</string>
+    <string name="inbox_message_gone_body">Sie wurde möglicherweise gelöscht oder ist älter als 90 Tage.</string>
+    <string name="inbox_time_now">Jetzt</string>
+    <string name="inbox_time_minutes">%1$d Min.</string>
+    <string name="inbox_time_hours">%1$d Std.</string>
+    <string name="inbox_time_yesterday">Gestern</string>
+    <string name="inbox_time_date">%1$d. %2$s</string>
+    <string-array name="inbox_weekdays">
+        <item>Mo.</item>
+        <item>Di.</item>
+        <item>Mi.</item>
+        <item>Do.</item>
+        <item>Fr.</item>
+        <item>Sa.</item>
+        <item>So.</item>
+    </string-array>
+    <string-array name="inbox_months">
+        <item>Jan.</item>
+        <item>Feb.</item>
+        <item>März</item>
+        <item>Apr.</item>
+        <item>Mai</item>
+        <item>Juni</item>
+        <item>Juli</item>
+        <item>Aug.</item>
+        <item>Sept.</item>
+        <item>Okt.</item>
+        <item>Nov.</item>
+        <item>Dez.</item>
+    </string-array>
+    <string name="ask_placeholder_understand">Was möchten Sie verstehen?</string>
+    <string name="home_digest_label_morning">Ihr Morgen-Briefing</string>
+    <string name="home_digest_title">Neues zu Ihren Aktien</string>
+    <string name="home_digest_read">Briefing lesen</string>
+    <string name="home_digest_empty_title">Neues zu Ihren Aktien – jeden Morgen</string>
+    <string name="home_digest_empty_subtitle">Fügen Sie eine Aktie hinzu, um Ihr erstes Briefing zu erhalten.</string>
+    <string name="home_add_a_stock">Aktie hinzufügen</string>
+    <string name="home_digest_get_notified">Benachrichtigen</string>
+    <string name="home_your_watchlist">Ihre Watchlist</string>
+    <string name="home_popular_to_start">Beliebt für den Einstieg</string>
+    <string name="home_top_story_meta">Top-Meldung · %1$s</string>
+    <string name="discover_search_stocks">Aktien oder Unternehmen suchen</string>
+    <string name="discover_news">Nachrichten</string>
+    <string name="discover_breakdown_title">Breakdown</string>
+    <string name="discover_breakdown_subtitle">Demnächst · auf die Warteliste</string>
+    <string name="tag_new">Neu</string>
+    <string name="breakdown_coming_soon">Demnächst</string>
+    <string name="breakdown_headline">Etwas Großes\nkommt</string>
+    <string name="breakdown_questions_label">Gemacht für Ihre Fragen</string>
+    <string name="breakdown_question_buy">Was kann ich kaufen?</string>
+    <string name="breakdown_question_safe">Ist der Kauf sicher?</string>
+    <string name="breakdown_question_price">Ist das ein guter Preis?</string>
+    <string name="breakdown_closing">Jede Aktie prüfen. Selbst entscheiden.</string>
+    <string name="breakdown_sign_in_to_join">Zum Beitreten anmelden</string>
+    <string name="breakdown_joined_title">Sie stehen auf der Liste</string>
+    <string name="breakdown_joined_body">Wir schreiben an %1$s, sobald der Breakdown bereit ist.</string>
+    <string name="breakdown_joined_body_no_email">Wir sagen Ihnen Bescheid, sobald der Breakdown bereit ist.</string>
+    <string name="breakdown_back_to_discover">Zurück zu Entdecken</string>
+    <string name="breakdown_join_failed">Beitritt zur Warteliste fehlgeschlagen. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.</string>
+    <string name="browse_filter_by_sector_or_market">Nach Sektor oder Markt filtern</string>
+    <string name="home_digest_notify_on">Wir benachrichtigen Sie, sobald es da ist</string>
+    <string name="home_digest_notify_off">Aktivieren Sie Mitteilungen in den Einstellungen</string>
+    <string name="news_connected_stocks">Verbundene Aktien: %1$s</string>
+    <string name="home_add_card_hint">Ab morgen in Ihrem Briefing</string>
+    <plurals name="news_connected_heading">
+        <item quantity="one">Verbundene Aktie</item>
+        <item quantity="other">Verbundene Aktien</item>
+    </plurals>
 </resources>

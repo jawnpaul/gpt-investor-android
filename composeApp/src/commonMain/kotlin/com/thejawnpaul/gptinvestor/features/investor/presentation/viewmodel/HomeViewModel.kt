@@ -6,6 +6,8 @@ import co.touchlab.kermit.Logger
 import com.thejawnpaul.gptinvestor.Res
 import com.thejawnpaul.gptinvestor.added_to_watchlist
 import com.thejawnpaul.gptinvestor.analytics.AnalyticsLogger
+import com.thejawnpaul.gptinvestor.core.functional.Either
+import com.thejawnpaul.gptinvestor.core.functional.Failure
 import com.thejawnpaul.gptinvestor.core.functional.onFailure
 import com.thejawnpaul.gptinvestor.core.functional.onSuccess
 import com.thejawnpaul.gptinvestor.core.preferences.AppPreferences
@@ -29,11 +31,18 @@ import com.thejawnpaul.gptinvestor.features.digest.presentation.ui.DailyDigestSt
 import com.thejawnpaul.gptinvestor.features.digest.presentation.ui.DailyDigestView
 import com.thejawnpaul.gptinvestor.features.digest.presentation.ui.LockedStockDigestPresentation
 import com.thejawnpaul.gptinvestor.features.digest.presentation.ui.StockDigestPresentation
+import com.thejawnpaul.gptinvestor.features.digest.presentation.ui.WatchlistStock
+import com.thejawnpaul.gptinvestor.features.investor.presentation.state.HomeDigestUi
 import com.thejawnpaul.gptinvestor.features.investor.presentation.state.TrendingCompaniesView
+import com.thejawnpaul.gptinvestor.features.investor.presentation.state.homeTickers
+import com.thejawnpaul.gptinvestor.features.investor.presentation.state.toHomeDigestUi
 import com.thejawnpaul.gptinvestor.features.investor.presentation.viewmodel.HomeAction.OnStartConversation
 import com.thejawnpaul.gptinvestor.features.news.domain.NewsRepository
 import com.thejawnpaul.gptinvestor.features.news.presentation.StoryCardUi
 import com.thejawnpaul.gptinvestor.features.news.presentation.toCard
+import com.thejawnpaul.gptinvestor.features.notification.domain.NotificationRepository
+import com.thejawnpaul.gptinvestor.features.notification.domain.repository.IInboxRepository
+import com.thejawnpaul.gptinvestor.features.notification.domain.usecases.RefreshInboxUseCase
 import com.thejawnpaul.gptinvestor.features.onboarding.domain.model.AskTrigger
 import com.thejawnpaul.gptinvestor.features.onboarding.domain.model.InvestingExperience
 import com.thejawnpaul.gptinvestor.features.onboarding.domain.model.OnboardingQuestion
@@ -54,14 +63,22 @@ import com.thejawnpaul.gptinvestor.features.toppick.presentation.model.TopPickPr
 import com.thejawnpaul.gptinvestor.features.toppick.presentation.state.TopPicksView
 import com.thejawnpaul.gptinvestor.features.watchlist.domain.WatchlistFailure
 import com.thejawnpaul.gptinvestor.features.watchlist.domain.WatchlistRepository
+import com.thejawnpaul.gptinvestor.features.watchlist.domain.model.WatchlistData
+import com.thejawnpaul.gptinvestor.home_digest_notify_off
+import com.thejawnpaul.gptinvestor.home_digest_notify_on
 import kotlin.time.Clock
 import kotlin.time.Instant
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -81,6 +98,7 @@ class HomeViewModel(
     remoteConfig: RemoteConfigClient,
     private val preferences: AppPreferences,
     @Provided private val analyticsLogger: AnalyticsLogger,
+    private val notificationRepository: NotificationRepository,
     private val modelsRepository: ModelsRepository,
     private val digestRepository: DigestRepository,
     private val watchlistRepository: WatchlistRepository,
@@ -91,7 +109,9 @@ class HomeViewModel(
     private val getQuestionToAsk: GetQuestionToAskUseCase,
     private val markQuestionAsked: MarkQuestionAskedUseCase,
     private val saveAnswer: SaveAnswerUseCase,
-    private val alertsQuestionController: AlertsQuestionController
+    private val alertsQuestionController: AlertsQuestionController,
+    inboxRepository: IInboxRepository,
+    private val refreshInbox: RefreshInboxUseCase
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(
@@ -100,15 +120,39 @@ class HomeViewModel(
             todayLabel = formatTodayLabel(Clock.System.todayIn(TimeZone.currentSystemDefault()))
         )
     )
+    private val trendingToShow = combine(
+        _uiState.map { it.trendingCompaniesView.companies }.distinctUntilChanged(),
+        _uiState.map { it.dailyDigestView }.distinctUntilChanged()
+    ) { companies, digest ->
+        val homeTickers = digest.homeTickers()
+        companies.filterNot { it.tickerSymbol.uppercase() in homeTickers }
+    }
+
+    private val digestUi = combine(
+        _uiState.map { it.dailyDigestView }.distinctUntilChanged(),
+        preferences.notificationPermission
+    ) { digest, permission ->
+        digest.toHomeDigestUi(notificationsOn = permission == true)
+    }
+
     val uiState = combine(
         _uiState.asStateFlow(),
         preferences.userName,
-        preferences.isGuestLoggedIn
-    ) { state, userName, isGuestLoggedIn ->
+        preferences.isGuestLoggedIn,
+        inboxRepository.inbox,
+        preferences.notificationPermission
+    ) { state, userName, isGuestLoggedIn, inbox, notificationPermission ->
         state.copy(
             isGuestSession = isGuestLoggedIn == true,
-            firstName = extractFirstName(userName)
+            requestForNotificationPermission = notificationPermission,
+            preferencesLoaded = true,
+            firstName = extractFirstName(userName),
+            unreadNotifications = if (isGuestLoggedIn == true) 0 else inbox?.unreadCount ?: 0
         )
+    }.combine(trendingToShow) { state, trending ->
+        state.copy(trendingToShow = trending)
+    }.combine(digestUi) { state, digest ->
+        state.copy(digest = digest)
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000),
@@ -127,6 +171,7 @@ class HomeViewModel(
     }
 
     private var upgradeModelId: String? = null
+    private var digestJob: Job? = null
 
     init {
         remoteConfig.init()
@@ -140,6 +185,10 @@ class HomeViewModel(
 
         viewModelScope.launch {
             billingRepository.purchaseVerified.collect { getDailyDigest() }
+        }
+
+        viewModelScope.launch {
+            watchlistRepository.changes.collect { getDailyDigest(silent = true) }
         }
 
         viewModelScope.launch {
@@ -252,12 +301,16 @@ class HomeViewModel(
 
     private fun syncOnboarding() {
         viewModelScope.launch {
-            if (preferences.isUserLoggedIn.first() != true || preferences.isGuestLoggedIn.first() == true) return@launch
+            if (preferences.isUserLoggedIn.first() != true || preferences.isGuestLoggedIn.first() == true) {
+                _uiState.update { it.copy(homeQuestionSettled = true) }
+                return@launch
+            }
             syncOnboardingQuestions(SyncOnboardingQuestionsUseCase.None()) { result ->
                 result.onSuccess { sync ->
                     sync.addedStock?.let(::onOnboardingStockAdded)
                     askExperienceQuestion()
                 }
+                result.onFailure { _uiState.update { it.copy(homeQuestionSettled = true) } }
             }
         }
     }
@@ -278,8 +331,12 @@ class HomeViewModel(
                 markQuestionAsked(question)
                 logExperienceQuestionEvent(EVENT_QUESTION_SHOWN)
             }
+            _uiState.update { it.copy(homeQuestionSettled = true) }
         }
     }
+
+    private suspend fun isNotificationPermissionUnanswered(): Boolean =
+        preferences.isGuestLoggedIn.first() != true && preferences.notificationPermission.first() == null
 
     private fun logExperienceQuestionEvent(event: String, extra: Map<String, Any> = emptyMap()) {
         analyticsLogger.logEvent(event, mapOf("question" to "experience", "source" to "home_sheet") + extra)
@@ -314,6 +371,43 @@ class HomeViewModel(
                 is HomeEvent.SendClick -> {
                     _actions.emit(OnStartConversation(_uiState.value.chatInput))
                     _uiState.update { it.copy(chatInput = null) }
+                }
+
+                HomeEvent.NotificationPermissionDenied -> {
+                    if (!isNotificationPermissionUnanswered()) return@launch
+                    preferences.setNotificationPermission(false)
+                }
+
+                HomeEvent.NotifyWhenDigestReady -> {
+                    analyticsLogger.logEvent("digest-notify-me-tapped", emptyMap())
+                    _uiState.update { it.copy(digestReminderRequested = true) }
+                }
+
+                HomeEvent.DigestReminderGranted -> {
+                    _uiState.update { it.copy(digestReminderRequested = false) }
+                    preferences.setNotificationPermission(true)
+                    analyticsLogger.logEvent(
+                        eventName = "notification-permission-granted",
+                        params = mapOf("permission" to true, "source" to "digest_pending_card")
+                    )
+                    notificationRepository.syncTokenIfNeeded()
+                    _actions.emit(HomeAction.ShowToast(getString(Res.string.home_digest_notify_on)))
+                }
+
+                HomeEvent.DigestReminderDenied -> {
+                    _uiState.update { it.copy(digestReminderRequested = false) }
+                    if (isNotificationPermissionUnanswered()) preferences.setNotificationPermission(false)
+                    _actions.emit(HomeAction.ShowToast(getString(Res.string.home_digest_notify_off)))
+                }
+
+                HomeEvent.NotificationPermissionGranted -> {
+                    if (!isNotificationPermissionUnanswered()) return@launch
+                    preferences.setNotificationPermission(true)
+                    analyticsLogger.logEvent(
+                        eventName = "notification-permission-granted",
+                        params = mapOf("permission" to true)
+                    )
+                    notificationRepository.syncTokenIfNeeded()
                 }
 
                 is HomeEvent.ModelChanged -> {
@@ -409,7 +503,6 @@ class HomeViewModel(
                                     )
                                 )
                             }
-                            getDailyDigest()
                             _uiState.update { state ->
                                 state.copy(
                                     dailyDigestView = state.dailyDigestView.copy(
@@ -459,14 +552,37 @@ class HomeViewModel(
                     }
                 }
 
+                HomeEvent.RefreshNotifications -> {
+                    if (preferences.isGuestLoggedIn.first() != true) refreshInbox(Unit)
+                }
+
+                HomeEvent.OpenNotifications -> {
+                    analyticsLogger.logEvent(
+                        "home-notifications-tapped",
+                        mapOf(
+                            "unread" to uiState.value.unreadNotifications
+                        )
+                    )
+                    _actions.emit(HomeAction.NavigateToNotifications)
+                }
+
                 HomeEvent.GoToProfile -> {
                     analyticsLogger.logEvent("home-profile-avatar-tapped", emptyMap())
                     _actions.emit(HomeAction.NavigateToProfile)
                 }
 
                 HomeEvent.BrowseAllCompanies -> {
-                    analyticsLogger.logEvent("digest-browse-all-companies-tapped", emptyMap())
-                    _actions.emit(HomeAction.NavigateToDiscover)
+                    val digest = _uiState.value.dailyDigestView
+                    if (digest.watchlistFull) {
+                        premiumEventBus.requestPremium(
+                            source = PREMIUM_SOURCE_WATCHLIST_FULL,
+                            watchlistCap = digest.watchlistCap,
+                            watchlistUsed = digest.watchlistUsed
+                        )
+                    } else {
+                        analyticsLogger.logEvent("digest-browse-all-companies-tapped", emptyMap())
+                        _actions.emit(HomeAction.NavigateToBrowseStocks)
+                    }
                 }
 
                 is HomeEvent.UnlockPremium -> {
@@ -510,7 +626,13 @@ class HomeViewModel(
                     _actions.emit(HomeAction.NavigateToNewsStory(story.id))
                 }
 
-                HomeEvent.SeeAllNews -> _actions.emit(HomeAction.NavigateToDiscoverNews)
+                is HomeEvent.ClickHomeStock -> {
+                    analyticsLogger.logEvent(
+                        eventName = "digest-stock-tapped",
+                        params = mapOf("ticker" to event.ticker, "source" to "home_tile")
+                    )
+                    _actions.emit(HomeAction.OnGoToCompanyDetail(event.ticker))
+                }
 
                 is HomeEvent.ClickDigestStock -> {
                     analyticsLogger.logEvent(
@@ -593,18 +715,26 @@ class HomeViewModel(
         }
     }
 
-    private fun getDailyDigest() {
-        _uiState.update { state ->
-            state.copy(dailyDigestView = state.dailyDigestView.copy(loading = true, error = false))
+    private fun getDailyDigest(silent: Boolean = false) {
+        val quiet = silent && !_uiState.value.dailyDigestView.loading
+        if (!quiet) {
+            _uiState.update { state ->
+                state.copy(dailyDigestView = state.dailyDigestView.copy(loading = true, error = false))
+            }
         }
-        viewModelScope.launch {
+        digestJob?.cancel()
+        digestJob = viewModelScope.launch {
             val isGuest = preferences.isGuestLoggedIn.first() == true
-            digestRepository.getDailyDigest().onSuccess { digest ->
+            val watchlistResult = async { watchlistRepository.getWatchlist() }
+            val result = digestRepository.getDailyDigest()
+            ensureActive()
+            var digestStatus: DailyDigestStatus? = null
+            result.onSuccess { digest ->
                 val unlockedItems = digest.items?.filter { !it.locked } ?: emptyList()
                 val lockedItems = digest.items?.filter { it.locked } ?: emptyList()
 
                 val timeZone = TimeZone.currentSystemDefault()
-                val digestStatus = when {
+                val status = when {
                     digest.status?.lowercase() == "pending" -> DailyDigestStatus.PENDING
                     digest.items.isNullOrEmpty() -> DailyDigestStatus.EMPTY
                     else -> DailyDigestStatus.READY
@@ -614,7 +744,8 @@ class HomeViewModel(
                     state.copy(
                         dailyDigestView = state.dailyDigestView.copy(
                             loading = false,
-                            status = digestStatus,
+                            error = false,
+                            status = status,
                             // Sent in every state now: the pending card's ETA and the stale banner's next time.
                             nextDigestLabel = formatNextDigestTime(digest.nextDigestAt, timeZone),
                             stocks = unlockedItems.map { item ->
@@ -647,28 +778,63 @@ class HomeViewModel(
                         )
                     )
                 }
-                if (digestStatus == DailyDigestStatus.PENDING) {
-                    // The pending card lists what the brief will cover; that's only known from the watchlist.
-                    watchlistRepository.getWatchlist().onSuccess { watchlist ->
-                        val tickers = watchlist.items.filterNot { it.locked }.map { it.ticker }
-                        _uiState.update { state ->
-                            state.copy(dailyDigestView = state.dailyDigestView.copy(trackedTickers = tickers))
-                        }
-                    }
-                }
+                digestStatus = status
             }.onFailure { failure ->
                 Logger.e(failure.stackTraceToString())
+                if (!quiet) {
+                    _uiState.update { state ->
+                        state.copy(
+                            dailyDigestView = if (isGuest) {
+                                state.dailyDigestView.copy(loading = false, status = DailyDigestStatus.EMPTY)
+                            } else {
+                                state.dailyDigestView.copy(loading = false, error = true)
+                            }
+                        )
+                    }
+                }
+            }
+            val watchlist = watchlistResult.await()
+            ensureActive()
+            applyWatchlist(watchlist, digestStatus)
+        }
+    }
+
+    private fun applyWatchlist(result: Either<Failure, WatchlistData>, digestStatus: DailyDigestStatus?) {
+        result
+            .onSuccess { watchlist ->
+                val tickers = watchlist.items.filterNot { it.locked }.map { it.ticker }
                 _uiState.update { state ->
                     state.copy(
-                        dailyDigestView = if (isGuest) {
-                            state.dailyDigestView.copy(loading = false, status = DailyDigestStatus.EMPTY)
-                        } else {
-                            state.dailyDigestView.copy(loading = false, error = true)
-                        }
+                        dailyDigestView = state.dailyDigestView.copy(
+                            // The pending card lists what the digest will cover; that's only known from the watchlist.
+                            trackedTickers = if (digestStatus == DailyDigestStatus.PENDING) {
+                                tickers
+                            } else {
+                                state.dailyDigestView.trackedTickers
+                            },
+                            watchlistFull = !watchlist.hasRoom,
+                            watchlistCap = watchlist.cap,
+                            watchlistUsed = watchlist.totalItems ?: watchlist.items.size,
+                            suggestedStocks = state.dailyDigestView.suggestedStocks.ifEmpty {
+                                watchlist.recommendations
+                            },
+                            watchlist = watchlist.items.map {
+                                WatchlistStock(
+                                    ticker = it.ticker,
+                                    name = it.companyName,
+                                    priceChange = it.priceChange,
+                                    logoUrl = it.logoUrl
+                                )
+                            }
+                        )
                     )
                 }
             }
-        }
+            .onFailure {
+                _uiState.update { state ->
+                    state.copy(dailyDigestView = state.dailyDigestView.copy(watchlistFull = false))
+                }
+            }
     }
 }
 
@@ -719,6 +885,7 @@ data class HomeUiState(
     val currentUser: User? = null,
     val chatInput: String? = null,
     val theme: String? = "Dark",
+    val requestForNotificationPermission: Boolean? = null,
     val availableModels: List<AvailableModel> = emptyList(),
     val selectedModel: AvailableModel = DefaultModel(),
     val showWaitlistBottomSheet: Boolean = false,
@@ -740,8 +907,24 @@ data class HomeUiState(
     val dailyDigestView: DailyDigestView = DailyDigestView(loading = true),
     val topStory: StoryCardUi? = null,
     val showExperienceQuestion: Boolean = false,
-    val selectedExperience: InvestingExperience? = null
+    val selectedExperience: InvestingExperience? = null,
+    val unreadNotifications: Int = 0,
+    val preferencesLoaded: Boolean = false,
+    val homeQuestionSettled: Boolean = false,
+    val trendingToShow: List<TrendingStockPresentation> = emptyList(),
+    val digest: HomeDigestUi = HomeDigestUi(),
+    val digestReminderRequested: Boolean = false
 ) {
+    val showTrendingSection: Boolean
+        get() = trendingCompaniesView.loading || trendingCompaniesView.showError || trendingToShow.isNotEmpty()
+
+    val shouldRequestNotificationPermission: Boolean
+        get() = preferencesLoaded &&
+            homeQuestionSettled &&
+            !showExperienceQuestion &&
+            !isGuestSession &&
+            requestForNotificationPermission == null
+
     val canConfirmExperience: Boolean
         get() = selectedExperience != null
 }
@@ -749,6 +932,8 @@ data class HomeUiState(
 sealed interface HomeEvent {
     data class ChatInputChanged(val input: String) : HomeEvent
     data object SendClick : HomeEvent
+    data object NotificationPermissionGranted : HomeEvent
+    data object NotificationPermissionDenied : HomeEvent
     data class ModelChanged(val model: AvailableModel) : HomeEvent
     data class UpgradeModel(val showBottomSheet: Boolean, val modelId: String? = null) : HomeEvent
     data class SelectWaitListOption(val option: String) : HomeEvent
@@ -761,14 +946,19 @@ sealed interface HomeEvent {
     data class AddStockToDigest(val ticker: String) : HomeEvent
     data object BrowseAllCompanies : HomeEvent
     data object GoToProfile : HomeEvent
+    data object OpenNotifications : HomeEvent
+    data object RefreshNotifications : HomeEvent
     data class UnlockPremium(val source: String) : HomeEvent
     data object SeeFullDigest : HomeEvent
+    data object NotifyWhenDigestReady : HomeEvent
+    data object DigestReminderGranted : HomeEvent
+    data object DigestReminderDenied : HomeEvent
     data object DigestDetailViewed : HomeEvent
     data object DigestDetailUnlockPremium : HomeEvent
     data object RetryDailyDigest : HomeEvent
     data class ClickDigestStock(val ticker: String) : HomeEvent
+    data class ClickHomeStock(val ticker: String) : HomeEvent
     data object OpenTopStory : HomeEvent
-    data object SeeAllNews : HomeEvent
     data class SelectExperience(val experience: InvestingExperience) : HomeEvent
     data object ConfirmExperience : HomeEvent
     data object DismissExperienceQuestion : HomeEvent
@@ -782,9 +972,9 @@ sealed interface HomeAction {
     data class AddStockFinished(val added: Boolean) : HomeAction
     data object OnGoToSignUp : HomeAction
     data object OnGoToLogin : HomeAction
-    data object NavigateToDiscover : HomeAction
+    data object NavigateToBrowseStocks : HomeAction
     data object NavigateToDigestDetail : HomeAction
     data object NavigateToProfile : HomeAction
     data class NavigateToNewsStory(val id: String) : HomeAction
-    data object NavigateToDiscoverNews : HomeAction
+    data object NavigateToNotifications : HomeAction
 }

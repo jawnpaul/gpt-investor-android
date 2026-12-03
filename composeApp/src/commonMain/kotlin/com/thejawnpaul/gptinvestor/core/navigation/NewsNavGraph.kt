@@ -1,29 +1,41 @@
 package com.thejawnpaul.gptinvestor.core.navigation
 
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedback
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
+import androidx.navigation.NavType
 import androidx.navigation.compose.composable
+import androidx.navigation.navArgument
+import androidx.paging.compose.collectAsLazyPagingItems
 import com.thejawnpaul.gptinvestor.Res
 import com.thejawnpaul.gptinvestor.added_to_watchlist_error
 import com.thejawnpaul.gptinvestor.added_to_watchlist_success
+import com.thejawnpaul.gptinvestor.back
 import com.thejawnpaul.gptinvestor.core.platform.PlatformActions
+import com.thejawnpaul.gptinvestor.discover_news
 import com.thejawnpaul.gptinvestor.failed_to_remove_from_watchlist
 import com.thejawnpaul.gptinvestor.features.guest.presentation.GuestScreen
 import com.thejawnpaul.gptinvestor.features.news.presentation.ExplainerAction
 import com.thejawnpaul.gptinvestor.features.news.presentation.ExplainerEvent
 import com.thejawnpaul.gptinvestor.features.news.presentation.ExplainerViewModel
 import com.thejawnpaul.gptinvestor.features.news.presentation.NewsFeedAction
+import com.thejawnpaul.gptinvestor.features.news.presentation.NewsFeedEvent
+import com.thejawnpaul.gptinvestor.features.news.presentation.NewsFeedViewModel
 import com.thejawnpaul.gptinvestor.features.news.presentation.StockWatchEvent
 import com.thejawnpaul.gptinvestor.features.news.presentation.StoryAction
 import com.thejawnpaul.gptinvestor.features.news.presentation.StoryEvent
 import com.thejawnpaul.gptinvestor.features.news.presentation.StoryViewModel
 import com.thejawnpaul.gptinvestor.features.news.presentation.ui.ExplainerScreen
+import com.thejawnpaul.gptinvestor.features.news.presentation.ui.NewsTab
 import com.thejawnpaul.gptinvestor.features.news.presentation.ui.StoryScreen
 import com.thejawnpaul.gptinvestor.features.onboarding.presentation.ui.AlertsQuestion
 import com.thejawnpaul.gptinvestor.login
@@ -33,10 +45,12 @@ import com.thejawnpaul.gptinvestor.news_ask_story_prompt
 import com.thejawnpaul.gptinvestor.news_share_text
 import com.thejawnpaul.gptinvestor.news_undo_failed
 import com.thejawnpaul.gptinvestor.removed_from_watchlist
+import com.thejawnpaul.gptinvestor.theme.GiTheme
 import com.thejawnpaul.gptinvestor.theme.components.GiHaptics
 import com.thejawnpaul.gptinvestor.theme.components.GiIcons
 import com.thejawnpaul.gptinvestor.theme.components.GiToastResult
 import com.thejawnpaul.gptinvestor.theme.components.GiToastState
+import com.thejawnpaul.gptinvestor.theme.components.GiTopBar
 import com.thejawnpaul.gptinvestor.theme.components.rememberGiToastState
 import com.thejawnpaul.gptinvestor.undo
 import com.thejawnpaul.gptinvestor.view
@@ -44,9 +58,31 @@ import com.thejawnpaul.gptinvestor.watchlist_sign_in_required
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.getPluralString
 import org.jetbrains.compose.resources.getString
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
 fun NavGraphBuilder.newsNavGraph(navController: NavHostController, platformActions: PlatformActions) {
+    composable(
+        route = Screen.NewsFeedScreen.route,
+        arguments = listOf(
+            navArgument("guest") {
+                type = NavType.BoolType
+                defaultValue = false
+            },
+            navArgument("filter") {
+                type = NavType.StringType
+                nullable = true
+                defaultValue = null
+            },
+            navArgument("topic") {
+                type = NavType.StringType
+                nullable = true
+                defaultValue = null
+            }
+        )
+    ) { entry ->
+        NewsFeedDestination(navController, isGuest = entry.savedStateHandle.get<Boolean>("guest") == true)
+    }
     composable(route = Screen.StoryScreen.route) {
         StoryDestination(navController, platformActions, isGuest = false)
     }
@@ -58,6 +94,35 @@ fun NavGraphBuilder.newsNavGraph(navController: NavHostController, platformActio
     }
     composable(route = GuestScreen.GuestExplainer.route) {
         ExplainerDestination(navController, platformActions, isGuest = true)
+    }
+}
+
+@Composable
+private fun NewsFeedDestination(navController: NavHostController, isGuest: Boolean) {
+    val viewModel = koinViewModel<NewsFeedViewModel>()
+    val state by viewModel.state.collectAsState()
+    val stories = viewModel.stories.collectAsLazyPagingItems()
+    LaunchedEffect(Unit) {
+        viewModel.actions.collect { handleNewsFeedAction(it, navController, isGuest) }
+    }
+    LaunchedEffect(state.latestPublishedAt) { viewModel.handleEvent(NewsFeedEvent.MarkSeen) }
+    Scaffold(
+        containerColor = GiTheme.colors.bg,
+        contentWindowInsets = WindowInsets(0),
+        topBar = {
+            GiTopBar(
+                title = stringResource(Res.string.discover_news),
+                onBack = { navController.navigateUp() },
+                backContentDescription = stringResource(Res.string.back)
+            )
+        }
+    ) { innerPadding ->
+        NewsTab(
+            state = state,
+            stories = stories,
+            onEvent = viewModel::handleEvent,
+            modifier = Modifier.padding(innerPadding)
+        )
     }
 }
 

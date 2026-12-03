@@ -178,15 +178,11 @@
 
     <string name="ask_me_anything_about_markets">مجھ سے مارکیٹس کے بارے میں کچھ بھی پوچھیں…</string>
     <string name="trending_today">آج ٹرینڈنگ میں</string>
-    <string name="movers_right_now">اس وقت نمایاں تبدیلی والے اسٹاکس</string>
     <string name="top_picks_today">آج کے بہترین انتخاب</string>
-    <string name="curated_for_you">آپ کے لیے منتخب کردہ</string>
-    <string name="daily_learn_tidbit">روزانہ سیکھیں · مختصر معلومات</string>
     <string name="couldn_t_load">لوڈ نہیں ہو سکا</string>
     <string name="live_prices_unavailable">لائیو قیمتیں فی الحال دستیاب نہیں ہیں</string>
     <string name="you_re_browsing_as_a_guest">آپ مہمان کے طور پر براؤز کر رہے ہیں</string>
     <string name="sign_in_to_save_stocks">اسٹاکس محفوظ کرنے اور کارکردگی کو ٹریک کرنے کے لیے سائن اِن کریں</string>
-    <string name="tidbit_min_read">مختصر معلومات · 2 منٹ کا مطالعہ</string>
     <string name="good_morning">صبح بخیر</string>
     <string name="good_afternoon">دوپہر بخیر</string>
     <string name="good_evening">شام بخیر</string>
@@ -215,8 +211,7 @@
     <string name="guest_session_expired_sign_up">سائن اپ</string>
     <string name="guest_session_expired_have_account">میرا اکاؤنٹ ہے</string>
 
-    <string name="morning_brief">صبح کا خلاصہ</string>
-    <string name="build_your_digest">اپنے خلاصے کے لیے اسٹاک چنیں</string>
+    <string name="morning_digest">صبح کا خلاصہ</string>
     <string name="you_re_not_tracking_any_companies_yet">چند کمپنیاں شامل کریں اور آپ کا پہلا خلاصہ ایک گھنٹے کے اندر آ جائے گا۔</string>
     <string name="add">شامل کریں</string>
     <string name="browse_all_companies">تمام کمپنیاں دیکھیں</string>
@@ -230,9 +225,6 @@
     <string name="digest_sentiment_neutral">غیر جانبدار</string>
     <string name="digest_sentiment_negative">منفی</string>
     <string name="latest_digest">تازہ ترین خلاصہ</string>
-    <string name="your_digest">آپ کا خلاصہ</string>
-    <string name="next_digest_by">اگلا خلاصہ %1$s تک</string>
-    <string name="new_digest_on_the_way">نیا خلاصہ آ رہا ہے</string>
     <string name="updated_at">اپ ڈیٹ %1$s</string>
     <string name="stocks_locked">%1$s مقفل</string>
     <string name="full_summaries_with_premium">پریمیم کے ساتھ مکمل خلاصے</string>
@@ -256,7 +248,7 @@
     <string name="unlock_full_summaries">مکمل خلاصے کھولیں</string>
     <string name="every_stock_every_morning">آپ کی واچ لسٹ کا ہر اسٹاک، ہر صبح</string>
     <string name="locked">مقفل</string>
-    <string name="couldn_t_load_your_brief">آپ کا خلاصہ لوڈ نہیں ہو سکا</string>
+    <string name="couldn_t_load_your_digest">آپ کا خلاصہ لوڈ نہیں ہو سکا</string>
     <string name="check_connection_try_again">اپنا کنکشن چیک کریں اور دوبارہ کوشش کریں۔</string>
     <string name="x_of_y">%2$d میں سے %1$d</string>
     <string name="x_companies">%1$d کمپنیاں</string>
@@ -271,7 +263,6 @@
     <string name="removed_from_watchlist">%1$s واچ لسٹ سے ہٹایا گیا</string>
     <string name="failed_to_remove_from_watchlist">%1$s کو نہیں ہٹایا جا سکا</string>
     <string name="browse_stocks_empty">کوئی اسٹاک نہیں ملا</string>
-    <string name="browse_stocks_filter_by_sector">سیکٹر کے مطابق فلٹر کریں</string>
     <string name="premium_sheet_title">پریمیم میں جائیں</string>
     <string name="premium_sheet_subtitle">GPT Investor کا مکمل تجربہ کھولیں۔</string>
     <string name="premium_sheet_subtitle_watchlist_full">آپ نے واچ لسٹ کی %2$d میں سے %1$d مفت جگہیں استعمال کر لی ہیں۔</string>
@@ -393,8 +384,6 @@
     <string name="history_loading">آپ کی چیٹس لوڈ ہو رہی ہیں</string>
     <string name="discover_loading_picks">آج کے انتخاب لوڈ ہو رہے ہیں</string>
     <string name="discover_picks_error_title">انتخاب لوڈ نہیں ہو سکے</string>
-    <string name="discover_lesson_error_title">سبق لوڈ نہیں ہو سکا</string>
-    <string name="discover_lesson_error_body">آپ کی محفوظ کردہ مختصر معلومات آف لائن بھی کام کرتی ہیں۔</string>
     <string name="discover_ask_about">“%1$s” کے بارے میں GPT Investor سے پوچھیں</string>
     <string name="discover_ask_subtitle">ذرائع کے ساتھ آسان زبان میں جواب حاصل کریں</string>
     <string name="discover_no_matches_title">“%1$s” کے لیے کوئی نتیجہ نہیں</string>
@@ -541,15 +530,10 @@
     <string name="system">سسٹم</string>
     <string name="log_in_with_apple">‏Apple کے ساتھ لاگ اِن کریں</string>
     <string name="sign_up_with_apple">‏Apple کے ساتھ سائن اپ کریں</string>
-    <string name="news_section_picks">انتخاب</string>
-    <string name="news_section_news">مارکیٹ اپ ڈیٹس</string>
-    <string name="news_new_stories">نئی خبریں</string>
     <string name="news_paste_link_title">کوئی خبر کہیں اور دیکھی؟</string>
     <string name="news_paste_link_body">اس کے اسٹاکس دیکھنے کے لیے لنک چیٹ میں پیسٹ کریں</string>
     <string name="news_filter_all">سب</string>
     <string name="news_filter_for_you">آپ کے لیے</string>
-    <string name="news_connected_moved">%2$d متعلقہ اسٹاکس میں سے %1$d میں تبدیلی آئی</string>
-    <string name="news_more">+%1$d مزید</string>
     <string name="news_empty_title">ابھی کوئی خبر نہیں</string>
     <string name="news_empty_body">امریکی اسٹاکس سے متعلق خبریں آتے ہی یہاں نظر آئیں گی۔</string>
     <string name="news_filter_empty_title">اس ہفتے یہاں کوئی خبر نہیں</string>
@@ -557,10 +541,7 @@
     <string name="news_show_all">سب دکھائیں</string>
     <string name="news_error_title">خبریں لوڈ نہیں ہو سکیں</string>
     <string name="news_read_full_story">پوری خبر پڑھیں</string>
-    <string name="news_moved_since">خبر کے بعد سے تبدیلی</string>
-    <string name="news_connected_count">%2$d میں سے %1$d متعلقہ</string>
-    <string name="news_barely_moved">%1$d میں معمول کے مطابق تبدیلی</string>
-    <string name="news_disclaimer">خبر سے پہلے کی آخری بندش قیمت سے تبدیلی۔ کسی اسٹاک کو تب بدلا ہوا مانا جاتا ہے جب اس کی تبدیلی اس کی عام روزانہ تبدیلی سے دگنی سے زیادہ ہو۔ دوسری خبریں بھی قیمتوں پر اثر ڈال سکتی ہیں۔ صرف معلومات کے لیے۔ یہ مالی مشورہ نہیں ہے۔ خود تحقیق کریں۔</string>
+    <string name="news_disclaimer">خبر سے پہلے کی آخری بندش قیمت سے تبدیلی۔ دوسری خبریں بھی قیمتوں پر اثر ڈال سکتی ہیں۔ صرف معلومات کے لیے۔ یہ مالی مشورہ نہیں ہے۔ خود تحقیق کریں۔</string>
     <string name="news_ask_about_story">اس خبر کے بارے میں پوچھیں</string>
     <string name="news_ask_story_prompt">اس خبر کا اس کے اسٹاکس کے لیے کیا مطلب ہے؟</string>
     <string name="news_ask_stock_prompt">%1$s کا اس خبر سے کیا تعلق ہے؟</string>
@@ -574,16 +555,13 @@
     <string name="news_sheet_view_company">%1$s دیکھیں</string>
     <string name="news_sheet_ask">مزید سوال پوچھیں</string>
     <string name="news_price_unavailable">قیمت دستیاب نہیں</string>
-    <string name="news_top_story_eyebrow">خبروں میں</string>
-    <string name="news_top_story_title">آج کی اہم خبر</string>
-    <string name="news_see_all">تمام خبریں دیکھیں</string>
     <string name="news_info_disclaimer">صرف معلومات کے لیے۔ یہ مالی مشورہ نہیں ہے۔ خود تحقیق کریں۔</string>
     <string name="undo">واپس کریں</string>
     <string name="news_add_stocks">اسٹاکس شامل کریں</string>
     <string name="news_big_move">بڑی تبدیلی۔ دوسری خبریں بھی قیمتوں پر اثر ڈال سکتی ہیں۔</string>
     <string name="news_cold_start_title">اس فیڈ کو اپنا بنائیں</string>
     <string name="news_cold_start_body">اپنی واچ لسٹ میں اسٹاکس شامل کریں اور ان کی خبریں یہاں نظر آئیں گی۔ تب تک، دیکھیں مارکیٹ میں کیا چل رہا ہے۔</string>
-    <string name="news_disclaimer_story_time">%1$s سے تبدیلی، جب خبر آئی۔ کسی اسٹاک کو تب بدلا ہوا مانا جاتا ہے جب اس کی تبدیلی اس کی عام روزانہ تبدیلی سے دگنی سے زیادہ ہو۔ دوسری خبریں بھی قیمتوں پر اثر ڈال سکتی ہیں۔ صرف معلومات کے لیے۔ یہ مالی مشورہ نہیں ہے۔ خود تحقیق کریں۔</string>
+    <string name="news_disclaimer_story_time">%1$s سے تبدیلی، جب خبر آئی۔ دوسری خبریں بھی قیمتوں پر اثر ڈال سکتی ہیں۔ صرف معلومات کے لیے۔ یہ مالی مشورہ نہیں ہے۔ خود تحقیق کریں۔</string>
     <string name="news_explainer_byline">%1$s · %2$d منٹ کا مطالعہ · %3$s کو اپ ڈیٹ ہوا</string>
     <string name="news_explainer_disclaimer">وضاحتیں بتاتی ہیں کہ کیا ہوا اور یہ کیوں اہم ہے۔ یہ خریدنے یا بیچنے کا مشورہ نہیں دیتیں۔ صرف معلومات کے لیے۔ یہ مالی مشورہ نہیں ہے۔ خود تحقیق کریں۔</string>
     <string name="news_explainer_error_title">وضاحت لوڈ نہیں ہو سکی</string>
@@ -658,4 +636,96 @@
     <string name="experience_hint_beginner">آسان زبان، کوئی اصطلاحات نہیں</string>
     <string name="experience_hint_intermediate">آسان زبان، اہم اصطلاحات کی وضاحت کے ساتھ</string>
     <string name="experience_hint_experienced">تناسب اور مارکیٹ کا پس منظر</string>
+    <plurals name="notifications_unread_badge">
+        <item quantity="one">اطلاعات، %1$d بغیر پڑھی</item>
+        <item quantity="other">اطلاعات، %1$d بغیر پڑھی</item>
+    </plurals>
+    <plurals name="inbox_unread_count">
+        <item quantity="one">%1$d بغیر پڑھی</item>
+        <item quantity="other">%1$d بغیر پڑھی</item>
+    </plurals>
+    <string name="inbox_mark_all_read">سب کو پڑھا ہوا نشان زد کریں</string>
+    <string name="inbox_group_new">نئی</string>
+    <string name="inbox_group_earlier">پہلے کی</string>
+    <string name="inbox_unread">بغیر پڑھی</string>
+    <string name="inbox_kind_update">اپ ڈیٹ</string>
+    <string name="inbox_kind_alert">الرٹ</string>
+    <string name="inbox_kind_message">پیغام</string>
+    <string name="inbox_delete_message">پیغام حذف کریں</string>
+    <string name="inbox_deleted">پیغام حذف ہو گیا</string>
+    <string name="inbox_delete_failed">پیغام حذف نہیں ہو سکا</string>
+    <string name="inbox_open">کھولیں</string>
+    <string name="inbox_from_team">GPT Investor ٹیم کی طرف سے</string>
+    <string name="inbox_empty_title">ابھی کوئی اطلاع نہیں</string>
+    <string name="inbox_empty_body">GPT Investor ٹیم کی اپ ڈیٹس اور پیغامات یہاں محفوظ رہیں گے تاکہ آپ بعد میں انہیں دیکھ سکیں۔</string>
+    <string name="inbox_error_title">اطلاعات لوڈ نہیں ہو سکیں</string>
+    <string name="inbox_error_body">اپنا کنکشن چیک کریں اور دوبارہ کوشش کریں۔</string>
+    <string name="inbox_message_gone_title">یہ پیغام اب موجود نہیں</string>
+    <string name="inbox_message_gone_body">ممکن ہے اسے حذف کر دیا گیا ہو، یا یہ 90 دن سے پرانا ہو۔</string>
+    <string name="inbox_time_now">ابھی</string>
+    <string name="inbox_time_minutes">%1$d منٹ</string>
+    <string name="inbox_time_hours">%1$d گھنٹے</string>
+    <string name="inbox_time_yesterday">کل</string>
+    <string name="inbox_time_date">%1$d %2$s</string>
+    <string-array name="inbox_weekdays">
+        <item>پیر</item>
+        <item>منگل</item>
+        <item>بدھ</item>
+        <item>جمعرات</item>
+        <item>جمعہ</item>
+        <item>ہفتہ</item>
+        <item>اتوار</item>
+    </string-array>
+    <string-array name="inbox_months">
+        <item>جنوری</item>
+        <item>فروری</item>
+        <item>مارچ</item>
+        <item>اپریل</item>
+        <item>مئی</item>
+        <item>جون</item>
+        <item>جولائی</item>
+        <item>اگست</item>
+        <item>ستمبر</item>
+        <item>اکتوبر</item>
+        <item>نومبر</item>
+        <item>دسمبر</item>
+    </string-array>
+    <string name="ask_placeholder_understand">آپ کیا سمجھنا چاہتے ہیں؟</string>
+    <string name="home_digest_label_morning">آپ کا صبح کا خلاصہ</string>
+    <string name="home_digest_title">اپنے اسٹاکس کی تازہ خبر لیں</string>
+    <string name="home_digest_read">خلاصہ پڑھیں</string>
+    <string name="home_digest_empty_title">اپنے اسٹاکس کی تازہ خبر، ہر صبح</string>
+    <string name="home_digest_empty_subtitle">اپنا پہلا خلاصہ پانے کے لیے ایک اسٹاک شامل کریں۔</string>
+    <string name="home_add_a_stock">اسٹاک شامل کریں</string>
+    <string name="home_digest_get_notified">مجھے مطلع کریں</string>
+    <string name="home_your_watchlist">آپ کی واچ لسٹ</string>
+    <string name="home_popular_to_start">شروع کرنے کے لیے مقبول</string>
+    <string name="home_top_story_meta">اہم خبر · %1$s</string>
+    <string name="discover_search_stocks">اسٹاکس یا کمپنیاں تلاش کریں</string>
+    <string name="discover_news">خبریں</string>
+    <string name="discover_breakdown_title">Breakdown</string>
+    <string name="discover_breakdown_subtitle">جلد آ رہا ہے · ویٹ لسٹ میں شامل ہوں</string>
+    <string name="tag_new">نیا</string>
+    <string name="breakdown_coming_soon">جلد آ رہا ہے</string>
+    <string name="breakdown_headline">کچھ طاقتور\nآ رہا ہے</string>
+    <string name="breakdown_questions_label">آپ کے سوالوں کے لیے بنایا گیا</string>
+    <string name="breakdown_question_buy">میں کیا خرید سکتا ہوں؟</string>
+    <string name="breakdown_question_safe">کیا خریدنا محفوظ ہے؟</string>
+    <string name="breakdown_question_price">کیا یہ اچھی قیمت ہے؟</string>
+    <string name="breakdown_closing">کوئی بھی اسٹاک چیک کریں۔ فیصلہ خود کریں۔</string>
+    <string name="breakdown_sign_in_to_join">شامل ہونے کے لیے سائن ان کریں</string>
+    <string name="breakdown_joined_title">آپ فہرست میں شامل ہیں</string>
+    <string name="breakdown_joined_body">Breakdown تیار ہونے پر ہم %1$s پر ای میل کریں گے۔</string>
+    <string name="breakdown_joined_body_no_email">Breakdown تیار ہونے پر ہم آپ کو بتائیں گے۔</string>
+    <string name="breakdown_back_to_discover">واپس دریافت پر</string>
+    <string name="breakdown_join_failed">ویٹ لسٹ میں شامل نہیں ہو سکے۔ اپنا کنکشن چیک کریں اور دوبارہ کوشش کریں۔</string>
+    <string name="browse_filter_by_sector_or_market">شعبے یا مارکیٹ کے لحاظ سے فلٹر کریں</string>
+    <string name="home_digest_notify_on">تیار ہوتے ہی ہم آپ کو مطلع کریں گے</string>
+    <string name="home_digest_notify_off">سیٹنگز میں اطلاعات آن کریں</string>
+    <string name="news_connected_stocks">منسلک اسٹاکس: %1$s</string>
+    <string name="home_add_card_hint">کل کے خلاصے میں شامل ہوگا</string>
+    <plurals name="news_connected_heading">
+        <item quantity="one">منسلک اسٹاک</item>
+        <item quantity="other">منسلک اسٹاکس</item>
+    </plurals>
 </resources>

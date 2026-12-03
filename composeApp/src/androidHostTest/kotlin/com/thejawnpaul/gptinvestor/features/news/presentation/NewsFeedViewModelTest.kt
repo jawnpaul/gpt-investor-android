@@ -1,5 +1,6 @@
 package com.thejawnpaul.gptinvestor.features.news.presentation
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.paging.LoadState
 import androidx.paging.PagingData
 import app.cash.turbine.test
@@ -64,7 +65,8 @@ class NewsFeedViewModelTest {
         Dispatchers.resetMain()
     }
 
-    private fun viewModel() = NewsFeedViewModel(repository, appPreferences, watchlistRepository, analyticsLogger)
+    private fun viewModel(saved: SavedStateHandle = SavedStateHandle()) =
+        NewsFeedViewModel(saved, repository, appPreferences, watchlistRepository, analyticsLogger)
 
     @Test
     fun `should take topics and the new-stories time from the first page`() = runTest(testDispatcher) {
@@ -146,6 +148,18 @@ class NewsFeedViewModelTest {
     }
 
     @Test
+    fun `should log whether a story was opened from discover or the full feed`() = runTest(testDispatcher) {
+        viewModel().handleEvent(NewsFeedEvent.OpenStory("s1"))
+        viewModel(SavedStateHandle(mapOf("guest" to false))).handleEvent(NewsFeedEvent.OpenStory("s2"))
+        advanceUntilIdle()
+
+        val fromDiscover = mapOf("story_id" to "s1", "source" to "discover", "filter" to "all")
+        val fromFeed = mapOf("story_id" to "s2", "source" to "news_feed", "filter" to "all")
+        verify { analyticsLogger.logEvent("story-opened", fromDiscover) }
+        verify { analyticsLogger.logEvent("story-opened", fromFeed) }
+    }
+
+    @Test
     fun `should log where browse stocks was opened from`() = runTest(testDispatcher) {
         val vm = viewModel()
         vm.handleEvent(NewsFeedEvent.AddStocks)
@@ -182,10 +196,22 @@ class NewsFeedViewModelTest {
         val all = story.toCard(now = 1_000L, showWhy = false)
 
         assertThat(forYou.movers.map { it.ticker }).containsExactly("DAL", "XOM", "CVX").inOrder()
-        assertThat(forYou.moverNames).isEqualTo("DAL, XOM, CVX")
-        assertThat(forYou.moreMovers).isEqualTo(2)
         assertThat(forYou.watchedTickers).containsExactly("DAL", "XOM").inOrder()
         assertThat(forYou.topic?.label).isEqualTo("Energy")
         assertThat(all.hasWhyTags).isFalse()
+    }
+
+    @Test
+    fun `should open on the filter chosen on Discover`() = runTest(testDispatcher) {
+        val vm = viewModel(SavedStateHandle(mapOf("filter" to "ai", "topic" to "AI")))
+
+        assertThat(vm.state.value.filter).isEqualTo(NewsFilter.Topic(NewsTopic(id = "ai", label = "AI")))
+    }
+
+    @Test
+    fun `should map filter ids back to filters`() {
+        assertThat(newsFilterOf(null, null)).isEqualTo(NewsFilter.All)
+        assertThat(newsFilterOf("for_you", null)).isEqualTo(NewsFilter.ForYou)
+        assertThat(newsFilterOf("ai", null)).isEqualTo(NewsFilter.Topic(NewsTopic(id = "ai", label = "ai")))
     }
 }

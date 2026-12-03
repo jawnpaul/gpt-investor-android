@@ -21,6 +21,7 @@ import coil3.request.crossfade
 import com.thejawnpaul.gptinvestor.core.navigation.Screen
 import com.thejawnpaul.gptinvestor.core.navigation.SetUpNavGraph
 import com.thejawnpaul.gptinvestor.core.navigation.navigateClearingBackStack
+import com.thejawnpaul.gptinvestor.core.platform.ProvideAppNightMode
 import com.thejawnpaul.gptinvestor.core.preferences.AppPreferences
 import com.thejawnpaul.gptinvestor.core.session.GuestRateLimitNotifier
 import com.thejawnpaul.gptinvestor.core.session.GuestSessionEvent
@@ -38,6 +39,7 @@ import com.thejawnpaul.gptinvestor.features.splash.AnimatedSplashScreen
 import com.thejawnpaul.gptinvestor.remote.TokenStorage
 import com.thejawnpaul.gptinvestor.theme.GPTInvestorTheme
 import com.thejawnpaul.gptinvestor.theme.GiMotion
+import io.ktor.http.decodeURLPart
 import kotlin.time.Clock
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -151,7 +153,14 @@ fun App(
         ) {
             try {
                 val navigationRoute = getNavigationRouteFromDeepLink(deepLinkRoute, isGuest = isGuestSignedIn == true)
-                if (navigationRoute == Screen.DigestDetailScreen.route) {
+                if (navigationRoute.startsWith("inbox_message_screen/")) {
+                    navController.navigate(route = Screen.HomeTabScreen.route) {
+                        popUpTo(navController.graph.startDestinationId) { inclusive = false }
+                        launchSingleTop = true
+                    }
+                    navController.navigate(route = Screen.InboxScreen.route)
+                    navController.navigate(route = navigationRoute)
+                } else if (navigationRoute == Screen.DigestDetailScreen.route) {
                     // Digest detail reads its state from the Home tab's ViewModel, so Home must be on the stack.
                     navController.navigate(route = Screen.HomeTabScreen.route) {
                         popUpTo(navController.graph.startDestinationId) { inclusive = false }
@@ -177,56 +186,64 @@ fun App(
 
     if (themePreference == null) return
 
-    GPTInvestorTheme(userThemePreference = themePreference) {
-        AnimatedContent(
-            targetState = showSplash,
-            transitionSpec = {
-                fadeIn(tween(GiMotion.BASE)) togetherWith fadeOut(tween(GiMotion.FAST))
-            },
-            label = "appLaunch"
-        ) { splash ->
-            if (splash) {
-                AnimatedSplashScreen(
-                    modifier = modifier,
-                    onSplashFinish = {
-                        showSplash = false
+    ProvideAppNightMode(
+        isDark = when (themePreference) {
+            "Light" -> false
+            "Dark" -> true
+            else -> null
+        }
+    ) {
+        GPTInvestorTheme(userThemePreference = themePreference) {
+            AnimatedContent(
+                targetState = showSplash,
+                transitionSpec = {
+                    fadeIn(tween(GiMotion.BASE)) togetherWith fadeOut(tween(GiMotion.FAST))
+                },
+                label = "appLaunch"
+            ) { splash ->
+                if (splash) {
+                    AnimatedSplashScreen(
+                        modifier = modifier,
+                        onSplashFinish = {
+                            showSplash = false
+                        }
+                    )
+                } else {
+                    SetUpNavGraph(
+                        navController = navController,
+                        isUserSignedIn = isUserSignedIn == true,
+                        isGuestSignedIn = isGuestSignedIn == true,
+                        hasCompletedOnboarding = hasCompletedOnboarding ?: false
+                    )
+
+                    if (showGuestRateLimitSheet) {
+                        GuestRateLimitBottomSheet(
+                            onDismiss = { showGuestRateLimitSheet = false },
+                            onSignIn = {
+                                showGuestRateLimitSheet = false
+                                navController.navigateClearingBackStack(Screen.SignUpScreen.route)
+                            }
+                        )
                     }
-                )
-            } else {
-                SetUpNavGraph(
-                    navController = navController,
-                    isUserSignedIn = isUserSignedIn == true,
-                    isGuestSignedIn = isGuestSignedIn == true,
-                    hasCompletedOnboarding = hasCompletedOnboarding ?: false
-                )
 
-                if (showGuestRateLimitSheet) {
-                    GuestRateLimitBottomSheet(
-                        onDismiss = { showGuestRateLimitSheet = false },
-                        onSignIn = {
-                            showGuestRateLimitSheet = false
-                            navController.navigateClearingBackStack(Screen.SignUpScreen.route)
-                        }
-                    )
-                }
+                    if (showGuestSessionSheet) {
+                        GuestSessionExpiredSheet(
+                            reason = guestSessionReason,
+                            onDismiss = { showGuestSessionSheet = false },
+                            onSignUp = {
+                                showGuestSessionSheet = false
+                                navController.navigateClearingBackStack(Screen.SignUpScreen.route)
+                            },
+                            onLogin = {
+                                showGuestSessionSheet = false
+                                navController.navigateClearingBackStack(Screen.LoginScreen.route)
+                            }
+                        )
+                    }
 
-                if (showGuestSessionSheet) {
-                    GuestSessionExpiredSheet(
-                        reason = guestSessionReason,
-                        onDismiss = { showGuestSessionSheet = false },
-                        onSignUp = {
-                            showGuestSessionSheet = false
-                            navController.navigateClearingBackStack(Screen.SignUpScreen.route)
-                        },
-                        onLogin = {
-                            showGuestSessionSheet = false
-                            navController.navigateClearingBackStack(Screen.LoginScreen.route)
-                        }
-                    )
-                }
-
-                LaunchedEffect(Unit) {
-                    isNavGraphReady = true
+                    LaunchedEffect(Unit) {
+                        isNavGraphReady = true
+                    }
                 }
             }
         }
@@ -241,13 +258,51 @@ internal fun currentTimezoneSettings(): UpdateUserSettingsRequest {
     )
 }
 
-internal fun getNavigationRouteFromDeepLink(deepLink: String, isGuest: Boolean): String = when {
+internal fun getNavigationRouteFromDeepLink(deepLink: String, isGuest: Boolean): String {
+    if (deepLink.startsWith("https://")) {
+        val link = appLinkFromWebLink(deepLink) ?: return homeRoute(isGuest)
+        return routeFromAppLink(link, isGuest)
+    }
+    return routeFromAppLink(deepLink, isGuest)
+}
+
+internal fun appLinkFromWebLink(webLink: String): String? {
+    val match = WEB_LINK.matchEntire(webLink) ?: return null
+    val (page, id) = match.destructured
+    val screen = WEB_LINK_SCREENS[page] ?: return null
+    return "app://gpt-investor/$screen/$id"
+}
+
+private val WEB_LINK = Regex("""https://(?:www\.)?gptinvestorapp\.com/([a-z-]+)/([^/?#]+)/?(?:[?#].*)?""")
+
+private val WEB_LINK_SCREENS = mapOf(
+    "brief" to "company_detail_screen",
+    "tidbit" to "tidbit_detail_screen",
+    "news" to "story_screen"
+)
+
+private fun routeFromAppLink(deepLink: String, isGuest: Boolean): String = when {
     deepLink.contains("tidbit_detail_screen") -> {
         val tidbitId = extractIdFromDeepLink(deepLink, screen = "tidbit_detail_screen")
-        tidbitId?.let {
-            Screen.TidbitDetailScreen.createRoute(tidbitId = it)
-        } ?: Screen.TidbitScreen.route
+        when {
+            tidbitId == null && isGuest -> GuestScreen.GuestTidbitScreen.route
+            tidbitId == null -> Screen.TidbitScreen.route
+            isGuest -> GuestScreen.GuestTidbitDetail.createRoute(tidbitId)
+            else -> Screen.TidbitDetailScreen.createRoute(tidbitId = tidbitId)
+        }
     }
+
+    deepLink.contains("story_screen") -> {
+        val storyId = extractIdFromDeepLink(deepLink, screen = "story_screen")
+            ?.let { runCatching { it.decodeURLPart() }.getOrNull() }
+        when {
+            storyId == null -> homeRoute(isGuest)
+            isGuest -> GuestScreen.GuestStory.createRoute(storyId)
+            else -> Screen.StoryScreen.createRoute(storyId)
+        }
+    }
+
+    deepLink.contains("news_feed_screen") -> Screen.NewsFeedScreen.createRoute(isGuest)
 
     deepLink.contains("company_detail_screen") -> {
         val ticker = extractIdFromDeepLink(deepLink, screen = "company_detail_screen")
@@ -260,6 +315,19 @@ internal fun getNavigationRouteFromDeepLink(deepLink: String, isGuest: Boolean):
 
     deepLink.contains("digest_detail_screen") -> {
         if (isGuest) homeRoute(isGuest = true) else Screen.DigestDetailScreen.route
+    }
+
+    deepLink.contains("inbox_message_screen") -> {
+        val messageId = extractIdFromDeepLink(deepLink, screen = "inbox_message_screen")
+        when {
+            isGuest -> homeRoute(isGuest = true)
+            messageId == null -> Screen.InboxScreen.route
+            else -> Screen.InboxMessageScreen.createRoute(messageId)
+        }
+    }
+
+    deepLink.contains("inbox_screen") -> {
+        if (isGuest) homeRoute(isGuest = true) else Screen.InboxScreen.route
     }
 
     deepLink.contains("discover") -> {

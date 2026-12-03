@@ -10,6 +10,8 @@ import com.thejawnpaul.gptinvestor.features.authentication.data.remote.SignUpRes
 import com.thejawnpaul.gptinvestor.features.billing.data.remote.AppleVerifyRequest
 import com.thejawnpaul.gptinvestor.features.billing.data.remote.VerifyPurchaseRequest
 import com.thejawnpaul.gptinvestor.features.billing.data.remote.VerifyPurchaseResponse
+import com.thejawnpaul.gptinvestor.features.breakdown.data.remote.BreakdownJoinRequest
+import com.thejawnpaul.gptinvestor.features.breakdown.data.remote.BreakdownStatusResponse
 import com.thejawnpaul.gptinvestor.features.company.data.remote.model.CompanyBriefRemote
 import com.thejawnpaul.gptinvestor.features.company.data.remote.model.CompanyDetailRemoteRequest
 import com.thejawnpaul.gptinvestor.features.company.data.remote.model.CompanyDetailRemoteResponse
@@ -36,6 +38,9 @@ import com.thejawnpaul.gptinvestor.features.news.data.remote.StoryRemote
 import com.thejawnpaul.gptinvestor.features.news.data.remote.TopStoryRemote
 import com.thejawnpaul.gptinvestor.features.notification.data.RegisterTokenRequest
 import com.thejawnpaul.gptinvestor.features.notification.data.RegisterTokenResponse
+import com.thejawnpaul.gptinvestor.features.notification.data.remote.InboxAckResponse
+import com.thejawnpaul.gptinvestor.features.notification.data.remote.InboxReadAllResponse
+import com.thejawnpaul.gptinvestor.features.notification.data.remote.InboxResponse
 import com.thejawnpaul.gptinvestor.features.onboarding.data.remote.MarkQuestionAskedRequest
 import com.thejawnpaul.gptinvestor.features.onboarding.data.remote.OnboardingSuggestionsRemote
 import com.thejawnpaul.gptinvestor.features.onboarding.data.remote.OnboardingSyncResponse
@@ -121,6 +126,28 @@ class KtorApiService(@Provided private val client: HttpClient) {
 
     suspend fun registerToken(request: RegisterTokenRequest): KtorResponse<RegisterTokenResponse> =
         client.post("v1/notifications/register-token") {
+            setBody(request)
+        }.toKtorResponse()
+
+    suspend fun getInbox(page: Int, pageSize: Int): KtorResponse<InboxResponse> = client.get("v1/notifications/inbox") {
+        parameter("page", page)
+        parameter("page_size", pageSize)
+    }.toKtorResponse()
+
+    suspend fun markInboxMessageRead(id: String): KtorResponse<InboxAckResponse> =
+        client.post("v1/notifications/inbox/$id/read").toKtorResponse()
+
+    suspend fun markAllInboxMessagesRead(): KtorResponse<InboxReadAllResponse> =
+        client.post("v1/notifications/inbox/read-all").toKtorResponse()
+
+    suspend fun deleteInboxMessage(id: String): KtorResponse<InboxAckResponse> =
+        client.delete("v1/notifications/inbox/$id").toKtorResponse()
+
+    suspend fun getBreakdownStatus(): KtorResponse<BreakdownStatusResponse> =
+        client.get("v1/breakdown/status").toKtorResponse()
+
+    suspend fun joinBreakdown(request: BreakdownJoinRequest): KtorResponse<BreakdownStatusResponse> =
+        client.post("v1/breakdown/join") {
             setBody(request)
         }.toKtorResponse()
 

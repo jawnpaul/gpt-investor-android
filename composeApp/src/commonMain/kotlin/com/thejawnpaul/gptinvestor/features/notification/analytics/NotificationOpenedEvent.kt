@@ -6,6 +6,7 @@ private val KNOWN_SCREENS = listOf(
     "company_detail_screen",
     "tidbit_detail_screen",
     "digest_detail_screen",
+    "inbox_message_screen",
     "discover"
 )
 
@@ -18,6 +19,11 @@ fun notificationOpenedParams(deepLink: String?): Map<String, Any> = buildMap {
                 .substringBefore("/")
                 .takeIf { it.isNotBlank() }
                 ?.let { put("ticker", it) }
+        }
+        if (deepLink.contains("inbox_message_screen/")) {
+            deepLink.substringAfter("inbox_message_screen/")
+                .takeIf { it.isNotBlank() }
+                ?.let { put("inbox_message_id", it) }
         }
     }
 }

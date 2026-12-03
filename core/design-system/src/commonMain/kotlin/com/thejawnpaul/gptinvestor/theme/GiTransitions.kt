@@ -1,6 +1,8 @@
 package com.thejawnpaul.gptinvestor.theme
 
+import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.ContentTransform
+import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationVector2D
 import androidx.compose.animation.core.LinearEasing
@@ -31,6 +33,23 @@ import kotlinx.coroutines.launch
 
 private const val STEP_FADE_OUT_MS = 90
 private const val STEP_FADE_IN_MS = 210
+
+@Composable
+fun <S> rememberGiStateFade(): AnimatedContentTransitionScope<S>.() -> ContentTransform {
+    val reducedMotion = isReducedMotionEnabled()
+    return remember(reducedMotion) {
+        val transition: AnimatedContentTransitionScope<S>.() -> ContentTransform = {
+            if (reducedMotion) {
+                fadeIn(tween(GiMotion.FAST)) togetherWith fadeOut(tween(GiMotion.FAST))
+            } else {
+                fadeIn(tween(GiMotion.BASE, easing = GiEasing.emphasised)) togetherWith
+                    fadeOut(tween(GiMotion.FAST, easing = GiEasing.emphasised)) using
+                    SizeTransform(clip = false) { _, _ -> GiMotion.smooth() }
+            }
+        }
+        transition
+    }
+}
 
 @Composable
 fun rememberGiSharedAxisTransition(): (forward: Boolean) -> ContentTransform {

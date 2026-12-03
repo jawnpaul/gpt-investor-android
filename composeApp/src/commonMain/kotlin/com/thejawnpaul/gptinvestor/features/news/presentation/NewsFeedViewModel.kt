@@ -1,5 +1,6 @@
 package com.thejawnpaul.gptinvestor.features.news.presentation
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.paging.LoadState
@@ -34,13 +35,19 @@ import org.koin.core.annotation.Provided
 
 @KoinViewModel
 class NewsFeedViewModel(
+    savedStateHandle: SavedStateHandle,
     private val newsRepository: NewsRepository,
     private val appPreferences: AppPreferences,
     private val watchlistRepository: WatchlistRepository,
     @Provided private val analyticsLogger: AnalyticsLogger
 ) : ViewModel() {
 
-    private val _state = MutableStateFlow(NewsFeedState())
+    private val initialFilter =
+        newsFilterOf(savedStateHandle.get<String>("filter"), savedStateHandle.get<String>("topic"))
+
+    private val storySource = if (savedStateHandle.contains("guest")) "news_feed" else "discover"
+
+    private val _state = MutableStateFlow(NewsFeedState(filter = initialFilter))
 
     val state: StateFlow<NewsFeedState> = combine(
         _state,
@@ -48,9 +55,9 @@ class NewsFeedViewModel(
         appPreferences.isGuestLoggedIn
     ) { state, seen, guest ->
         state.copy(lastSeenAt = seen ?: 0L, isGuestSession = guest == true)
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), NewsFeedState())
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), NewsFeedState(filter = initialFilter))
 
-    private val filter = MutableStateFlow<NewsFilter>(NewsFilter.All)
+    private val filter = MutableStateFlow(initialFilter)
 
     @OptIn(ExperimentalCoroutinesApi::class)
     val stories: Flow<PagingData<StoryCardUi>> = filter
@@ -89,7 +96,7 @@ class NewsFeedViewModel(
             is NewsFeedEvent.OpenStory -> {
                 analyticsLogger.logEvent(
                     "story-opened",
-                    mapOf("story_id" to event.id, "source" to "discover", "filter" to filter.value.id)
+                    mapOf("story_id" to event.id, "source" to storySource, "filter" to filter.value.id)
                 )
                 emit(NewsFeedAction.OpenStory(event.id))
             }
@@ -171,4 +178,10 @@ sealed interface NewsFeedAction {
     data object OpenChat : NewsFeedAction
     data object OpenWatchlist : NewsFeedAction
     data object OpenBrowse : NewsFeedAction
+}
+
+internal fun newsFilterOf(id: String?, topicLabel: String?): NewsFilter = when (id) {
+    null, NewsFilter.All.id -> NewsFilter.All
+    NewsFilter.ForYou.id -> NewsFilter.ForYou
+    else -> NewsFilter.Topic(NewsTopic(id = id, label = topicLabel ?: id))
 }

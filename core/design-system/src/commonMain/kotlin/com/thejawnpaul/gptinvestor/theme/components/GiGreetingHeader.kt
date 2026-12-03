@@ -13,6 +13,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewLightDark
@@ -26,7 +27,10 @@ fun GiGreetingHeader(
     avatarContentDescription: String,
     onAvatarClick: () -> Unit,
     modifier: Modifier = Modifier,
-    overline: String? = null
+    overline: String? = null,
+    actions: (@Composable () -> Unit)? = null,
+    titleStyle: GiTextStyle = GiTextStyle.ScreenTitle,
+    titleWeight: FontWeight? = null
 ) {
     val isLargeText = isLargeText()
     Row(
@@ -41,11 +45,13 @@ fun GiGreetingHeader(
             GiText(
                 text = greeting,
                 modifier = Modifier.semantics { heading() },
-                style = GiTextStyle.ScreenTitle,
+                style = titleStyle,
+                fontWeight = titleWeight,
                 maxLines = if (isLargeText) Int.MAX_VALUE else 1,
                 overflow = TextOverflow.Ellipsis
             )
         }
+        actions?.invoke()
         GiAvatar(
             initials = avatarInitials,
             modifier = Modifier

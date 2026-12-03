@@ -178,15 +178,11 @@
 
     <string name="ask_me_anything_about_markets">Запитайте мене що завгодно про ринки…</string>
     <string name="trending_today">У тренді сьогодні</string>
-    <string name="movers_right_now">Лідери руху зараз</string>
     <string name="top_picks_today">Найкращі вибори сьогодні</string>
-    <string name="curated_for_you">Відібрано для вас</string>
-    <string name="daily_learn_tidbit">Щоденне навчання · Цікавинка</string>
     <string name="couldn_t_load">Не вдалося завантажити</string>
     <string name="live_prices_unavailable">Поточні ціни наразі недоступні</string>
     <string name="you_re_browsing_as_a_guest">Ви переглядаєте як гість</string>
     <string name="sign_in_to_save_stocks">Увійдіть, щоб зберігати акції та відстежувати їхню ефективність</string>
-    <string name="tidbit_min_read">Цікавинка · 2 хв читання</string>
     <string name="good_morning">Доброго ранку</string>
     <string name="good_afternoon">Добрий день</string>
     <string name="good_evening">Добрий вечір</string>
@@ -215,13 +211,12 @@
     <string name="guest_session_expired_sign_up">Зареєструватися</string>
     <string name="guest_session_expired_have_account">У мене є обліковий запис</string>
 
-    <string name="morning_brief">Ранковий огляд</string>
-    <string name="build_your_digest">Оберіть акції для свого огляду</string>
+    <string name="morning_digest">Ранковий дайджест</string>
     <string name="you_re_not_tracking_any_companies_yet">Додайте кілька компаній, і ваш перший огляд надійде протягом години.</string>
     <string name="add">Додати</string>
     <string name="browse_all_companies">Переглянути всі компанії</string>
-    <string name="today_s_digest">Сьогоднішній огляд</string>
-    <string name="digest_pending_title">Ваш огляд уже готується</string>
+    <string name="today_s_digest">Сьогоднішній дайджест</string>
+    <string name="digest_pending_title">Ваш дайджест уже готується</string>
     <string name="digest_pending_description">Очікуйте протягом години. Перевірте пізніше.</string>
     <string name="digest_pending_description_premium">Очікуйте протягом години — ми сповістимо вас, коли він буде готовий.</string>
     <string name="digest_pending_description_at">Очікуйте до %1$s. Перевірте пізніше.</string>
@@ -229,10 +224,7 @@
     <string name="digest_sentiment_positive">Позитивний</string>
     <string name="digest_sentiment_neutral">Нейтральний</string>
     <string name="digest_sentiment_negative">Негативний</string>
-    <string name="latest_digest">Останній огляд</string>
-    <string name="your_digest">Ваш огляд</string>
-    <string name="next_digest_by">Наступний огляд до %1$s</string>
-    <string name="new_digest_on_the_way">Новий огляд уже готується</string>
+    <string name="latest_digest">Останній дайджест</string>
     <string name="updated_at">Оновлено %1$s</string>
     <string name="stocks_locked">%1$s заблоковано</string>
     <string name="full_summaries_with_premium">Повні огляди з Premium</string>
@@ -256,7 +248,7 @@
     <string name="unlock_full_summaries">Розблокувати повні огляди</string>
     <string name="every_stock_every_morning">Кожна акція у вашому списку спостереження, щоранку</string>
     <string name="locked">Заблоковано</string>
-    <string name="couldn_t_load_your_brief">Не вдалося завантажити огляд</string>
+    <string name="couldn_t_load_your_digest">Не вдалося завантажити дайджест</string>
     <string name="check_connection_try_again">Перевірте з’єднання та спробуйте ще раз.</string>
     <string name="x_of_y">%1$d з %2$d</string>
     <string name="x_companies">%1$d компаній</string>
@@ -271,7 +263,6 @@
     <string name="removed_from_watchlist">%1$s видалено зі списку спостереження</string>
     <string name="failed_to_remove_from_watchlist">Не вдалося видалити %1$s</string>
     <string name="browse_stocks_empty">Акцій не знайдено</string>
-    <string name="browse_stocks_filter_by_sector">Фільтрувати за сектором</string>
     <string name="premium_sheet_title">Перейти на Premium</string>
     <string name="premium_sheet_subtitle">Розблокуйте всі можливості GPT Investor.</string>
     <string name="premium_sheet_subtitle_watchlist_full">Ви використали %1$d з %2$d безкоштовних місць у списку спостереження.</string>
@@ -352,8 +343,8 @@
     <string name="try_again">Повторити спробу</string>
     <string name="onboarding_cta_go_to_app_short">До застосунку</string>
     <string name="guest_session_started">Гостьовий сеанс розпочато</string>
-    <string name="digest_detail_empty_title">У цьому огляді ще немає акцій</string>
-    <string name="digest_detail_empty_body">Додайте компанії до списку спостереження, і вони з’являться у вашому наступному огляді.</string>
+    <string name="digest_detail_empty_title">У цьому дайджесті ще немає акцій</string>
+    <string name="digest_detail_empty_body">Додайте компанії до списку спостереження, і вони з’являться у вашому наступному дайджесті.</string>
     <string name="digest_detail_empty_action">Назад на головну</string>
     <string name="offline_opening_saved">Немає з’єднання. Відкриваємо ваші збережені дані…</string>
     <string name="loading_company_brief">Завантажуємо огляд %1$s</string>
@@ -397,8 +388,6 @@
     <string name="history_loading">Завантаження ваших чатів</string>
     <string name="discover_loading_picks">Завантаження сьогоднішніх виборів</string>
     <string name="discover_picks_error_title">Не вдалося завантажити вибори</string>
-    <string name="discover_lesson_error_title">Не вдалося завантажити урок</string>
-    <string name="discover_lesson_error_body">Збережені цікавинки працюють і офлайн.</string>
     <string name="discover_ask_about">Запитати GPT Investor про «%1$s»</string>
     <string name="discover_ask_subtitle">Отримайте зрозумілу відповідь із джерелами</string>
     <string name="discover_no_matches_title">Немає збігів для «%1$s»</string>
@@ -452,14 +441,14 @@
     <string name="settings_off">Вимк.</string>
     <string name="sign_out_title">Вийти?</string>
     <string name="sign_out_body">Ваш список спостереження, збережене та історія залишаться у вашому обліковому записі. Увійдіть знову, щоб продовжити з того самого місця.</string>
-    <string name="settings_digest_footnote">Ваш огляд надходить щодня в цей час за часовим поясом телефона.</string>
+    <string name="settings_digest_footnote">Ваш дайджест надходить щодня в цей час за часовим поясом телефона.</string>
     <string name="settings_account">Обліковий запис</string>
     <string name="settings_delete_account">Видалити обліковий запис</string>
     <string name="settings_delete_footnote">Назавжди видаляє ваш обліковий запис, список спостереження та історію.</string>
     <string name="delete_account_title">Видалити обліковий запис?</string>
     <string name="delete_account_body">Це назавжди видалить ваш список спостереження, збережені вибори й цікавинки та історію запитань. Цю дію не можна скасувати.</string>
     <string name="keep_my_account">Залишити обліковий запис</string>
-    <string name="digest_picker_body">Виберіть, коли надходитиме ранковий огляд.</string>
+    <string name="digest_picker_body">Виберіть, коли надходитиме ранковий дайджест.</string>
     <string name="digest_picker_save">Зберегти час</string>
     <string name="digest_picker_hour">Година</string>
     <string name="digest_picker_minute">Хвилина</string>
@@ -555,15 +544,10 @@
     <string name="system">Системний</string>
     <string name="log_in_with_apple">Увійти з Apple</string>
     <string name="sign_up_with_apple">Зареєструватися з Apple</string>
-    <string name="news_section_picks">Вибори</string>
-    <string name="news_section_news">Оновлення ринку</string>
-    <string name="news_new_stories">Свіжі новини</string>
     <string name="news_paste_link_title">Бачили новину деінде?</string>
     <string name="news_paste_link_body">Вставте посилання в чат, щоб побачити пов’язані акції</string>
     <string name="news_filter_all">Усі</string>
     <string name="news_filter_for_you">Для вас</string>
-    <string name="news_connected_moved">Ціна змінилася в %1$d з %2$d пов’язаних акцій</string>
-    <string name="news_more">ще %1$d</string>
     <string name="news_empty_title">Новин поки немає</string>
     <string name="news_empty_body">Новини, що стосуються акцій США, з’являтимуться тут щойно надходитимуть.</string>
     <string name="news_filter_empty_title">Цього тижня тут немає новин</string>
@@ -571,10 +555,7 @@
     <string name="news_show_all">Показати всі</string>
     <string name="news_error_title">Не вдалося завантажити новини</string>
     <string name="news_read_full_story">Читати повністю</string>
-    <string name="news_moved_since">Зміна після новини</string>
-    <string name="news_connected_count">%1$d з %2$d пов’язаних</string>
-    <string name="news_barely_moved">У межах звичайного дня: %1$d</string>
-    <string name="news_disclaimer">Зміни від останнього закриття перед новиною. Акція вважається такою, що змінилася, якщо зміна більш ніж удвічі перевищує її звичайну денну зміну. Інші новини також можуть впливати на ціни. Лише для інформації. Це не фінансова порада. Проводьте власне дослідження.</string>
+    <string name="news_disclaimer">Зміни від останнього закриття перед новиною. Інші новини також можуть впливати на ціни. Лише для інформації. Це не фінансова порада. Проводьте власне дослідження.</string>
     <string name="news_ask_about_story">Запитати про цю новину</string>
     <string name="news_ask_story_prompt">Що ця новина означає для пов’язаних акцій?</string>
     <string name="news_ask_stock_prompt">Як компанія %1$s пов’язана з цією новиною?</string>
@@ -588,16 +569,13 @@
     <string name="news_sheet_view_company">Переглянути %1$s</string>
     <string name="news_sheet_ask">Поставити додаткове запитання</string>
     <string name="news_price_unavailable">Ціна недоступна</string>
-    <string name="news_top_story_eyebrow">У новинах</string>
-    <string name="news_top_story_title">Головна новина дня</string>
-    <string name="news_see_all">Усі новини</string>
     <string name="news_info_disclaimer">Лише для інформації. Це не фінансова порада. Проводьте власне дослідження.</string>
     <string name="undo">Скасувати</string>
     <string name="news_add_stocks">Додати акції</string>
     <string name="news_big_move">Значна зміна. Інші новини також можуть впливати на ціни.</string>
     <string name="news_cold_start_title">Налаштуйте цю стрічку під себе</string>
     <string name="news_cold_start_body">Додайте акції до списку спостереження, і їхні новини з’являтимуться тут. А поки що — те, що зараз рухає ринок.</string>
-    <string name="news_disclaimer_story_time">Зміни з %1$s, коли вийшла новина. Акція вважається такою, що змінилася, якщо зміна більш ніж удвічі перевищує її звичайну денну зміну. Інші новини також можуть впливати на ціни. Лише для інформації. Це не фінансова порада. Проводьте власне дослідження.</string>
+    <string name="news_disclaimer_story_time">Зміни з %1$s, коли вийшла новина. Інші новини також можуть впливати на ціни. Лише для інформації. Це не фінансова порада. Проводьте власне дослідження.</string>
     <string name="news_explainer_byline">%1$s · %2$d хв читання · Оновлено %3$s</string>
     <string name="news_explainer_disclaimer">Пояснення розповідають, що сталося і чому це важливо. Вони не радять купувати чи продавати. Лише для інформації. Це не фінансова порада. Проводьте власне дослідження.</string>
     <string name="news_explainer_error_title">Не вдалося завантажити пояснення</string>
@@ -682,4 +660,102 @@
     <string name="experience_hint_beginner">Простою мовою, без жаргону</string>
     <string name="experience_hint_intermediate">Простою мовою з поясненням ключових термінів</string>
     <string name="experience_hint_experienced">Показники та ринковий контекст</string>
+    <plurals name="notifications_unread_badge">
+        <item quantity="one">Сповіщення, %1$d непрочитане</item>
+        <item quantity="few">Сповіщення, %1$d непрочитані</item>
+        <item quantity="many">Сповіщення, %1$d непрочитаних</item>
+        <item quantity="other">Сповіщення, %1$d непрочитаного</item>
+    </plurals>
+    <plurals name="inbox_unread_count">
+        <item quantity="one">%1$d непрочитане</item>
+        <item quantity="few">%1$d непрочитані</item>
+        <item quantity="many">%1$d непрочитаних</item>
+        <item quantity="other">%1$d непрочитаного</item>
+    </plurals>
+    <string name="inbox_mark_all_read">Позначити все як прочитане</string>
+    <string name="inbox_group_new">Нові</string>
+    <string name="inbox_group_earlier">Раніше</string>
+    <string name="inbox_unread">Непрочитане</string>
+    <string name="inbox_kind_update">Новина</string>
+    <string name="inbox_kind_alert">Сповіщення</string>
+    <string name="inbox_kind_message">Повідомлення</string>
+    <string name="inbox_delete_message">Видалити повідомлення</string>
+    <string name="inbox_deleted">Повідомлення видалено</string>
+    <string name="inbox_delete_failed">Не вдалося видалити повідомлення</string>
+    <string name="inbox_open">Відкрити</string>
+    <string name="inbox_from_team">Від команди GPT Investor</string>
+    <string name="inbox_empty_title">Сповіщень поки немає</string>
+    <string name="inbox_empty_body">Новини й повідомлення від команди GPT Investor зберігатимуться тут, щоб ви могли до них повернутися.</string>
+    <string name="inbox_error_title">Не вдалося завантажити сповіщення</string>
+    <string name="inbox_error_body">Перевірте з’єднання та повторіть спробу.</string>
+    <string name="inbox_message_gone_title">Цього повідомлення більше немає</string>
+    <string name="inbox_message_gone_body">Можливо, його видалено або воно старше за 90 днів.</string>
+    <string name="inbox_time_now">Щойно</string>
+    <string name="inbox_time_minutes">%1$d хв</string>
+    <string name="inbox_time_hours">%1$d год</string>
+    <string name="inbox_time_yesterday">Учора</string>
+    <string name="inbox_time_date">%1$d %2$s</string>
+    <string-array name="inbox_weekdays">
+        <item>пн</item>
+        <item>вт</item>
+        <item>ср</item>
+        <item>чт</item>
+        <item>пт</item>
+        <item>сб</item>
+        <item>нд</item>
+    </string-array>
+    <string-array name="inbox_months">
+        <item>січ.</item>
+        <item>лют.</item>
+        <item>бер.</item>
+        <item>квіт.</item>
+        <item>трав.</item>
+        <item>черв.</item>
+        <item>лип.</item>
+        <item>серп.</item>
+        <item>вер.</item>
+        <item>жовт.</item>
+        <item>лист.</item>
+        <item>груд.</item>
+    </string-array>
+    <string name="ask_placeholder_understand">Що ви хочете зрозуміти?</string>
+    <string name="home_digest_label_morning">Ваш ранковий дайджест</string>
+    <string name="home_digest_title">Що нового з вашими акціями</string>
+    <string name="home_digest_read">Читати дайджест</string>
+    <string name="home_digest_empty_title">Що нового з вашими акціями — щоранку</string>
+    <string name="home_digest_empty_subtitle">Додайте акцію, щоб отримати перший дайджест.</string>
+    <string name="home_add_a_stock">Додати акцію</string>
+    <string name="home_digest_get_notified">Сповістити мене</string>
+    <string name="home_your_watchlist">Ваш список спостереження</string>
+    <string name="home_popular_to_start">Популярні для початку</string>
+    <string name="home_top_story_meta">Головна новина · %1$s</string>
+    <string name="discover_search_stocks">Пошук акцій або компаній</string>
+    <string name="discover_news">Новини</string>
+    <string name="discover_breakdown_title">Breakdown</string>
+    <string name="discover_breakdown_subtitle">Незабаром · приєднуйтеся до списку очікування</string>
+    <string name="tag_new">Нове</string>
+    <string name="breakdown_coming_soon">Незабаром</string>
+    <string name="breakdown_headline">Наближається\nщось потужне</string>
+    <string name="breakdown_questions_label">Створено для ваших запитань</string>
+    <string name="breakdown_question_buy">Що я можу купити?</string>
+    <string name="breakdown_question_safe">Чи безпечно це купувати?</string>
+    <string name="breakdown_question_price">Чи це добра ціна?</string>
+    <string name="breakdown_closing">Перевіряйте будь-яку акцію. Вирішуйте самі.</string>
+    <string name="breakdown_sign_in_to_join">Увійдіть, щоб приєднатися</string>
+    <string name="breakdown_joined_title">Ви в списку</string>
+    <string name="breakdown_joined_body">Ми напишемо на %1$s, коли Breakdown буде готовий.</string>
+    <string name="breakdown_joined_body_no_email">Ми повідомимо вас, коли Breakdown буде готовий.</string>
+    <string name="breakdown_back_to_discover">Назад до огляду</string>
+    <string name="breakdown_join_failed">Не вдалося приєднатися до списку очікування. Перевірте з’єднання і спробуйте ще раз.</string>
+    <string name="browse_filter_by_sector_or_market">Фільтр за сектором або ринком</string>
+    <string name="home_digest_notify_on">Сповістимо, щойно він буде готовий</string>
+    <string name="home_digest_notify_off">Увімкніть сповіщення в налаштуваннях</string>
+    <string name="news_connected_stocks">Пов’язані акції: %1$s</string>
+    <string name="home_add_card_hint">З’явиться в завтрашньому дайджесті</string>
+    <plurals name="news_connected_heading">
+        <item quantity="one">Пов’язана акція</item>
+        <item quantity="few">Пов’язані акції</item>
+        <item quantity="many">Пов’язані акції</item>
+        <item quantity="other">Пов’язані акції</item>
+    </plurals>
 </resources>

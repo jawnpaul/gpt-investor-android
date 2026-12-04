@@ -138,6 +138,7 @@ kotlin {
                 implementation(libs.firebase.appcheck.playintegrity)
                 implementation(libs.timber)
                 implementation(libs.timeAgo)
+                implementation(libs.install.referrer)
                 implementation(libs.jsoup)
                 implementation(libs.androidx.credentials)
                 implementation(libs.androidx.play.services.auth)

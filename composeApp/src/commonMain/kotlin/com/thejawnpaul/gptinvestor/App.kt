@@ -29,6 +29,7 @@ import com.thejawnpaul.gptinvestor.core.session.GuestSessionNotifier
 import com.thejawnpaul.gptinvestor.core.session.GuestSessionReason
 import com.thejawnpaul.gptinvestor.core.session.GuestSessionSource
 import com.thejawnpaul.gptinvestor.core.session.JwtExpiryChecker
+import com.thejawnpaul.gptinvestor.features.attribution.domain.usecases.TrackInstallSourceUseCase
 import com.thejawnpaul.gptinvestor.features.authentication.presentation.GuestSessionExpiredSheet
 import com.thejawnpaul.gptinvestor.features.conversation.presentation.ui.GuestRateLimitBottomSheet
 import com.thejawnpaul.gptinvestor.features.guest.presentation.GuestScreen
@@ -60,6 +61,7 @@ fun App(
     val guestSessionNotifier: GuestSessionNotifier = koinInject()
     val tokenStorage: TokenStorage = koinInject()
     val settingsRepository: SettingsRepository = koinInject()
+    val trackInstallSource: TrackInstallSourceUseCase = koinInject()
 
     val themePreference by remember(preferences) {
         preferences.themePreference.map { it ?: "System" }
@@ -86,6 +88,7 @@ fun App(
 
     LaunchedEffect(Unit) {
         tokenSyncManager.syncToken()
+        trackInstallSource(Unit)
     }
 
     LaunchedEffect(isUserSignedIn) {

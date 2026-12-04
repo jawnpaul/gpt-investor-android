@@ -71,6 +71,26 @@ class InstallSourceRepositoryTest {
     }
 
     @Test
+    fun `should set nothing when Play reports the source as not set`() = runTest {
+        coEvery { installReferrerReader.read() } returns "utm_source=(not%20set)&utm_medium=(not%20set)"
+
+        repository.trackInstallSource().first()
+
+        verify(exactly = 0) { analyticsLogger.setUserPropertiesOnce(any()) }
+    }
+
+    @Test
+    fun `should leave out a medium or campaign that Play reports as not set`() = runTest {
+        coEvery { installReferrerReader.read() } returns "utm_source=newsletter&utm_medium=(not%20set)&utm_campaign=dec"
+
+        repository.trackInstallSource().first()
+
+        verify(exactly = 1) {
+            analyticsLogger.setUserPropertiesOnce(mapOf("install_source" to "newsletter", "install_campaign" to "dec"))
+        }
+    }
+
+    @Test
     fun `should set nothing when the referrer is empty`() = runTest {
         coEvery { installReferrerReader.read() } returns ""
 

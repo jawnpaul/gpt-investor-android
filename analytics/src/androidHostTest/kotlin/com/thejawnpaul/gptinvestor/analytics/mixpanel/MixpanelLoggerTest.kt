@@ -7,6 +7,7 @@ import io.mockk.mockk
 import io.mockk.mockkStatic
 import io.mockk.unmockkStatic
 import io.mockk.verify
+import io.mockk.verifyOrder
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
@@ -48,5 +49,28 @@ class MixpanelLoggerTest {
 
         verify(exactly = 1) { mixpanel.registerSuperPropertiesOnceMap(properties) }
         verify(exactly = 1) { people.setOnceMap(properties) }
+    }
+
+    @Test
+    fun `resetUser registers the write-once properties again after the reset`() {
+        val logger = MixpanelLogger(mockk(relaxed = true))
+        logger.setUserPropertiesOnce(mapOf("install_source" to "newsletter"))
+        logger.setUserPropertiesOnce(mapOf("install_source" to "google-play"))
+
+        logger.resetUser("log-out")
+
+        verifyOrder {
+            mixpanel.reset()
+            mixpanel.registerSuperPropertiesOnceMap(mapOf("install_source" to "newsletter"))
+        }
+    }
+
+    @Test
+    fun `resetUser registers nothing when no write-once properties were set`() {
+        val logger = MixpanelLogger(mockk(relaxed = true))
+
+        logger.resetUser("log-out")
+
+        verify(exactly = 0) { mixpanel.registerSuperPropertiesOnceMap(any()) }
     }
 }

@@ -5,6 +5,7 @@ import com.mixpanel.android.mpmetrics.MixpanelAPI
 import com.thejawnpaul.gptinvestor.analytics.AnalyticsLogger
 import com.thejawnpaul.gptinvestor.analytics.BuildConfig
 import com.thejawnpaul.gptinvestor.analytics.di.MixpanelAnalytics
+import java.util.concurrent.ConcurrentHashMap
 import org.json.JSONObject
 import org.koin.core.annotation.Singleton
 
@@ -12,6 +13,8 @@ import org.koin.core.annotation.Singleton
 @MixpanelAnalytics
 actual class MixpanelLogger(context: Context) : AnalyticsLogger {
     private val mixpanel = MixpanelAPI.getInstance(context, BuildConfig.MIXPANEL_TOKEN, true)
+    private val onceSuperProperties = ConcurrentHashMap<String, String>()
+
     actual override fun logEvent(
         eventName: String,
         params: Map<String, Any>
@@ -48,6 +51,9 @@ actual class MixpanelLogger(context: Context) : AnalyticsLogger {
     actual override fun resetUser(eventName: String) {
         mixpanel.track(eventName)
         mixpanel.reset()
+        if (onceSuperProperties.isNotEmpty()) {
+            mixpanel.registerSuperPropertiesOnceMap(onceSuperProperties.toMap())
+        }
     }
 
     actual override fun setUserProperty(name: String, value: String) {
@@ -56,6 +62,7 @@ actual class MixpanelLogger(context: Context) : AnalyticsLogger {
     }
 
     override fun setUserPropertiesOnce(properties: Map<String, String>) {
+        properties.forEach { (name, value) -> onceSuperProperties.putIfAbsent(name, value) }
         mixpanel.registerSuperPropertiesOnceMap(properties)
         mixpanel.people.setOnceMap(properties)
     }

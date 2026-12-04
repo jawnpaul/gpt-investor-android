@@ -15,6 +15,7 @@ import org.koin.core.annotation.Singleton
 private const val PROPERTY_INSTALL_SOURCE = "install_source"
 private const val PROPERTY_INSTALL_MEDIUM = "install_medium"
 private const val PROPERTY_INSTALL_CAMPAIGN = "install_campaign"
+private const val PLAY_UNSET_VALUE = "(not set)"
 
 @Singleton(binds = [IInstallSourceRepository::class])
 class InstallSourceRepository(
@@ -32,13 +33,15 @@ class InstallSourceRepository(
 
     private fun parseInstallSource(referrer: String): InstallSource? {
         val parameters = parseQueryString(referrer)
-        val source = parameters["utm_source"]?.takeIf { it.isNotBlank() } ?: return null
+        val source = parameters["utm_source"].orNullIfUnset() ?: return null
         return InstallSource(
             source = source,
-            medium = parameters["utm_medium"]?.takeIf { it.isNotBlank() },
-            campaign = parameters["utm_campaign"]?.takeIf { it.isNotBlank() }
+            medium = parameters["utm_medium"].orNullIfUnset(),
+            campaign = parameters["utm_campaign"].orNullIfUnset()
         )
     }
+
+    private fun String?.orNullIfUnset(): String? = this?.takeIf { it.isNotBlank() && it != PLAY_UNSET_VALUE }
 
     private fun InstallSource.toProperties(): Map<String, String> = buildMap {
         put(PROPERTY_INSTALL_SOURCE, source)

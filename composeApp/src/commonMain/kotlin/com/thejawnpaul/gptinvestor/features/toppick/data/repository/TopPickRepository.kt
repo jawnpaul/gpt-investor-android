@@ -8,6 +8,8 @@ import com.thejawnpaul.gptinvestor.core.functional.Failure
 import com.thejawnpaul.gptinvestor.core.remoteconfig.RemoteConfigClient
 import com.thejawnpaul.gptinvestor.core.utility.Constants
 import com.thejawnpaul.gptinvestor.core.utility.toHttpsUrl
+import com.thejawnpaul.gptinvestor.features.review.domain.ReviewPromptTracker
+import com.thejawnpaul.gptinvestor.features.review.domain.model.ReviewMoment
 import com.thejawnpaul.gptinvestor.features.toppick.data.local.dao.TopPickDao
 import com.thejawnpaul.gptinvestor.features.toppick.data.local.model.TopPickEntity
 import com.thejawnpaul.gptinvestor.features.toppick.domain.model.TopPick
@@ -26,7 +28,8 @@ class TopPickRepository(
     private val apiService: KtorApiService,
     private val topPickDao: TopPickDao,
     @Provided private val analyticsLogger: AnalyticsLogger,
-    private val remoteConfig: RemoteConfigClient
+    private val remoteConfig: RemoteConfigClient,
+    private val reviewPromptTracker: ReviewPromptTracker
 ) : ITopPickRepository {
     override suspend fun getTopPicks(): Flow<Either<Failure, List<TopPick>>> = flow {
         try {
@@ -191,6 +194,7 @@ class TopPickRepository(
                     "company_ticker" to pick.ticker
                 )
             )
+            reviewPromptTracker.onMoment(ReviewMoment.ContentShared)
         } catch (e: Exception) {
             Logger.e(e.stackTraceToString())
             emit(Either.Left(Failure.DataError))

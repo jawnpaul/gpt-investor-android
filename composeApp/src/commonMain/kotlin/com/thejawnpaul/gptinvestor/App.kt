@@ -34,6 +34,7 @@ import com.thejawnpaul.gptinvestor.features.authentication.presentation.GuestSes
 import com.thejawnpaul.gptinvestor.features.conversation.presentation.ui.GuestRateLimitBottomSheet
 import com.thejawnpaul.gptinvestor.features.guest.presentation.GuestScreen
 import com.thejawnpaul.gptinvestor.features.notification.domain.TokenSyncManager
+import com.thejawnpaul.gptinvestor.features.review.domain.ReviewPromptTracker
 import com.thejawnpaul.gptinvestor.features.settings.data.remote.model.UpdateUserSettingsRequest
 import com.thejawnpaul.gptinvestor.features.settings.domain.SettingsRepository
 import com.thejawnpaul.gptinvestor.features.splash.AnimatedSplashScreen
@@ -62,6 +63,7 @@ fun App(
     val tokenStorage: TokenStorage = koinInject()
     val settingsRepository: SettingsRepository = koinInject()
     val trackInstallSource: TrackInstallSourceUseCase = koinInject()
+    val reviewPromptTracker: ReviewPromptTracker = koinInject()
 
     val themePreference by remember(preferences) {
         preferences.themePreference.map { it ?: "System" }
@@ -89,6 +91,7 @@ fun App(
     LaunchedEffect(Unit) {
         tokenSyncManager.syncToken()
         trackInstallSource(Unit)
+        reviewPromptTracker.startSession()
     }
 
     LaunchedEffect(isUserSignedIn) {

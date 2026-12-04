@@ -9,6 +9,8 @@ import com.thejawnpaul.gptinvestor.core.api.KtorApiService
 import com.thejawnpaul.gptinvestor.core.preferences.AppPreferences
 import com.thejawnpaul.gptinvestor.core.remoteconfig.RemoteConfigClient
 import com.thejawnpaul.gptinvestor.core.utility.Constants
+import com.thejawnpaul.gptinvestor.features.review.domain.ReviewPromptTracker
+import com.thejawnpaul.gptinvestor.features.review.domain.model.ReviewMoment
 import com.thejawnpaul.gptinvestor.features.tidbit.data.paging.TidbitPagingSource
 import com.thejawnpaul.gptinvestor.features.tidbit.data.paging.TidbitType
 import com.thejawnpaul.gptinvestor.features.tidbit.data.remote.TidbitBookmarkRequest
@@ -47,7 +49,8 @@ class TidbitRepositoryImpl(
     private val apiService: KtorApiService,
     private val remoteConfig: RemoteConfigClient,
     @Provided private val analyticsLogger: AnalyticsLogger,
-    private val preferences: AppPreferences
+    private val preferences: AppPreferences,
+    private val reviewPromptTracker: ReviewPromptTracker
 ) : TidbitRepository {
     override suspend fun getTodayTidbit(): Result<Tidbit> = try {
         val response = apiService.getTodayTidbit()
@@ -120,6 +123,7 @@ class TidbitRepositoryImpl(
                 "content_type" to "tidbit"
             )
         )
+        reviewPromptTracker.onMoment(ReviewMoment.ContentShared)
 
         Result.success(data)
     } catch (e: Exception) {

@@ -32,6 +32,8 @@ import com.thejawnpaul.gptinvestor.features.history.presentation.state.HistorySc
 import com.thejawnpaul.gptinvestor.features.history.presentation.viewmodel.HistoryDetailAction.OnCopy
 import com.thejawnpaul.gptinvestor.features.history.presentation.viewmodel.HistoryScreenAction.OnGoToHistoryDetail
 import com.thejawnpaul.gptinvestor.features.premium.domain.PremiumEventBus
+import com.thejawnpaul.gptinvestor.features.review.domain.ReviewPromptTracker
+import com.thejawnpaul.gptinvestor.features.review.domain.model.ReviewMoment
 import kotlin.time.Clock
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -52,7 +54,8 @@ class HistoryViewModel(
     private val premiumEventBus: PremiumEventBus,
     @Provided private val analyticsLogger: AnalyticsLogger,
     private val guestRateLimitNotifier: GuestRateLimitNotifier,
-    private val guestSessionNotifier: GuestSessionNotifier
+    private val guestSessionNotifier: GuestSessionNotifier,
+    private val reviewPromptTracker: ReviewPromptTracker
 ) : ViewModel() {
 
     private val _historyScreenViewState = MutableStateFlow(HistoryScreenView())
@@ -452,6 +455,7 @@ class HistoryViewModel(
             }
 
             is HistoryDetailEvent.ShareAnswer -> {
+                reviewPromptTracker.onMoment(ReviewMoment.ContentShared)
                 processHistoryDetailAction(HistoryDetailAction.OnShare(event.text))
             }
 

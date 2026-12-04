@@ -31,6 +31,8 @@ import com.thejawnpaul.gptinvestor.features.conversation.presentation.state.Conv
 import com.thejawnpaul.gptinvestor.features.conversation.presentation.viewmodel.ConversationAction.OnCopy
 import com.thejawnpaul.gptinvestor.features.feedback.FeedbackRepository
 import com.thejawnpaul.gptinvestor.features.premium.domain.PremiumEventBus
+import com.thejawnpaul.gptinvestor.features.review.domain.ReviewPromptTracker
+import com.thejawnpaul.gptinvestor.features.review.domain.model.ReviewMoment
 import kotlin.time.Clock
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -51,7 +53,8 @@ class ConversationViewModel(
     private val premiumEventBus: PremiumEventBus,
     private val appPreferences: AppPreferences,
     @Provided private val analyticsLogger: AnalyticsLogger,
-    private val guestSessionNotifier: GuestSessionNotifier
+    private val guestSessionNotifier: GuestSessionNotifier,
+    private val reviewPromptTracker: ReviewPromptTracker
 ) : ViewModel() {
 
     private val conversationViewMutableStateFlow = MutableStateFlow(ConversationView())
@@ -427,6 +430,7 @@ class ConversationViewModel(
             }
 
             is ConversationEvent.ShareAnswer -> {
+                reviewPromptTracker.onMoment(ReviewMoment.ContentShared)
                 processAction(ConversationAction.OnShare(event.text))
             }
 

@@ -14,6 +14,8 @@ import com.thejawnpaul.gptinvestor.features.news.domain.model.StoryStock
 import com.thejawnpaul.gptinvestor.features.onboarding.presentation.AlertsQuestionController
 import com.thejawnpaul.gptinvestor.features.onboarding.presentation.AlertsQuestionEvent
 import com.thejawnpaul.gptinvestor.features.premium.domain.PremiumEventBus
+import com.thejawnpaul.gptinvestor.features.review.domain.ReviewPromptTracker
+import com.thejawnpaul.gptinvestor.features.review.domain.model.ReviewMoment
 import com.thejawnpaul.gptinvestor.features.tidbit.domain.TidbitRepository
 import com.thejawnpaul.gptinvestor.features.watchlist.domain.WatchlistRepository
 import com.thejawnpaul.gptinvestor.features.watchlist.domain.usecases.AddStocksToWatchlistUseCase
@@ -43,7 +45,8 @@ class ExplainerViewModel(
     private val watchlistRepository: WatchlistRepository,
     savedStateHandle: SavedStateHandle,
     @Provided private val analyticsLogger: AnalyticsLogger,
-    private val alertsQuestionController: AlertsQuestionController
+    private val alertsQuestionController: AlertsQuestionController,
+    private val reviewPromptTracker: ReviewPromptTracker
 ) : ViewModel() {
 
     val alertsQuestion = alertsQuestionController.state
@@ -129,6 +132,7 @@ class ExplainerViewModel(
 
             ExplainerEvent.Share -> explainer?.let {
                 analyticsLogger.logEvent("explainer-shared", mapOf("explainer_id" to it.id, "story_id" to storyId))
+                reviewPromptTracker.onMoment(ReviewMoment.ContentShared)
                 emit(ExplainerAction.Share(title = it.title, link = it.storyLink))
             }
         }

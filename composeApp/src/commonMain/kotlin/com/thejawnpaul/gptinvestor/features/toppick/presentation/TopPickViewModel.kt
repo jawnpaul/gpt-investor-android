@@ -17,6 +17,8 @@ import com.thejawnpaul.gptinvestor.features.onboarding.presentation.AlertsQuesti
 import com.thejawnpaul.gptinvestor.features.onboarding.presentation.AlertsQuestionEvent
 import com.thejawnpaul.gptinvestor.features.premium.domain.PREMIUM_SOURCE_WATCHLIST_FULL
 import com.thejawnpaul.gptinvestor.features.premium.domain.PremiumEventBus
+import com.thejawnpaul.gptinvestor.features.review.domain.ReviewPromptTracker
+import com.thejawnpaul.gptinvestor.features.review.domain.model.ReviewMoment
 import com.thejawnpaul.gptinvestor.features.toppick.domain.model.TopPick
 import com.thejawnpaul.gptinvestor.features.toppick.domain.usecases.GetSavedTopPicksUseCase
 import com.thejawnpaul.gptinvestor.features.toppick.domain.usecases.GetSingleTopPickUseCase
@@ -56,7 +58,8 @@ class TopPickViewModel(
     private val watchlistRepository: WatchlistRepository,
     private val premiumEventBus: PremiumEventBus,
     @Provided private val analyticsLogger: AnalyticsLogger,
-    private val alertsQuestionController: AlertsQuestionController
+    private val alertsQuestionController: AlertsQuestionController,
+    private val reviewPromptTracker: ReviewPromptTracker
 ) : ViewModel() {
 
     val alertsQuestion = alertsQuestionController.state
@@ -162,11 +165,17 @@ class TopPickViewModel(
             it.fold(
                 { failure ->
                     Logger.e(failure.toString())
+                    reviewPromptTracker.onSetback()
                     _topPickView.update { state -> state.copy(briefLoading = false, briefFailed = true) }
                 },
                 { brief -> _topPickView.update { state -> state.copy(briefLoading = false, brief = brief) } }
             )
         }
+    }
+
+    override fun onCleared() {
+        if (_topPickView.value.brief != null) reviewPromptTracker.onMoment(ReviewMoment.BriefRead)
+        super.onCleared()
     }
 
     private fun setWatched(watch: Boolean) {

@@ -14,6 +14,7 @@ import com.thejawnpaul.gptinvestor.features.investor.presentation.viewmodel.Home
 import com.thejawnpaul.gptinvestor.features.investor.presentation.viewmodel.HomeEvent
 import com.thejawnpaul.gptinvestor.features.investor.presentation.viewmodel.HomeViewModel
 import com.thejawnpaul.gptinvestor.features.onboarding.presentation.ui.AlertsQuestion
+import com.thejawnpaul.gptinvestor.features.review.presentation.DigestReadTracker
 import com.thejawnpaul.gptinvestor.theme.components.GiHaptics
 import com.thejawnpaul.gptinvestor.theme.components.rememberGiToastState
 import kotlinx.coroutines.flow.launchIn
@@ -103,6 +104,12 @@ fun NavGraphBuilder.investorNavGraph(navController: NavHostController) {
         }
         val homeViewModel = koinViewModel<HomeViewModel>(viewModelStoreOwner = parentEntry)
         val state = homeViewModel.uiState.collectAsState()
+        val digestReadTracker = koinViewModel<DigestReadTracker>()
+        val digestHasContent = state.value.dailyDigestView.hasContent
+
+        LaunchedEffect(digestHasContent) {
+            if (digestHasContent) digestReadTracker.onDigestShown()
+        }
 
         LaunchedEffect(Unit) {
             homeViewModel.handleEvent(HomeEvent.DigestDetailViewed)

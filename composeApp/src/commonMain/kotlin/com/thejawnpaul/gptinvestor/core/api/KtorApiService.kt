@@ -46,6 +46,8 @@ import com.thejawnpaul.gptinvestor.features.onboarding.data.remote.OnboardingSug
 import com.thejawnpaul.gptinvestor.features.onboarding.data.remote.OnboardingSyncResponse
 import com.thejawnpaul.gptinvestor.features.onboarding.data.remote.PickedStockRequest
 import com.thejawnpaul.gptinvestor.features.onboarding.data.remote.SaveOnboardingAnswersResponse
+import com.thejawnpaul.gptinvestor.features.review.data.remote.ReviewPromptResponse
+import com.thejawnpaul.gptinvestor.features.review.data.remote.ReviewPromptShownResponse
 import com.thejawnpaul.gptinvestor.features.search.data.remote.ClearHistoryResponse
 import com.thejawnpaul.gptinvestor.features.search.data.remote.SearchResponse
 import com.thejawnpaul.gptinvestor.features.settings.data.remote.model.UpdateUserSettingsRequest
@@ -262,6 +264,11 @@ class KtorApiService(@Provided private val client: HttpClient) {
     suspend fun guestLogin(request: GuestLoginRequest): KtorResponse<LoginResponse> = client.post("v1/guest-login") {
         setBody(request)
     }.toKtorResponse()
+
+    suspend fun getReviewPrompt(): KtorResponse<ReviewPromptResponse> = client.get("v1/review-prompt").toKtorResponse()
+
+    suspend fun markReviewPromptShown(): KtorResponse<ReviewPromptShownResponse> =
+        client.post("v1/review-prompt/shown").toKtorResponse()
 
     suspend fun getCompanyBrief(ticker: String): KtorResponse<CompanyBriefRemote> = client.get("v1.1/brief") {
         parameter("ticker", ticker)

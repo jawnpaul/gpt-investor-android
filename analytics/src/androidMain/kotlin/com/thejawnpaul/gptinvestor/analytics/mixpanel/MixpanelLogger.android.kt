@@ -54,4 +54,9 @@ actual class MixpanelLogger(context: Context) : AnalyticsLogger {
         mixpanel.registerSuperPropertiesMap(mapOf(name to value))
         mixpanel.people.set(name, value)
     }
+
+    override fun setUserPropertiesOnce(properties: Map<String, String>) {
+        mixpanel.registerSuperPropertiesOnceMap(properties)
+        mixpanel.people.setOnceMap(properties)
+    }
 }

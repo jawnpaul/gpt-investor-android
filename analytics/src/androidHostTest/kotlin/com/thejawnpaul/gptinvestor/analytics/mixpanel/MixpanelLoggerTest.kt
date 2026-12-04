@@ -38,4 +38,15 @@ class MixpanelLoggerTest {
         verify(exactly = 1) { mixpanel.registerSuperPropertiesMap(mapOf("free_watchlist_limit" to "3")) }
         verify(exactly = 1) { people.set("free_watchlist_limit", "3") }
     }
+
+    @Test
+    fun `setUserPropertiesOnce registers super properties and people properties only once`() {
+        val logger = MixpanelLogger(mockk(relaxed = true))
+        val properties = mapOf("install_source" to "newsletter", "install_campaign" to "dec")
+
+        logger.setUserPropertiesOnce(properties)
+
+        verify(exactly = 1) { mixpanel.registerSuperPropertiesOnceMap(properties) }
+        verify(exactly = 1) { people.setOnceMap(properties) }
+    }
 }

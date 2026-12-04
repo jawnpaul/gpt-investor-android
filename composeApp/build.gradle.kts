@@ -1,6 +1,7 @@
 import com.codingfeline.buildkonfig.compiler.FieldSpec
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import org.jetbrains.kotlin.gradle.plugin.mpp.apple.XCFramework
 import org.jlleitschuh.gradle.ktlint.reporter.ReporterType
 import java.util.Properties
 
@@ -47,6 +48,8 @@ kotlin {
         }
     }
 
+    val xcf = XCFramework("ComposeApp")
+
     listOf(
         iosArm64(),
         iosSimulatorArm64()
@@ -56,6 +59,7 @@ kotlin {
             isStatic = true
             export(project(":analytics"))
             linkerOpts("-dead_strip")
+            xcf.add(this)
         }
         iosTarget.compilations {
             val main by getting {

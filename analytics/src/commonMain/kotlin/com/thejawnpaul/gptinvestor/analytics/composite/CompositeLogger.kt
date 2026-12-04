@@ -42,4 +42,8 @@ class CompositeLogger(
         firebaseLogger.setUserProperty(name, value)
         mixpanelLogger.setUserProperty(name, value)
     }
+
+    override fun setUserPropertiesOnce(properties: Map<String, String>) {
+        mixpanelLogger.setUserPropertiesOnce(properties)
+    }
 }

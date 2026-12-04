@@ -6,5 +6,5 @@ import org.koin.core.annotation.Singleton
 class IosStoreReviewRequester : StoreReviewRequester {
     override val isAvailable = false
 
-    override suspend fun requestReview() = Unit
+    override suspend fun requestReview() = false
 }

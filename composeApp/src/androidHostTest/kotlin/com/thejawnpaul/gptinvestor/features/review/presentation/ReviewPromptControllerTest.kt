@@ -8,12 +8,15 @@ import com.thejawnpaul.gptinvestor.core.preferences.AppPreferences
 import com.thejawnpaul.gptinvestor.features.premium.domain.PremiumEventBus
 import com.thejawnpaul.gptinvestor.features.review.domain.model.ReviewMoment
 import com.thejawnpaul.gptinvestor.features.review.domain.repository.IReviewPromptRepository
+import com.thejawnpaul.gptinvestor.features.review.domain.usecases.GetActiveReviewMomentsUseCase
+import com.thejawnpaul.gptinvestor.features.review.domain.usecases.MarkReviewPromptShownUseCase
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -31,14 +34,18 @@ class ReviewPromptControllerTest {
         activeMoments: Either<Failure, Set<String>> = Either.Right(setOf(ReviewMoment.BriefRead.id)),
         isGuest: Boolean = false,
         isSignedIn: Boolean = true,
-        isAvailable: Boolean = true
+        isAvailable: Boolean = true,
+        dialogLaunched: Boolean = true
     ): ReviewPromptController {
         coEvery { repository.getActiveMoments() } returns activeMoments
         every { preferences.isGuestLoggedIn } returns flowOf(isGuest)
         every { preferences.isUserLoggedIn } returns flowOf(isSignedIn)
         every { storeReviewRequester.isAvailable } returns isAvailable
+        coEvery { storeReviewRequester.requestReview() } returns dialogLaunched
+        val dispatcher = StandardTestDispatcher(testScheduler)
         return ReviewPromptController(
-            repository = repository,
+            getActiveMoments = GetActiveReviewMomentsUseCase(dispatcher, backgroundScope, repository),
+            markShown = MarkReviewPromptShownUseCase(dispatcher, backgroundScope, repository),
             premiumEventBus = premiumEventBus,
             preferences = preferences,
             storeReviewRequester = storeReviewRequester,
@@ -62,6 +69,17 @@ class ReviewPromptControllerTest {
         }
         coVerify(exactly = 1) { storeReviewRequester.requestReview() }
         coVerify(exactly = 1) { repository.markShown() }
+    }
+
+    @Test
+    fun `should not mark the prompt shown when the dialog did not launch`() = runTest {
+        val controller = controller(dialogLaunched = false)
+
+        controller.onMoment(ReviewMoment.BriefRead)
+        runCurrent()
+
+        coVerify(exactly = 1) { storeReviewRequester.requestReview() }
+        coVerify(exactly = 0) { repository.markShown() }
     }
 
     @Test

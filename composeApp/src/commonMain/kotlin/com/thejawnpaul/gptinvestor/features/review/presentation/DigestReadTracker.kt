@@ -8,8 +8,14 @@ import org.koin.core.annotation.KoinViewModel
 @KoinViewModel
 class DigestReadTracker(private val reviewPromptTracker: ReviewPromptTracker) : ViewModel() {
 
+    private var digestShown = false
+
+    fun onDigestShown() {
+        digestShown = true
+    }
+
     override fun onCleared() {
-        reviewPromptTracker.onMoment(ReviewMoment.DigestRead)
+        if (digestShown) reviewPromptTracker.onMoment(ReviewMoment.DigestRead)
         super.onCleared()
     }
 }

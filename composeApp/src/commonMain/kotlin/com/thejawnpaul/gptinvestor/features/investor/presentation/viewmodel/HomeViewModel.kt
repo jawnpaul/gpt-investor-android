@@ -57,6 +57,7 @@ import com.thejawnpaul.gptinvestor.features.onboarding.presentation.EVENT_QUESTI
 import com.thejawnpaul.gptinvestor.features.onboarding.presentation.EVENT_QUESTION_SHOWN
 import com.thejawnpaul.gptinvestor.features.premium.domain.PREMIUM_SOURCE_WATCHLIST_FULL
 import com.thejawnpaul.gptinvestor.features.premium.domain.PremiumEventBus
+import com.thejawnpaul.gptinvestor.features.review.domain.ReviewPromptTracker
 import com.thejawnpaul.gptinvestor.features.tidbit.presentation.state.HomeTidbitView
 import com.thejawnpaul.gptinvestor.features.toppick.domain.usecases.GetTopPicksUseCase
 import com.thejawnpaul.gptinvestor.features.toppick.presentation.model.TopPickPresentation
@@ -111,7 +112,8 @@ class HomeViewModel(
     private val saveAnswer: SaveAnswerUseCase,
     private val alertsQuestionController: AlertsQuestionController,
     inboxRepository: IInboxRepository,
-    private val refreshInbox: RefreshInboxUseCase
+    private val refreshInbox: RefreshInboxUseCase,
+    private val reviewPromptTracker: ReviewPromptTracker
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(
@@ -791,6 +793,7 @@ class HomeViewModel(
                             }
                         )
                     }
+                    if (!isGuest) reviewPromptTracker.onSetback()
                 }
             }
             val watchlist = watchlistResult.await()

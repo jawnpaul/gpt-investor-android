@@ -24,7 +24,9 @@ data class DailyDigestView(
     val watchlistCap: Int? = null,
     val watchlistUsed: Int? = null,
     val watchlist: List<WatchlistStock>? = null
-)
+) {
+    val hasContent: Boolean get() = !loading && !error && stocks.isNotEmpty()
+}
 
 data class WatchlistStock(val ticker: String, val name: String?, val priceChange: Double?, val logoUrl: String? = null)
 

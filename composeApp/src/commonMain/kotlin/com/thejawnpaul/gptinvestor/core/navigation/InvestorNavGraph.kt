@@ -104,7 +104,12 @@ fun NavGraphBuilder.investorNavGraph(navController: NavHostController) {
         }
         val homeViewModel = koinViewModel<HomeViewModel>(viewModelStoreOwner = parentEntry)
         val state = homeViewModel.uiState.collectAsState()
-        koinViewModel<DigestReadTracker>()
+        val digestReadTracker = koinViewModel<DigestReadTracker>()
+        val digestHasContent = state.value.dailyDigestView.hasContent
+
+        LaunchedEffect(digestHasContent) {
+            if (digestHasContent) digestReadTracker.onDigestShown()
+        }
 
         LaunchedEffect(Unit) {
             homeViewModel.handleEvent(HomeEvent.DigestDetailViewed)

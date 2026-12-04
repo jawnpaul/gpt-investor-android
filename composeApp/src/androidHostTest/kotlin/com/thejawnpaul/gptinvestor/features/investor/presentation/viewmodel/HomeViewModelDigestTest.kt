@@ -186,7 +186,8 @@ class HomeViewModelDigestTest {
             saveAnswer = mockk(relaxed = true),
             alertsQuestionController = mockk(relaxed = true),
             inboxRepository = inboxRepository,
-            refreshInbox = mockk(relaxed = true)
+            refreshInbox = mockk(relaxed = true),
+            reviewPromptTracker = mockk(relaxed = true)
         )
         backgroundScope.launch { vm.uiState.collect { } }
         return vm

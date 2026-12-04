@@ -7,7 +7,8 @@ import com.thejawnpaul.gptinvestor.core.preferences.AppPreferences
 import com.thejawnpaul.gptinvestor.features.premium.domain.PremiumEventBus
 import com.thejawnpaul.gptinvestor.features.review.domain.ReviewPromptTracker
 import com.thejawnpaul.gptinvestor.features.review.domain.model.ReviewMoment
-import com.thejawnpaul.gptinvestor.features.review.domain.repository.IReviewPromptRepository
+import com.thejawnpaul.gptinvestor.features.review.domain.usecases.GetActiveReviewMomentsUseCase
+import com.thejawnpaul.gptinvestor.features.review.domain.usecases.MarkReviewPromptShownUseCase
 import kotlin.concurrent.Volatile
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.first
@@ -22,7 +23,8 @@ private const val PARAM_MOMENT = "moment"
 
 @Singleton(binds = [ReviewPromptTracker::class])
 class ReviewPromptController(
-    private val repository: IReviewPromptRepository,
+    private val getActiveMoments: GetActiveReviewMomentsUseCase,
+    private val markShown: MarkReviewPromptShownUseCase,
     private val premiumEventBus: PremiumEventBus,
     private val preferences: AppPreferences,
     private val storeReviewRequester: StoreReviewRequester,
@@ -53,12 +55,11 @@ class ReviewPromptController(
                 if (hadSetback || askedThisSession) return@launch
                 if (preferences.isGuestLoggedIn.first() == true) return@launch
                 if (preferences.isUserLoggedIn.first() != true) return@launch
-                val moments = repository.getActiveMoments().getOrElse(emptySet())
+                val moments = getActiveMoments.run(GetActiveReviewMomentsUseCase.None()).first().getOrElse(emptySet())
                 if (moment.id !in moments || hadSetback) return@launch
                 askedThisSession = true
                 analyticsLogger.logEvent(EVENT_REVIEW_PROMPT_REQUESTED, mapOf(PARAM_MOMENT to moment.id))
-                storeReviewRequester.requestReview()
-                repository.markShown()
+                if (storeReviewRequester.requestReview()) markShown(MarkReviewPromptShownUseCase.None())
             }
         }
     }

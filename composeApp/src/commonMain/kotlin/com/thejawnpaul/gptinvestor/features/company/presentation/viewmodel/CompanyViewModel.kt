@@ -40,6 +40,8 @@ import com.thejawnpaul.gptinvestor.features.onboarding.presentation.AlertsQuesti
 import com.thejawnpaul.gptinvestor.features.onboarding.presentation.AlertsQuestionEvent
 import com.thejawnpaul.gptinvestor.features.premium.domain.PREMIUM_SOURCE_WATCHLIST_FULL
 import com.thejawnpaul.gptinvestor.features.premium.domain.PremiumEventBus
+import com.thejawnpaul.gptinvestor.features.review.domain.ReviewPromptTracker
+import com.thejawnpaul.gptinvestor.features.review.domain.model.ReviewMoment
 import com.thejawnpaul.gptinvestor.features.watchlist.domain.WatchlistFailure
 import com.thejawnpaul.gptinvestor.features.watchlist.domain.WatchlistRepository
 import kotlin.concurrent.Volatile
@@ -68,7 +70,8 @@ class CompanyViewModel(
     private val premiumEventBus: PremiumEventBus,
     @Provided private val analyticsLogger: AnalyticsLogger,
     private val guestSessionNotifier: GuestSessionNotifier,
-    private val alertsQuestionController: AlertsQuestionController
+    private val alertsQuestionController: AlertsQuestionController,
+    private val reviewPromptTracker: ReviewPromptTracker
 ) : ViewModel() {
 
     val alertsQuestion = alertsQuestionController.state
@@ -144,6 +147,7 @@ class CompanyViewModel(
             _selectedCompany.update { it.copy(loading = true) }
             getCompanyBriefUseCase(ticker) {
                 it.onFailure { failure ->
+                    reviewPromptTracker.onSetback()
                     _selectedCompany.update { state ->
                         state.copy(
                             loading = false,
@@ -199,6 +203,11 @@ class CompanyViewModel(
                 }
             }
         }
+    }
+
+    override fun onCleared() {
+        if (_selectedCompany.value.brief != null) reviewPromptTracker.onMoment(ReviewMoment.BriefRead)
+        super.onCleared()
     }
 
     private fun askPendingQuestion() {
@@ -627,6 +636,7 @@ class CompanyViewModel(
                     eventName = "answer-shared",
                     params = mapOf("ticker" to (_selectedCompany.value.brief?.ticker ?: ""))
                 )
+                reviewPromptTracker.onMoment(ReviewMoment.ContentShared)
                 processCompanyDetailAction(CompanyDetailAction.OnShareText(event.text))
             }
         }

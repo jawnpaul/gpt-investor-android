@@ -15,6 +15,7 @@ import com.thejawnpaul.gptinvestor.features.conversation.domain.usecases.GetInpu
 import com.thejawnpaul.gptinvestor.features.feedback.FeedbackRepository
 import com.thejawnpaul.gptinvestor.features.onboarding.presentation.AlertsQuestionController
 import com.thejawnpaul.gptinvestor.features.premium.domain.PremiumEventBus
+import com.thejawnpaul.gptinvestor.features.review.domain.ReviewPromptTracker
 import com.thejawnpaul.gptinvestor.features.watchlist.domain.WatchlistRepository
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -75,7 +76,8 @@ class CompanyViewModelWatchlistTest {
         premiumEventBus = PremiumEventBus(),
         analyticsLogger = mockk<AnalyticsLogger>(relaxed = true),
         guestSessionNotifier = mockk<GuestSessionNotifier>(relaxed = true),
-        alertsQuestionController = mockk<AlertsQuestionController>(relaxed = true)
+        alertsQuestionController = mockk<AlertsQuestionController>(relaxed = true),
+        reviewPromptTracker = mockk<ReviewPromptTracker>(relaxed = true)
     )
 
     @Test

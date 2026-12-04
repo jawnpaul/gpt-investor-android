@@ -5,6 +5,8 @@ import com.google.common.truth.Truth.assertThat
 import com.thejawnpaul.gptinvestor.analytics.AnalyticsLogger
 import com.thejawnpaul.gptinvestor.core.api.KtorApiService
 import com.thejawnpaul.gptinvestor.core.api.KtorResponse
+import com.thejawnpaul.gptinvestor.features.review.domain.ReviewPromptTracker
+import com.thejawnpaul.gptinvestor.features.review.domain.model.ReviewMoment
 import com.thejawnpaul.gptinvestor.features.watchlist.data.remote.model.AddWatchlistResponse
 import com.thejawnpaul.gptinvestor.features.watchlist.data.remote.model.RemoveWatchlistResponse
 import com.thejawnpaul.gptinvestor.features.watchlist.data.remote.model.WatchlistResponse
@@ -18,7 +20,8 @@ class WatchlistRepositoryImplTest {
 
     private val apiService: KtorApiService = mockk()
     private val analyticsLogger: AnalyticsLogger = mockk(relaxed = true)
-    private val repository = WatchlistRepositoryImpl(apiService, analyticsLogger)
+    private val reviewPromptTracker: ReviewPromptTracker = mockk(relaxed = true)
+    private val repository = WatchlistRepositoryImpl(apiService, analyticsLogger, reviewPromptTracker)
 
     @Test
     fun `successful add emits a change`() = runTest {
@@ -34,6 +37,21 @@ class WatchlistRepositoryImplTest {
             repository.addStockToWatchList("AAPL")
             assertThat(awaitItem()).isEqualTo(Unit)
         }
+    }
+
+    @Test
+    fun `successful add reports a stock added moment`() = runTest {
+        coEvery { apiService.addToWatchlist(any()) } returns
+            KtorResponse(
+                isSuccessful = true,
+                body = AddWatchlistResponse(ticker = "AAPL"),
+                errorBody = null,
+                code = 201
+            )
+
+        repository.addStockToWatchList("AAPL")
+
+        verify { reviewPromptTracker.onMoment(ReviewMoment.StockAdded) }
     }
 
     @Test

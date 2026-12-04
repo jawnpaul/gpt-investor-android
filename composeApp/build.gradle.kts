@@ -139,6 +139,7 @@ kotlin {
                 implementation(libs.timber)
                 implementation(libs.timeAgo)
                 implementation(libs.install.referrer)
+                implementation(libs.play.review)
                 implementation(libs.jsoup)
                 implementation(libs.androidx.credentials)
                 implementation(libs.androidx.play.services.auth)

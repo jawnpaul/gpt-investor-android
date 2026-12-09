@@ -199,6 +199,7 @@
     <string name="verify_email_open_app">Відкрити пошту</string>
     <string name="verify_email_resend">Надіслати ще раз</string>
     <string name="verify_email_resend_in">Надіслати ще раз через %1$s</string>
+    <string name="verify_email_rate_limited">Забагато запитів. Спробуйте знову, коли закінчиться таймер.</string>
     <string name="verify_email_go_to_login">Перейти до входу</string>
     <string name="login_error_too_many_attempts">Забагато спроб. Спробуйте за кілька хвилин.</string>
     <string name="login_error_account_disabled">Цей обліковий запис вимкнено.</string>

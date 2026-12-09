@@ -9,6 +9,7 @@ import com.thejawnpaul.gptinvestor.features.authentication.domain.AccountDisable
 import com.thejawnpaul.gptinvestor.features.authentication.domain.AuthenticationRepository
 import com.thejawnpaul.gptinvestor.features.authentication.domain.EmailAlreadyExistsException
 import com.thejawnpaul.gptinvestor.features.authentication.domain.InvalidCredentialsException
+import com.thejawnpaul.gptinvestor.features.authentication.domain.ResendRateLimitedException
 import com.thejawnpaul.gptinvestor.features.authentication.domain.TooManyAttemptsException
 import com.thejawnpaul.gptinvestor.features.authentication.domain.VerificationEmailResend
 import com.thejawnpaul.gptinvestor.features.authentication.domain.VerificationResendReason
@@ -22,6 +23,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
@@ -354,5 +356,40 @@ class SignUpViewModelTest {
             assertThat(awaitItem()).isEqualTo(SignUpUiAction.OnShowToast("Offline"))
         }
         assertThat(viewModel.signUpUiState.value.verifyEmail?.resending).isFalse()
+    }
+
+    @Test
+    fun `a per IP resend limit keeps the panel and counts down from retry after`() = runTest {
+        val viewModel = signedUpViewModel()
+        coEvery {
+            authRepository.resendVerificationEmail(any(), any())
+        } returns Result.failure(ResendRateLimitedException(retryAfterSeconds = 90))
+
+        viewModel.handleEvent(SignUpUiEvent.ResendVerificationClick)
+        runCurrent()
+
+        val verifyEmail = viewModel.signUpUiState.value.verifyEmail
+        assertThat(viewModel.signUpUiState.value.accountBlock).isNull()
+        assertThat(verifyEmail?.resendCountdown).isEqualTo("1:30")
+        assertThat(verifyEmail?.showRateLimitNote).isTrue()
+        assertThat(verifyEmail?.resendMessage).isNull()
+
+        advanceTimeBy(90_500)
+        assertThat(viewModel.signUpUiState.value.verifyEmail?.isResendEnabled).isTrue()
+        assertThat(viewModel.signUpUiState.value.verifyEmail?.showRateLimitNote).isFalse()
+    }
+
+    @Test
+    fun `a per IP resend limit without retry after waits five minutes`() = runTest {
+        val viewModel = signedUpViewModel()
+        coEvery {
+            authRepository.resendVerificationEmail(any(), any())
+        } returns Result.failure(ResendRateLimitedException(retryAfterSeconds = null))
+
+        viewModel.handleEvent(SignUpUiEvent.ResendVerificationClick)
+        runCurrent()
+
+        assertThat(viewModel.signUpUiState.value.verifyEmail?.resendCountdown).isEqualTo("5:00")
+        assertThat(viewModel.signUpUiState.value.verifyEmail?.resendBlocked).isFalse()
     }
 }

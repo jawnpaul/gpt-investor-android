@@ -9,6 +9,7 @@ import com.thejawnpaul.gptinvestor.core.platform.PlatformContext
 import com.thejawnpaul.gptinvestor.features.authentication.domain.AuthenticationRepository
 import com.thejawnpaul.gptinvestor.features.authentication.domain.EmailNotVerifiedException
 import com.thejawnpaul.gptinvestor.features.authentication.domain.InvalidCredentialsException
+import com.thejawnpaul.gptinvestor.features.authentication.domain.ResendRateLimitedException
 import com.thejawnpaul.gptinvestor.features.authentication.domain.VerificationResendReason
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -178,6 +179,8 @@ class LoginViewModel(
                             _loginUiState.update { it.copy(showInvalidCredentials = true) }
                         }
 
+                        is ResendRateLimitedException -> showResendRateLimited(failure)
+
                         else -> {
                             _loginUiState.update { state ->
                                 state.copy(verifyEmail = state.verifyEmail?.copy(resending = false))
@@ -187,6 +190,12 @@ class LoginViewModel(
                     }
                 }
         }
+    }
+
+    private fun showResendRateLimited(failure: ResendRateLimitedException) {
+        val verifyEmail = _loginUiState.value.verifyEmail?.afterResendRateLimited(failure) ?: return
+        _loginUiState.update { it.copy(verifyEmail = verifyEmail) }
+        startResendCountdown(verifyEmail.resendSecondsLeft)
     }
 
     private fun clearVerifyEmail() {

@@ -10,6 +10,7 @@ import com.thejawnpaul.gptinvestor.features.authentication.domain.AccountDisable
 import com.thejawnpaul.gptinvestor.features.authentication.domain.AuthenticationRepository
 import com.thejawnpaul.gptinvestor.features.authentication.domain.EmailNotVerifiedException
 import com.thejawnpaul.gptinvestor.features.authentication.domain.InvalidCredentialsException
+import com.thejawnpaul.gptinvestor.features.authentication.domain.ResendRateLimitedException
 import com.thejawnpaul.gptinvestor.features.authentication.domain.TooManyAttemptsException
 import com.thejawnpaul.gptinvestor.features.authentication.domain.VerificationEmailResend
 import com.thejawnpaul.gptinvestor.features.authentication.domain.VerificationResendReason
@@ -443,5 +444,40 @@ class LoginViewModelTest {
 
         viewModel.handleEvent(LoginUiEvent.EmailChanged("bob@example.com"))
         assertThat(viewModel.loginUiState.value.verifyEmail).isNull()
+    }
+
+    @Test
+    fun `a per IP resend limit keeps the panel and counts down from retry after`() = runTest {
+        val viewModel = unverifiedViewModel()
+        coEvery {
+            authRepository.resendVerificationEmail(any(), any())
+        } returns Result.failure(ResendRateLimitedException(retryAfterSeconds = 90))
+
+        viewModel.handleEvent(LoginUiEvent.ResendVerificationClick)
+        runCurrent()
+
+        val verifyEmail = viewModel.loginUiState.value.verifyEmail
+        assertThat(viewModel.loginUiState.value.accountBlock).isNull()
+        assertThat(verifyEmail?.resendCountdown).isEqualTo("1:30")
+        assertThat(verifyEmail?.showRateLimitNote).isTrue()
+        assertThat(verifyEmail?.resendMessage).isNull()
+
+        advanceTimeBy(90_500)
+        assertThat(viewModel.loginUiState.value.verifyEmail?.isResendEnabled).isTrue()
+        assertThat(viewModel.loginUiState.value.verifyEmail?.showRateLimitNote).isFalse()
+    }
+
+    @Test
+    fun `a per IP resend limit without retry after waits five minutes`() = runTest {
+        val viewModel = unverifiedViewModel()
+        coEvery {
+            authRepository.resendVerificationEmail(any(), any())
+        } returns Result.failure(ResendRateLimitedException(retryAfterSeconds = null))
+
+        viewModel.handleEvent(LoginUiEvent.ResendVerificationClick)
+        runCurrent()
+
+        assertThat(viewModel.loginUiState.value.verifyEmail?.resendCountdown).isEqualTo("5:00")
+        assertThat(viewModel.loginUiState.value.verifyEmail?.resendBlocked).isFalse()
     }
 }

@@ -27,6 +27,7 @@ import com.thejawnpaul.gptinvestor.theme.components.GiText
 import com.thejawnpaul.gptinvestor.theme.components.GiTextStyle
 import com.thejawnpaul.gptinvestor.verify_email_body
 import com.thejawnpaul.gptinvestor.verify_email_open_app
+import com.thejawnpaul.gptinvestor.verify_email_rate_limited
 import com.thejawnpaul.gptinvestor.verify_email_resend
 import com.thejawnpaul.gptinvestor.verify_email_resend_in
 import com.thejawnpaul.gptinvestor.verify_email_title
@@ -65,7 +66,12 @@ internal fun VerifyEmailPanel(
             enabled = state.isResendEnabled,
             loading = state.resending
         )
-        state.resendMessage?.let { message ->
+        val resendNote = if (state.showRateLimitNote) {
+            stringResource(Res.string.verify_email_rate_limited)
+        } else {
+            state.resendMessage
+        }
+        resendNote?.let { message ->
             GiText(
                 text = message,
                 modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },

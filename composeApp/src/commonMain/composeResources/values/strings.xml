@@ -86,6 +86,7 @@
     <string name="verify_email_open_app">Open email app</string>
     <string name="verify_email_resend">Resend email</string>
     <string name="verify_email_resend_in">Resend in %1$s</string>
+    <string name="verify_email_rate_limited">Too many requests. Try again when the timer ends.</string>
     <string name="verify_email_go_to_login">Go to log in</string>
     <string name="login_error_too_many_attempts">Too many attempts. Try again in a few minutes.</string>
     <string name="login_error_account_disabled">This account has been disabled.</string>

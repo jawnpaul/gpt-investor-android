@@ -9,6 +9,7 @@ import com.thejawnpaul.gptinvestor.features.authentication.domain.Authentication
 import com.thejawnpaul.gptinvestor.features.authentication.domain.EmailAlreadyExistsException
 import com.thejawnpaul.gptinvestor.features.authentication.domain.EmailNotVerifiedException
 import com.thejawnpaul.gptinvestor.features.authentication.domain.InvalidCredentialsException
+import com.thejawnpaul.gptinvestor.features.authentication.domain.ResendRateLimitedException
 import com.thejawnpaul.gptinvestor.features.authentication.domain.VerificationResendReason
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -221,6 +222,13 @@ class SignUpViewModel(
                     if (retryAfter > 0) startResendCountdown(retryAfter)
                 }.onFailure { failure ->
                     logResendClicked(reason = failure.resendFailureReason())
+                    if (failure is ResendRateLimitedException) {
+                        val limited =
+                            _signUpUiState.value.verifyEmail?.afterResendRateLimited(failure) ?: return@onFailure
+                        _signUpUiState.update { it.copy(verifyEmail = limited) }
+                        startResendCountdown(limited.resendSecondsLeft)
+                        return@onFailure
+                    }
                     _signUpUiState.update { state ->
                         state.copy(
                             verifyEmail = state.verifyEmail?.copy(resending = false),

@@ -54,6 +54,7 @@ private const val METHOD_EMAIL = "email_and_password"
 private const val SOURCE_GUEST = "guest_flow"
 private const val SOURCE_DEFAULT = "default"
 
+private const val ERROR_RATE_LIMITED = "rate_limited"
 private const val ERROR_ACCOUNT_DISABLED = "account_disabled"
 private const val ERROR_NONE = "none"
 
@@ -177,6 +178,8 @@ class AuthenticationRepositoryImpl(
                         message = body.message
                     )
                 )
+            } else if (response.code == 429 && parseApiError(response.errorBody).code == ERROR_RATE_LIMITED) {
+                Result.failure(ResendRateLimitedException(parseApiError(response.errorBody).retryAfterSeconds))
             } else {
                 val failure = emailLoginFailure(response.code, response.errorBody, fallback = "Couldn't send the email")
                 Result.failure(failure.exception)

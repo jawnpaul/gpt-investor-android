@@ -378,4 +378,17 @@ class AuthenticationRepositoryImplTest {
         assertThat(repository.resendVerificationEmail("user@test.com", "password").exceptionOrNull())
             .isInstanceOf(AccountDisabledException::class.java)
     }
+
+    @Test
+    fun `should tell the per IP resend limit apart from the login lockout`() = runTest {
+        stubResend(
+            code = 429,
+            errorBody = """{"error":"rate_limited","message":"Limit reached","retry_after":120,"upgrade":true}"""
+        )
+
+        val failure = repository.resendVerificationEmail("user@test.com", "password").exceptionOrNull()
+
+        assertThat(failure).isInstanceOf(ResendRateLimitedException::class.java)
+        assertThat((failure as ResendRateLimitedException).retryAfterSeconds).isEqualTo(120)
+    }
 }

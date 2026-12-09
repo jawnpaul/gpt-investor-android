@@ -1,13 +1,12 @@
 package com.thejawnpaul.gptinvestor.features.authentication.presentation
 
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.EaseOutQuart
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -76,6 +75,7 @@ import com.thejawnpaul.gptinvestor.theme.components.GiOrDivider
 import com.thejawnpaul.gptinvestor.theme.components.GiTextField
 import com.thejawnpaul.gptinvestor.theme.components.GiTopBar
 import com.thejawnpaul.gptinvestor.theme.components.GiTopBarTitleStyle
+import com.thejawnpaul.gptinvestor.theme.rememberGiStateFade
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 import org.jetbrains.compose.resources.painterResource
@@ -101,8 +101,8 @@ fun LoginScreen(
         }
     }
     val loadingMethod = state.loadingMethod
-    val shownVerifyEmail = rememberLastNonNull(state.verifyEmail)
-    val shownAccountBlock = rememberLastNonNull(state.accountBlock)
+    val verifyEmailTransition = rememberGiStateFade<VerifyEmailUiState?>()
+    val accountBlockTransition = rememberGiStateFade<AccountBlock?>()
     val signUpText = stringResource(Res.string.sign_up)
     val resetLinkText = stringResource(Res.string.login_reset_password_link)
     val passwordErrorText = when {
@@ -184,31 +184,32 @@ fun LoginScreen(
                             variant = GiButtonVariant.Text
                         )
                     }
-                }
-                AnimatedVisibility(
-                    visible = state.verifyEmail != null,
-                    enter = expandVertically(GiMotion.smooth()) +
-                        fadeIn(tween(GiMotion.BASE, delayMillis = GiMotion.INSTANT, easing = EaseOutQuart)),
-                    exit = shrinkVertically(GiMotion.smooth()) + fadeOut(tween(GiMotion.INSTANT, easing = LinearEasing))
-                ) {
-                    shownVerifyEmail?.let { verifyEmail ->
-                        VerifyEmailPanel(
-                            state = verifyEmail,
-                            onOpenEmailApp = { onEvent(LoginUiEvent.OpenEmailAppClick) },
-                            onResend = { onEvent(LoginUiEvent.ResendVerificationClick) }
-                        )
+                    AnimatedContent(
+                        targetState = state.verifyEmail,
+                        transitionSpec = verifyEmailTransition,
+                        contentKey = { it != null }
+                    ) { verifyEmail ->
+                        if (verifyEmail != null) {
+                            VerifyEmailPanel(
+                                state = verifyEmail,
+                                onOpenEmailApp = { onEvent(LoginUiEvent.OpenEmailAppClick) },
+                                onResend = { onEvent(LoginUiEvent.ResendVerificationClick) },
+                                modifier = Modifier.padding(top = GiSpace.x4)
+                            )
+                        }
                     }
-                }
-                AnimatedVisibility(
-                    visible = state.accountBlock != null,
-                    enter = expandVertically(GiMotion.smooth()) +
-                        fadeIn(tween(GiMotion.BASE, delayMillis = GiMotion.INSTANT, easing = EaseOutQuart)),
-                    exit = shrinkVertically(GiMotion.smooth()) + fadeOut(tween(GiMotion.INSTANT, easing = LinearEasing))
-                ) {
-                    shownAccountBlock?.let { block ->
-                        AccountBlockBanner(block = block, onResetPassword = {
-                            onEvent(LoginUiEvent.ForgotPasswordClick)
-                        })
+                    AnimatedContent(
+                        targetState = state.accountBlock,
+                        transitionSpec = accountBlockTransition,
+                        contentKey = { it != null }
+                    ) { block ->
+                        if (block != null) {
+                            AccountBlockBanner(
+                                block = block,
+                                modifier = Modifier.padding(top = GiSpace.x4),
+                                onResetPassword = { onEvent(LoginUiEvent.ForgotPasswordClick) }
+                            )
+                        }
                     }
                 }
                 GiButton(

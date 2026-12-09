@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -99,17 +98,6 @@ internal fun AccountBlockBanner(
             null
         }
     )
-}
-
-@Composable
-internal fun <T : Any> rememberLastNonNull(value: T?): T? {
-    val holder = remember { LastValue<T>() }
-    if (value != null) holder.value = value
-    return holder.value
-}
-
-private class LastValue<T : Any> {
-    var value: T? = null
 }
 
 @PreviewLightDark

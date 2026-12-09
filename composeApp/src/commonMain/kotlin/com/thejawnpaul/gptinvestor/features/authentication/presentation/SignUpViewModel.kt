@@ -3,9 +3,13 @@ package com.thejawnpaul.gptinvestor.features.authentication.presentation
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.thejawnpaul.gptinvestor.analytics.AnalyticsLogger
+import com.thejawnpaul.gptinvestor.core.platform.EmailAppOpener
 import com.thejawnpaul.gptinvestor.core.platform.PlatformContext
 import com.thejawnpaul.gptinvestor.features.authentication.domain.AuthenticationRepository
 import com.thejawnpaul.gptinvestor.features.authentication.domain.EmailAlreadyExistsException
+import com.thejawnpaul.gptinvestor.features.authentication.domain.InvalidCredentialsException
+import com.thejawnpaul.gptinvestor.features.authentication.domain.VerificationResendReason
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -17,13 +21,17 @@ import org.koin.core.annotation.Provided
 @KoinViewModel
 class SignUpViewModel(
     private val authRepository: AuthenticationRepository,
-    @Provided private val analyticsLogger: AnalyticsLogger
+    @Provided private val analyticsLogger: AnalyticsLogger,
+    private val emailAppOpener: EmailAppOpener
 ) : ViewModel() {
     private val _signUpUiState = MutableStateFlow(SignUpUiState())
     val signUpUiState = _signUpUiState.asStateFlow()
 
     private val _actions = MutableSharedFlow<SignUpUiAction>()
     val actions get() = _actions
+
+    private var signedUpCredentials: EmailCredentials? = null
+    private var resendCountdownJob: Job? = null
 
     fun handleEvent(event: SignUpUiEvent) {
         when (event) {
@@ -75,6 +83,15 @@ class SignUpViewModel(
                 analyticsLogger.logEvent(eventName = "apple-sign-up-button-clicked", params = mapOf())
                 signUpWithApple()
             }
+
+            SignUpUiEvent.ResendVerificationClick -> resendVerificationEmail()
+
+            SignUpUiEvent.OpenEmailAppClick -> openEmailApp()
+
+            SignUpUiEvent.ContinueToLoginClick -> {
+                val email = _signUpUiState.value.verifyEmail?.email ?: return
+                handleAction(action = SignUpUiAction.OnContinueToLogin(email = email))
+            }
         }
     }
 
@@ -85,7 +102,8 @@ class SignUpViewModel(
         _signUpUiState.update {
             it.copy(
                 loadingMethod = AuthMethod.Email,
-                showEmailConflictPrompt = false
+                showEmailConflictPrompt = false,
+                accountBlock = null
             )
         }
 
@@ -95,17 +113,18 @@ class SignUpViewModel(
                 password = password,
                 name = name
             ).onSuccess {
+                signedUpCredentials = EmailCredentials(email = email, password = password)
                 _signUpUiState.update {
                     it.copy(
-                        loadingMethod = null
+                        loadingMethod = null,
+                        verifyEmail = VerifyEmailUiState(email = email, canOpenEmailApp = emailAppOpener.canOpen(email))
                     )
                 }
-                handleAction(
-                    action = SignUpUiAction.OnShowToast(
-                        "Sign up Success, Please check your email to verify your account"
-                    )
+                handleAction(action = SignUpUiAction.OnAccountCreated)
+                analyticsLogger.logEvent(
+                    eventName = EVENT_VERIFY_EMAIL_PROMPT_SHOWN,
+                    params = mapOf(PARAM_SOURCE to SOURCE_SIGN_UP)
                 )
-                handleAction(action = SignUpUiAction.OnGoToLogin)
             }.onFailure { failure ->
                 _signUpUiState.update {
                     it.copy(
@@ -124,7 +143,8 @@ class SignUpViewModel(
     private fun signUpWithGoogle(platformContext: PlatformContext) {
         _signUpUiState.update {
             it.copy(
-                loadingMethod = AuthMethod.Google
+                loadingMethod = AuthMethod.Google,
+                accountBlock = null
             )
         }
         viewModelScope.launch {
@@ -139,10 +159,13 @@ class SignUpViewModel(
             }.onFailure { failure ->
                 _signUpUiState.update {
                     it.copy(
-                        loadingMethod = null
+                        loadingMethod = null,
+                        accountBlock = failure.toAccountBlock()
                     )
                 }
-                handleAction(action = SignUpUiAction.OnShowToast(failure.message.toString()))
+                if (failure.toAccountBlock() == null) {
+                    handleAction(action = SignUpUiAction.OnShowToast(failure.message.toString()))
+                }
             }
         }
     }
@@ -150,7 +173,8 @@ class SignUpViewModel(
     private fun signUpWithApple() {
         _signUpUiState.update {
             it.copy(
-                loadingMethod = AuthMethod.Apple
+                loadingMethod = AuthMethod.Apple,
+                accountBlock = null
             )
         }
         viewModelScope.launch {
@@ -165,12 +189,100 @@ class SignUpViewModel(
             }.onFailure { failure ->
                 _signUpUiState.update {
                     it.copy(
-                        loadingMethod = null
+                        loadingMethod = null,
+                        accountBlock = failure.toAccountBlock()
                     )
                 }
-                handleAction(action = SignUpUiAction.OnShowToast(failure.message.toString()))
+                if (failure.toAccountBlock() == null) {
+                    handleAction(action = SignUpUiAction.OnShowToast(failure.message.toString()))
+                }
             }
         }
+    }
+
+    private fun resendVerificationEmail() {
+        val credentials = signedUpCredentials ?: return
+        val verifyEmail = _signUpUiState.value.verifyEmail ?: return
+        if (!verifyEmail.isResendEnabled) return
+        _signUpUiState.update { state ->
+            state.copy(verifyEmail = state.verifyEmail?.copy(resending = true), accountBlock = null)
+        }
+        viewModelScope.launch {
+            authRepository.resendVerificationEmail(email = credentials.email, password = credentials.password)
+                .onSuccess { result ->
+                    logResendClicked(reason = result.reason.id)
+                    if (result.reason == VerificationResendReason.AlreadyVerified) {
+                        logIn(credentials)
+                        return@onSuccess
+                    }
+                    _signUpUiState.update { state -> state.copy(verifyEmail = state.verifyEmail?.afterResend(result)) }
+                    val retryAfter = result.retryAfterSeconds ?: 0
+                    if (retryAfter > 0) startResendCountdown(retryAfter)
+                }.onFailure { failure ->
+                    logResendClicked(reason = failure.resendFailureReason())
+                    _signUpUiState.update { state ->
+                        state.copy(
+                            verifyEmail = state.verifyEmail?.copy(resending = false),
+                            accountBlock = failure.toAccountBlock()
+                        )
+                    }
+                    when {
+                        failure is InvalidCredentialsException -> {
+                            handleAction(action = SignUpUiAction.OnContinueToLogin(email = credentials.email))
+                        }
+
+                        failure.toAccountBlock() == null -> {
+                            handleAction(action = SignUpUiAction.OnShowToast(failure.message.toString()))
+                        }
+                    }
+                }
+        }
+    }
+
+    private fun logIn(credentials: EmailCredentials) {
+        viewModelScope.launch {
+            authRepository.loginWithEmailAndPassword(email = credentials.email, password = credentials.password)
+                .onSuccess {
+                    _signUpUiState.update { state ->
+                        state.copy(verifyEmail = state.verifyEmail?.copy(resending = false))
+                    }
+                    handleAction(action = SignUpUiAction.OnGoToHome)
+                }.onFailure {
+                    _signUpUiState.update { state ->
+                        state.copy(verifyEmail = state.verifyEmail?.copy(resending = false))
+                    }
+                    handleAction(action = SignUpUiAction.OnContinueToLogin(email = credentials.email))
+                }
+        }
+    }
+
+    private fun startResendCountdown(seconds: Long) {
+        resendCountdownJob?.cancel()
+        resendCountdownJob = viewModelScope.launchResendCountdown(seconds) { secondsLeft ->
+            _signUpUiState.update { state ->
+                state.copy(verifyEmail = state.verifyEmail?.copy(resendSecondsLeft = secondsLeft))
+            }
+        }
+    }
+
+    private fun openEmailApp() {
+        val verifyEmail = _signUpUiState.value.verifyEmail ?: return
+        analyticsLogger.logEvent(
+            eventName = EVENT_OPEN_EMAIL_APP_CLICKED,
+            params = mapOf(PARAM_SOURCE to SOURCE_SIGN_UP)
+        )
+        if (!emailAppOpener.open(verifyEmail.email)) {
+            _signUpUiState.update { state ->
+                state.copy(verifyEmail = state.verifyEmail?.copy(canOpenEmailApp = false))
+            }
+        }
+    }
+
+    private fun logResendClicked(reason: String) {
+        analyticsLogger.logEvent(
+            eventName = EVENT_VERIFY_EMAIL_RESEND_CLICKED,
+            params = mapOf(PARAM_REASON to reason, PARAM_SOURCE to SOURCE_SIGN_UP)
+        )
     }
 
     private fun handleAction(action: SignUpUiAction) {
@@ -188,6 +300,8 @@ data class SignUpUiState(
     val name: String = "",
     val loadingMethod: AuthMethod? = null,
     val showEmailConflictPrompt: Boolean = false,
+    val verifyEmail: VerifyEmailUiState? = null,
+    val accountBlock: AccountBlock? = null,
     val nameError: Boolean = false,
     val emailError: Boolean = false,
     val passwordError: Boolean = false
@@ -229,11 +343,16 @@ sealed interface SignUpUiEvent {
     data object GoToLogin : SignUpUiEvent
     data class SignUpWithGoogle(val platformContext: PlatformContext) : SignUpUiEvent
     data object SingUpWithApple : SignUpUiEvent
+    data object ResendVerificationClick : SignUpUiEvent
+    data object OpenEmailAppClick : SignUpUiEvent
+    data object ContinueToLoginClick : SignUpUiEvent
 }
 
 sealed interface SignUpUiAction {
     data class OnShowToast(val message: String) : SignUpUiAction
     data object OnGoToLogin : SignUpUiAction
+    data class OnContinueToLogin(val email: String) : SignUpUiAction
+    data object OnAccountCreated : SignUpUiAction
     data object OnGoBack : SignUpUiAction
     data object OnGoToHome : SignUpUiAction
     data class InvalidSubmit(val firstInvalid: SignUpField) : SignUpUiAction

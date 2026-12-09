@@ -1,5 +1,6 @@
 package com.thejawnpaul.gptinvestor.features.authentication.presentation
 
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.EaseOutQuart
 import androidx.compose.animation.core.LinearEasing
@@ -8,6 +9,8 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -27,6 +30,7 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -82,6 +86,7 @@ import com.thejawnpaul.gptinvestor.theme.components.GiOrDivider
 import com.thejawnpaul.gptinvestor.theme.components.GiTextField
 import com.thejawnpaul.gptinvestor.theme.components.GiTopBar
 import com.thejawnpaul.gptinvestor.theme.components.GiTopBarTitleStyle
+import com.thejawnpaul.gptinvestor.verify_email_go_to_login
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 import org.jetbrains.compose.resources.painterResource
@@ -96,8 +101,14 @@ fun SignUpScreen(
     invalidSubmits: Flow<SignUpField> = emptyFlow(),
     platformContext: PlatformContext = koinInject()
 ) {
-    val scrollState = rememberScrollState()
-    val scrolled by remember { derivedStateOf { scrollState.value > 0 } }
+    val formScrollState = rememberScrollState()
+    val checkEmailScrollState = rememberScrollState()
+    val showCheckEmail = state.verifyEmail != null
+    val scrolled by remember(showCheckEmail) {
+        derivedStateOf { (if (showCheckEmail) checkEmailScrollState else formScrollState).value > 0 }
+    }
+    val shownVerifyEmail = rememberLastNonNull(state.verifyEmail)
+    val shownAccountBlock = rememberLastNonNull(state.accountBlock)
     val haptics = LocalHapticFeedback.current
     val focusRequesters = remember { SignUpField.entries.associateWith { FocusRequester() } }
     LaunchedEffect(invalidSubmits) {
@@ -106,8 +117,6 @@ fun SignUpScreen(
             focusRequesters.getValue(field).requestFocus()
         }
     }
-    val loadingMethod = state.loadingMethod
-    val loginText = stringResource(Res.string.login)
     Scaffold(
         modifier = modifier,
         containerColor = GiTheme.colors.bg,
@@ -122,125 +131,218 @@ fun SignUpScreen(
             )
         }
     ) { innerPadding ->
-        GiFillScrollColumn(
-            modifier = Modifier
-                .padding(innerPadding)
-                .fillMaxSize()
-                .navigationBarsPadding()
-                .imePadding()
-                .padding(start = GiSpace.gutter, end = GiSpace.gutter, top = GiSpace.x4, bottom = GiSpace.x4),
-            scrollState = scrollState
-        ) {
-            Column(verticalArrangement = Arrangement.spacedBy(GiSpace.x4)) {
-                GiTextField(
-                    value = state.name,
-                    onValueChange = { onEvent(SignUpUiEvent.NameChanged(it)) },
-                    label = stringResource(Res.string.name),
-                    modifier = Modifier.focusRequester(focusRequesters.getValue(SignUpField.Name)),
-                    placeholder = stringResource(Res.string.signup_name_placeholder),
-                    errorText = if (state.nameError) stringResource(Res.string.signup_error_name) else null,
-                    keyboardOptions = KeyboardOptions(
-                        capitalization = KeyboardCapitalization.Words,
-                        imeAction = ImeAction.Next
-                    ),
-                    leadingIcon = GiIcons.user
+        AnimatedContent(
+            targetState = showCheckEmail,
+            modifier = Modifier.padding(innerPadding),
+            transitionSpec = {
+                fadeIn(tween(GiMotion.BASE, delayMillis = GiMotion.INSTANT, easing = EaseOutQuart)) togetherWith
+                    fadeOut(tween(GiMotion.INSTANT, easing = LinearEasing))
+            }
+        ) { checkEmail ->
+            val verifyEmail = shownVerifyEmail
+            if (checkEmail && verifyEmail != null) {
+                SignUpCheckEmail(
+                    verifyEmail = verifyEmail,
+                    accountBlock = state.accountBlock,
+                    onEvent = onEvent,
+                    scrollState = checkEmailScrollState
                 )
-                GiTextField(
-                    value = state.email,
-                    onValueChange = { onEvent(SignUpUiEvent.EmailChanged(it)) },
-                    label = stringResource(Res.string.email_address),
-                    modifier = Modifier.focusRequester(focusRequesters.getValue(SignUpField.Email)),
-                    placeholder = stringResource(Res.string.email_placeholder),
-                    errorText = if (state.emailError) stringResource(Res.string.error_email_invalid) else null,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Next),
-                    leadingIcon = GiIcons.envelopeSimple
-                )
-                GiTextField(
-                    value = state.password,
-                    onValueChange = { onEvent(SignUpUiEvent.PasswordChanged(it)) },
-                    label = stringResource(Res.string.password),
-                    modifier = Modifier.focusRequester(focusRequesters.getValue(SignUpField.Password)),
-                    placeholder = stringResource(Res.string.signup_password_placeholder),
-                    errorText = if (state.passwordError) {
-                        stringResource(
-                            Res.string.signup_error_password_short
-                        )
-                    } else {
-                        null
-                    },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
-                    keyboardActions = KeyboardActions(onDone = { onEvent(SignUpUiEvent.SignUpClick) }),
-                    leadingIcon = GiIcons.lock,
-                    isPassword = true,
-                    showPasswordContentDescription = stringResource(Res.string.show_password),
-                    hidePasswordContentDescription = stringResource(Res.string.hide_password)
-                )
-                AnimatedVisibility(
-                    visible = state.showEmailConflictPrompt,
-                    enter = expandVertically(GiMotion.smooth()) +
-                        fadeIn(tween(GiMotion.BASE, delayMillis = GiMotion.INSTANT, easing = EaseOutQuart)),
-                    exit = shrinkVertically(GiMotion.smooth()) + fadeOut(tween(GiMotion.INSTANT, easing = LinearEasing))
-                ) {
-                    GiBanner(
-                        title = stringResource(Res.string.email_conflict_title),
-                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Assertive },
-                        subtitle = stringResource(Res.string.email_conflict_body),
-                        icon = GiIcons.warningCircle,
-                        tone = GiBannerTone.Error
-                    ) {
-                        GiButton(
-                            text = loginText,
-                            onClick = { onEvent(SignUpUiEvent.GoToLogin) },
-                            size = GiButtonSize.Small
-                        )
-                    }
-                }
-                GiButton(
-                    text = stringResource(Res.string.sign_up),
-                    onClick = { onEvent(SignUpUiEvent.SignUpClick) },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = GiSpace.x2),
-                    enabled = state.isSignUpEnabled,
-                    loading = loadingMethod == AuthMethod.Email
+            } else {
+                SignUpForm(
+                    state = state,
+                    shownAccountBlock = shownAccountBlock,
+                    onEvent = onEvent,
+                    focusRequesters = focusRequesters,
+                    platformContext = platformContext,
+                    scrollState = formScrollState
                 )
             }
-            GiOrDivider(text = stringResource(Res.string.or), modifier = Modifier.padding(top = GiSpace.x6))
-            Column(
-                modifier = Modifier.padding(top = GiSpace.x4),
-                verticalArrangement = Arrangement.spacedBy(GiSpace.x3)
+        }
+    }
+}
+
+@Composable
+private fun SignUpForm(
+    state: SignUpUiState,
+    shownAccountBlock: AccountBlock?,
+    onEvent: (SignUpUiEvent) -> Unit,
+    focusRequesters: Map<SignUpField, FocusRequester>,
+    platformContext: PlatformContext,
+    scrollState: ScrollState,
+    modifier: Modifier = Modifier
+) {
+    val loadingMethod = state.loadingMethod
+    val loginText = stringResource(Res.string.login)
+    GiFillScrollColumn(
+        modifier = modifier
+            .fillMaxSize()
+            .navigationBarsPadding()
+            .imePadding()
+            .padding(start = GiSpace.gutter, end = GiSpace.gutter, top = GiSpace.x4, bottom = GiSpace.x4),
+        scrollState = scrollState
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(GiSpace.x4)) {
+            GiTextField(
+                value = state.name,
+                onValueChange = { onEvent(SignUpUiEvent.NameChanged(it)) },
+                label = stringResource(Res.string.name),
+                modifier = Modifier.focusRequester(focusRequesters.getValue(SignUpField.Name)),
+                placeholder = stringResource(Res.string.signup_name_placeholder),
+                errorText = if (state.nameError) stringResource(Res.string.signup_error_name) else null,
+                keyboardOptions = KeyboardOptions(
+                    capitalization = KeyboardCapitalization.Words,
+                    imeAction = ImeAction.Next
+                ),
+                leadingIcon = GiIcons.user
+            )
+            GiTextField(
+                value = state.email,
+                onValueChange = { onEvent(SignUpUiEvent.EmailChanged(it)) },
+                label = stringResource(Res.string.email_address),
+                modifier = Modifier.focusRequester(focusRequesters.getValue(SignUpField.Email)),
+                placeholder = stringResource(Res.string.email_placeholder),
+                errorText = if (state.emailError) stringResource(Res.string.error_email_invalid) else null,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Next),
+                leadingIcon = GiIcons.envelopeSimple,
+                contentType = ContentType.EmailAddress + ContentType.Username
+            )
+            GiTextField(
+                value = state.password,
+                onValueChange = { onEvent(SignUpUiEvent.PasswordChanged(it)) },
+                label = stringResource(Res.string.password),
+                modifier = Modifier.focusRequester(focusRequesters.getValue(SignUpField.Password)),
+                placeholder = stringResource(Res.string.signup_password_placeholder),
+                errorText = if (state.passwordError) {
+                    stringResource(
+                        Res.string.signup_error_password_short
+                    )
+                } else {
+                    null
+                },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
+                keyboardActions = KeyboardActions(onDone = { onEvent(SignUpUiEvent.SignUpClick) }),
+                leadingIcon = GiIcons.lock,
+                isPassword = true,
+                showPasswordContentDescription = stringResource(Res.string.show_password),
+                hidePasswordContentDescription = stringResource(Res.string.hide_password),
+                contentType = ContentType.NewPassword
+            )
+            AnimatedVisibility(
+                visible = state.showEmailConflictPrompt,
+                enter = expandVertically(GiMotion.smooth()) +
+                    fadeIn(tween(GiMotion.BASE, delayMillis = GiMotion.INSTANT, easing = EaseOutQuart)),
+                exit = shrinkVertically(GiMotion.smooth()) + fadeOut(tween(GiMotion.INSTANT, easing = LinearEasing))
             ) {
-                if (Platform.type == PlatformType.IOS) {
+                GiBanner(
+                    title = stringResource(Res.string.email_conflict_title),
+                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Assertive },
+                    subtitle = stringResource(Res.string.email_conflict_body),
+                    icon = GiIcons.warningCircle,
+                    tone = GiBannerTone.Error
+                ) {
                     GiButton(
-                        text = stringResource(Res.string.sign_up_with_apple),
-                        onClick = { onEvent(SignUpUiEvent.SingUpWithApple) },
-                        modifier = Modifier.fillMaxWidth(),
-                        variant = GiButtonVariant.Secondary,
-                        leadingPainter = painterResource(Res.drawable.apple_icon),
-                        enabled = state.isAppleEnabled,
-                        loading = loadingMethod == AuthMethod.Apple
+                        text = loginText,
+                        onClick = { onEvent(SignUpUiEvent.GoToLogin) },
+                        size = GiButtonSize.Small
                     )
                 }
-                GiButton(
-                    text = stringResource(Res.string.sign_up_with_google),
-                    onClick = { onEvent(SignUpUiEvent.SignUpWithGoogle(platformContext = platformContext)) },
-                    modifier = Modifier.fillMaxWidth(),
-                    variant = GiButtonVariant.Secondary,
-                    leadingPainter = painterResource(Res.drawable.google_icon),
-                    tintLeadingIcon = false,
-                    enabled = state.isGoogleEnabled,
-                    loading = loadingMethod == AuthMethod.Google
-                )
             }
-            Spacer(modifier = Modifier.weight(1f))
-            GiLinkText(
-                text = stringResource(Res.string.auth_have_account, loginText),
-                links = listOf(GiLink(loginText) { onEvent(SignUpUiEvent.GoToLogin) }),
+            AnimatedVisibility(
+                visible = state.accountBlock != null,
+                enter = expandVertically(GiMotion.smooth()) +
+                    fadeIn(tween(GiMotion.BASE, delayMillis = GiMotion.INSTANT, easing = EaseOutQuart)),
+                exit = shrinkVertically(GiMotion.smooth()) + fadeOut(tween(GiMotion.INSTANT, easing = LinearEasing))
+            ) {
+                shownAccountBlock?.let { block -> AccountBlockBanner(block = block) }
+            }
+            GiButton(
+                text = stringResource(Res.string.sign_up),
+                onClick = { onEvent(SignUpUiEvent.SignUpClick) },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(top = GiSpace.x8)
+                    .padding(top = GiSpace.x2),
+                enabled = state.isSignUpEnabled,
+                loading = loadingMethod == AuthMethod.Email
             )
         }
+        GiOrDivider(text = stringResource(Res.string.or), modifier = Modifier.padding(top = GiSpace.x6))
+        Column(
+            modifier = Modifier.padding(top = GiSpace.x4),
+            verticalArrangement = Arrangement.spacedBy(GiSpace.x3)
+        ) {
+            if (Platform.type == PlatformType.IOS) {
+                GiButton(
+                    text = stringResource(Res.string.sign_up_with_apple),
+                    onClick = { onEvent(SignUpUiEvent.SingUpWithApple) },
+                    modifier = Modifier.fillMaxWidth(),
+                    variant = GiButtonVariant.Secondary,
+                    leadingPainter = painterResource(Res.drawable.apple_icon),
+                    enabled = state.isAppleEnabled,
+                    loading = loadingMethod == AuthMethod.Apple
+                )
+            }
+            GiButton(
+                text = stringResource(Res.string.sign_up_with_google),
+                onClick = { onEvent(SignUpUiEvent.SignUpWithGoogle(platformContext = platformContext)) },
+                modifier = Modifier.fillMaxWidth(),
+                variant = GiButtonVariant.Secondary,
+                leadingPainter = painterResource(Res.drawable.google_icon),
+                tintLeadingIcon = false,
+                enabled = state.isGoogleEnabled,
+                loading = loadingMethod == AuthMethod.Google
+            )
+        }
+        Spacer(modifier = Modifier.weight(1f))
+        GiLinkText(
+            text = stringResource(Res.string.auth_have_account, loginText),
+            links = listOf(GiLink(loginText) { onEvent(SignUpUiEvent.GoToLogin) }),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = GiSpace.x8)
+        )
+    }
+}
+
+@Composable
+private fun SignUpCheckEmail(
+    verifyEmail: VerifyEmailUiState,
+    accountBlock: AccountBlock?,
+    onEvent: (SignUpUiEvent) -> Unit,
+    scrollState: ScrollState,
+    modifier: Modifier = Modifier
+) {
+    GiFillScrollColumn(
+        modifier = modifier
+            .fillMaxSize()
+            .navigationBarsPadding()
+            .padding(start = GiSpace.gutter, end = GiSpace.gutter, top = GiSpace.x4, bottom = GiSpace.x4),
+        scrollState = scrollState
+    ) {
+        VerifyEmailPanel(
+            state = verifyEmail,
+            onOpenEmailApp = { onEvent(SignUpUiEvent.OpenEmailAppClick) },
+            onResend = { onEvent(SignUpUiEvent.ResendVerificationClick) },
+            openEmailAppVariant = GiButtonVariant.Primary
+        )
+        AnimatedVisibility(
+            visible = accountBlock != null,
+            enter = expandVertically(GiMotion.smooth()) +
+                fadeIn(tween(GiMotion.BASE, delayMillis = GiMotion.INSTANT, easing = EaseOutQuart)),
+            exit = shrinkVertically(GiMotion.smooth()) + fadeOut(tween(GiMotion.INSTANT, easing = LinearEasing))
+        ) {
+            rememberLastNonNull(accountBlock)?.let { block ->
+                AccountBlockBanner(block = block, modifier = Modifier.padding(top = GiSpace.x3))
+            }
+        }
+        Spacer(modifier = Modifier.weight(1f))
+        GiButton(
+            text = stringResource(Res.string.verify_email_go_to_login),
+            onClick = { onEvent(SignUpUiEvent.ContinueToLoginClick) },
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = GiSpace.x8),
+            variant = GiButtonVariant.Text
+        )
     }
 }
 
@@ -298,6 +400,24 @@ private fun SignUpLoadingPreview() {
             email = "diogo@example.com",
             password = "investor2026",
             loadingMethod = AuthMethod.Email
+        )
+    )
+}
+
+@PreviewLightDark
+@Preview(name = "200%", fontScale = 2f)
+@Composable
+private fun SignUpCheckEmailPreview() {
+    SignUpScreenPreview(
+        state = SignUpUiState(
+            name = "Test",
+            email = "diogo@example.com",
+            password = "investor2026",
+            verifyEmail = VerifyEmailUiState(
+                email = "diogo@example.com",
+                canOpenEmailApp = true,
+                resendSecondsLeft = 42
+            )
         )
     )
 }

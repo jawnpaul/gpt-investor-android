@@ -195,7 +195,14 @@
     <string name="post_auth_onboarding_experience_experienced">Досвідчений інвестор</string>
 
     <string name="verify_email_title">Перевірте свою електронну пошту</string>
-    <string name="verify_email_body">Підтвердьте свою електронну адресу перед входом. Перевірте вхідні повідомлення на наявність посилання для підтвердження.</string>
+    <string name="verify_email_body">Ми надіслали посилання для підтвердження на %1$s. Відкрийте його, щоб завершити реєстрацію. Не можете знайти? Перевірте папку «Спам».</string>
+    <string name="verify_email_open_app">Відкрити пошту</string>
+    <string name="verify_email_resend">Надіслати ще раз</string>
+    <string name="verify_email_resend_in">Надіслати ще раз через %1$s</string>
+    <string name="verify_email_go_to_login">Перейти до входу</string>
+    <string name="login_error_too_many_attempts">Забагато спроб. Спробуйте за кілька хвилин.</string>
+    <string name="login_error_account_disabled">Цей обліковий запис вимкнено.</string>
+    <string name="login_reset_password">Скинути пароль</string>
     <string name="email_conflict_title">Обліковий запис уже існує</string>
     <string name="email_conflict_body">Обліковий запис із цією електронною адресою вже існує. Спробуйте натомість увійти.</string>
     <string name="home">Головна</string>

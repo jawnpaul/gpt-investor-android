@@ -17,6 +17,13 @@
 			</array>
 		</dict>
 	</array>
+	<key>LSApplicationQueriesSchemes</key>
+	<array>
+		<string>googlegmail</string>
+		<string>ms-outlook</string>
+		<string>ymail</string>
+		<string>message</string>
+	</array>
 	<key>UIAppFonts</key>
 	<array>
 		<string>space_grotesk_regular.ttf</string>

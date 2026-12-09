@@ -37,10 +37,12 @@ class LoginViewModel(
 
     private var unverifiedCredentials: EmailCredentials? = null
     private var resendCountdownJob: Job? = null
+    private var resendJob: Job? = null
 
     fun handleEvent(event: LoginUiEvent) {
         when (event) {
             is LoginUiEvent.EmailChanged -> {
+                if (event.email.trim() != unverifiedCredentials?.email) clearVerifyEmail()
                 _loginUiState.update {
                     it.copy(email = event.email, showInvalidCredentials = false).validated(LoginField.Email)
                 }
@@ -107,12 +109,10 @@ class LoginViewModel(
             password = _loginUiState.value.password
         )
     ) {
-        resendCountdownJob?.cancel()
-        unverifiedCredentials = null
+        clearVerifyEmail()
         _loginUiState.update {
             it.copy(
                 loadingMethod = AuthMethod.Email,
-                verifyEmail = null,
                 accountBlock = null,
                 showInvalidCredentials = false
             )
@@ -159,7 +159,7 @@ class LoginViewModel(
         val verifyEmail = _loginUiState.value.verifyEmail ?: return
         if (!verifyEmail.isResendEnabled) return
         _loginUiState.update { state -> state.copy(verifyEmail = state.verifyEmail?.copy(resending = true)) }
-        viewModelScope.launch {
+        resendJob = viewModelScope.launch {
             authRepository.resendVerificationEmail(email = credentials.email, password = credentials.password)
                 .onSuccess { result ->
                     logResendClicked(reason = result.reason.id)
@@ -174,8 +174,8 @@ class LoginViewModel(
                     logResendClicked(reason = failure.resendFailureReason())
                     when (failure) {
                         is InvalidCredentialsException -> {
-                            unverifiedCredentials = null
-                            _loginUiState.update { it.copy(verifyEmail = null, showInvalidCredentials = true) }
+                            clearVerifyEmail()
+                            _loginUiState.update { it.copy(showInvalidCredentials = true) }
                         }
 
                         else -> {
@@ -187,6 +187,13 @@ class LoginViewModel(
                     }
                 }
         }
+    }
+
+    private fun clearVerifyEmail() {
+        resendJob?.cancel()
+        resendCountdownJob?.cancel()
+        unverifiedCredentials = null
+        _loginUiState.update { it.copy(verifyEmail = null) }
     }
 
     private fun startResendCountdown(seconds: Long) {
@@ -216,9 +223,8 @@ class LoginViewModel(
     private fun showFailure(failure: Throwable) {
         val block = failure.toAccountBlock()
         if (block != null) {
-            resendCountdownJob?.cancel()
-            unverifiedCredentials = null
-            _loginUiState.update { it.copy(verifyEmail = null, accountBlock = block) }
+            clearVerifyEmail()
+            _loginUiState.update { it.copy(accountBlock = block) }
         } else {
             handleAction(action = LoginUiAction.OnShowToast(failure.message.toString()))
         }

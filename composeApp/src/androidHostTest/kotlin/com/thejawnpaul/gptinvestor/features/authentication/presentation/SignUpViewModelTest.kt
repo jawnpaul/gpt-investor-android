@@ -340,4 +340,19 @@ class SignUpViewModelTest {
 
         assertThat(viewModel.signUpUiState.value.accountBlock).isEqualTo(AccountBlock.Disabled(null))
     }
+
+    @Test
+    fun `a failed automatic login after already verified shows the error instead of leaving`() = runTest {
+        val viewModel = signedUpViewModel()
+        coEvery { authRepository.resendVerificationEmail(any(), any()) } returns Result.success(
+            VerificationEmailResend(VerificationResendReason.AlreadyVerified, retryAfterSeconds = 0, message = null)
+        )
+        coEvery { authRepository.loginWithEmailAndPassword(any(), any()) } returns Result.failure(Exception("Offline"))
+
+        viewModel.actions.test {
+            viewModel.handleEvent(SignUpUiEvent.ResendVerificationClick)
+            assertThat(awaitItem()).isEqualTo(SignUpUiAction.OnShowToast("Offline"))
+        }
+        assertThat(viewModel.signUpUiState.value.verifyEmail?.resending).isFalse()
+    }
 }

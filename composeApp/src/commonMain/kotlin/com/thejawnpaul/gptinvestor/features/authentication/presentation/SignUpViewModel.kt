@@ -7,6 +7,7 @@ import com.thejawnpaul.gptinvestor.core.platform.EmailAppOpener
 import com.thejawnpaul.gptinvestor.core.platform.PlatformContext
 import com.thejawnpaul.gptinvestor.features.authentication.domain.AuthenticationRepository
 import com.thejawnpaul.gptinvestor.features.authentication.domain.EmailAlreadyExistsException
+import com.thejawnpaul.gptinvestor.features.authentication.domain.EmailNotVerifiedException
 import com.thejawnpaul.gptinvestor.features.authentication.domain.InvalidCredentialsException
 import com.thejawnpaul.gptinvestor.features.authentication.domain.VerificationResendReason
 import kotlinx.coroutines.Job
@@ -247,11 +248,22 @@ class SignUpViewModel(
                         state.copy(verifyEmail = state.verifyEmail?.copy(resending = false))
                     }
                     handleAction(action = SignUpUiAction.OnGoToHome)
-                }.onFailure {
+                }.onFailure { failure ->
                     _signUpUiState.update { state ->
-                        state.copy(verifyEmail = state.verifyEmail?.copy(resending = false))
+                        state.copy(
+                            verifyEmail = state.verifyEmail?.copy(resending = false),
+                            accountBlock = failure.toAccountBlock()
+                        )
                     }
-                    handleAction(action = SignUpUiAction.OnContinueToLogin(email = credentials.email))
+                    when {
+                        failure is InvalidCredentialsException || failure is EmailNotVerifiedException -> {
+                            handleAction(action = SignUpUiAction.OnContinueToLogin(email = credentials.email))
+                        }
+
+                        failure.toAccountBlock() == null -> {
+                            handleAction(action = SignUpUiAction.OnShowToast(failure.message.toString()))
+                        }
+                    }
                 }
         }
     }

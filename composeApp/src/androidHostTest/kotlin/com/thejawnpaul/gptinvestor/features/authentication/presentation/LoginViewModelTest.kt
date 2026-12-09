@@ -416,4 +416,32 @@ class LoginViewModelTest {
             assertThat(awaitItem()).isEqualTo(LoginUiAction.OnGoToForgotPassword(email = "ada@example.com"))
         }
     }
+
+    @Test
+    fun `a resend still running when the user logs in again does not overwrite the new result`() = runTest {
+        val viewModel = unverifiedViewModel()
+        val staleResend = CompletableDeferred<Result<VerificationEmailResend>>()
+        coEvery { authRepository.resendVerificationEmail(any(), any()) } coAnswers { staleResend.await() }
+
+        viewModel.handleEvent(LoginUiEvent.ResendVerificationClick)
+        runCurrent()
+        viewModel.handleEvent(LoginUiEvent.LoginClick)
+        advanceUntilIdle()
+        staleResend.complete(Result.failure(InvalidCredentialsException()))
+        advanceUntilIdle()
+
+        assertThat(viewModel.loginUiState.value.verifyEmail?.email).isEqualTo("ada@example.com")
+        assertThat(viewModel.loginUiState.value.showInvalidCredentials).isFalse()
+    }
+
+    @Test
+    fun `changing the email hides the panel for the old address`() = runTest {
+        val viewModel = unverifiedViewModel()
+
+        viewModel.handleEvent(LoginUiEvent.EmailChanged("ada@example.com "))
+        assertThat(viewModel.loginUiState.value.verifyEmail).isNotNull()
+
+        viewModel.handleEvent(LoginUiEvent.EmailChanged("bob@example.com"))
+        assertThat(viewModel.loginUiState.value.verifyEmail).isNull()
+    }
 }

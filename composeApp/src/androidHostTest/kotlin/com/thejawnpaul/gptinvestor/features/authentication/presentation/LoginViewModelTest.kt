@@ -280,6 +280,19 @@ class LoginViewModelTest {
     }
 
     @Test
+    fun `a failed send without retry after leaves resend available`() = runTest {
+        val viewModel = unverifiedViewModel()
+        coEvery {
+            authRepository.resendVerificationEmail(any(), any())
+        } returns resendResult(VerificationResendReason.Failed, retryAfterSeconds = null)
+
+        viewModel.handleEvent(LoginUiEvent.ResendVerificationClick)
+        advanceUntilIdle()
+
+        assertThat(viewModel.loginUiState.value.verifyEmail?.isResendEnabled).isTrue()
+    }
+
+    @Test
     fun `already verified logs straight in with the same credentials`() = runTest {
         val viewModel = unverifiedViewModel()
         coEvery {

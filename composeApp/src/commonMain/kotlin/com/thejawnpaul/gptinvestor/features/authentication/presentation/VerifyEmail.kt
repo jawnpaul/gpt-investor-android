@@ -5,6 +5,7 @@ import com.thejawnpaul.gptinvestor.features.authentication.domain.InvalidCredent
 import com.thejawnpaul.gptinvestor.features.authentication.domain.ResendRateLimitedException
 import com.thejawnpaul.gptinvestor.features.authentication.domain.TooManyAttemptsException
 import com.thejawnpaul.gptinvestor.features.authentication.domain.VerificationEmailResend
+import com.thejawnpaul.gptinvestor.features.authentication.domain.VerificationResendReason
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -46,7 +47,7 @@ internal data class EmailCredentials(val email: String, val password: String)
 internal fun VerifyEmailUiState.afterResend(result: VerificationEmailResend): VerifyEmailUiState = copy(
     resending = false,
     resendSecondsLeft = result.retryAfterSeconds?.coerceAtLeast(0) ?: 0,
-    resendBlocked = result.retryAfterSeconds == null,
+    resendBlocked = result.reason == VerificationResendReason.DailyLimit,
     resendMessage = result.message,
     resendRateLimited = false
 )

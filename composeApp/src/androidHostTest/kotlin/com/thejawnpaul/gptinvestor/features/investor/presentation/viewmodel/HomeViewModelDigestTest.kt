@@ -215,7 +215,20 @@ class HomeViewModelDigestTest {
                 )
             )
         )
-        coEvery { watchlistRepository.getWatchlist() } returns watchlist("AAPL", "NVDA")
+        coEvery { watchlistRepository.getWatchlist() } returns Either.Right(
+            WatchlistData(
+                items = listOf("AAPL", "NVDA").map {
+                    WatchlistItem(
+                        ticker = it,
+                        companyName = it,
+                        dateAdded = "2026-12-01",
+                        locked = false,
+                        logoUrl = "https://logo/watchlist-$it.png"
+                    )
+                },
+                recommendations = emptyList()
+            )
+        )
         val vm = subscribedViewModel()
         advanceUntilIdle()
 

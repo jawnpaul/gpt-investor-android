@@ -26,6 +26,29 @@ class HomeDigestTest {
     }
 
     @Test
+    fun `should take the tiles' logos from the digest until the watchlist loads`() {
+        val view = DailyDigestView(
+            stocks = listOf(apple.copy(logoUrl = "https://logo/aapl.png")),
+            lockedStocks = listOf(
+                LockedStockDigestPresentation(
+                    "NVDA",
+                    "NVIDIA Corp.",
+                    priceChange = -1.2,
+                    logoUrl = "https://logo/nvda.png"
+                )
+            )
+        )
+
+        assertEquals(
+            listOf(
+                HomeStockTile("AAPL", "Apple Inc.", 0.1, "https://logo/aapl.png"),
+                HomeStockTile("NVDA", "NVIDIA Corp.", -1.2, "https://logo/nvda.png")
+            ),
+            view.homeTiles()
+        )
+    }
+
+    @Test
     fun `should show the watchlist even when the digest failed to load`() {
         val view = DailyDigestView(error = true, watchlist = listOf(WatchlistStock("MMM", "3M Company", 0.4)))
 

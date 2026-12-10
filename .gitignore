@@ -10,10 +10,13 @@ build/
 local.properties
 keystore.properties
 google-services.json
-/fastlane
+fastlane/fastlane_supply_key.json
+fastlane/api_key.json
+fastlane/*.p8
+fastlane/report.xml
+fastlane/README.md
+fastlane/metadata/
 .kotlin/
-Gemfile
-Gemfile.lock
 /iosApp/iosApp/GoogleService-*.plist
 *.xcuserdata
 xcuserdata/

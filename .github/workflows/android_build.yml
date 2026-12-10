@@ -31,10 +31,7 @@ jobs:
       # Create local.properties
       - name: Create local.properties
         run: |
-          echo "GEMINI_API_KEY=${{ secrets.GEMINI_API_KEY }}" > local.properties
-          echo "BASE_URL=${{ secrets.BASE_URL }}" >> local.properties
-          echo "GEMINI_DEBUG_KEY=${{ secrets.GEMINI_DEBUG_KEY }}" >> local.properties
-          echo "ACCESS_TOKEN=${{ secrets.ACCESS_TOKEN }}" >> local.properties
+          echo "BASE_URL=${{ secrets.BASE_URL }}" > local.properties
 
       # Decode Debug google-services.json
       - name: Load Debug Google Services

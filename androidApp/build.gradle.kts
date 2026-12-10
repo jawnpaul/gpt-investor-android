@@ -42,9 +42,6 @@ kotlin {
 }
 
 android {
-    val localProperties = Properties()
-    localProperties.load(project.rootProject.file("local.properties").reader())
-
     namespace = "com.thejawnpaul.gptinvestor"
     compileSdk = libs.versions.android.compileSdk.get().toInt()
 
@@ -52,8 +49,8 @@ android {
         applicationId = "com.thejawnpaul.gptinvestor"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
-        versionCode = 46
-        versionName = "1.2.10"
+        versionCode = providers.gradleProperty("versionCode").orNull?.toInt() ?: 1
+        versionName = providers.gradleProperty("androidVersionName").get()
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
@@ -82,15 +79,6 @@ android {
         release {
             signingConfig = signingConfigs.getByName("release")
 
-            val geminiApiKey: String = localProperties.getProperty("GEMINI_API_KEY") ?: ""
-            buildConfigField("String", "GEMINI_API_KEY", "\"$geminiApiKey\"")
-
-            val baseUrl: String = localProperties.getProperty("BASE_URL") ?: ""
-            buildConfigField("String", "BASE_URL", "\"$baseUrl\"")
-
-            val webClientId: String = localProperties.getProperty("WEB_CLIENT_ID_PROD") ?: ""
-            buildConfigField("String", "WEB_CLIENT_ID", "\"$webClientId\"")
-
             isMinifyEnabled = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
@@ -99,15 +87,6 @@ android {
         }
 
         debug {
-            val geminiApiKey: String = localProperties.getProperty("GEMINI_DEBUG_KEY") ?: ""
-            buildConfigField("String", "GEMINI_API_KEY", "\"$geminiApiKey\"")
-
-            val baseUrl: String = localProperties.getProperty("BASE_URL_DEV") ?: ""
-            buildConfigField("String", "BASE_URL", "\"$baseUrl\"")
-
-            val webClientId: String = localProperties.getProperty("WEB_CLIENT_ID_DEV") ?: ""
-            buildConfigField("String", "WEB_CLIENT_ID", "\"$webClientId\"")
-
             applicationIdSuffix = ".dev"
             isShrinkResources = false
             isMinifyEnabled = false

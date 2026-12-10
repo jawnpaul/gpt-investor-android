@@ -72,9 +72,22 @@ platform :android do
    end
  end
 
+ private_lane :ensure_releasable_commit do
+   sh("git", "fetch", "--quiet", "origin", "master", log: false)
+   unless sh("git", "status", "--porcelain", "--untracked-files=no", log: false).strip.empty?
+     UI.user_error!("Tracked files have uncommitted changes. Commit or stash them before releasing.")
+   end
+   sh("git", "merge-base", "--is-ancestor", "HEAD", "origin/master", log: false) do |status, _, _|
+     UI.user_error!("HEAD is not on origin/master. Release from a commit that is on master.") unless status.success?
+   end
+ end
+
  private_lane :build_release_bundle do
+   ensure_releasable_commit
    previous_version_name = latest_version_name
-   version_name = bumped_version_name(from: previous_version_name, bump: ENV.fetch("VERSION_BUMP", "patch"))
+   bump = ENV["VERSION_BUMP"].to_s.strip
+   bump = "patch" if bump.empty?
+   version_name = bumped_version_name(from: previous_version_name, bump: bump)
    override = ENV["VERSION_CODE_OVERRIDE"].to_s.strip
    version_code = next_version_code
    unless override.empty?
@@ -98,15 +111,23 @@ platform :android do
    tag = "android-v#{options[:version_name]}"
    next unless sh("git", "tag", "--list", tag, log: false).strip.empty?
 
-   sh("git", "tag", tag)
-   sh("git", "push", "origin", tag)
-   sh(
+   release_command = [
      "gh", "release", "create", tag,
      "--title", tag,
      "--generate-notes",
      "--notes-start-tag", "android-v#{options[:previous_version_name]}",
      "--verify-tag"
-   )
+   ]
+   begin
+     sh("git", "tag", tag)
+     sh("git", "push", "origin", tag)
+     sh(*release_command)
+   rescue StandardError => e
+     UI.error("Play already has #{options[:version_name]} (#{options[:version_code]}). Don't re-run the workflow.")
+     UI.error("Finish by hand: git tag #{tag} #{sh('git', 'rev-parse', 'HEAD', log: false).strip} && " \
+              "git push origin #{tag} && #{release_command.join(' ')}")
+     raise e
+   end
  end
 
  private_lane :write_release_summary do |options|
@@ -154,10 +175,7 @@ platform :android do
  # core_testers via Firebase App Distribution. Useful for sharing in-progress
  # features without a Play Store release.
  lane :push_debug do
-   gradle(
-     task:       "clean :androidApp:assembleDebug",
-     properties: { "versionCode" => next_version_code, "androidVersionName" => latest_version_name }
-   )
+   gradle(task: "clean :androidApp:assembleDebug", properties: { "versionCode" => next_version_code })
    firebase_app_distribution(
      app:           "1:1017247757694:android:7ced271a4273d6d63a6f2f",
      groups:        "core_testers",
@@ -174,11 +192,7 @@ platform :android do
  lane :push_prod_test do
    gradle(
      task:       "clean :androidApp:assembleRelease",
-     properties: {
-       "buildkonfig.flavor" => "prod",
-       "versionCode"        => next_version_code,
-       "androidVersionName" => latest_version_name
-     }
+     properties: { "buildkonfig.flavor" => "prod", "versionCode" => next_version_code }
    )
    firebase_app_distribution(
      app:           "1:959018592951:android:fb0b0db291e74f5d81fb32",
@@ -196,11 +210,7 @@ platform :android do
  lane :push_release_firebase do
    gradle(
      task:       "clean :androidApp:assembleRelease",
-     properties: {
-       "buildkonfig.flavor" => "prod",
-       "versionCode"        => next_version_code,
-       "androidVersionName" => latest_version_name
-     }
+     properties: { "buildkonfig.flavor" => "prod", "versionCode" => next_version_code }
    )
    firebase_app_distribution(
      app:           "1:959018592951:android:fb0b0db291e74f5d81fb32",

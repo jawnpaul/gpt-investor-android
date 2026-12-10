@@ -10,6 +10,13 @@ plugins {
     alias(libs.plugins.koin.compiler)
 }
 
+val latestAndroidVersionName = providers.exec {
+    commandLine("git", "tag", "--list", "android-v*", "--sort=-v:refname")
+    isIgnoreExitValue = true
+}.standardOutput.asText.map { tags ->
+    tags.lineSequence().firstOrNull { it.isNotBlank() }?.trim()?.removePrefix("android-v") ?: "0.0.0"
+}
+
 val keystoreProperties = Properties()
 keystoreProperties.load(project.rootProject.file("keystore.properties").reader())
 
@@ -50,7 +57,7 @@ android {
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
         versionCode = providers.gradleProperty("versionCode").orNull?.toInt() ?: 1
-        versionName = providers.gradleProperty("androidVersionName").get()
+        versionName = providers.gradleProperty("androidVersionName").orElse(latestAndroidVersionName).get()
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {

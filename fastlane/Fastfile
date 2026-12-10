@@ -54,7 +54,13 @@ platform :android do
 
  private_lane :build_release_bundle do
    override = ENV["VERSION_CODE_OVERRIDE"].to_s.strip
-   version_code = override.empty? ? next_version_code : Integer(override, 10)
+   version_code = next_version_code
+   unless override.empty?
+     requested = Integer(override, 10)
+     UI.user_error!("Version code override must be at least #{version_code}") if requested < version_code
+     UI.user_error!("Version code override must be at most 2100000000") if requested > 2_100_000_000
+     version_code = requested
+   end
    gradle(
      task:       "clean :androidApp:bundleRelease",
      properties: { "buildkonfig.flavor" => "prod", "versionCode" => version_code }
@@ -99,18 +105,6 @@ platform :android do
      in_app_update_priority:  "5"
    )
    write_release_summary(track: "internal (draft)", version_code: version_code)
- end
-
- desc "Production release → Google Play"
- # Use: fastlane android deploy
- # Builds a release AAB and promotes it straight to the production track on
- # Google Play. Only run this when the build is ready for all users.
- lane :deploy do
-   version_code = build_release_bundle
-   upload_to_play_store(
-     aab: "#{ROOT}/androidApp/build/outputs/bundle/release/androidApp-release.aab"
-   )
-   write_release_summary(track: "production", version_code: version_code)
  end
 
  desc "Debug APK → Firebase App Distribution (dev app)"

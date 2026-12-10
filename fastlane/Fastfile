@@ -52,7 +52,59 @@ platform :android do
    (codes.map(&:to_i).max || 0) + 1
  end
 
+ private_lane :fetch_release_tags do
+   sh("git", "fetch", "--tags", "--force", "--quiet", log: false) do |status, _, _|
+     UI.important("Couldn't fetch tags; using the local ones.") unless status.success?
+   end
+ end
+
+ private_lane :latest_version_name do
+   sh("git", "fetch", "--tags", "--force", "--quiet", log: false)
+   version = sh("git", "tag", "--list", "android-v*", "--sort=-v:refname", log: false)
+             .lines
+             .map { |tag| tag.strip.delete_prefix("android-v") }
+             .find { |name| name.match?(/\A\d+\.\d+\.\d+\z/) }
+   if version.nil?
+     UI.user_error!("No android-v<major>.<minor>.<patch> tag found. Tag the build that's live on Play first")
+   end
+   version
+ end
+
+ private_lane :bumped_version_name do |options|
+   major, minor, patch = options[:from].split(".").map(&:to_i)
+   case options[:bump]
+   when "major" then "#{major + 1}.0.0"
+   when "minor" then "#{major}.#{minor + 1}.0"
+   when "patch" then "#{major}.#{minor}.#{patch + 1}"
+   when "none" then options[:from]
+   else UI.user_error!("VERSION_BUMP must be patch, minor, major or none, not '#{options[:bump]}'")
+   end
+ end
+
+ private_lane :ensure_releasable_commit do
+   sh("git", "fetch", "--quiet", "origin", "master", log: false)
+   unless sh("git", "status", "--porcelain", "--untracked-files=no", log: false).strip.empty?
+     UI.user_error!("Tracked files have uncommitted changes. Commit or stash them before releasing.")
+   end
+   unless sh("git", "ls-files", "--others", "--exclude-standard", "--", "*/src/*", log: false).strip.empty?
+     UI.user_error!("There are untracked files under a module's src folder. Commit or remove them before releasing.")
+   end
+   sh("git", "merge-base", "--is-ancestor", "HEAD", "origin/master", log: false) do |status, _, _|
+     UI.user_error!("HEAD is not on origin/master. Release from a commit that is on master.") unless status.success?
+   end
+ end
+
  private_lane :build_release_bundle do
+   ensure_releasable_commit
+   previous_version_name = latest_version_name
+   sh("git", "merge-base", "--is-ancestor", "android-v#{previous_version_name}", "HEAD", log: false) do |status, _, _|
+     next if status.success?
+
+     UI.user_error!("HEAD is older than android-v#{previous_version_name}. Release from the latest master.")
+   end
+   bump = ENV["VERSION_BUMP"].to_s.strip
+   bump = "patch" if bump.empty?
+   version_name = bumped_version_name(from: previous_version_name, bump: bump)
    override = ENV["VERSION_CODE_OVERRIDE"].to_s.strip
    version_code = next_version_code
    unless override.empty?
@@ -63,19 +115,46 @@ platform :android do
    end
    gradle(
      task:       "clean :androidApp:bundleRelease",
-     properties: { "buildkonfig.flavor" => "prod", "versionCode" => version_code }
+     properties: {
+       "buildkonfig.flavor" => "prod",
+       "versionCode"        => version_code,
+       "androidVersionName" => version_name
+     }
    )
-   version_code
+   { version_code: version_code, version_name: version_name, previous_version_name: previous_version_name }
+ end
+
+ private_lane :publish_release_tag do |options|
+   tag = "android-v#{options[:version_name]}"
+   next unless sh("git", "tag", "--list", tag, log: false).strip.empty?
+
+   release_command = [
+     "gh", "release", "create", tag,
+     "--title", tag,
+     "--generate-notes",
+     "--notes-start-tag", "android-v#{options[:previous_version_name]}",
+     "--verify-tag"
+   ]
+   begin
+     sh("git", "tag", tag)
+     sh("git", "push", "origin", tag)
+     sh(*release_command)
+   rescue StandardError => e
+     UI.error("Play already has #{options[:version_name]} (#{options[:version_code]}). Don't re-run the release.")
+     commit = sh("git", "rev-parse", "HEAD", log: false).strip
+     UI.error("Finish by hand: git fetch --tags && git tag -f #{tag} #{commit} && " \
+              "git push origin #{tag} && #{release_command.join(' ')}")
+     raise e
+   end
  end
 
  private_lane :write_release_summary do |options|
    summary = ENV["GITHUB_STEP_SUMMARY"]
    next if summary.nil?
 
-   version_name = File.read(File.join(ROOT, "gradle.properties"))[/^androidVersionName=(.+)$/, 1]
    File.write(
      summary,
-     "Uploaded #{version_name} (#{options[:version_code]}) to the Play #{options[:track]} track.\n",
+     "Uploaded #{options[:version_name]} (#{options[:version_code]}) to the Play #{options[:track]} track.\n",
      mode: "a"
    )
  end
@@ -93,7 +172,7 @@ platform :android do
  # Google Play internal track as a draft. Requires manual promotion in the
  # Play Console before testers can install it.
  lane :beta do
-   version_code = build_release_bundle
+   release = build_release_bundle
    upload_to_play_store(
      track:                   "internal",
      skip_upload_apk:         true,
@@ -104,7 +183,12 @@ platform :android do
      aab:                     "#{ROOT}/androidApp/build/outputs/bundle/release/androidApp-release.aab",
      in_app_update_priority:  "5"
    )
-   write_release_summary(track: "internal (draft)", version_code: version_code)
+   publish_release_tag(release)
+   write_release_summary(
+     track:        "internal (draft)",
+     version_code: release[:version_code],
+     version_name: release[:version_name]
+   )
  end
 
  desc "Debug APK → Firebase App Distribution (dev app)"
@@ -113,6 +197,7 @@ platform :android do
  # core_testers via Firebase App Distribution. Useful for sharing in-progress
  # features without a Play Store release.
  lane :push_debug do
+   fetch_release_tags
    gradle(task: "clean :androidApp:assembleDebug", properties: { "versionCode" => next_version_code })
    firebase_app_distribution(
      app:           "1:1017247757694:android:7ced271a4273d6d63a6f2f",
@@ -128,6 +213,7 @@ platform :android do
  # to core_testers. Use this to QA a release candidate before pushing to
  # the Play Store.
  lane :push_prod_test do
+   fetch_release_tags
    gradle(
      task:       "clean :androidApp:assembleRelease",
      properties: { "buildkonfig.flavor" => "prod", "versionCode" => next_version_code }
@@ -146,6 +232,7 @@ platform :android do
  # via Firebase rather than the Play Store. Useful when you want to bypass
  # Play Store review for internal stakeholders.
  lane :push_release_firebase do
+   fetch_release_tags
    gradle(
      task:       "clean :androidApp:assembleRelease",
      properties: { "buildkonfig.flavor" => "prod", "versionCode" => next_version_code }

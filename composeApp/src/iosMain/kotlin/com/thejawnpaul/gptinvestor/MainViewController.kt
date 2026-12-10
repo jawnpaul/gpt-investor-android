@@ -14,9 +14,13 @@ import com.thejawnpaul.gptinvestor.analytics.AnalyticsLogger
 import com.thejawnpaul.gptinvestor.analytics.mixpanel.MixpanelProvider
 import com.thejawnpaul.gptinvestor.analytics.mixpanel.mixpanelProviderModule
 import com.thejawnpaul.gptinvestor.core.di.GPTKoinApp
+import com.thejawnpaul.gptinvestor.core.platform.AppleSignInProvider
 import com.thejawnpaul.gptinvestor.core.platform.GoogleSignInProvider
 import com.thejawnpaul.gptinvestor.core.platform.IosNotificationBridge
+import com.thejawnpaul.gptinvestor.core.platform.StoreReviewProvider
 import com.thejawnpaul.gptinvestor.core.platform.YoutubePlayerProvider
+import com.thejawnpaul.gptinvestor.core.platform.appleSignInProviderModule
+import com.thejawnpaul.gptinvestor.core.platform.storeReviewProviderModule
 import com.thejawnpaul.gptinvestor.core.platform.youtubePlayerProviderModule
 import com.thejawnpaul.gptinvestor.features.authentication.domain.googleSignInProviderModule
 import org.koin.compose.KoinApplication
@@ -38,7 +42,9 @@ import platform.UIKit.UIViewController
 fun mainViewController(
     mixpanelProvider: MixpanelProvider,
     youtubePlayerProvider: YoutubePlayerProvider,
-    googleSignInProvider: GoogleSignInProvider
+    googleSignInProvider: GoogleSignInProvider,
+    appleSignInProvider: AppleSignInProvider,
+    storeReviewProvider: StoreReviewProvider
 ): UIViewController = ComposeUIViewController {
     KoinApplication(
         configuration = koinConfiguration<GPTKoinApp> {
@@ -47,7 +53,9 @@ fun mainViewController(
             modules(
                 mixpanelProviderModule(mixpanelProvider),
                 youtubePlayerProviderModule(youtubePlayerProvider),
-                googleSignInProviderModule(googleSignInProvider)
+                googleSignInProviderModule(googleSignInProvider),
+                appleSignInProviderModule(appleSignInProvider),
+                storeReviewProviderModule(storeReviewProvider)
             )
         }
     ) {

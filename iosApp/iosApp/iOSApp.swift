@@ -102,6 +102,9 @@ struct iOSApp: App {
         webClientId: GoogleSignInProviderModuleKt.googleSignInWebClientId
     )
 
+    private let appleSignInProvider = SwiftAppleSignInProvider()
+    private let storeReviewProvider = SwiftStoreReviewProvider()
+
     @UIApplicationDelegateAdaptor(AppDelegate.self) var delegate
 
     var body: some Scene {
@@ -109,7 +112,9 @@ struct iOSApp: App {
             ContentView(
                 mixpanelProvider: mixpanelProvider,
                 youtubePlayerProvider: youtubePlayerProvider,
-                googleSignInProvider: googleSignInProvider
+                googleSignInProvider: googleSignInProvider,
+                appleSignInProvider: appleSignInProvider,
+                storeReviewProvider: storeReviewProvider
             )
         }
     }

@@ -1,4 +1,5 @@
 import AuthenticationServices
+import ComposeApp
 import CryptoKit
 import Foundation
 //
@@ -6,16 +7,15 @@ import Foundation
 //
 import UIKit
 
-@objc public class AppleAuthProvider: NSObject {
+final class SwiftAppleSignInProvider: NSObject, AppleSignInProvider {
     
-    @objc public static let shared = AppleAuthProvider()
     private var currentOnSuccess: ((String, String, String?, String?) -> Void)?
     private var currentOnError: ((String) -> Void)?
     private var currentNonce: String?
     
     @available(iOS 13, *)
-    @objc public func signInWithApple(
-        _ onSuccess: @escaping (String, String, String?, String?) -> Void,
+    func signInWithApple(
+        onSuccess: @escaping (String, String, String?, String?) -> Void,
         onError error: @escaping (String) -> Void
     ) {
         self.currentNonce = randomNonceString()
@@ -62,7 +62,7 @@ import UIKit
 }
 
 @available(iOS 13, *)
-extension AppleAuthProvider: ASAuthorizationControllerDelegate {
+extension SwiftAppleSignInProvider: ASAuthorizationControllerDelegate {
     public func authorizationController(
         controller: ASAuthorizationController,
         didCompleteWithAuthorization authorization: ASAuthorization
@@ -92,7 +92,7 @@ extension AppleAuthProvider: ASAuthorizationControllerDelegate {
 }
 
 @available(iOS 13.0, *)
-extension AppleAuthProvider: ASAuthorizationControllerPresentationContextProviding {
+extension SwiftAppleSignInProvider: ASAuthorizationControllerPresentationContextProviding {
     @objc public func presentationAnchor(for controller: ASAuthorizationController) -> ASPresentationAnchor {
         // Prefer an active foreground UIWindowScene
         let scenes = UIApplication.shared.connectedScenes

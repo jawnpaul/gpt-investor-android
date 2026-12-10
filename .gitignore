@@ -13,6 +13,8 @@ google-services.json
 fastlane/fastlane_supply_key.json
 fastlane/api_key.json
 fastlane/*.p8
+fastlane/.env
+fastlane/keystore
 fastlane/report.xml
 fastlane/README.md
 fastlane/metadata/

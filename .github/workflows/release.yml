@@ -240,7 +240,7 @@ jobs:
   ios-dev:
     if: inputs.platform == 'ios-dev'
     needs: test
-    runs-on: macos-26
+    runs-on: xcode-27
     environment: ios-dev
     env:
       APP_STORE_CONNECT_API_KEY_KEY_ID: ${{ secrets.ASC_KEY_ID }}

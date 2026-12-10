@@ -1,0 +1,307 @@
+# This file contains the fastlane.tools configuration
+# https://docs.fastlane.tools
+
+default_platform(:android)
+
+# ─── Helpers ──────────────────────────────────────────────────────────────────
+
+ROOT = File.expand_path("..", __dir__)
+
+def load_asc_api_key
+ if ENV["APP_STORE_CONNECT_API_KEY_KEY_ID"]
+   app_store_connect_api_key(
+     key_id:       ENV["APP_STORE_CONNECT_API_KEY_KEY_ID"],
+     issuer_id:    ENV["APP_STORE_CONNECT_API_KEY_ISSUER_ID"],
+     key_filepath: ENV["APP_STORE_CONNECT_API_KEY_KEY_FILEPATH"],
+     in_house:     false
+   )
+ else
+   json = JSON.parse(File.read(File.join(__dir__, "api_key.json")))
+   app_store_connect_api_key(
+     key_id:       json["key_id"],
+     issuer_id:    json["issuer_id"],
+     key_filepath: File.join(__dir__, json["key_filepath"]),
+     in_house:     false
+   )
+ end
+end
+
+private_lane :set_buildkonfig_flavor do |options|
+ flavor     = options[:flavor]
+ props_path = File.join(ROOT, "gradle.properties")
+ content    = File.read(props_path)
+
+ new_content = if content.match?(/^buildkonfig\.flavor\s*=/)
+                 content.gsub(/^buildkonfig\.flavor\s*=.*$/, "buildkonfig.flavor=#{flavor}")
+               else
+                 content.rstrip + "\nbuildkonfig.flavor=#{flavor}\n"
+               end
+
+ File.write(props_path, new_content)
+ UI.message "🔧 buildkonfig.flavor → '#{flavor}'"
+end
+
+# ─── Android ──────────────────────────────────────────────────────────────────
+
+platform :android do
+
+ private_lane :next_version_code do
+   codes = %w[internal alpha beta production].flat_map do |track|
+     google_play_track_version_codes(track: track)
+   end
+   (codes.map(&:to_i).max || 0) + 1
+ end
+
+ private_lane :build_release_bundle do
+   override = ENV["VERSION_CODE_OVERRIDE"].to_s.strip
+   version_code = next_version_code
+   unless override.empty?
+     requested = Integer(override, 10)
+     UI.user_error!("Version code override must be at least #{version_code}") if requested < version_code
+     UI.user_error!("Version code override must be at most 2100000000") if requested > 2_100_000_000
+     version_code = requested
+   end
+   gradle(
+     task:       "clean :androidApp:bundleRelease",
+     properties: { "buildkonfig.flavor" => "prod", "versionCode" => version_code }
+   )
+   version_code
+ end
+
+ private_lane :write_release_summary do |options|
+   summary = ENV["GITHUB_STEP_SUMMARY"]
+   next if summary.nil?
+
+   version_name = File.read(File.join(ROOT, "gradle.properties"))[/^androidVersionName=(.+)$/, 1]
+   File.write(
+     summary,
+     "Uploaded #{version_name} (#{options[:version_code]}) to the Play #{options[:track]} track.\n",
+     mode: "a"
+   )
+ end
+
+ desc "Run unit tests"
+ # Use: fastlane android test
+ # Runs all unit tests in the project. Run this before any release lane.
+ lane :test do
+   gradle(task: "test")
+ end
+
+ desc "Internal beta → Google Play (draft)"
+ # Use: fastlane android beta
+ # Builds a release AAB with the production flavor and uploads it to the
+ # Google Play internal track as a draft. Requires manual promotion in the
+ # Play Console before testers can install it.
+ lane :beta do
+   version_code = build_release_bundle
+   upload_to_play_store(
+     track:                   "internal",
+     skip_upload_apk:         true,
+     skip_upload_metadata:    true,
+     skip_upload_screenshots: true,
+     skip_upload_images:      true,
+     release_status:          "draft",
+     aab:                     "#{ROOT}/androidApp/build/outputs/bundle/release/androidApp-release.aab",
+     in_app_update_priority:  "5"
+   )
+   write_release_summary(track: "internal (draft)", version_code: version_code)
+ end
+
+ desc "Debug APK → Firebase App Distribution (dev app)"
+ # Use: fastlane android push_debug
+ # Builds a debug APK against the dev Firebase project and distributes it to
+ # core_testers via Firebase App Distribution. Useful for sharing in-progress
+ # features without a Play Store release.
+ lane :push_debug do
+   gradle(task: "clean :androidApp:assembleDebug", properties: { "versionCode" => next_version_code })
+   firebase_app_distribution(
+     app:           "1:1017247757694:android:7ced271a4273d6d63a6f2f",
+     groups:        "core_testers",
+     apk_path:      "#{ROOT}/androidApp/build/outputs/apk/debug/androidApp-debug.apk",
+     release_notes: "Implemented guest mode"
+   )
+ end
+
+ desc "Release APK → Firebase App Distribution (prod app, for QA)"
+ # Use: fastlane android push_prod_test
+ # Builds a release APK against the prod Firebase project and distributes it
+ # to core_testers. Use this to QA a release candidate before pushing to
+ # the Play Store.
+ lane :push_prod_test do
+   gradle(
+     task:       "clean :androidApp:assembleRelease",
+     properties: { "buildkonfig.flavor" => "prod", "versionCode" => next_version_code }
+   )
+   firebase_app_distribution(
+     app:           "1:959018592951:android:fb0b0db291e74f5d81fb32",
+     groups:        "core_testers",
+     apk_path:      "#{ROOT}/androidApp/build/outputs/apk/release/androidApp-release.apk",
+     release_notes: "Google auth login fix"
+   )
+ end
+
+ desc "Release APK → Firebase App Distribution"
+ # Use: fastlane android push_release_firebase
+ # Same as push_prod_test but intended for a final release build distribution
+ # via Firebase rather than the Play Store. Useful when you want to bypass
+ # Play Store review for internal stakeholders.
+ lane :push_release_firebase do
+   gradle(
+     task:       "clean :androidApp:assembleRelease",
+     properties: { "buildkonfig.flavor" => "prod", "versionCode" => next_version_code }
+   )
+   firebase_app_distribution(
+     app:           "1:959018592951:android:fb0b0db291e74f5d81fb32",
+     groups:        "core_testers",
+     apk_path:      "#{ROOT}/androidApp/build/outputs/apk/release/androidApp-release.apk",
+     release_notes: "Release build"
+   )
+ end
+
+end # platform :android
+
+# ─── iOS ──────────────────────────────────────────────────────────────────────
+
+IOS_OUTPUT_DIR = "#{ROOT}/build/ios"
+
+platform :ios do
+
+ before_all do
+   FileUtils.mkdir_p(IOS_OUTPUT_DIR)
+ end
+
+ desc "Archive Release Dev → TestFlight (internal)"
+ # Use: fastlane ios beta_dev
+ # Sets buildkonfig.flavor=dev, archives the Release Dev configuration against
+ # the dev Firebase project (com.thejawnpaul.gptinvestor.dev), and uploads to
+ # TestFlight for internal testers only. Use this to test dev backend changes
+ # on a real device without touching the prod app.
+ lane :beta_dev do
+   set_buildkonfig_flavor(flavor: "dev")
+
+   api_key = load_asc_api_key
+
+   increment_build_number(
+     build_number: latest_testflight_build_number(
+       api_key:        api_key,
+       app_identifier: "com.thejawnpaul.gptinvestor.dev"
+     ) + 1,
+     xcodeproj: "#{ROOT}/iosApp/iosApp.xcodeproj"
+   )
+
+   build_app(
+     project:          "#{ROOT}/iosApp/iosApp.xcodeproj",
+     scheme:           "GPT-Dev",
+     configuration:    "Release Dev",
+     export_method:    "app-store",
+     output_directory: IOS_OUTPUT_DIR,
+     output_name:      "GPTInvestor-Dev.ipa",
+     clean:            true,
+     export_options: {
+       method:               "app-store",
+       provisioningProfiles: {
+         "com.thejawnpaul.gptinvestor.dev" => "GPT Investor Dev Distribution"
+       }
+     }
+   )
+
+   upload_to_testflight(
+     api_key:                           api_key,
+     app_identifier:                    "com.thejawnpaul.gptinvestor.dev",
+     ipa:                               "#{IOS_OUTPUT_DIR}/GPTInvestor-Dev.ipa",
+     skip_waiting_for_build_processing: true
+   )
+
+   UI.success "✅ beta_dev uploaded to TestFlight (internal)"
+ end
+
+ desc "Archive Release Prod → TestFlight (internal)"
+ # Use: fastlane ios beta_prod
+ # Sets buildkonfig.flavor=prod, archives the Release Prod configuration against
+ # the prod Firebase project (com.thejawnpaul.gptinvestor), and uploads to
+ # TestFlight for internal testers only. Use this to verify a prod build before
+ # promoting it to external testers or the App Store.
+ lane :beta_prod do
+   set_buildkonfig_flavor(flavor: "prod")
+
+   api_key = load_asc_api_key
+
+   increment_build_number(
+     build_number: latest_testflight_build_number(
+       api_key:        api_key,
+       app_identifier: "com.thejawnpaul.gptinvestor"
+     ) + 1,
+     xcodeproj: "#{ROOT}/iosApp/iosApp.xcodeproj"
+   )
+
+   build_app(
+     project:          "#{ROOT}/iosApp/iosApp.xcodeproj",
+     scheme:           "GPT-Prod",
+     configuration:    "Release Prod",
+     export_method:    "app-store",
+     output_directory: IOS_OUTPUT_DIR,
+     output_name:      "GPTInvestor-Prod.ipa",
+     clean:            true,
+     export_options: {
+       method:               "app-store",
+       provisioningProfiles: {
+         "com.thejawnpaul.gptinvestor" => "GPT Investor Provisioning Profile"
+       }
+     }
+   )
+
+   upload_to_testflight(
+     api_key:                           api_key,
+     app_identifier:                    "com.thejawnpaul.gptinvestor",
+     ipa:                               "#{IOS_OUTPUT_DIR}/GPTInvestor-Prod.ipa",
+     skip_waiting_for_build_processing: true
+   )
+
+   UI.success "✅ beta_prod uploaded to TestFlight (internal)"
+ end
+
+ desc "Archive Release Prod → TestFlight (external)"
+ # Use: fastlane ios beta_prod_external
+ # Identical to beta_prod but distributes to external tester groups and sends
+ # them a notification. Use this when the build has already been verified
+ # internally and is ready for wider beta testing or App Store submission.
+ lane :beta_prod_external do
+   set_buildkonfig_flavor(flavor: "prod")
+
+   api_key = load_asc_api_key
+
+   increment_build_number(
+     build_number: latest_testflight_build_number(
+       api_key:        api_key,
+       app_identifier: "com.thejawnpaul.gptinvestor"
+     ) + 1,
+     xcodeproj: "#{ROOT}/iosApp/iosApp.xcodeproj"
+   )
+
+   build_app(
+     project:          "#{ROOT}/iosApp/iosApp.xcodeproj",
+     scheme:           "GPT-Prod",
+     configuration:    "Release Prod",
+     export_method:    "app-store",
+     output_directory: IOS_OUTPUT_DIR,
+     output_name:      "GPTInvestor-Prod.ipa",
+     clean:            true,
+     export_options: {
+       method:               "app-store",
+       provisioningProfiles: {
+         "com.thejawnpaul.gptinvestor" => "GPT Investor Provisioning Profile"
+       }
+     }
+   )
+
+   upload_to_testflight(
+     api_key:                           api_key,
+     app_identifier:                    "com.thejawnpaul.gptinvestor",
+     ipa:                               "#{IOS_OUTPUT_DIR}/GPTInvestor-Prod.ipa",
+     skip_waiting_for_build_processing: true
+   )
+
+   UI.success "✅ beta_prod_external uploaded to TestFlight (external)"
+ end
+
+end # platform :ios

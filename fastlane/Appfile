@@ -1,0 +1,3 @@
+package_name("com.thejawnpaul.gptinvestor")
+
+json_key_file(File.expand_path("fastlane_supply_key.json")) if File.exist?("fastlane_supply_key.json")

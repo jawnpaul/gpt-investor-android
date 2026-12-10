@@ -14,5 +14,6 @@ data class DigestItemRemote(
     @SerialName("generated_at") val generatedAt: String? = null,
     @SerialName("sentiment") val sentiment: String? = null,
     @SerialName("price_change") val priceChange: Double? = null,
-    @SerialName("market_date") val marketDate: String? = null
+    @SerialName("market_date") val marketDate: String? = null,
+    @SerialName("logo_url") val logoUrl: String? = null
 )

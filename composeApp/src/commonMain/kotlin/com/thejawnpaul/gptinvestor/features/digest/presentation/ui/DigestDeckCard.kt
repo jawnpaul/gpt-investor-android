@@ -35,7 +35,11 @@ sealed interface DigestDeckCard {
 enum class DigestDeckMove { Swipe, Arrow, Strip }
 
 fun DailyDigestView.deckCards(): List<DigestDeckCard> {
-    val logos = watchlist.orEmpty().associate { it.ticker to it.logoUrl }
+    val watchlistLogos = watchlist.orEmpty().associate { it.ticker to it.logoUrl }
+
+    fun logoFor(ticker: String, digestLogo: String?) =
+        digestLogo?.takeIf { it.isNotBlank() } ?: watchlistLogos[ticker]?.takeIf { it.isNotBlank() }
+
     val open = stocks.sortedByDescending { abs(it.priceChange ?: 0.0) }.map { stock ->
         val keyEvent = stock.keyEvent?.takeIf { it.isNotBlank() }
         DigestDeckCard.Open(
@@ -44,7 +48,7 @@ fun DailyDigestView.deckCards(): List<DigestDeckCard> {
             initials = initialsOf(stock.ticker),
             name = stock.name,
             priceChange = stock.priceChange,
-            logoUrl = logos[stock.ticker],
+            logoUrl = logoFor(stock.ticker, stock.logoUrl),
             exchange = stock.exchange?.takeIf { it.isNotBlank() },
             headline = keyEvent ?: stock.summary,
             body = stock.summary.takeIf { keyEvent != null }
@@ -57,7 +61,7 @@ fun DailyDigestView.deckCards(): List<DigestDeckCard> {
             initials = initialsOf(stock.ticker),
             name = stock.name,
             priceChange = stock.priceChange,
-            logoUrl = logos[stock.ticker]
+            logoUrl = logoFor(stock.ticker, stock.logoUrl)
         )
     }
     return open + locked

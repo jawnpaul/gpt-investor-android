@@ -193,6 +193,37 @@ class HomeViewModelDigestTest {
     }
 
     @Test
+    fun `should take each card's logo from the digest`() = runTest(testDispatcher) {
+        coEvery { digestRepository.getDailyDigest() } returns Result.success(
+            DigestResponse(
+                digestDate = "2026-12-03",
+                items = listOf(
+                    DigestItemRemote(
+                        ticker = "AAPL",
+                        companyName = "Apple",
+                        sentimentChange = "",
+                        locked = false,
+                        logoUrl = "https://logo/aapl.png"
+                    ),
+                    DigestItemRemote(
+                        ticker = "NVDA",
+                        companyName = "NVIDIA",
+                        sentimentChange = "",
+                        locked = true,
+                        logoUrl = "https://logo/nvda.png"
+                    )
+                )
+            )
+        )
+        coEvery { watchlistRepository.getWatchlist() } returns watchlist("AAPL", "NVDA")
+        val vm = subscribedViewModel()
+        advanceUntilIdle()
+
+        assertThat(vm.uiState.value.digestDeck.map { it.logoUrl })
+            .containsExactly("https://logo/aapl.png", "https://logo/nvda.png").inOrder()
+    }
+
+    @Test
     fun `should not log a card that is no longer in the digest`() = runTest(testDispatcher) {
         coEvery { digestRepository.getDailyDigest() } returns Result.success(digest("AAPL"))
         coEvery { watchlistRepository.getWatchlist() } returns watchlist("AAPL")

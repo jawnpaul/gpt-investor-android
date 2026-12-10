@@ -780,7 +780,8 @@ class HomeViewModel(
                                     summary = item.summary ?: "",
                                     keyEvent = item.keyEvent,
                                     sentiment = digestSentimentOf(item.sentiment),
-                                    priceChange = item.priceChange
+                                    priceChange = item.priceChange,
+                                    logoUrl = item.logoUrl
                                 )
                             },
                             lockedStocks = lockedItems.map { item ->
@@ -788,7 +789,8 @@ class HomeViewModel(
                                     ticker = item.ticker,
                                     name = item.companyName,
                                     sentiment = digestSentimentOf(item.sentiment),
-                                    priceChange = item.priceChange
+                                    priceChange = item.priceChange,
+                                    logoUrl = item.logoUrl
                                 )
                             },
                             suggestedStocks = digest.recommendations ?: emptyList(),

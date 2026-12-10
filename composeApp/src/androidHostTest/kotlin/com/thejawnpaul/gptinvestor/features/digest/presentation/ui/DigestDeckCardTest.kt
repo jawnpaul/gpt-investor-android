@@ -83,6 +83,30 @@ class DigestDeckCardTest {
     }
 
     @Test
+    fun `prefers the digest's logo and falls back to the watchlist's when it is missing or blank`() {
+        val view = DailyDigestView(
+            stocks = listOf(
+                stock("AAPL", 3.0).copy(logoUrl = "https://logo/digest-aapl.png"),
+                stock("TSLA", 2.0).copy(logoUrl = null),
+                stock("KO", 1.0).copy(logoUrl = "")
+            ),
+            lockedStocks = listOf(locked("NVDA", 0.5).copy(logoUrl = "https://logo/digest-nvda.png")),
+            watchlist = listOf(
+                WatchlistStock("AAPL", "Apple", 3.0, logoUrl = "https://logo/watchlist-aapl.png"),
+                WatchlistStock("TSLA", "Tesla", 2.0, logoUrl = "https://logo/watchlist-tsla.png"),
+                WatchlistStock("KO", "Coca-Cola", 1.0, logoUrl = "")
+            )
+        )
+
+        assertThat(view.deckCards().map { it.logoUrl }).containsExactly(
+            "https://logo/digest-aapl.png",
+            "https://logo/watchlist-tsla.png",
+            null,
+            "https://logo/digest-nvda.png"
+        ).inOrder()
+    }
+
+    @Test
     fun `keeps share-class suffixes in the ticker`() {
         val card = DailyDigestView(stocks = listOf(stock("BRK.B", 1.0))).deckCards().single()
 

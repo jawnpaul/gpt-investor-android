@@ -780,8 +780,7 @@ class HomeViewModel(
                                     summary = item.summary ?: "",
                                     keyEvent = item.keyEvent,
                                     sentiment = digestSentimentOf(item.sentiment),
-                                    priceChange = item.priceChange,
-                                    updatedLabel = formatUpdatedAt(item.generatedAt, timeZone)
+                                    priceChange = item.priceChange
                                 )
                             },
                             lockedStocks = lockedItems.map { item ->

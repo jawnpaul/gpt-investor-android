@@ -81,4 +81,11 @@ class DigestDeckCardTest {
         assertThat(closed.logoUrl).isNull()
         assertThat(closed.initials).isEqualTo("ZE")
     }
+
+    @Test
+    fun `keeps share-class suffixes in the ticker`() {
+        val card = DailyDigestView(stocks = listOf(stock("BRK.B", 1.0))).deckCards().single()
+
+        assertThat(card.displayTicker).isEqualTo("BRK.B")
+    }
 }

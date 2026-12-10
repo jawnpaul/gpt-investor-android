@@ -71,7 +71,7 @@ fun DigestDetailScreen(
             subtitle = digestView.briefDateLabel,
             scrolled = scrolled
         )
-        if (!digestView.loading && !digestView.error && deckCards.isNotEmpty()) {
+        if (!digestView.error && deckCards.isNotEmpty()) {
             Spacer(Modifier.height(GiSpace.x6))
             DigestDeck(
                 cards = deckCards,
@@ -141,8 +141,7 @@ private val previewStock = StockDigestPresentation(
         "The modest gain reflects steady growth in its core business.",
     keyEvent = "John Ternus took the next big swing as Apple CEO with the HomeView Tablet on 14 Oct.",
     sentiment = DigestSentiment.POSITIVE,
-    priceChange = 0.1,
-    updatedLabel = "Tue 23:01"
+    priceChange = 0.1
 )
 
 private val previewLockedStocks = listOf(

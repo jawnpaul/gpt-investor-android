@@ -63,6 +63,6 @@ fun DailyDigestView.deckCards(): List<DigestDeckCard> {
     return open + locked
 }
 
-private fun displayTicker(ticker: String) = ticker.substringBefore('.')
+private fun displayTicker(ticker: String) = ticker.removeSuffix(".NG")
 
 private fun initialsOf(ticker: String): String = displayTicker(ticker).let { if (it.length <= 3) it else it.take(2) }

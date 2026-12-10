@@ -30,6 +30,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
@@ -75,6 +76,7 @@ import com.thejawnpaul.gptinvestor.theme.components.GiText
 import com.thejawnpaul.gptinvestor.theme.components.GiTextStyle
 import com.thejawnpaul.gptinvestor.theme.isReducedMotionEnabled
 import kotlin.math.abs
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 
@@ -145,38 +147,44 @@ internal fun DigestDeck(
                     .pointerInput(current, cards, out, dir, reduced) {
                         val tracker = VelocityTracker()
                         var drag = 0f
-                        detectHorizontalDragGestures(
-                            onDragStart = {
-                                tracker.resetTracking()
-                                drag = offset.value
-                            },
-                            onDragEnd = {
-                                if (busy) return@detectHorizontalDragGestures
-                                val velocity = tracker.calculateVelocity().x * dir
-                                val v = drag
-                                val forward = v <= 0f && (v < -threshold || velocity < -flingVelocity)
-                                val back = v >= 0f && (v > threshold || velocity > flingVelocity)
-                                when {
-                                    forward && current < cards.lastIndex -> next(DigestDeckMove.Swipe, velocity)
-                                    back && current > 0 -> previous(DigestDeckMove.Swipe, velocity)
-                                    else -> scope.launch {
-                                        offset.animateTo(0f, GiMotion.snappy(), initialVelocity = velocity)
+                        try {
+                            detectHorizontalDragGestures(
+                                onDragStart = {
+                                    tracker.resetTracking()
+                                    drag = offset.value
+                                },
+                                onDragEnd = {
+                                    if (busy) return@detectHorizontalDragGestures
+                                    val velocity = tracker.calculateVelocity().x * dir
+                                    val v = drag
+                                    val forward = v <= 0f && (v < -threshold || velocity < -flingVelocity)
+                                    val back = v >= 0f && (v > threshold || velocity > flingVelocity)
+                                    when {
+                                        forward && current < cards.lastIndex -> next(DigestDeckMove.Swipe, velocity)
+                                        back && current > 0 -> previous(DigestDeckMove.Swipe, velocity)
+                                        else -> scope.launch {
+                                            offset.animateTo(0f, GiMotion.snappy(), initialVelocity = velocity)
+                                        }
                                     }
+                                },
+                                onDragCancel = {
+                                    if (!busy) scope.launch { offset.animateTo(0f, GiMotion.snappy()) }
                                 }
-                            },
-                            onDragCancel = {
-                                if (!busy) scope.launch { offset.animateTo(0f, GiMotion.snappy()) }
+                            ) { change, amount ->
+                                tracker.addPosition(change.uptimeMillis, change.position)
+                                change.consume()
+                                if (busy) return@detectHorizontalDragGestures
+                                val delta = amount * dir
+                                val atEnd = (drag + delta < 0 && current >= cards.lastIndex) ||
+                                    (drag + delta > 0 && current <= 0)
+                                drag += if (atEnd) delta * EDGE_RESISTANCE else delta
+                                val target = drag
+                                scope.launch { offset.snapTo(target) }
                             }
-                        ) { change, amount ->
-                            tracker.addPosition(change.uptimeMillis, change.position)
-                            change.consume()
-                            if (busy) return@detectHorizontalDragGestures
-                            val delta = amount * dir
-                            val atEnd = (drag + delta < 0 && current >= cards.lastIndex) ||
-                                (drag + delta > 0 && current <= 0)
-                            drag += if (atEnd) delta * EDGE_RESISTANCE else delta
-                            val target = drag
-                            scope.launch { offset.snapTo(target) }
+                        } finally {
+                            if (!busy && offset.value != 0f) {
+                                scope.launch { offset.animateTo(0f, GiMotion.snappy()) }
+                            }
                         }
                     },
                 contentAlignment = Alignment.TopCenter
@@ -237,6 +245,7 @@ internal fun DigestDeck(
                                 onUnlockPremium = onUnlockPremium,
                                 modifier = Modifier.graphicsLayer {
                                     val back = offset.value - out
+                                    alpha = fade.value
                                     translationX = back * dir
                                     translationY = abs(back) / out * lift
                                     rotationZ = back / out * FLY_ROTATION * dir
@@ -320,15 +329,16 @@ private fun CardFace(
                 modifier = Modifier.clickable { onOpen(card.ticker) }
             )
             is DigestDeckCard.Locked -> {
+                val title = stringResource(Res.string.digest_deck_locked_title, card.name)
                 CardContent(
                     card = card,
                     exchange = null,
-                    title = stringResource(Res.string.digest_deck_locked_title, card.name),
+                    title = title,
                     body = null,
                     onOpen = onUnlockPremium,
                     modifier = Modifier
                         .blur(8.dp)
-                        .clearAndSetSemantics { }
+                        .clearAndSetSemantics { contentDescription = title }
                 )
                 Box(
                     Modifier
@@ -420,8 +430,10 @@ private fun LogoStrip(cards: List<DigestDeckCard>, current: Int, onSelect: (Int)
     val scroll = rememberScrollState()
     val density = LocalDensity.current
     LaunchedEffect(current) {
+        val viewport = snapshotFlow { scroll.viewportSize }.first { it > 0 }
         val slot = with(density) { (GiSpace.touchTarget + GiSpace.x1).toPx() }
-        scroll.animateScrollTo((current * slot - scroll.viewportSize / 2f + slot / 2).toInt().coerceAtLeast(0))
+        val start = with(density) { GiSpace.x4.toPx() }
+        scroll.animateScrollTo((start + current * slot + slot / 2 - viewport / 2f).toInt().coerceAtLeast(0))
     }
     val stripLabel = stringResource(Res.string.digest_deck_strip)
     Row(

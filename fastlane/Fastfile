@@ -52,7 +52,29 @@ platform :android do
    (codes.map(&:to_i).max || 0) + 1
  end
 
+ private_lane :latest_version_name do
+   sh("git", "fetch", "--tags", "--force", "--quiet", log: false)
+   tags = sh("git", "tag", "--list", "android-v*", "--sort=-v:refname", log: false).lines.map(&:strip)
+   UI.user_error!("No android-v* tag found. Tag the build that's live on Play first, e.g. android-v1.2.10") if tags.empty?
+   version = tags.first.delete_prefix("android-v")
+   UI.user_error!("Tag #{tags.first} is not android-v<major>.<minor>.<patch>") unless version.match?(/\A\d+\.\d+\.\d+\z/)
+   version
+ end
+
+ private_lane :bumped_version_name do |options|
+   major, minor, patch = options[:from].split(".").map(&:to_i)
+   case options[:bump]
+   when "major" then "#{major + 1}.0.0"
+   when "minor" then "#{major}.#{minor + 1}.0"
+   when "patch" then "#{major}.#{minor}.#{patch + 1}"
+   when "none" then options[:from]
+   else UI.user_error!("VERSION_BUMP must be patch, minor, major or none, not '#{options[:bump]}'")
+   end
+ end
+
  private_lane :build_release_bundle do
+   previous_version_name = latest_version_name
+   version_name = bumped_version_name(from: previous_version_name, bump: ENV.fetch("VERSION_BUMP", "patch"))
    override = ENV["VERSION_CODE_OVERRIDE"].to_s.strip
    version_code = next_version_code
    unless override.empty?
@@ -63,19 +85,37 @@ platform :android do
    end
    gradle(
      task:       "clean :androidApp:bundleRelease",
-     properties: { "buildkonfig.flavor" => "prod", "versionCode" => version_code }
+     properties: {
+       "buildkonfig.flavor" => "prod",
+       "versionCode"        => version_code,
+       "androidVersionName" => version_name
+     }
    )
-   version_code
+   { version_code: version_code, version_name: version_name, previous_version_name: previous_version_name }
+ end
+
+ private_lane :publish_release_tag do |options|
+   tag = "android-v#{options[:version_name]}"
+   next unless sh("git", "tag", "--list", tag, log: false).strip.empty?
+
+   sh("git", "tag", tag)
+   sh("git", "push", "origin", tag)
+   sh(
+     "gh", "release", "create", tag,
+     "--title", tag,
+     "--generate-notes",
+     "--notes-start-tag", "android-v#{options[:previous_version_name]}",
+     "--verify-tag"
+   )
  end
 
  private_lane :write_release_summary do |options|
    summary = ENV["GITHUB_STEP_SUMMARY"]
    next if summary.nil?
 
-   version_name = File.read(File.join(ROOT, "gradle.properties"))[/^androidVersionName=(.+)$/, 1]
    File.write(
      summary,
-     "Uploaded #{version_name} (#{options[:version_code]}) to the Play #{options[:track]} track.\n",
+     "Uploaded #{options[:version_name]} (#{options[:version_code]}) to the Play #{options[:track]} track.\n",
      mode: "a"
    )
  end
@@ -93,7 +133,7 @@ platform :android do
  # Google Play internal track as a draft. Requires manual promotion in the
  # Play Console before testers can install it.
  lane :beta do
-   version_code = build_release_bundle
+   release = build_release_bundle
    upload_to_play_store(
      track:                   "internal",
      skip_upload_apk:         true,
@@ -104,7 +144,8 @@ platform :android do
      aab:                     "#{ROOT}/androidApp/build/outputs/bundle/release/androidApp-release.aab",
      in_app_update_priority:  "5"
    )
-   write_release_summary(track: "internal (draft)", version_code: version_code)
+   publish_release_tag(release)
+   write_release_summary(track: "internal (draft)", version_code: release[:version_code], version_name: release[:version_name])
  end
 
  desc "Debug APK → Firebase App Distribution (dev app)"
@@ -113,7 +154,10 @@ platform :android do
  # core_testers via Firebase App Distribution. Useful for sharing in-progress
  # features without a Play Store release.
  lane :push_debug do
-   gradle(task: "clean :androidApp:assembleDebug", properties: { "versionCode" => next_version_code })
+   gradle(
+     task:       "clean :androidApp:assembleDebug",
+     properties: { "versionCode" => next_version_code, "androidVersionName" => latest_version_name }
+   )
    firebase_app_distribution(
      app:           "1:1017247757694:android:7ced271a4273d6d63a6f2f",
      groups:        "core_testers",
@@ -130,7 +174,11 @@ platform :android do
  lane :push_prod_test do
    gradle(
      task:       "clean :androidApp:assembleRelease",
-     properties: { "buildkonfig.flavor" => "prod", "versionCode" => next_version_code }
+     properties: {
+       "buildkonfig.flavor" => "prod",
+       "versionCode"        => next_version_code,
+       "androidVersionName" => latest_version_name
+     }
    )
    firebase_app_distribution(
      app:           "1:959018592951:android:fb0b0db291e74f5d81fb32",
@@ -148,7 +196,11 @@ platform :android do
  lane :push_release_firebase do
    gradle(
      task:       "clean :androidApp:assembleRelease",
-     properties: { "buildkonfig.flavor" => "prod", "versionCode" => next_version_code }
+     properties: {
+       "buildkonfig.flavor" => "prod",
+       "versionCode"        => next_version_code,
+       "androidVersionName" => latest_version_name
+     }
    )
    firebase_app_distribution(
      app:           "1:959018592951:android:fb0b0db291e74f5d81fb32",

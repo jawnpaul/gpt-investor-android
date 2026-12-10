@@ -11,6 +11,10 @@ on:
           - ios
           - both
         default: android
+      release_notes:
+        description: Release notes testers see (Android only). Leave empty to use the latest commit subject.
+        type: string
+        required: false
 
 permissions:
   contents: read
@@ -100,6 +104,7 @@ jobs:
           FASTLANE_SKIP_UPDATE_CHECK: '1'
           FASTLANE_HIDE_CHANGELOG: '1'
           FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
+          RELEASE_NOTES: ${{ inputs.release_notes }}
         run: |
           if [ -z "$FIREBASE_SERVICE_ACCOUNT_JSON" ]; then
             echo "::error::Missing android-dev secret: FIREBASE_SERVICE_ACCOUNT_JSON"

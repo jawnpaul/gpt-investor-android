@@ -4,7 +4,7 @@ Android releases run from the **Release** GitHub Actions workflow (`.github/work
 
 ## Release an Android build
 
-1. Bump `appVersionName` in `gradle.properties` in a normal PR and merge it to `master`. Skip this for a new build of the same version.
+1. Bump `androidVersionName` in `gradle.properties` (iOS has its own version) in a normal PR and merge it to `master`. Skip this for a new build of the same version.
 2. Open **Actions → Release → Run workflow** on `master`.
 3. Approve the `release` environment deployment when GitHub asks.
 4. The build lands on the Play **internal** track as a draft. Roll it out to testers in the Play Console.
@@ -14,7 +14,7 @@ The run summary shows the version name and code that were uploaded.
 
 ### Version numbers
 
-- `versionName` comes from `appVersionName` in `gradle.properties`.
+- `versionName` comes from `androidVersionName` in `gradle.properties`.
 - `versionCode` is computed when the lane runs: the highest version code on any Play track (internal, alpha, beta, production) plus one. It is passed to Gradle as `-PversionCode` and never committed. Local builds without it use `1`.
 - If a run fails because Play says the version code was already used (this happens after an internal draft is discarded), run the workflow again and enter a higher number in **Version code override**. Locally, set `VERSION_CODE_OVERRIDE`.
 

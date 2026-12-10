@@ -66,7 +66,7 @@ platform :android do
    summary = ENV["GITHUB_STEP_SUMMARY"]
    next if summary.nil?
 
-   version_name = File.read(File.join(ROOT, "gradle.properties"))[/^appVersionName=(.+)$/, 1]
+   version_name = File.read(File.join(ROOT, "gradle.properties"))[/^androidVersionName=(.+)$/, 1]
    File.write(
      summary,
      "Uploaded #{version_name} (#{options[:version_code]}) to the Play #{options[:track]} track.\n",

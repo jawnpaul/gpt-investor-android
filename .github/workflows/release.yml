@@ -9,6 +9,10 @@ on:
         options:
           - android
         default: android
+      version_code:
+        description: Version code override. Leave empty to use the highest Play version code + 1.
+        type: string
+        required: false
 
 permissions:
   contents: read
@@ -114,7 +118,13 @@ jobs:
         env:
           FASTLANE_SKIP_UPDATE_CHECK: '1'
           FASTLANE_HIDE_CHANGELOG: '1'
-        run: bundle exec fastlane android beta
+          VERSION_CODE_OVERRIDE: ${{ inputs.version_code }}
+        run: |
+          if [ -n "$VERSION_CODE_OVERRIDE" ] && ! [[ "$VERSION_CODE_OVERRIDE" =~ ^[1-9][0-9]*$ ]]; then
+            echo "::error::version_code must be a positive whole number"
+            exit 1
+          fi
+          bundle exec fastlane android beta
 
       - name: Check for modified tracked files
         run: git diff --exit-code --stat

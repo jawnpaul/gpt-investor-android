@@ -16,6 +16,7 @@ The run summary shows the version name and code that were uploaded.
 
 - `versionName` comes from `appVersionName` in `gradle.properties`.
 - `versionCode` is computed when the lane runs: the highest version code on any Play track (internal, alpha, beta, production) plus one. It is passed to Gradle as `-PversionCode` and never committed. Local builds without it use `1`.
+- If a run fails because Play says the version code was already used (this happens after an internal draft is discarded), run the workflow again and enter a higher number in **Version code override**. Locally, set `VERSION_CODE_OVERRIDE`.
 
 ### Release from a Mac
 

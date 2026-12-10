@@ -3,19 +3,30 @@ package com.thejawnpaul.gptinvestor.features.authentication.presentation
 import app.cash.turbine.test
 import com.google.common.truth.Truth.assertThat
 import com.thejawnpaul.gptinvestor.analytics.AnalyticsLogger
+import com.thejawnpaul.gptinvestor.core.platform.EmailAppOpener
 import com.thejawnpaul.gptinvestor.core.platform.PlatformContext
+import com.thejawnpaul.gptinvestor.features.authentication.domain.AccountDisabledException
 import com.thejawnpaul.gptinvestor.features.authentication.domain.AuthenticationRepository
 import com.thejawnpaul.gptinvestor.features.authentication.domain.EmailAlreadyExistsException
+import com.thejawnpaul.gptinvestor.features.authentication.domain.InvalidCredentialsException
+import com.thejawnpaul.gptinvestor.features.authentication.domain.ResendRateLimitedException
+import com.thejawnpaul.gptinvestor.features.authentication.domain.TooManyAttemptsException
+import com.thejawnpaul.gptinvestor.features.authentication.domain.VerificationEmailResend
+import com.thejawnpaul.gptinvestor.features.authentication.domain.VerificationResendReason
 import io.mockk.coEvery
 import io.mockk.coVerify
+import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
@@ -29,6 +40,10 @@ class SignUpViewModelTest {
     private val authRepository: AuthenticationRepository = mockk()
     private val analyticsLogger: AnalyticsLogger = mockk(relaxed = true)
     private val platformContext: PlatformContext = mockk()
+    private val emailAppOpener: EmailAppOpener = mockk {
+        every { canOpen(any()) } returns true
+        every { open(any()) } returns true
+    }
 
     @Before
     fun setUp() {
@@ -40,7 +55,16 @@ class SignUpViewModelTest {
         Dispatchers.resetMain()
     }
 
-    private fun buildViewModel() = SignUpViewModel(authRepository, analyticsLogger)
+    private fun buildViewModel() = SignUpViewModel(authRepository, analyticsLogger, emailAppOpener)
+
+    private fun TestScope.signedUpViewModel(): SignUpViewModel {
+        coEvery { authRepository.signUpWithEmailAndPassword(any(), any(), any()) } returns Result.success("ok")
+        val viewModel = buildViewModel()
+        viewModel.fill(name = "Ada", email = " ada@example.com ", password = "investor2026")
+        viewModel.handleEvent(SignUpUiEvent.SignUpClick)
+        advanceUntilIdle()
+        return viewModel
+    }
 
     private fun SignUpViewModel.fill(name: String, email: String, password: String) {
         handleEvent(SignUpUiEvent.NameChanged(name))
@@ -204,5 +228,168 @@ class SignUpViewModelTest {
         assertThat(state.isGoogleEnabled).isTrue()
         assertThat(state.isSignUpEnabled).isFalse()
         assertThat(state.isAppleEnabled).isFalse()
+    }
+
+    @Test
+    fun `sign up success shows check your email instead of a toast`() = runTest {
+        coEvery { authRepository.signUpWithEmailAndPassword(any(), any(), any()) } returns Result.success("ok")
+        val viewModel = buildViewModel()
+        viewModel.fill(name = "Ada", email = " ada@example.com ", password = "investor2026")
+
+        viewModel.actions.test {
+            viewModel.handleEvent(SignUpUiEvent.SignUpClick)
+            assertThat(awaitItem()).isEqualTo(SignUpUiAction.OnAccountCreated)
+            expectNoEvents()
+        }
+
+        assertThat(viewModel.signUpUiState.value.verifyEmail).isEqualTo(
+            VerifyEmailUiState(email = "ada@example.com", canOpenEmailApp = true)
+        )
+        verify { analyticsLogger.logEvent("verify-email-prompt-shown", mapOf("source" to "sign_up")) }
+    }
+
+    @Test
+    fun `resend uses the sign up credentials`() = runTest {
+        val viewModel = signedUpViewModel()
+        coEvery { authRepository.resendVerificationEmail(any(), any()) } returns Result.success(
+            VerificationEmailResend(VerificationResendReason.RecentlySent, retryAfterSeconds = 599, message = "Wait.")
+        )
+
+        viewModel.handleEvent(SignUpUiEvent.ResendVerificationClick)
+        runCurrent()
+
+        coVerify { authRepository.resendVerificationEmail(email = "ada@example.com", password = "investor2026") }
+        verify {
+            analyticsLogger.logEvent(
+                "verify-email-resend-clicked",
+                mapOf(
+                    "reason" to "recently_sent",
+                    "source" to "sign_up"
+                )
+            )
+        }
+        assertThat(viewModel.signUpUiState.value.verifyEmail?.resendCountdown).isEqualTo("9:59")
+    }
+
+    @Test
+    fun `already verified after sign up logs in and goes home`() = runTest {
+        val viewModel = signedUpViewModel()
+        coEvery { authRepository.resendVerificationEmail(any(), any()) } returns Result.success(
+            VerificationEmailResend(VerificationResendReason.AlreadyVerified, retryAfterSeconds = 0, message = null)
+        )
+        coEvery { authRepository.loginWithEmailAndPassword(any(), any()) } returns Result.success("ok")
+
+        viewModel.actions.test {
+            viewModel.handleEvent(SignUpUiEvent.ResendVerificationClick)
+            assertThat(awaitItem()).isEqualTo(SignUpUiAction.OnGoToHome)
+        }
+        coVerify { authRepository.loginWithEmailAndPassword(email = "ada@example.com", password = "investor2026") }
+    }
+
+    @Test
+    fun `go to log in carries the email`() = runTest {
+        val viewModel = signedUpViewModel()
+
+        viewModel.actions.test {
+            viewModel.handleEvent(SignUpUiEvent.ContinueToLoginClick)
+            assertThat(awaitItem()).isEqualTo(SignUpUiAction.OnContinueToLogin(email = "ada@example.com"))
+        }
+    }
+
+    @Test
+    fun `resend with credentials that no longer work goes to log in`() = runTest {
+        val viewModel = signedUpViewModel()
+        coEvery {
+            authRepository.resendVerificationEmail(any(), any())
+        } returns Result.failure(InvalidCredentialsException())
+
+        viewModel.actions.test {
+            viewModel.handleEvent(SignUpUiEvent.ResendVerificationClick)
+            assertThat(awaitItem()).isEqualTo(SignUpUiAction.OnContinueToLogin(email = "ada@example.com"))
+        }
+    }
+
+    @Test
+    fun `lockout on resend shows inline on the check email state`() = runTest {
+        val viewModel = signedUpViewModel()
+        coEvery {
+            authRepository.resendVerificationEmail(any(), any())
+        } returns Result.failure(TooManyAttemptsException("Too many attempts."))
+
+        viewModel.actions.test {
+            viewModel.handleEvent(SignUpUiEvent.ResendVerificationClick)
+            advanceUntilIdle()
+            expectNoEvents()
+        }
+
+        val state = viewModel.signUpUiState.value
+        assertThat(state.accountBlock).isEqualTo(AccountBlock.Lockout("Too many attempts."))
+        assertThat(state.verifyEmail?.resending).isFalse()
+    }
+
+    @Test
+    fun `a disabled google account shows inline instead of a toast`() = runTest {
+        coEvery {
+            authRepository.signUpWithGoogle(platformContext)
+        } returns Result.failure(AccountDisabledException(null))
+        val viewModel = buildViewModel()
+
+        viewModel.actions.test {
+            viewModel.handleEvent(SignUpUiEvent.SignUpWithGoogle(platformContext))
+            advanceUntilIdle()
+            expectNoEvents()
+        }
+
+        assertThat(viewModel.signUpUiState.value.accountBlock).isEqualTo(AccountBlock.Disabled(null))
+    }
+
+    @Test
+    fun `a failed automatic login after already verified shows the error instead of leaving`() = runTest {
+        val viewModel = signedUpViewModel()
+        coEvery { authRepository.resendVerificationEmail(any(), any()) } returns Result.success(
+            VerificationEmailResend(VerificationResendReason.AlreadyVerified, retryAfterSeconds = 0, message = null)
+        )
+        coEvery { authRepository.loginWithEmailAndPassword(any(), any()) } returns Result.failure(Exception("Offline"))
+
+        viewModel.actions.test {
+            viewModel.handleEvent(SignUpUiEvent.ResendVerificationClick)
+            assertThat(awaitItem()).isEqualTo(SignUpUiAction.OnShowToast("Offline"))
+        }
+        assertThat(viewModel.signUpUiState.value.verifyEmail?.resending).isFalse()
+    }
+
+    @Test
+    fun `a per IP resend limit keeps the panel and counts down from retry after`() = runTest {
+        val viewModel = signedUpViewModel()
+        coEvery {
+            authRepository.resendVerificationEmail(any(), any())
+        } returns Result.failure(ResendRateLimitedException(retryAfterSeconds = 90))
+
+        viewModel.handleEvent(SignUpUiEvent.ResendVerificationClick)
+        runCurrent()
+
+        val verifyEmail = viewModel.signUpUiState.value.verifyEmail
+        assertThat(viewModel.signUpUiState.value.accountBlock).isNull()
+        assertThat(verifyEmail?.resendCountdown).isEqualTo("1:30")
+        assertThat(verifyEmail?.showRateLimitNote).isTrue()
+        assertThat(verifyEmail?.resendMessage).isNull()
+
+        advanceTimeBy(90_500)
+        assertThat(viewModel.signUpUiState.value.verifyEmail?.isResendEnabled).isTrue()
+        assertThat(viewModel.signUpUiState.value.verifyEmail?.showRateLimitNote).isFalse()
+    }
+
+    @Test
+    fun `a per IP resend limit without retry after waits five minutes`() = runTest {
+        val viewModel = signedUpViewModel()
+        coEvery {
+            authRepository.resendVerificationEmail(any(), any())
+        } returns Result.failure(ResendRateLimitedException(retryAfterSeconds = null))
+
+        viewModel.handleEvent(SignUpUiEvent.ResendVerificationClick)
+        runCurrent()
+
+        assertThat(viewModel.signUpUiState.value.verifyEmail?.resendCountdown).isEqualTo("5:00")
+        assertThat(viewModel.signUpUiState.value.verifyEmail?.resendBlocked).isFalse()
     }
 }

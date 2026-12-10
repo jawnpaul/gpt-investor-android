@@ -5,6 +5,7 @@ import com.thejawnpaul.gptinvestor.features.authentication.data.remote.ForgotPas
 import com.thejawnpaul.gptinvestor.features.authentication.data.remote.ForgotPasswordResponse
 import com.thejawnpaul.gptinvestor.features.authentication.data.remote.LoginRequest
 import com.thejawnpaul.gptinvestor.features.authentication.data.remote.LoginResponse
+import com.thejawnpaul.gptinvestor.features.authentication.data.remote.ResendVerificationResponse
 import com.thejawnpaul.gptinvestor.features.authentication.data.remote.SignUpRequest
 import com.thejawnpaul.gptinvestor.features.authentication.data.remote.SignUpResponse
 import com.thejawnpaul.gptinvestor.features.billing.data.remote.AppleVerifyRequest
@@ -216,6 +217,11 @@ class KtorApiService(@Provided private val client: HttpClient) {
 
     suspend fun loginWithEmailAndPassword(request: LoginRequest): KtorResponse<LoginResponse> =
         client.post("v1.1/login") {
+            setBody(request)
+        }.toKtorResponse()
+
+    suspend fun resendVerificationEmail(request: LoginRequest): KtorResponse<ResendVerificationResponse> =
+        client.post("v1.1/resend-verification") {
             setBody(request)
         }.toKtorResponse()
 

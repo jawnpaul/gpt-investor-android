@@ -35,7 +35,8 @@ private const val SHARED_AXIS_OFFSET_FRACTION = 0.08f
 private val authRoutes = setOf(
     Screen.DefaultAuthenticationScreen.route,
     Screen.SignUpScreen.route,
-    Screen.LoginScreen.route
+    Screen.LoginScreen.route,
+    Screen.LoginScreen.ROUTE_PATTERN
 )
 
 private fun AnimatedContentTransitionScope<NavBackStackEntry>.isWithinAuth() =

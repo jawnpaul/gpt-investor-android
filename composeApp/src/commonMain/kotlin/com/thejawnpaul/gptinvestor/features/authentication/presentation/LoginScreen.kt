@@ -1,13 +1,12 @@
 package com.thejawnpaul.gptinvestor.features.authentication.presentation
 
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.EaseOutQuart
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -28,12 +27,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
@@ -66,8 +63,6 @@ import com.thejawnpaul.gptinvestor.theme.GPTInvestorTheme
 import com.thejawnpaul.gptinvestor.theme.GiMotion
 import com.thejawnpaul.gptinvestor.theme.GiSpace
 import com.thejawnpaul.gptinvestor.theme.GiTheme
-import com.thejawnpaul.gptinvestor.theme.components.GiBanner
-import com.thejawnpaul.gptinvestor.theme.components.GiBannerTone
 import com.thejawnpaul.gptinvestor.theme.components.GiButton
 import com.thejawnpaul.gptinvestor.theme.components.GiButtonSize
 import com.thejawnpaul.gptinvestor.theme.components.GiButtonVariant
@@ -80,8 +75,7 @@ import com.thejawnpaul.gptinvestor.theme.components.GiOrDivider
 import com.thejawnpaul.gptinvestor.theme.components.GiTextField
 import com.thejawnpaul.gptinvestor.theme.components.GiTopBar
 import com.thejawnpaul.gptinvestor.theme.components.GiTopBarTitleStyle
-import com.thejawnpaul.gptinvestor.verify_email_body
-import com.thejawnpaul.gptinvestor.verify_email_title
+import com.thejawnpaul.gptinvestor.theme.rememberGiStateFade
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 import org.jetbrains.compose.resources.painterResource
@@ -107,6 +101,8 @@ fun LoginScreen(
         }
     }
     val loadingMethod = state.loadingMethod
+    val verifyEmailTransition = rememberGiStateFade<VerifyEmailUiState?>()
+    val accountBlockTransition = rememberGiStateFade<AccountBlock?>()
     val signUpText = stringResource(Res.string.sign_up)
     val resetLinkText = stringResource(Res.string.login_reset_password_link)
     val passwordErrorText = when {
@@ -147,7 +143,8 @@ fun LoginScreen(
                     errorText = if (state.emailError) stringResource(Res.string.error_email_invalid) else null,
                     isError = state.emailError || state.showInvalidCredentials,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Next),
-                    leadingIcon = GiIcons.envelopeSimple
+                    leadingIcon = GiIcons.envelopeSimple,
+                    contentType = ContentType.Username + ContentType.EmailAddress
                 )
                 Column {
                     GiTextField(
@@ -167,6 +164,7 @@ fun LoginScreen(
                         isPassword = true,
                         showPasswordContentDescription = stringResource(Res.string.show_password),
                         hidePasswordContentDescription = stringResource(Res.string.hide_password),
+                        contentType = ContentType.Password,
                         errorLink = if (state.showInvalidCredentials && !state.passwordError) {
                             GiLink(resetLinkText) { onEvent(LoginUiEvent.ForgotPasswordClick) }
                         } else {
@@ -186,20 +184,33 @@ fun LoginScreen(
                             variant = GiButtonVariant.Text
                         )
                     }
-                }
-                AnimatedVisibility(
-                    visible = state.showVerifyEmailPrompt,
-                    enter = expandVertically(GiMotion.smooth()) +
-                        fadeIn(tween(GiMotion.BASE, delayMillis = GiMotion.INSTANT, easing = EaseOutQuart)),
-                    exit = shrinkVertically(GiMotion.smooth()) + fadeOut(tween(GiMotion.INSTANT, easing = LinearEasing))
-                ) {
-                    GiBanner(
-                        title = stringResource(Res.string.verify_email_title),
-                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                        subtitle = stringResource(Res.string.verify_email_body),
-                        icon = GiIcons.envelopeSimple,
-                        tone = GiBannerTone.Violet
-                    )
+                    AnimatedContent(
+                        targetState = state.verifyEmail,
+                        transitionSpec = verifyEmailTransition,
+                        contentKey = { it != null }
+                    ) { verifyEmail ->
+                        if (verifyEmail != null) {
+                            VerifyEmailPanel(
+                                state = verifyEmail,
+                                onOpenEmailApp = { onEvent(LoginUiEvent.OpenEmailAppClick) },
+                                onResend = { onEvent(LoginUiEvent.ResendVerificationClick) },
+                                modifier = Modifier.padding(top = GiSpace.x4)
+                            )
+                        }
+                    }
+                    AnimatedContent(
+                        targetState = state.accountBlock,
+                        transitionSpec = accountBlockTransition,
+                        contentKey = { it != null }
+                    ) { block ->
+                        if (block != null) {
+                            AccountBlockBanner(
+                                block = block,
+                                modifier = Modifier.padding(top = GiSpace.x4),
+                                onResetPassword = { onEvent(LoginUiEvent.ForgotPasswordClick) }
+                            )
+                        }
+                    }
                 }
                 GiButton(
                     text = stringResource(Res.string.login),
@@ -300,7 +311,19 @@ private fun LoginVerifyEmailPreview() {
         state = LoginUiState(
             email = "diogo@example.com",
             password = "investor2026",
-            showVerifyEmailPrompt = true
+            verifyEmail = VerifyEmailUiState(email = "diogo@example.com", canOpenEmailApp = true)
+        )
+    )
+}
+
+@PreviewLightDark
+@Composable
+private fun LoginLockoutPreview() {
+    LoginScreenPreview(
+        state = LoginUiState(
+            email = "diogo@example.com",
+            password = "investor2026",
+            accountBlock = AccountBlock.Lockout(message = null)
         )
     )
 }

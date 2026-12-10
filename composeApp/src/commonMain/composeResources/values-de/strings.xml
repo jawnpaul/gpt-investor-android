@@ -195,7 +195,15 @@
     <string name="post_auth_onboarding_experience_experienced">Erfahrener Anleger</string>
 
     <string name="verify_email_title">Prüfen Sie Ihre E-Mails</string>
-    <string name="verify_email_body">Bitte bestätigen Sie Ihre E-Mail-Adresse, bevor Sie sich anmelden. Prüfen Sie Ihren Posteingang auf den Bestätigungslink.</string>
+    <string name="verify_email_body">Wir haben einen Bestätigungslink an %1$s gesendet. Öffnen Sie ihn, um die Registrierung abzuschließen. Nicht gefunden? Prüfen Sie Ihren Spam-Ordner.</string>
+    <string name="verify_email_open_app">E-Mail-App öffnen</string>
+    <string name="verify_email_resend">E-Mail erneut senden</string>
+    <string name="verify_email_resend_in">Erneut senden in %1$s</string>
+    <string name="verify_email_rate_limited">Zu viele Anfragen. Versuche es erneut, wenn der Timer abgelaufen ist.</string>
+    <string name="verify_email_go_to_login">Zur Anmeldung</string>
+    <string name="login_error_too_many_attempts">Zu viele Versuche. Versuchen Sie es in ein paar Minuten erneut.</string>
+    <string name="login_error_account_disabled">Dieses Konto wurde deaktiviert.</string>
+    <string name="login_reset_password">Passwort zurücksetzen</string>
     <string name="email_conflict_title">Konto existiert bereits</string>
     <string name="email_conflict_body">Mit dieser E-Mail-Adresse existiert bereits ein Konto. Versuchen Sie stattdessen, sich anzumelden.</string>
     <string name="home">Start</string>

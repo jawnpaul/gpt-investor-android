@@ -1,6 +1,8 @@
 package com.thejawnpaul.gptinvestor.features.digest.presentation.ui
 
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -25,6 +27,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -35,11 +38,18 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.dropShadow
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.util.VelocityTracker
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -76,6 +86,7 @@ import com.thejawnpaul.gptinvestor.theme.components.GiText
 import com.thejawnpaul.gptinvestor.theme.components.GiTextStyle
 import com.thejawnpaul.gptinvestor.theme.isReducedMotionEnabled
 import kotlin.math.abs
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
@@ -259,6 +270,7 @@ internal fun DigestDeck(
             LogoStrip(
                 cards = cards,
                 current = current,
+                reduced = reduced,
                 onSelect = {
                     if (!busy && it != current && offset.value == 0f) {
                         currentTicker = cards[it].ticker
@@ -425,15 +437,20 @@ private fun CardContent(
 }
 
 @Composable
-private fun LogoStrip(cards: List<DigestDeckCard>, current: Int, onSelect: (Int) -> Unit) {
+private fun LogoStrip(cards: List<DigestDeckCard>, current: Int, reduced: Boolean, onSelect: (Int) -> Unit) {
     val colors = GiTheme.colors
     val scroll = rememberScrollState()
     val density = LocalDensity.current
+    val slotCenters = remember { mutableStateMapOf<Int, Float>() }
+    val ringX = remember { Animatable(Float.NaN) }
     LaunchedEffect(current) {
         val viewport = snapshotFlow { scroll.viewportSize }.first { it > 0 }
-        val slot = with(density) { (GiSpace.touchTarget + GiSpace.x1).toPx() }
+        val target = snapshotFlow { slotCenters[current] }.filterNotNull().first()
+        launch {
+            if (ringX.value.isNaN() || reduced) ringX.snapTo(target) else ringX.animateTo(target, GiMotion.snappy())
+        }
         val start = with(density) { GiSpace.x4.toPx() }
-        scroll.animateScrollTo((start + current * slot + slot / 2 - viewport / 2f).toInt().coerceAtLeast(0))
+        scroll.animateScrollTo((start + target - viewport / 2f).toInt().coerceAtLeast(0))
     }
     val stripLabel = stringResource(Res.string.digest_deck_strip)
     Row(
@@ -441,15 +458,35 @@ private fun LogoStrip(cards: List<DigestDeckCard>, current: Int, onSelect: (Int)
             .fillMaxWidth()
             .semantics { contentDescription = stripLabel }
             .horizontalScroll(scroll)
-            .padding(horizontal = GiSpace.x4),
+            .padding(horizontal = GiSpace.x4)
+            .drawWithContent {
+                drawContent()
+                val x = ringX.value
+                if (!x.isNaN()) {
+                    val stroke = RING_STROKE.toPx()
+                    val side = (LOGO_SIZE + (RING_GAP + RING_STROKE) * 2).toPx() - stroke
+                    drawRoundRect(
+                        color = colors.ink,
+                        topLeft = Offset(x - side / 2, (size.height - side) / 2),
+                        size = Size(side, side),
+                        cornerRadius = CornerRadius((LOGO_RADIUS + RING_GAP + RING_STROKE / 2).toPx()),
+                        style = Stroke(stroke)
+                    )
+                }
+            },
         horizontalArrangement = Arrangement.spacedBy(GiSpace.x1, Alignment.CenterHorizontally)
     ) {
         cards.forEachIndexed { i, card ->
             val on = i == current
+            val alpha by animateFloatAsState(
+                targetValue = if (on) 1f else DIMMED_ALPHA,
+                animationSpec = if (reduced) snap() else tween(GiMotion.FAST, easing = GiEasing.standard)
+            )
             val position = stringResource(Res.string.digest_deck_card, i + 1, cards.size)
             Box(
                 modifier = Modifier
                     .size(GiSpace.touchTarget)
+                    .onPlaced { slotCenters[i] = it.positionInParent().x + it.size.width / 2f }
                     .clip(GiRadius.sm)
                     .clickable { onSelect(i) }
                     .semantics {
@@ -459,24 +496,19 @@ private fun LogoStrip(cards: List<DigestDeckCard>, current: Int, onSelect: (Int)
                     },
                 contentAlignment = Alignment.Center
             ) {
-                Box(
-                    modifier = Modifier
-                        .then(
-                            if (on) {
-                                Modifier.border(
-                                    2.dp,
-                                    colors.ink,
-                                    GiRadius.sm
-                                ).padding(4.dp)
-                            } else {
-                                Modifier.padding(4.dp)
-                            }
-                        )
-                        .graphicsLayer { alpha = if (on) 1f else 0.45f }
-                ) {
-                    GiLogoTile(initials = card.initials, imageUrl = card.logoUrl, size = 28.dp)
-                }
+                GiLogoTile(
+                    initials = card.initials,
+                    imageUrl = card.logoUrl,
+                    size = LOGO_SIZE,
+                    modifier = Modifier.graphicsLayer { this.alpha = alpha }
+                )
             }
         }
     }
 }
+
+private val LOGO_SIZE = 28.dp
+private val LOGO_RADIUS = 8.dp
+private val RING_GAP = 2.dp
+private val RING_STROKE = 2.dp
+private const val DIMMED_ALPHA = 0.45f

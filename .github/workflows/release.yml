@@ -8,9 +8,10 @@ on:
         type: choice
         options:
           - android
+          - ios
         default: android
       bump:
-        description: "Version bump from the latest android-v tag. none rebuilds the same version."
+        description: "Version bump from the latest android-v or ios-v tag. none rebuilds the same version."
         type: choice
         options:
           - patch
@@ -19,7 +20,7 @@ on:
           - none
         default: patch
       version_code:
-        description: Version code override. Leave empty to use the highest Play version code + 1.
+        description: Android only. Version code override. Leave empty to use the highest Play version code + 1.
         type: string
         required: false
 
@@ -140,6 +141,97 @@ jobs:
             exit 1
           fi
           bundle exec fastlane android beta
+
+      - name: Check for modified tracked files
+        run: git diff --exit-code --stat
+
+  ios:
+    if: inputs.platform == 'ios'
+    needs: test
+    runs-on: macos-26
+    environment: release
+    permissions:
+      contents: write
+    env:
+      APP_STORE_CONNECT_API_KEY_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      APP_STORE_CONNECT_API_KEY_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+          bundler-cache: true
+
+      - name: Write local.properties
+        env:
+          BASE_URL: ${{ secrets.BASE_URL }}
+          BASE_URL_DEV: ${{ secrets.BASE_URL_DEV }}
+          MIXPANEL_PROD_TOKEN: ${{ secrets.MIXPANEL_PROD_TOKEN }}
+          MIXPANEL_DEV_TOKEN: ${{ secrets.MIXPANEL_DEV_TOKEN }}
+          WEB_CLIENT_ID_PROD: ${{ secrets.WEB_CLIENT_ID_PROD }}
+          WEB_CLIENT_ID_DEV: ${{ secrets.WEB_CLIENT_ID_DEV }}
+          BILLING_PRODUCT_ID: ${{ secrets.BILLING_PRODUCT_ID }}
+        run: |
+          missing=""
+          for key in BASE_URL MIXPANEL_PROD_TOKEN WEB_CLIENT_ID_PROD BILLING_PRODUCT_ID; do
+            if [ -z "${!key}" ]; then missing="$missing $key"; fi
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::Missing release secrets:$missing"
+            exit 1
+          fi
+          : > local.properties
+          for key in BASE_URL BASE_URL_DEV MIXPANEL_PROD_TOKEN MIXPANEL_DEV_TOKEN \
+            WEB_CLIENT_ID_PROD WEB_CLIENT_ID_DEV BILLING_PRODUCT_ID; do
+            printf '%s=%s\n' "$key" "${!key}" >> local.properties
+          done
+          printf 'STORE_FILE=placeholder.jks\n' > keystore.properties
+
+      - name: Write Google service plists
+        env:
+          IOS_GOOGLE_SERVICES_PROD_BASE64: ${{ secrets.IOS_GOOGLE_SERVICES_PROD_BASE64 }}
+          IOS_GOOGLE_SERVICES_DEV_BASE64: ${{ secrets.IOS_GOOGLE_SERVICES_DEV_BASE64 }}
+        run: |
+          printf '%s' "$IOS_GOOGLE_SERVICES_PROD_BASE64" | base64 -d > iosApp/iosApp/GoogleService-Info-Prod.plist
+          printf '%s' "$IOS_GOOGLE_SERVICES_DEV_BASE64" | base64 -d > iosApp/iosApp/GoogleService-Info-Dev.plist
+
+      - name: Write signing files
+        env:
+          IOS_DIST_CERT_P12_BASE64: ${{ secrets.IOS_DIST_CERT_P12_BASE64 }}
+          IOS_PROFILE_PROD_BASE64: ${{ secrets.IOS_PROFILE_PROD_BASE64 }}
+          ASC_KEY_P8_BASE64: ${{ secrets.ASC_KEY_P8_BASE64 }}
+        run: |
+          printf '%s' "$IOS_DIST_CERT_P12_BASE64" | base64 -d > "$RUNNER_TEMP/dist.p12"
+          printf '%s' "$IOS_PROFILE_PROD_BASE64" | base64 -d > "$RUNNER_TEMP/prod.mobileprovision"
+          printf '%s' "$ASC_KEY_P8_BASE64" | base64 -d > "$RUNNER_TEMP/AuthKey.p8"
+          {
+            echo "IOS_DIST_CERT_PATH=$RUNNER_TEMP/dist.p12"
+            echo "IOS_PROFILE_PROD_PATH=$RUNNER_TEMP/prod.mobileprovision"
+            echo "APP_STORE_CONNECT_API_KEY_KEY_FILEPATH=$RUNNER_TEMP/AuthKey.p8"
+          } >> "$GITHUB_ENV"
+
+      - name: Build and upload
+        env:
+          FASTLANE_SKIP_UPDATE_CHECK: '1'
+          FASTLANE_HIDE_CHANGELOG: '1'
+          IOS_DIST_CERT_PASSWORD: ${{ secrets.IOS_DIST_CERT_PASSWORD }}
+          VERSION_BUMP: ${{ inputs.bump }}
+          GH_TOKEN: ${{ github.token }}
+        run: bundle exec fastlane ios beta
 
       - name: Check for modified tracked files
         run: git diff --exit-code --stat

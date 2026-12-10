@@ -257,6 +257,140 @@ platform :ios do
    FileUtils.mkdir_p(IOS_OUTPUT_DIR)
  end
 
+ private_lane :ios_latest_version_name do
+   sh("git", "fetch", "--tags", "--force", "--quiet", log: false)
+   version = sh("git", "tag", "--list", "ios-v*", "--sort=-v:refname", log: false)
+             .lines
+             .map { |tag| tag.strip.delete_prefix("ios-v") }
+             .find { |name| name.match?(/\A\d+\.\d+\.\d+\z/) }
+   if version.nil?
+     UI.user_error!("No ios-v<major>.<minor>.<patch> tag found. Tag the build that's live on the App Store first")
+   end
+   version
+ end
+
+ private_lane :ios_bumped_version_name do |options|
+   major, minor, patch = options[:from].split(".").map(&:to_i)
+   case options[:bump]
+   when "major" then "#{major + 1}.0.0"
+   when "minor" then "#{major}.#{minor + 1}.0"
+   when "patch" then "#{major}.#{minor}.#{patch + 1}"
+   when "none" then options[:from]
+   else UI.user_error!("VERSION_BUMP must be patch, minor, major or none, not '#{options[:bump]}'")
+   end
+ end
+
+ private_lane :ios_ensure_releasable_commit do
+   sh("git", "fetch", "--quiet", "origin", "master", log: false)
+   unless sh("git", "status", "--porcelain", "--untracked-files=no", log: false).strip.empty?
+     UI.user_error!("Tracked files have uncommitted changes. Commit or stash them before releasing.")
+   end
+   sh("git", "merge-base", "--is-ancestor", "HEAD", "origin/master", log: false) do |status, _, _|
+     UI.user_error!("HEAD is not on origin/master. Release from a commit that is on master.") unless status.success?
+   end
+ end
+
+ private_lane :ios_setup_signing do
+   next unless ENV["CI"]
+
+   setup_ci
+   import_certificate(
+     certificate_path:     ENV.fetch("IOS_DIST_CERT_PATH"),
+     certificate_password: ENV.fetch("IOS_DIST_CERT_PASSWORD"),
+     keychain_name:        ENV["MATCH_KEYCHAIN_NAME"],
+     keychain_password:    ENV["MATCH_KEYCHAIN_PASSWORD"].to_s
+   )
+   install_provisioning_profile(path: ENV.fetch("IOS_PROFILE_PROD_PATH"))
+ end
+
+ private_lane :ios_publish_release_tag do |options|
+   tag = "ios-v#{options[:version_name]}"
+   next unless sh("git", "tag", "--list", tag, log: false).strip.empty?
+
+   release_command = [
+     "gh", "release", "create", tag,
+     "--title", tag,
+     "--generate-notes",
+     "--notes-start-tag", "ios-v#{options[:previous_version_name]}",
+     "--verify-tag"
+   ]
+   begin
+     sh("git", "tag", tag)
+     sh("git", "push", "origin", tag)
+     sh(*release_command)
+   rescue StandardError => e
+     UI.error("TestFlight already has #{options[:version_name]} (#{options[:build_number]}). Don't re-run the release.")
+     commit = sh("git", "rev-parse", "HEAD", log: false).strip
+     UI.error("Finish by hand: git fetch --tags && git tag -f #{tag} #{commit} && " \
+              "git push origin #{tag} && #{release_command.join(' ')}")
+     raise e
+   end
+ end
+
+ desc "Release Prod → TestFlight (internal), versioned from ios-v tags"
+ # Use: fastlane ios beta
+ # Release-from-master lane used by the Release workflow. Bumps the marketing
+ # version from the latest ios-v tag (VERSION_BUMP: patch, minor, major or none),
+ # uses the next TestFlight build number, uploads to internal TestFlight, then
+ # tags the commit and creates a GitHub release.
+ lane :beta do
+   ios_ensure_releasable_commit
+   previous_version_name = ios_latest_version_name
+   sh("git", "merge-base", "--is-ancestor", "ios-v#{previous_version_name}", "HEAD", log: false) do |status, _, _|
+     next if status.success?
+
+     UI.user_error!("HEAD is older than ios-v#{previous_version_name}. Release from the latest master.")
+   end
+   bump = ENV["VERSION_BUMP"].to_s.strip
+   bump = "patch" if bump.empty?
+   version_name = ios_bumped_version_name(from: previous_version_name, bump: bump)
+
+   api_key = load_asc_api_key
+   build_number = latest_testflight_build_number(
+     api_key:        api_key,
+     app_identifier: "com.thejawnpaul.gptinvestor"
+   ) + 1
+
+   begin
+     set_buildkonfig_flavor(flavor: "prod")
+     ios_setup_signing
+     build_app(
+       project:          "#{ROOT}/iosApp/iosApp.xcodeproj",
+       scheme:           "GPT-Prod",
+       configuration:    "Release Prod",
+       export_method:    "app-store",
+       output_directory: IOS_OUTPUT_DIR,
+       output_name:      "GPTInvestor-Prod.ipa",
+       clean:            true,
+       xcargs:           "MARKETING_VERSION=#{version_name} CURRENT_PROJECT_VERSION=#{build_number}",
+       export_options: {
+         method:               "app-store",
+         provisioningProfiles: {
+           "com.thejawnpaul.gptinvestor" => "GPT Investor Provisioning Profile"
+         }
+       }
+     )
+   ensure
+     sh("git", "-C", ROOT, "checkout", "--", "gradle.properties", log: false)
+   end
+
+   upload_to_testflight(
+     api_key:                           api_key,
+     app_identifier:                    "com.thejawnpaul.gptinvestor",
+     ipa:                               "#{IOS_OUTPUT_DIR}/GPTInvestor-Prod.ipa",
+     skip_waiting_for_build_processing: true
+   )
+
+   ios_publish_release_tag(
+     version_name:          version_name,
+     build_number:          build_number,
+     previous_version_name: previous_version_name
+   )
+
+   summary = ENV["GITHUB_STEP_SUMMARY"]
+   File.write(summary, "Uploaded #{version_name} (#{build_number}) to internal TestFlight.\n", mode: "a") if summary
+ end
+
  desc "Archive Release Dev → TestFlight (internal)"
  # Use: fastlane ios beta_dev
  # Sets buildkonfig.flavor=dev, archives the Release Dev configuration against

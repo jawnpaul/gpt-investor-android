@@ -9,13 +9,6 @@ on:
         options:
           - android
         default: android
-      lane:
-        description: "beta: Play internal track as a draft. deploy: Play production, rolled out to everyone."
-        type: choice
-        options:
-          - beta
-          - deploy
-        default: beta
 
 permissions:
   contents: read
@@ -121,8 +114,7 @@ jobs:
         env:
           FASTLANE_SKIP_UPDATE_CHECK: '1'
           FASTLANE_HIDE_CHANGELOG: '1'
-          LANE: ${{ inputs.lane }}
-        run: bundle exec fastlane android "$LANE"
+        run: bundle exec fastlane android beta
 
       - name: Check for modified tracked files
         run: git diff --exit-code --stat

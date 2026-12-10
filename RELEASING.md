@@ -6,10 +6,9 @@ Android releases run from the **Release** GitHub Actions workflow (`.github/work
 
 1. Bump `appVersionName` in `gradle.properties` in a normal PR and merge it to `master`. Skip this for a new build of the same version.
 2. Open **Actions → Release → Run workflow** on `master`.
-3. Pick a lane:
-   - `beta` (default): uploads to the Play **internal** track as a draft. Promote it in the Play Console.
-   - `deploy`: uploads to Play **production** and rolls it out to everyone.
-4. Approve the `release` environment deployment when GitHub asks.
+3. Approve the `release` environment deployment when GitHub asks.
+4. The build lands on the Play **internal** track as a draft. Roll it out to testers in the Play Console.
+5. When it's ready, promote that same build to production in the Play Console. The workflow never uploads to production.
 
 The run summary shows the version name and code that were uploaded.
 
@@ -20,7 +19,7 @@ The run summary shows the version name and code that were uploaded.
 
 ### Release from a Mac
 
-The same lanes run locally with `bundle exec fastlane android beta` (or `deploy`). They need `local.properties`, `keystore.properties`, both `google-services.json` files and the Play service account key at `fastlane/fastlane_supply_key.json`. All of these are gitignored.
+The same lane runs locally with `bundle exec fastlane android beta`. It needs `local.properties`, `keystore.properties`, both `google-services.json` files and the Play service account key at `fastlane/fastlane_supply_key.json`. All of these are gitignored.
 
 ## Where the secrets live
 

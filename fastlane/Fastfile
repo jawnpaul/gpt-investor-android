@@ -107,12 +107,7 @@ platform :android do
  lane :deploy do
    version_code = build_release_bundle
    upload_to_play_store(
-     skip_upload_apk:         true,
-     skip_upload_metadata:    true,
-     skip_upload_changelogs:  true,
-     skip_upload_screenshots: true,
-     skip_upload_images:      true,
-     aab:                     "#{ROOT}/androidApp/build/outputs/bundle/release/androidApp-release.aab"
+     aab: "#{ROOT}/androidApp/build/outputs/bundle/release/androidApp-release.aab"
    )
    write_release_summary(track: "production", version_code: version_code)
  end

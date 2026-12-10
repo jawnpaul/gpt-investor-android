@@ -195,15 +195,25 @@ platform :android do
  # Use: fastlane android push_debug
  # Builds a debug APK against the dev Firebase project and distributes it to
  # core_testers via Firebase App Distribution. Useful for sharing in-progress
- # features without a Play Store release.
+ # features without a Play Store release. The version code is the latest
+ # App Distribution build + 1, so it never goes backwards whichever branch runs
+ # it, and it doesn't need Play access. Release notes come from RELEASE_NOTES,
+ # or the latest non-merge commit subject when it's empty.
  lane :push_debug do
+   app_id = "1:1017247757694:android:7ced271a4273d6d63a6f2f"
+   credentials = ENV["FIREBASE_SERVICE_ACCOUNT_JSON"]
    fetch_release_tags
-   gradle(task: "clean :androidApp:assembleDebug", properties: { "versionCode" => next_version_code })
+   latest = firebase_app_distribution_get_latest_release(app: app_id, service_credentials_json_data: credentials)
+   version_code = (latest ? latest[:buildVersion].to_i : 0) + 1
+   notes = ENV["RELEASE_NOTES"].to_s.strip
+   notes = sh("git", "log", "-1", "--no-merges", "--format=%s", log: false).strip if notes.empty?
+   gradle(task: "clean :androidApp:assembleDebug", properties: { "versionCode" => version_code })
    firebase_app_distribution(
-     app:           "1:1017247757694:android:7ced271a4273d6d63a6f2f",
-     groups:        "core_testers",
-     apk_path:      "#{ROOT}/androidApp/build/outputs/apk/debug/androidApp-debug.apk",
-     release_notes: "Implemented guest mode"
+     app:                           app_id,
+     groups:                        "core_testers",
+     apk_path:                      "#{ROOT}/androidApp/build/outputs/apk/debug/androidApp-debug.apk",
+     release_notes:                 notes,
+     service_credentials_json_data: credentials
    )
  end
 

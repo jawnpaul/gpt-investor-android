@@ -43,6 +43,7 @@ import androidx.compose.ui.unit.dp
 import androidx.paging.PagingData
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
+import androidx.paging.compose.itemKey
 import com.thejawnpaul.gptinvestor.Res
 import com.thejawnpaul.gptinvestor.browse_all_companies
 import com.thejawnpaul.gptinvestor.browse_filter_by_sector_or_market
@@ -208,7 +209,7 @@ private fun TodaysNewsSection(
         ) { current ->
             Column(verticalArrangement = Arrangement.spacedBy(GiSpace.titleToContent)) {
                 when (current) {
-                    NewsFeedContent.Loading -> StoryRail(count = 2) { DiscoverStoryCardSkeleton() }
+                    NewsFeedContent.Loading -> StoryRail(count = { 2 }) { DiscoverStoryCardSkeleton() }
                     NewsFeedContent.Error -> DiscoverSectionError(
                         title = stringResource(Res.string.news_error_title),
                         body = stringResource(Res.string.check_connection_try_again),
@@ -268,8 +269,8 @@ private fun TodaysNewsSection(
 @Composable
 private fun StoriesRail(stories: LazyPagingItems<StoryCardUi>, onEvent: (NewsFeedEvent) -> Unit) {
     StoryRail(
-        count = minOf(stories.itemCount, NEWS_RAIL_MAX),
-        key = { index -> stories.peek(index)?.id ?: index }
+        count = { minOf(stories.itemCount, NEWS_RAIL_MAX) },
+        key = stories.itemKey { it.id }
     ) { index ->
         stories[index]?.let { card ->
             DiscoverStoryCard(
@@ -281,12 +282,12 @@ private fun StoriesRail(stories: LazyPagingItems<StoryCardUi>, onEvent: (NewsFee
 }
 
 @Composable
-private fun StoryRail(count: Int, key: (Int) -> Any = { it }, item: @Composable (Int) -> Unit) {
+private fun StoryRail(count: () -> Int, key: (Int) -> Any = { it }, item: @Composable (Int) -> Unit) {
     LazyRow(
         contentPadding = PaddingValues(horizontal = GiSpace.gutter),
         horizontalArrangement = Arrangement.spacedBy(GiSpace.x3)
     ) {
-        items(count, key = key) { index -> item(index) }
+        items(count(), key = key) { index -> item(index) }
     }
 }
 

@@ -6,6 +6,8 @@ import com.thejawnpaul.gptinvestor.core.functional.Either
 import com.thejawnpaul.gptinvestor.core.functional.Failure
 import com.thejawnpaul.gptinvestor.core.utility.DEFAULT_CURRENCY_SYMBOL
 import com.thejawnpaul.gptinvestor.core.utility.toHttpsUrl
+import com.thejawnpaul.gptinvestor.features.review.domain.ReviewPromptTracker
+import com.thejawnpaul.gptinvestor.features.review.domain.model.ReviewMoment
 import com.thejawnpaul.gptinvestor.features.watchlist.data.remote.model.AddWatchlistRequest
 import com.thejawnpaul.gptinvestor.features.watchlist.data.remote.model.WatchlistBatchRequest
 import com.thejawnpaul.gptinvestor.features.watchlist.domain.model.WatchlistBatchResult
@@ -36,7 +38,8 @@ interface WatchlistRepository {
 @Singleton(binds = [WatchlistRepository::class])
 class WatchlistRepositoryImpl(
     private val apiService: KtorApiService,
-    @Provided private val analyticsLogger: AnalyticsLogger
+    @Provided private val analyticsLogger: AnalyticsLogger,
+    private val reviewPromptTracker: ReviewPromptTracker
 ) : WatchlistRepository {
     private val _changes =
         MutableSharedFlow<Unit>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
@@ -46,6 +49,7 @@ class WatchlistRepositoryImpl(
         val response = apiService.addToWatchlist(AddWatchlistRequest(ticker = ticker))
         if (response.isSuccessful) {
             _changes.tryEmit(Unit)
+            reviewPromptTracker.onMoment(ReviewMoment.StockAdded)
             Either.Right(Unit)
         } else {
             mapErrorResponse(response.code, response.errorBody)
@@ -113,6 +117,7 @@ class WatchlistRepositoryImpl(
         val body = response.body
         if (response.isSuccessful && body != null) {
             _changes.tryEmit(Unit)
+            if (body.added.isNotEmpty()) reviewPromptTracker.onMoment(ReviewMoment.StockAdded)
             Either.Right(WatchlistBatchResult(added = body.added, alreadyWatched = body.alreadyWatched))
         } else {
             mapErrorResponse(response.code, response.errorBody)

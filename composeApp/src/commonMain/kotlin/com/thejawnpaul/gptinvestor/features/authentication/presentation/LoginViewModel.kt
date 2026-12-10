@@ -1,12 +1,17 @@
 package com.thejawnpaul.gptinvestor.features.authentication.presentation
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.thejawnpaul.gptinvestor.analytics.AnalyticsLogger
+import com.thejawnpaul.gptinvestor.core.platform.EmailAppOpener
 import com.thejawnpaul.gptinvestor.core.platform.PlatformContext
 import com.thejawnpaul.gptinvestor.features.authentication.domain.AuthenticationRepository
 import com.thejawnpaul.gptinvestor.features.authentication.domain.EmailNotVerifiedException
 import com.thejawnpaul.gptinvestor.features.authentication.domain.InvalidCredentialsException
+import com.thejawnpaul.gptinvestor.features.authentication.domain.ResendRateLimitedException
+import com.thejawnpaul.gptinvestor.features.authentication.domain.VerificationResendReason
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -18,18 +23,27 @@ import org.koin.core.annotation.Provided
 @KoinViewModel
 class LoginViewModel(
     private val authRepository: AuthenticationRepository,
-    @Provided private val analyticsLogger: AnalyticsLogger
+    @Provided private val analyticsLogger: AnalyticsLogger,
+    private val emailAppOpener: EmailAppOpener,
+    savedStateHandle: SavedStateHandle
 ) : ViewModel() {
 
-    private val _loginUiState = MutableStateFlow(LoginUiState())
+    private val _loginUiState = MutableStateFlow(
+        LoginUiState(email = savedStateHandle.get<String>(LOGIN_EMAIL_ARG).orEmpty())
+    )
     val loginUiState = _loginUiState.asStateFlow()
 
     private val _actions = MutableSharedFlow<LoginUiAction>()
     val actions get() = _actions
 
+    private var unverifiedCredentials: EmailCredentials? = null
+    private var resendCountdownJob: Job? = null
+    private var resendJob: Job? = null
+
     fun handleEvent(event: LoginUiEvent) {
         when (event) {
             is LoginUiEvent.EmailChanged -> {
+                if (event.email.trim() != unverifiedCredentials?.email) clearVerifyEmail()
                 _loginUiState.update {
                     it.copy(email = event.email, showInvalidCredentials = false).validated(LoginField.Email)
                 }
@@ -77,6 +91,10 @@ class LoginViewModel(
             LoginUiEvent.GoToSignUp -> {
                 handleAction(action = LoginUiAction.OnGoToSignUp)
             }
+
+            LoginUiEvent.ResendVerificationClick -> resendVerificationEmail()
+
+            LoginUiEvent.OpenEmailAppClick -> openEmailApp()
         }
     }
 
@@ -86,36 +104,146 @@ class LoginViewModel(
         }
     }
 
-    private fun loginWithEmailAndPassword() {
-        val email = _loginUiState.value.email.trim()
-        val password = _loginUiState.value.password
+    private fun loginWithEmailAndPassword(
+        credentials: EmailCredentials = EmailCredentials(
+            email = _loginUiState.value.email.trim(),
+            password = _loginUiState.value.password
+        )
+    ) {
+        clearVerifyEmail()
         _loginUiState.update {
             it.copy(
                 loadingMethod = AuthMethod.Email,
-                showVerifyEmailPrompt = false,
+                accountBlock = null,
                 showInvalidCredentials = false
             )
         }
         viewModelScope.launch {
-            authRepository.loginWithEmailAndPassword(email = email, password = password).onSuccess {
+            authRepository.loginWithEmailAndPassword(
+                email = credentials.email,
+                password = credentials.password
+            ).onSuccess {
                 _loginUiState.update { it.copy(loadingMethod = null) }
                 handleAction(action = LoginUiAction.OnShowToast("Login Success"))
                 handleAction(action = LoginUiAction.OnGoToHome)
             }.onFailure { failure ->
                 _loginUiState.update { it.copy(loadingMethod = null) }
                 when (failure) {
-                    is EmailNotVerifiedException -> _loginUiState.update { it.copy(showVerifyEmailPrompt = true) }
+                    is EmailNotVerifiedException -> showVerifyEmail(credentials)
                     is InvalidCredentialsException -> _loginUiState.update { it.copy(showInvalidCredentials = true) }
-                    else -> handleAction(action = LoginUiAction.OnShowToast(failure.message.toString()))
+                    else -> showFailure(failure)
                 }
             }
+        }
+    }
+
+    private fun showVerifyEmail(credentials: EmailCredentials) {
+        unverifiedCredentials = credentials
+        _loginUiState.update {
+            it.copy(
+                verifyEmail = VerifyEmailUiState(
+                    email = credentials.email,
+                    canOpenEmailApp = emailAppOpener.canOpen(credentials.email)
+                )
+            )
+        }
+        analyticsLogger.logEvent(
+            eventName = EVENT_VERIFY_EMAIL_PROMPT_SHOWN,
+            params = mapOf(
+                PARAM_SOURCE to SOURCE_LOGIN
+            )
+        )
+    }
+
+    private fun resendVerificationEmail() {
+        val credentials = unverifiedCredentials ?: return
+        val verifyEmail = _loginUiState.value.verifyEmail ?: return
+        if (!verifyEmail.isResendEnabled) return
+        _loginUiState.update { state -> state.copy(verifyEmail = state.verifyEmail?.copy(resending = true)) }
+        resendJob = viewModelScope.launch {
+            authRepository.resendVerificationEmail(email = credentials.email, password = credentials.password)
+                .onSuccess { result ->
+                    logResendClicked(reason = result.reason.id)
+                    if (result.reason == VerificationResendReason.AlreadyVerified) {
+                        loginWithEmailAndPassword(credentials)
+                        return@onSuccess
+                    }
+                    _loginUiState.update { state -> state.copy(verifyEmail = state.verifyEmail?.afterResend(result)) }
+                    val retryAfter = result.retryAfterSeconds ?: 0
+                    if (retryAfter > 0) startResendCountdown(retryAfter)
+                }.onFailure { failure ->
+                    logResendClicked(reason = failure.resendFailureReason())
+                    when (failure) {
+                        is InvalidCredentialsException -> {
+                            clearVerifyEmail()
+                            _loginUiState.update { it.copy(showInvalidCredentials = true) }
+                        }
+
+                        is ResendRateLimitedException -> showResendRateLimited(failure)
+
+                        else -> {
+                            _loginUiState.update { state ->
+                                state.copy(verifyEmail = state.verifyEmail?.copy(resending = false))
+                            }
+                            showFailure(failure)
+                        }
+                    }
+                }
+        }
+    }
+
+    private fun showResendRateLimited(failure: ResendRateLimitedException) {
+        val verifyEmail = _loginUiState.value.verifyEmail?.afterResendRateLimited(failure) ?: return
+        _loginUiState.update { it.copy(verifyEmail = verifyEmail) }
+        startResendCountdown(verifyEmail.resendSecondsLeft)
+    }
+
+    private fun clearVerifyEmail() {
+        resendJob?.cancel()
+        resendCountdownJob?.cancel()
+        unverifiedCredentials = null
+        _loginUiState.update { it.copy(verifyEmail = null) }
+    }
+
+    private fun startResendCountdown(seconds: Long) {
+        resendCountdownJob?.cancel()
+        resendCountdownJob = viewModelScope.launchResendCountdown(seconds) { secondsLeft ->
+            _loginUiState.update { state ->
+                state.copy(verifyEmail = state.verifyEmail?.copy(resendSecondsLeft = secondsLeft))
+            }
+        }
+    }
+
+    private fun openEmailApp() {
+        val verifyEmail = _loginUiState.value.verifyEmail ?: return
+        analyticsLogger.logEvent(eventName = EVENT_OPEN_EMAIL_APP_CLICKED, params = mapOf(PARAM_SOURCE to SOURCE_LOGIN))
+        if (!emailAppOpener.open(verifyEmail.email)) {
+            _loginUiState.update { state -> state.copy(verifyEmail = state.verifyEmail?.copy(canOpenEmailApp = false)) }
+        }
+    }
+
+    private fun logResendClicked(reason: String) {
+        analyticsLogger.logEvent(
+            eventName = EVENT_VERIFY_EMAIL_RESEND_CLICKED,
+            params = mapOf(PARAM_REASON to reason, PARAM_SOURCE to SOURCE_LOGIN)
+        )
+    }
+
+    private fun showFailure(failure: Throwable) {
+        val block = failure.toAccountBlock()
+        if (block != null) {
+            clearVerifyEmail()
+            _loginUiState.update { it.copy(accountBlock = block) }
+        } else {
+            handleAction(action = LoginUiAction.OnShowToast(failure.message.toString()))
         }
     }
 
     private fun loginWithGoogle(platformContext: PlatformContext) {
         _loginUiState.update {
             it.copy(
-                loadingMethod = AuthMethod.Google
+                loadingMethod = AuthMethod.Google,
+                accountBlock = null
             )
         }
         viewModelScope.launch {
@@ -125,7 +253,7 @@ class LoginViewModel(
                 handleAction(action = LoginUiAction.OnGoToHome)
             }.onFailure { failure ->
                 _loginUiState.update { it.copy(loadingMethod = null) }
-                handleAction(action = LoginUiAction.OnShowToast(failure.message.toString()))
+                showFailure(failure)
             }
         }
     }
@@ -133,7 +261,8 @@ class LoginViewModel(
     private fun loginWithApple() {
         _loginUiState.update {
             it.copy(
-                loadingMethod = AuthMethod.Apple
+                loadingMethod = AuthMethod.Apple,
+                accountBlock = null
             )
         }
         viewModelScope.launch {
@@ -143,7 +272,7 @@ class LoginViewModel(
                 handleAction(action = LoginUiAction.OnGoToHome)
             }.onFailure { failure ->
                 _loginUiState.update { it.copy(loadingMethod = null) }
-                handleAction(action = LoginUiAction.OnShowToast(failure.message.toString()))
+                showFailure(failure)
             }
         }
     }
@@ -153,7 +282,8 @@ data class LoginUiState(
     val email: String = "",
     val password: String = "",
     val loadingMethod: AuthMethod? = null,
-    val showVerifyEmailPrompt: Boolean = false,
+    val verifyEmail: VerifyEmailUiState? = null,
+    val accountBlock: AccountBlock? = null,
     val showInvalidCredentials: Boolean = false,
     val emailError: Boolean = false,
     val passwordError: Boolean = false
@@ -169,6 +299,8 @@ data class LoginUiState(
 
     private fun isAvailable(method: AuthMethod): Boolean = loadingMethod == null || loadingMethod == method
 }
+
+const val LOGIN_EMAIL_ARG = "email"
 
 enum class LoginField { Email, Password }
 
@@ -193,6 +325,8 @@ sealed interface LoginUiEvent {
     data object GoBack : LoginUiEvent
     data object GoToSignUp : LoginUiEvent
     data object ForgotPasswordClick : LoginUiEvent
+    data object ResendVerificationClick : LoginUiEvent
+    data object OpenEmailAppClick : LoginUiEvent
 }
 
 sealed interface LoginUiAction {

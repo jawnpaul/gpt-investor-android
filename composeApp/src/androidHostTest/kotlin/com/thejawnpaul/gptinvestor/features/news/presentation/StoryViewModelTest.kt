@@ -12,6 +12,7 @@ import com.thejawnpaul.gptinvestor.features.news.domain.NewsRepository
 import com.thejawnpaul.gptinvestor.features.onboarding.presentation.AlertsQuestionController
 import com.thejawnpaul.gptinvestor.features.premium.domain.PREMIUM_SOURCE_WATCHLIST_FULL
 import com.thejawnpaul.gptinvestor.features.premium.domain.PremiumEventBus
+import com.thejawnpaul.gptinvestor.features.review.domain.ReviewPromptTracker
 import com.thejawnpaul.gptinvestor.features.watchlist.domain.WatchlistFailure
 import com.thejawnpaul.gptinvestor.features.watchlist.domain.WatchlistRepository
 import com.thejawnpaul.gptinvestor.features.watchlist.domain.model.WatchlistBatchResult
@@ -79,7 +80,8 @@ class StoryViewModelTest {
         watchlistRepository = watchlistRepository,
         savedStateHandle = SavedStateHandle(mapOf("storyId" to "s1")),
         analyticsLogger = analyticsLogger,
-        alertsQuestionController = mockk<AlertsQuestionController>(relaxed = true)
+        alertsQuestionController = mockk<AlertsQuestionController>(relaxed = true),
+        reviewPromptTracker = mockk<ReviewPromptTracker>(relaxed = true)
     )
 
     @Test

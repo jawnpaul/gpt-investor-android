@@ -82,7 +82,15 @@
     <string name="sources">Sources</string>
     <string name="sign_up">Sign up</string>
     <string name="verify_email_title">Check your email</string>
-    <string name="verify_email_body">Please verify your email address before logging in. Check your inbox for a verification link.</string>
+    <string name="verify_email_body">We've sent a verification link to %1$s. Open it to finish signing up. Can't find it? Check your spam folder.</string>
+    <string name="verify_email_open_app">Open email app</string>
+    <string name="verify_email_resend">Resend email</string>
+    <string name="verify_email_resend_in">Resend in %1$s</string>
+    <string name="verify_email_rate_limited">Too many requests. Try again when the timer ends.</string>
+    <string name="verify_email_go_to_login">Go to log in</string>
+    <string name="login_error_too_many_attempts">Too many attempts. Try again in a few minutes.</string>
+    <string name="login_error_account_disabled">This account has been disabled.</string>
+    <string name="login_reset_password">Reset password</string>
     <string name="email_conflict_title">Account already exists</string>
     <string name="email_conflict_body">An account with this email address already exists. Try logging in instead.</string>
     <string name="default_notification_channel_id" translatable="false">fcm_default_channel</string>
@@ -269,7 +277,6 @@
     <string name="digest_sentiment_neutral">Neutral</string>
     <string name="digest_sentiment_negative">Negative</string>
     <string name="latest_digest">Latest digest</string>
-    <string name="updated_at">Updated %1$s</string>
     <string name="stocks_locked">%1$s locked</string>
     <string name="full_summaries_with_premium">Full summaries with Premium</string>
     <string name="tracking_stocks">Tracking %1$s</string>
@@ -283,15 +290,17 @@
     <string name="search_stocks">Search stocks</string>
     <string name="digest_pending_notify_title">Get notified when it’s ready</string>
     <string name="digest_pending_notify_subtitle">Plus, set your preferred delivery time</string>
-    <string name="key_event">Key event</string>
     <string name="x_more_stocks_in_your_digest">%1$d more stocks in your brief</string>
     <string name="x_more_stocks_are_locked">%1$d more stocks are locked</string>
     <string name="locked_stock_premium_upsell">%1$s — included with Premium</string>
     <string name="unlock">Unlock</string>
-    <string name="digest_locked_heading">Your watchlist · %1$d locked</string>
-    <string name="unlock_full_summaries">Unlock full summaries</string>
-    <string name="every_stock_every_morning">Every stock in your watchlist, every morning</string>
-    <string name="locked">Locked</string>
+    <string name="digest_deck_strip">Stocks in today’s digest</string>
+    <string name="digest_deck_previous">Previous stock</string>
+    <string name="digest_deck_next">Next stock</string>
+    <string name="digest_deck_open">Open %1$s</string>
+    <string name="digest_deck_unlock">Unlock with Premium</string>
+    <string name="digest_deck_locked_title">What moved %1$s today</string>
+    <string name="digest_deck_card">%1$d of %2$d</string>
     <string name="couldn_t_load_your_digest">Couldn’t load your digest</string>
     <string name="check_connection_try_again">Check your connection and try again.</string>
     <string name="x_of_y">%1$d of %2$d</string>

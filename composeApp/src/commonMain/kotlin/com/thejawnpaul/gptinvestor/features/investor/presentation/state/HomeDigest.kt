@@ -50,8 +50,8 @@ fun DailyDigestView.homeTiles(): List<HomeStockTile> =
     watchlist?.map { HomeStockTile(it.ticker, it.name, it.priceChange, it.logoUrl) } ?: digestTiles()
 
 private fun DailyDigestView.digestTiles(): List<HomeStockTile> = when (status) {
-    DailyDigestStatus.READY -> stocks.map { HomeStockTile(it.ticker, it.name, it.priceChange) } +
-        lockedStocks.map { HomeStockTile(it.ticker, it.name, it.priceChange) }
+    DailyDigestStatus.READY -> stocks.map { HomeStockTile(it.ticker, it.name, it.priceChange, it.logoUrl) } +
+        lockedStocks.map { HomeStockTile(it.ticker, it.name, it.priceChange, it.logoUrl) }
     DailyDigestStatus.PENDING -> trackedTickers.map { HomeStockTile(it, null, null) }
     DailyDigestStatus.EMPTY -> emptyList()
 }

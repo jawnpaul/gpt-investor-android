@@ -195,7 +195,15 @@
     <string name="post_auth_onboarding_experience_experienced">تجربہ کار سرمایہ کار</string>
 
     <string name="verify_email_title">اپنی ای میل چیک کریں</string>
-    <string name="verify_email_body">لاگ اِن کرنے سے پہلے اپنی ای میل ایڈریس کی تصدیق کریں۔ تصدیقی لنک کے لیے اپنا ان باکس چیک کریں۔</string>
+    <string name="verify_email_body">ہم نے %1$s پر تصدیقی لنک بھیج دیا ہے۔ سائن اپ مکمل کرنے کے لیے اسے کھولیں۔ نہیں مل رہا؟ اپنا اسپام فولڈر چیک کریں۔</string>
+    <string name="verify_email_open_app">ای میل ایپ کھولیں</string>
+    <string name="verify_email_resend">ای میل دوبارہ بھیجیں</string>
+    <string name="verify_email_resend_in">%1$s میں دوبارہ بھیجیں</string>
+    <string name="verify_email_rate_limited">بہت زیادہ درخواستیں۔ ٹائمر ختم ہونے پر دوبارہ کوشش کریں۔</string>
+    <string name="verify_email_go_to_login">لاگ اِن پر جائیں</string>
+    <string name="login_error_too_many_attempts">بہت زیادہ کوششیں۔ چند منٹ بعد دوبارہ کوشش کریں۔</string>
+    <string name="login_error_account_disabled">یہ اکاؤنٹ غیر فعال کر دیا گیا ہے۔</string>
+    <string name="login_reset_password">پاس ورڈ ری سیٹ کریں</string>
     <string name="email_conflict_title">اکاؤنٹ پہلے سے موجود ہے</string>
     <string name="email_conflict_body">اس ای میل ایڈریس کے ساتھ ایک اکاؤنٹ پہلے سے موجود ہے۔ اس کے بجائے لاگ اِن کرنے کی کوشش کریں۔</string>
     <string name="home">ہوم</string>
@@ -225,7 +233,6 @@
     <string name="digest_sentiment_neutral">غیر جانبدار</string>
     <string name="digest_sentiment_negative">منفی</string>
     <string name="latest_digest">تازہ ترین خلاصہ</string>
-    <string name="updated_at">اپ ڈیٹ %1$s</string>
     <string name="stocks_locked">%1$s مقفل</string>
     <string name="full_summaries_with_premium">پریمیم کے ساتھ مکمل خلاصے</string>
     <string name="tracking_stocks">زیرِ نگرانی: %1$s</string>
@@ -239,15 +246,17 @@
     <string name="search_stocks">اسٹاکس تلاش کریں</string>
     <string name="digest_pending_notify_title">تیار ہونے پر اطلاع پائیں</string>
     <string name="digest_pending_notify_subtitle">اور اپنی پسندیدہ ترسیل کا وقت مقرر کریں</string>
-    <string name="key_event">اہم واقعہ</string>
     <string name="x_more_stocks_in_your_digest">آپ کے خلاصے میں مزید %1$d اسٹاک</string>
     <string name="x_more_stocks_are_locked">%1$d مزید اسٹاک مقفل ہیں</string>
     <string name="locked_stock_premium_upsell">%1$s — پریمیم میں شامل</string>
     <string name="unlock">کھولیں</string>
-    <string name="digest_locked_heading">آپ کی واچ لسٹ · %1$d مقفل</string>
-    <string name="unlock_full_summaries">مکمل خلاصے کھولیں</string>
-    <string name="every_stock_every_morning">آپ کی واچ لسٹ کا ہر اسٹاک، ہر صبح</string>
-    <string name="locked">مقفل</string>
+    <string name="digest_deck_strip">آج کے خلاصے میں اسٹاکس</string>
+    <string name="digest_deck_previous">پچھلا اسٹاک</string>
+    <string name="digest_deck_next">اگلا اسٹاک</string>
+    <string name="digest_deck_open">%1$s کھولیں</string>
+    <string name="digest_deck_unlock">Premium کے ساتھ کھولیں</string>
+    <string name="digest_deck_locked_title">آج %1$s میں کیا بدلا</string>
+    <string name="digest_deck_card">%2$d میں سے %1$d</string>
     <string name="couldn_t_load_your_digest">آپ کا خلاصہ لوڈ نہیں ہو سکا</string>
     <string name="check_connection_try_again">اپنا کنکشن چیک کریں اور دوبارہ کوشش کریں۔</string>
     <string name="x_of_y">%2$d میں سے %1$d</string>

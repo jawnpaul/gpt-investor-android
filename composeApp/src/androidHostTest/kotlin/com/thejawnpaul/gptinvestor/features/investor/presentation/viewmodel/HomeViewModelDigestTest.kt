@@ -1,6 +1,7 @@
 package com.thejawnpaul.gptinvestor.features.investor.presentation.viewmodel
 
 import com.google.common.truth.Truth.assertThat
+import com.thejawnpaul.gptinvestor.analytics.AnalyticsLogger
 import com.thejawnpaul.gptinvestor.core.functional.Either
 import com.thejawnpaul.gptinvestor.core.functional.Failure
 import com.thejawnpaul.gptinvestor.core.preferences.AppPreferences
@@ -8,6 +9,7 @@ import com.thejawnpaul.gptinvestor.features.billing.domain.repository.IBillingRe
 import com.thejawnpaul.gptinvestor.features.digest.data.remote.model.DigestItemRemote
 import com.thejawnpaul.gptinvestor.features.digest.data.remote.model.DigestResponse
 import com.thejawnpaul.gptinvestor.features.digest.domain.DigestRepository
+import com.thejawnpaul.gptinvestor.features.digest.presentation.ui.DigestDeckMove
 import com.thejawnpaul.gptinvestor.features.notification.domain.repository.IInboxRepository
 import com.thejawnpaul.gptinvestor.features.premium.domain.PREMIUM_SOURCE_WATCHLIST_FULL
 import com.thejawnpaul.gptinvestor.features.premium.domain.PremiumEventBus
@@ -57,6 +59,7 @@ class HomeViewModelDigestTest {
         every { purchaseVerified } returns MutableSharedFlow()
     }
     private val premiumEventBus: PremiumEventBus = mockk(relaxed = true)
+    private val analyticsLogger: AnalyticsLogger = mockk(relaxed = true)
     private val inboxRepository: IInboxRepository = mockk(relaxed = true) {
         every { inbox } returns flowOf(null)
     }
@@ -165,6 +168,87 @@ class HomeViewModelDigestTest {
         verify { premiumEventBus.requestPremium(PREMIUM_SOURCE_WATCHLIST_FULL, 1, null, 1) }
     }
 
+    @Test
+    fun `should log the card's place in the deck when it comes to the front`() = runTest(testDispatcher) {
+        coEvery { digestRepository.getDailyDigest() } returns Result.success(digest("AAPL", "TSLA"))
+        coEvery { watchlistRepository.getWatchlist() } returns watchlist("AAPL", "TSLA")
+        val vm = subscribedViewModel()
+        advanceUntilIdle()
+
+        vm.handleEvent(HomeEvent.DigestCardViewed("TSLA", DigestDeckMove.Arrow))
+        advanceUntilIdle()
+
+        verify {
+            analyticsLogger.logEvent(
+                "digest-card-viewed",
+                mapOf(
+                    "ticker" to "TSLA",
+                    "position" to 2,
+                    "total_cards" to 2,
+                    "locked" to false,
+                    "method" to "arrow"
+                )
+            )
+        }
+    }
+
+    @Test
+    fun `should take each card's logo from the digest`() = runTest(testDispatcher) {
+        coEvery { digestRepository.getDailyDigest() } returns Result.success(
+            DigestResponse(
+                digestDate = "2026-12-03",
+                items = listOf(
+                    DigestItemRemote(
+                        ticker = "AAPL",
+                        companyName = "Apple",
+                        sentimentChange = "",
+                        locked = false,
+                        logoUrl = "https://logo/aapl.png"
+                    ),
+                    DigestItemRemote(
+                        ticker = "NVDA",
+                        companyName = "NVIDIA",
+                        sentimentChange = "",
+                        locked = true,
+                        logoUrl = "https://logo/nvda.png"
+                    )
+                )
+            )
+        )
+        coEvery { watchlistRepository.getWatchlist() } returns Either.Right(
+            WatchlistData(
+                items = listOf("AAPL", "NVDA").map {
+                    WatchlistItem(
+                        ticker = it,
+                        companyName = it,
+                        dateAdded = "2026-12-01",
+                        locked = false,
+                        logoUrl = "https://logo/watchlist-$it.png"
+                    )
+                },
+                recommendations = emptyList()
+            )
+        )
+        val vm = subscribedViewModel()
+        advanceUntilIdle()
+
+        assertThat(vm.uiState.value.digestDeck.map { it.logoUrl })
+            .containsExactly("https://logo/aapl.png", "https://logo/nvda.png").inOrder()
+    }
+
+    @Test
+    fun `should not log a card that is no longer in the digest`() = runTest(testDispatcher) {
+        coEvery { digestRepository.getDailyDigest() } returns Result.success(digest("AAPL"))
+        coEvery { watchlistRepository.getWatchlist() } returns watchlist("AAPL")
+        val vm = subscribedViewModel()
+        advanceUntilIdle()
+
+        vm.handleEvent(HomeEvent.DigestCardViewed("TSLA", DigestDeckMove.Swipe))
+        advanceUntilIdle()
+
+        verify(exactly = 0) { analyticsLogger.logEvent("digest-card-viewed", any()) }
+    }
+
     private fun TestScope.subscribedViewModel(): HomeViewModel {
         val vm = HomeViewModel(
             getTopPicksUseCase = mockk(relaxed = true),
@@ -172,7 +256,7 @@ class HomeViewModelDigestTest {
             authenticationRepository = mockk(relaxed = true),
             remoteConfig = mockk(relaxed = true),
             preferences = preferences,
-            analyticsLogger = mockk(relaxed = true),
+            analyticsLogger = analyticsLogger,
             notificationRepository = mockk(relaxed = true),
             modelsRepository = mockk(relaxed = true),
             digestRepository = digestRepository,
@@ -186,7 +270,8 @@ class HomeViewModelDigestTest {
             saveAnswer = mockk(relaxed = true),
             alertsQuestionController = mockk(relaxed = true),
             inboxRepository = inboxRepository,
-            refreshInbox = mockk(relaxed = true)
+            refreshInbox = mockk(relaxed = true),
+            reviewPromptTracker = mockk(relaxed = true)
         )
         backgroundScope.launch { vm.uiState.collect { } }
         return vm

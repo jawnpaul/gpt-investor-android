@@ -36,6 +36,7 @@ private const val EVENT_LOG_OUT = "log-out"
 private const val EVENT_GUEST_LOGIN_FAILED = "guest-login-failed"
 private const val EVENT_DELETE_ACCOUNT = "delete-account"
 private const val EVENT_GUEST_SESSION_START = "guest-session-start"
+private const val EVENT_LOG_IN_FAILED = "log-in-failed"
 
 private const val PARAM_USER_ID = "user_id"
 private const val PARAM_EMAIL = "email"
@@ -43,6 +44,8 @@ private const val PARAM_LOG_IN_METHOD = "log_in_method"
 private const val PARAM_SIGN_UP_METHOD = "sign_up_method"
 private const val PARAM_LOG_IN_SOURCE = "log_in_source"
 private const val PARAM_SIGN_UP_SOURCE = "sign_up_source"
+private const val PARAM_STATUS_CODE = "status_code"
+private const val PARAM_ERROR = "error"
 
 private const val METHOD_GOOGLE = "google"
 private const val METHOD_APPLE = "apple"
@@ -50,6 +53,10 @@ private const val METHOD_EMAIL = "email_and_password"
 
 private const val SOURCE_GUEST = "guest_flow"
 private const val SOURCE_DEFAULT = "default"
+
+private const val ERROR_RATE_LIMITED = "rate_limited"
+private const val ERROR_ACCOUNT_DISABLED = "account_disabled"
+private const val ERROR_NONE = "none"
 
 @Singleton(binds = [AuthenticationRepository::class])
 class AuthenticationRepositoryImpl(
@@ -151,15 +158,35 @@ class AuthenticationRepositoryImpl(
                 Result.success(loginResponse.message ?: "Login successful")
             } ?: Result.failure(Exception(response.body?.message ?: "Login failed"))
         } else {
-            when (response.code) {
-                403 -> Result.failure(EmailNotVerifiedException())
-                400, 401 -> Result.failure(InvalidCredentialsException())
-                else -> Result.failure(Exception(extractApiErrorMessage(response.errorBody, "Login failed")))
-            }
+            val failure = emailLoginFailure(response.code, response.errorBody, fallback = "Login failed")
+            logLoginFailed(statusCode = response.code, error = failure.errorCode, method = METHOD_EMAIL)
+            Result.failure(failure.exception)
         }
     } catch (e: Exception) {
         Result.failure(e)
     }
+
+    override suspend fun resendVerificationEmail(email: String, password: String): Result<VerificationEmailResend> =
+        try {
+            val response = apiService.resendVerificationEmail(LoginRequest(email = email, password = password))
+            val body = response.body
+            if (response.isSuccessful && body != null) {
+                Result.success(
+                    VerificationEmailResend(
+                        reason = VerificationResendReason.from(body.reason),
+                        retryAfterSeconds = body.retryAfterSeconds,
+                        message = body.message
+                    )
+                )
+            } else if (response.code == 429 && parseApiError(response.errorBody).code == ERROR_RATE_LIMITED) {
+                Result.failure(ResendRateLimitedException(parseApiError(response.errorBody).retryAfterSeconds))
+            } else {
+                val failure = emailLoginFailure(response.code, response.errorBody, fallback = "Couldn't send the email")
+                Result.failure(failure.exception)
+            }
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
 
     override suspend fun requestPasswordReset(email: String): Result<Unit> = try {
         val response = apiService.requestPasswordReset(ForgotPasswordRequest(email = email))
@@ -206,13 +233,13 @@ class AuthenticationRepositoryImpl(
         platformContext = platformContext
     ).onSuccess {
         trackAuthEvent(isSignUp = false, method = METHOD_GOOGLE)
-    }
+    }.onFailure { logFirebaseLoginFailed(it, METHOD_GOOGLE) }
 
     override suspend fun loginWithApple(): Result<Unit> = loginWithApplePlatform(
         dependencies = authDependencies
     ).onSuccess {
         trackAuthEvent(isSignUp = false, method = METHOD_APPLE)
-    }
+    }.onFailure { logFirebaseLoginFailed(it, METHOD_APPLE) }
 
     override suspend fun signUpWithGoogle(platformContext: PlatformContext): Result<Unit> = loginWithGooglePlatform(
         dependencies = authDependencies,
@@ -220,13 +247,13 @@ class AuthenticationRepositoryImpl(
         platformContext = platformContext
     ).onSuccess {
         trackAuthEvent(isSignUp = true, method = METHOD_GOOGLE)
-    }
+    }.onFailure { logFirebaseLoginFailed(it, METHOD_GOOGLE) }
 
     override suspend fun signUpWithApple(): Result<Unit> = loginWithApplePlatform(
         dependencies = authDependencies
     ).onSuccess {
         trackAuthEvent(isSignUp = true, method = METHOD_APPLE)
-    }
+    }.onFailure { logFirebaseLoginFailed(it, METHOD_APPLE) }
 
     override suspend fun guestLogin(): Result<String> = try {
         val id = Firebase.installations.getId()
@@ -272,6 +299,24 @@ class AuthenticationRepositoryImpl(
             params = mapOf("error_type" to e.message.toString(), "error_code" to "none")
         )
         Result.failure(e)
+    }
+
+    private fun logFirebaseLoginFailed(failure: Throwable, method: String) {
+        when (failure) {
+            is AccountDisabledException -> logLoginFailed(statusCode = 403, error = ERROR_ACCOUNT_DISABLED, method)
+            is LoginRejectedException -> logLoginFailed(failure.statusCode, failure.errorCode, method)
+        }
+    }
+
+    private fun logLoginFailed(statusCode: Int, error: String?, method: String) {
+        analyticsLogger.logEvent(
+            eventName = EVENT_LOG_IN_FAILED,
+            params = mapOf(
+                PARAM_STATUS_CODE to statusCode,
+                PARAM_ERROR to (error ?: ERROR_NONE),
+                PARAM_LOG_IN_METHOD to method
+            )
+        )
     }
 
     private suspend fun trackAuthEvent(
@@ -346,7 +391,7 @@ internal suspend fun completeLogin(
     val loginResponse = apiService.loginWithFirebase(
         request = FirebaseLoginRequest(idToken = firebaseIdToken ?: "")
     )
-    if (!loginResponse.isSuccessful) throw Exception("Backend login failed: ${loginResponse.code}")
+    if (!loginResponse.isSuccessful) throw firebaseLoginFailure(loginResponse.code, loginResponse.errorBody)
 
     val body = loginResponse.body ?: throw Exception("Empty response body")
 
@@ -359,4 +404,27 @@ internal suspend fun completeLogin(
     gptInvestorPreferences.setIsUserLoggedIn(isLoggedIn = true)
     gptInvestorPreferences.clearIsGuestLoggedIn()
     tokenSyncManager.syncToken()
+}
+
+private data class EmailLoginFailure(val exception: Exception, val errorCode: String?)
+
+private fun emailLoginFailure(statusCode: Int, errorBody: String?, fallback: String): EmailLoginFailure {
+    val error = parseApiError(errorBody)
+    val exception = when {
+        statusCode == 403 && error.code == ERROR_ACCOUNT_DISABLED -> AccountDisabledException(error.message)
+        statusCode == 403 -> EmailNotVerifiedException()
+        statusCode == 400 || statusCode == 401 -> InvalidCredentialsException()
+        statusCode == 429 -> TooManyAttemptsException(error.message)
+        else -> Exception(error.message ?: fallback)
+    }
+    return EmailLoginFailure(exception = exception, errorCode = error.code)
+}
+
+private fun firebaseLoginFailure(statusCode: Int, errorBody: String?): Exception {
+    val error = parseApiError(errorBody)
+    return if (statusCode == 403 && error.code == ERROR_ACCOUNT_DISABLED) {
+        AccountDisabledException(error.message)
+    } else {
+        LoginRejectedException(statusCode = statusCode, errorCode = error.code)
+    }
 }

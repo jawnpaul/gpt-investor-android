@@ -5,6 +5,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalAutofillManager
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
@@ -18,6 +19,7 @@ import com.thejawnpaul.gptinvestor.features.authentication.presentation.FORGOT_P
 import com.thejawnpaul.gptinvestor.features.authentication.presentation.ForgotPasswordScreen
 import com.thejawnpaul.gptinvestor.features.authentication.presentation.ForgotPasswordUiAction
 import com.thejawnpaul.gptinvestor.features.authentication.presentation.ForgotPasswordViewModel
+import com.thejawnpaul.gptinvestor.features.authentication.presentation.LOGIN_EMAIL_ARG
 import com.thejawnpaul.gptinvestor.features.authentication.presentation.LoginScreen
 import com.thejawnpaul.gptinvestor.features.authentication.presentation.LoginUiAction
 import com.thejawnpaul.gptinvestor.features.authentication.presentation.LoginViewModel
@@ -65,10 +67,19 @@ fun NavGraphBuilder.authenticationNavGraph(navController: NavHostController, pla
         )
     }
 
-    composable(route = Screen.LoginScreen.route) {
+    composable(
+        route = Screen.LoginScreen.ROUTE_PATTERN,
+        arguments = listOf(
+            navArgument(LOGIN_EMAIL_ARG) {
+                type = NavType.StringType
+                defaultValue = ""
+            }
+        )
+    ) {
         val viewModel = koinViewModel<LoginViewModel>()
         val state = viewModel.loginUiState.collectAsState()
         val scope = rememberCoroutineScope()
+        val autofillManager = LocalAutofillManager.current
         LaunchedEffect(Unit) {
             viewModel.actions.onEach { action ->
                 when (action) {
@@ -85,6 +96,7 @@ fun NavGraphBuilder.authenticationNavGraph(navController: NavHostController, pla
                     }
 
                     LoginUiAction.OnGoToHome -> {
+                        autofillManager?.commit()
                         navigateAfterAuth(navController)
                     }
 
@@ -135,6 +147,7 @@ fun NavGraphBuilder.authenticationNavGraph(navController: NavHostController, pla
         val viewModel = koinViewModel<SignUpViewModel>()
         val state = viewModel.signUpUiState.collectAsState()
         val scope = rememberCoroutineScope()
+        val autofillManager = LocalAutofillManager.current
         LaunchedEffect(Unit) {
             viewModel.actions.onEach { action ->
                 when (action) {
@@ -148,6 +161,14 @@ fun NavGraphBuilder.authenticationNavGraph(navController: NavHostController, pla
 
                     SignUpUiAction.OnGoToLogin -> {
                         navController.navigate(Screen.LoginScreen.route)
+                    }
+
+                    is SignUpUiAction.OnContinueToLogin -> {
+                        navController.replaceSignUpWithLogin(action.email)
+                    }
+
+                    SignUpUiAction.OnAccountCreated -> {
+                        autofillManager?.commit()
                     }
 
                     is SignUpUiAction.OnShowToast -> {
@@ -167,6 +188,15 @@ fun NavGraphBuilder.authenticationNavGraph(navController: NavHostController, pla
             onEvent = viewModel::handleEvent,
             invalidSubmits = invalidSubmits
         )
+    }
+}
+
+private fun NavHostController.replaceSignUpWithLogin(email: String) {
+    val loginIsBelow = previousBackStackEntry?.destination?.route == Screen.LoginScreen.ROUTE_PATTERN
+    navigate(Screen.LoginScreen.createRoute(email)) {
+        popUpTo(if (loginIsBelow) Screen.LoginScreen.ROUTE_PATTERN else Screen.SignUpScreen.route) {
+            inclusive = true
+        }
     }
 }
 

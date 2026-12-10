@@ -29,9 +29,12 @@ import com.thejawnpaul.gptinvestor.features.digest.presentation.formatTickerList
 import com.thejawnpaul.gptinvestor.features.digest.presentation.formatUpdatedAt
 import com.thejawnpaul.gptinvestor.features.digest.presentation.ui.DailyDigestStatus
 import com.thejawnpaul.gptinvestor.features.digest.presentation.ui.DailyDigestView
+import com.thejawnpaul.gptinvestor.features.digest.presentation.ui.DigestDeckCard
+import com.thejawnpaul.gptinvestor.features.digest.presentation.ui.DigestDeckMove
 import com.thejawnpaul.gptinvestor.features.digest.presentation.ui.LockedStockDigestPresentation
 import com.thejawnpaul.gptinvestor.features.digest.presentation.ui.StockDigestPresentation
 import com.thejawnpaul.gptinvestor.features.digest.presentation.ui.WatchlistStock
+import com.thejawnpaul.gptinvestor.features.digest.presentation.ui.deckCards
 import com.thejawnpaul.gptinvestor.features.investor.presentation.state.HomeDigestUi
 import com.thejawnpaul.gptinvestor.features.investor.presentation.state.TrendingCompaniesView
 import com.thejawnpaul.gptinvestor.features.investor.presentation.state.homeTickers
@@ -57,6 +60,7 @@ import com.thejawnpaul.gptinvestor.features.onboarding.presentation.EVENT_QUESTI
 import com.thejawnpaul.gptinvestor.features.onboarding.presentation.EVENT_QUESTION_SHOWN
 import com.thejawnpaul.gptinvestor.features.premium.domain.PREMIUM_SOURCE_WATCHLIST_FULL
 import com.thejawnpaul.gptinvestor.features.premium.domain.PremiumEventBus
+import com.thejawnpaul.gptinvestor.features.review.domain.ReviewPromptTracker
 import com.thejawnpaul.gptinvestor.features.tidbit.presentation.state.HomeTidbitView
 import com.thejawnpaul.gptinvestor.features.toppick.domain.usecases.GetTopPicksUseCase
 import com.thejawnpaul.gptinvestor.features.toppick.presentation.model.TopPickPresentation
@@ -111,7 +115,8 @@ class HomeViewModel(
     private val saveAnswer: SaveAnswerUseCase,
     private val alertsQuestionController: AlertsQuestionController,
     inboxRepository: IInboxRepository,
-    private val refreshInbox: RefreshInboxUseCase
+    private val refreshInbox: RefreshInboxUseCase,
+    private val reviewPromptTracker: ReviewPromptTracker
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(
@@ -135,6 +140,8 @@ class HomeViewModel(
         digest.toHomeDigestUi(notificationsOn = permission == true)
     }
 
+    private val digestDeck = _uiState.map { it.dailyDigestView }.distinctUntilChanged().map { it.deckCards() }
+
     val uiState = combine(
         _uiState.asStateFlow(),
         preferences.userName,
@@ -153,6 +160,8 @@ class HomeViewModel(
         state.copy(trendingToShow = trending)
     }.combine(digestUi) { state, digest ->
         state.copy(digest = digest)
+    }.combine(digestDeck) { state, deck ->
+        state.copy(digestDeck = deck)
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000),
@@ -642,6 +651,22 @@ class HomeViewModel(
                     _actions.emit(HomeAction.OnGoToCompanyDetail(event.ticker))
                 }
 
+                is HomeEvent.DigestCardViewed -> {
+                    val cards = _uiState.value.dailyDigestView.deckCards()
+                    val position = cards.indexOfFirst { it.ticker == event.ticker }
+                    if (position < 0) return@launch
+                    analyticsLogger.logEvent(
+                        eventName = "digest-card-viewed",
+                        params = mapOf(
+                            "ticker" to event.ticker,
+                            "position" to position + 1,
+                            "total_cards" to cards.size,
+                            "locked" to (cards[position] is DigestDeckCard.Locked),
+                            "method" to event.move.name.lowercase()
+                        )
+                    )
+                }
+
                 HomeEvent.DigestDetailUnlockPremium -> {
                     analyticsLogger.logEvent(
                         eventName = "unlock-premium-tapped",
@@ -756,7 +781,7 @@ class HomeViewModel(
                                     keyEvent = item.keyEvent,
                                     sentiment = digestSentimentOf(item.sentiment),
                                     priceChange = item.priceChange,
-                                    updatedLabel = formatUpdatedAt(item.generatedAt, timeZone)
+                                    logoUrl = item.logoUrl
                                 )
                             },
                             lockedStocks = lockedItems.map { item ->
@@ -764,7 +789,8 @@ class HomeViewModel(
                                     ticker = item.ticker,
                                     name = item.companyName,
                                     sentiment = digestSentimentOf(item.sentiment),
-                                    priceChange = item.priceChange
+                                    priceChange = item.priceChange,
+                                    logoUrl = item.logoUrl
                                 )
                             },
                             suggestedStocks = digest.recommendations ?: emptyList(),
@@ -791,6 +817,7 @@ class HomeViewModel(
                             }
                         )
                     }
+                    if (!isGuest) reviewPromptTracker.onSetback()
                 }
             }
             val watchlist = watchlistResult.await()
@@ -913,6 +940,7 @@ data class HomeUiState(
     val homeQuestionSettled: Boolean = false,
     val trendingToShow: List<TrendingStockPresentation> = emptyList(),
     val digest: HomeDigestUi = HomeDigestUi(),
+    val digestDeck: List<DigestDeckCard> = emptyList(),
     val digestReminderRequested: Boolean = false
 ) {
     val showTrendingSection: Boolean
@@ -957,6 +985,7 @@ sealed interface HomeEvent {
     data object DigestDetailUnlockPremium : HomeEvent
     data object RetryDailyDigest : HomeEvent
     data class ClickDigestStock(val ticker: String) : HomeEvent
+    data class DigestCardViewed(val ticker: String, val move: DigestDeckMove) : HomeEvent
     data class ClickHomeStock(val ticker: String) : HomeEvent
     data object OpenTopStory : HomeEvent
     data class SelectExperience(val experience: InvestingExperience) : HomeEvent

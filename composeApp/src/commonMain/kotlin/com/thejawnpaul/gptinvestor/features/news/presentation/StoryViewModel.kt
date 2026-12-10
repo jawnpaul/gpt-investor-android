@@ -14,6 +14,8 @@ import com.thejawnpaul.gptinvestor.features.news.domain.model.StoryStock
 import com.thejawnpaul.gptinvestor.features.onboarding.presentation.AlertsQuestionController
 import com.thejawnpaul.gptinvestor.features.onboarding.presentation.AlertsQuestionEvent
 import com.thejawnpaul.gptinvestor.features.premium.domain.PremiumEventBus
+import com.thejawnpaul.gptinvestor.features.review.domain.ReviewPromptTracker
+import com.thejawnpaul.gptinvestor.features.review.domain.model.ReviewMoment
 import com.thejawnpaul.gptinvestor.features.watchlist.domain.WatchlistRepository
 import com.thejawnpaul.gptinvestor.features.watchlist.domain.usecases.AddStocksToWatchlistUseCase
 import com.thejawnpaul.gptinvestor.features.watchlist.domain.usecases.RemoveStocksFromWatchlistUseCase
@@ -42,7 +44,8 @@ class StoryViewModel(
     private val watchlistRepository: WatchlistRepository,
     savedStateHandle: SavedStateHandle,
     @Provided private val analyticsLogger: AnalyticsLogger,
-    private val alertsQuestionController: AlertsQuestionController
+    private val alertsQuestionController: AlertsQuestionController,
+    private val reviewPromptTracker: ReviewPromptTracker
 ) : ViewModel() {
 
     val alertsQuestion = alertsQuestionController.state
@@ -167,12 +170,14 @@ class StoryViewModel(
         val png = _state.value.shareImage ?: return
         if (story == null) return
         analyticsLogger.logEvent("story-shared", mapOf("story_id" to story.id, "format" to "image"))
+        reviewPromptTracker.onMoment(ReviewMoment.ContentShared)
         _state.update { it.copy(sharePreviewOpen = false, shareImage = null) }
         emit(StoryAction.ShareImage(png = png, story = story, url = newsRepository.getShareUrl(story.id)))
     }
 
     private fun shareText(story: Story) {
         analyticsLogger.logEvent("story-shared", mapOf("story_id" to story.id, "format" to "text"))
+        reviewPromptTracker.onMoment(ReviewMoment.ContentShared)
         emit(StoryAction.ShareText(story, newsRepository.getShareUrl(story.id)))
     }
 

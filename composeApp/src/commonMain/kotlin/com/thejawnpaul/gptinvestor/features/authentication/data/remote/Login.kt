@@ -47,3 +47,10 @@ data class ForgotPasswordResponse(
     @SerialName("message") val message: String? = null,
     @SerialName("status") val status: String? = null
 )
+
+@Serializable
+data class ResendVerificationResponse(
+    @SerialName("reason") val reason: String? = null,
+    @SerialName("retry_after") val retryAfterSeconds: Long? = null,
+    @SerialName("message") val message: String? = null
+)

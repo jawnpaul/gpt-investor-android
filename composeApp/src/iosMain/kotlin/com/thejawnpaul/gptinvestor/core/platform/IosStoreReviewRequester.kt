@@ -1,7 +1,6 @@
 package com.thejawnpaul.gptinvestor.core.platform
 
 import co.touchlab.kermit.Logger
-import com.thejawnpaul.gptinvestor.bridges.StoreReviewProvider
 import com.thejawnpaul.gptinvestor.core.di.MainDispatcher
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
@@ -17,8 +16,10 @@ private const val READY_CHECK_INTERVAL_MS = 500L
 private const val READY_TIMEOUT_MS = 60_000L
 
 @Singleton(binds = [StoreReviewRequester::class])
-class IosStoreReviewRequester(@Provided @param:MainDispatcher private val mainDispatcher: CoroutineDispatcher) :
-    StoreReviewRequester {
+class IosStoreReviewRequester(
+    @Provided @param:MainDispatcher private val mainDispatcher: CoroutineDispatcher,
+    @Provided private val storeReviewProvider: StoreReviewProvider
+) : StoreReviewRequester {
 
     override val isAvailable = true
 
@@ -27,7 +28,7 @@ class IosStoreReviewRequester(@Provided @param:MainDispatcher private val mainDi
             withTimeoutOrNull(READY_TIMEOUT_MS) {
                 while (!isAppInFront()) delay(READY_CHECK_INTERVAL_MS)
             } ?: return@withContext false
-            StoreReviewProvider.shared().requestReview()
+            storeReviewProvider.requestReview()
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {

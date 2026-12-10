@@ -1,0 +1,128 @@
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: Platform to release
+        type: choice
+        options:
+          - android
+        default: android
+      lane:
+        description: "beta: Play internal track as a draft. deploy: Play production, rolled out to everyone."
+        type: choice
+        options:
+          - beta
+          - deploy
+        default: beta
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ inputs.platform }}
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Create placeholder config files
+        run: |
+          printf 'BASE_URL=https://api.example.com/api/\nBASE_URL_DEV=https://api.example.com/api/\n' > local.properties
+          printf 'STORE_FILE=placeholder.jks\n' > keystore.properties
+
+      - name: Run unit tests
+        run: ./gradlew testAndroidHostTest
+
+  android:
+    if: inputs.platform == 'android'
+    needs: test
+    runs-on: ubuntu-latest
+    environment: release
+    env:
+      SUPPLY_JSON_KEY_DATA: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+          bundler-cache: true
+
+      - name: Write local.properties
+        env:
+          BASE_URL: ${{ secrets.BASE_URL }}
+          BASE_URL_DEV: ${{ secrets.BASE_URL_DEV }}
+          MIXPANEL_PROD_TOKEN: ${{ secrets.MIXPANEL_PROD_TOKEN }}
+          MIXPANEL_DEV_TOKEN: ${{ secrets.MIXPANEL_DEV_TOKEN }}
+          WEB_CLIENT_ID_PROD: ${{ secrets.WEB_CLIENT_ID_PROD }}
+          WEB_CLIENT_ID_DEV: ${{ secrets.WEB_CLIENT_ID_DEV }}
+          BILLING_PRODUCT_ID: ${{ secrets.BILLING_PRODUCT_ID }}
+        run: |
+          missing=""
+          for key in BASE_URL MIXPANEL_PROD_TOKEN WEB_CLIENT_ID_PROD BILLING_PRODUCT_ID; do
+            if [ -z "${!key}" ]; then missing="$missing $key"; fi
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::Missing release secrets:$missing"
+            exit 1
+          fi
+          : > local.properties
+          for key in BASE_URL BASE_URL_DEV MIXPANEL_PROD_TOKEN MIXPANEL_DEV_TOKEN \
+            WEB_CLIENT_ID_PROD WEB_CLIENT_ID_DEV BILLING_PRODUCT_ID; do
+            printf '%s=%s\n' "$key" "${!key}" >> local.properties
+          done
+
+      - name: Write signing config
+        env:
+          STORE_FILE_BASE64: ${{ secrets.STORE_FILE }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          KEY_STORE_PASSWORD: ${{ secrets.KEY_STORE_PASSWORD }}
+        run: |
+          keystore="$RUNNER_TEMP/release.jks"
+          printf '%s' "$STORE_FILE_BASE64" | base64 -d > "$keystore"
+          {
+            printf 'STORE_FILE=%s\n' "$keystore"
+            printf 'KEY_ALIAS=%s\n' "$KEY_ALIAS"
+            printf 'KEY_PASSWORD=%s\n' "$KEY_PASSWORD"
+            printf 'KEY_STORE_PASSWORD=%s\n' "$KEY_STORE_PASSWORD"
+          } > keystore.properties
+
+      - name: Write google-services.json
+        env:
+          GOOGLE_SERVICES_DEBUG: ${{ secrets.GOOGLE_SERVICES_DEBUG }}
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          mkdir -p androidApp/src/debug androidApp/src/release
+          printf '%s' "$GOOGLE_SERVICES_DEBUG" | base64 -d > androidApp/src/debug/google-services.json
+          printf '%s' "$GOOGLE_SERVICES_JSON" | base64 -d > androidApp/src/release/google-services.json
+          cp androidApp/src/debug/google-services.json androidApp/google-services.json
+
+      - name: Build and upload
+        env:
+          FASTLANE_SKIP_UPDATE_CHECK: '1'
+          FASTLANE_HIDE_CHANGELOG: '1'
+          LANE: ${{ inputs.lane }}
+        run: bundle exec fastlane android "$LANE"
+
+      - name: Check for modified tracked files
+        run: git diff --exit-code --stat

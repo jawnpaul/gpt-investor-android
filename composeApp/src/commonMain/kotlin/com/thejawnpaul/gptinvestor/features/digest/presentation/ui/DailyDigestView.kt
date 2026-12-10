@@ -39,7 +39,7 @@ data class StockDigestPresentation(
     val keyEvent: String? = null,
     val sentiment: DigestSentiment? = null,
     val priceChange: Double? = null,
-    val updatedLabel: String? = null,
+    val logoUrl: String? = null,
     // Not sent by the digest API yet; the card falls back to the bare ticker.
     val exchange: String? = null
 )
@@ -48,5 +48,6 @@ data class LockedStockDigestPresentation(
     val ticker: String,
     val name: String,
     val sentiment: DigestSentiment? = null,
-    val priceChange: Double? = null
+    val priceChange: Double? = null,
+    val logoUrl: String? = null
 )

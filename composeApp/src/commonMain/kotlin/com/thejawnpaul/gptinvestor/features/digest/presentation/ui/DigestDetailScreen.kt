@@ -4,11 +4,12 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
@@ -16,7 +17,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
@@ -28,13 +28,9 @@ import com.thejawnpaul.gptinvestor.couldn_t_load_your_digest
 import com.thejawnpaul.gptinvestor.digest_detail_empty_action
 import com.thejawnpaul.gptinvestor.digest_detail_empty_body
 import com.thejawnpaul.gptinvestor.digest_detail_empty_title
-import com.thejawnpaul.gptinvestor.digest_locked_heading
-import com.thejawnpaul.gptinvestor.every_stock_every_morning
 import com.thejawnpaul.gptinvestor.features.digest.presentation.DigestSentiment
 import com.thejawnpaul.gptinvestor.features.investor.presentation.ui.component.DigestSkeleton
-import com.thejawnpaul.gptinvestor.features.investor.presentation.ui.component.tickerStock
 import com.thejawnpaul.gptinvestor.latest_digest
-import com.thejawnpaul.gptinvestor.locked
 import com.thejawnpaul.gptinvestor.retry
 import com.thejawnpaul.gptinvestor.theme.GPTInvestorTheme
 import com.thejawnpaul.gptinvestor.theme.GiSpace
@@ -44,24 +40,19 @@ import com.thejawnpaul.gptinvestor.theme.components.GiBannerTone
 import com.thejawnpaul.gptinvestor.theme.components.GiButton
 import com.thejawnpaul.gptinvestor.theme.components.GiButtonSize
 import com.thejawnpaul.gptinvestor.theme.components.GiButtonVariant
-import com.thejawnpaul.gptinvestor.theme.components.GiDivider
 import com.thejawnpaul.gptinvestor.theme.components.GiEmptyState
-import com.thejawnpaul.gptinvestor.theme.components.GiEyebrow
 import com.thejawnpaul.gptinvestor.theme.components.GiIcons
-import com.thejawnpaul.gptinvestor.theme.components.GiListGroup
-import com.thejawnpaul.gptinvestor.theme.components.GiPremiumBanner
-import com.thejawnpaul.gptinvestor.theme.components.GiStockRow
 import com.thejawnpaul.gptinvestor.theme.components.GiTopBar
 import com.thejawnpaul.gptinvestor.today_s_digest
-import com.thejawnpaul.gptinvestor.unlock
-import com.thejawnpaul.gptinvestor.unlock_full_summaries
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun DigestDetailScreen(
     digestView: DailyDigestView,
+    deckCards: List<DigestDeckCard>,
     onBack: () -> Unit,
     onStockClick: (String) -> Unit,
+    onCardChange: (String, DigestDeckMove) -> Unit,
     onUnlockPremium: () -> Unit,
     onRetry: () -> Unit,
     modifier: Modifier = Modifier
@@ -80,6 +71,17 @@ fun DigestDetailScreen(
             subtitle = digestView.briefDateLabel,
             scrolled = scrolled
         )
+        if (!digestView.loading && !digestView.error && deckCards.isNotEmpty()) {
+            Spacer(Modifier.height(GiSpace.x6))
+            DigestDeck(
+                cards = deckCards,
+                onOpen = onStockClick,
+                onCardChange = onCardChange,
+                onUnlockPremium = onUnlockPremium,
+                modifier = Modifier.weight(1f).navigationBarsPadding()
+            )
+            return@Column
+        }
         LazyColumn(
             modifier = Modifier.navigationBarsPadding(),
             state = listState,
@@ -128,54 +130,6 @@ fun DigestDetailScreen(
                     return@LazyColumn
                 }
             }
-            items(digestView.stocks, key = { it.ticker }) { stock ->
-                BriefStockCard(
-                    stock = stock,
-                    updatedLabel = stock.updatedLabel,
-                    onClick = { onStockClick(stock.ticker) },
-                    summaryMaxLines = Int.MAX_VALUE
-                )
-            }
-            if (digestView.lockedStocks.isNotEmpty()) {
-                item(key = "locked_heading") {
-                    GiEyebrow(
-                        text = stringResource(Res.string.digest_locked_heading, digestView.lockedStocks.size),
-                        modifier = Modifier.semantics { heading() }
-                    )
-                }
-                item(key = "locked_stocks") {
-                    LockedStocks(lockedStocks = digestView.lockedStocks, onUnlockPremium = onUnlockPremium)
-                }
-                item(key = "unlock_banner") {
-                    GiPremiumBanner(
-                        title = stringResource(Res.string.unlock_full_summaries),
-                        subtitle = stringResource(Res.string.every_stock_every_morning),
-                        actionText = stringResource(Res.string.unlock),
-                        onActionClick = onUnlockPremium
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun LockedStocks(lockedStocks: List<LockedStockDigestPresentation>, onUnlockPremium: () -> Unit) {
-    val lockedDescription = stringResource(Res.string.locked)
-    GiListGroup {
-        lockedStocks.forEachIndexed { index, stock ->
-            if (index > 0) GiDivider()
-            GiStockRow(
-                stock = tickerStock(
-                    ticker = stock.ticker,
-                    title = stock.name,
-                    subtitle = stock.ticker,
-                    percent = stock.priceChange
-                ),
-                onClick = onUnlockPremium,
-                locked = true,
-                lockedContentDescription = lockedDescription
-            )
         }
     }
 }
@@ -201,7 +155,15 @@ private val previewLockedStocks = listOf(
 @Composable
 private fun DigestDetailPreviewHost(view: DailyDigestView) {
     GPTInvestorTheme {
-        DigestDetailScreen(digestView = view, onBack = {}, onStockClick = {}, onUnlockPremium = {}, onRetry = {})
+        DigestDetailScreen(
+            digestView = view,
+            deckCards = view.deckCards(),
+            onBack = {},
+            onStockClick = {},
+            onCardChange = { _, _ -> },
+            onUnlockPremium = {},
+            onRetry = {}
+        )
     }
 }
 

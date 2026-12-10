@@ -124,8 +124,10 @@ fun NavGraphBuilder.investorNavGraph(navController: NavHostController) {
 
         DigestDetailScreen(
             digestView = state.value.dailyDigestView,
+            deckCards = state.value.digestDeck,
             onBack = { navController.popBackStack() },
             onStockClick = { homeViewModel.handleEvent(HomeEvent.ClickDigestStock(it)) },
+            onCardChange = { ticker, move -> homeViewModel.handleEvent(HomeEvent.DigestCardViewed(ticker, move)) },
             onUnlockPremium = {
                 homeViewModel.handleEvent(HomeEvent.DigestDetailUnlockPremium)
             },

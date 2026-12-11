@@ -148,7 +148,7 @@ jobs:
   ios:
     if: inputs.platform == 'ios'
     needs: test
-    runs-on: macos-26
+    runs-on: xcode-27
     environment: release
     permissions:
       contents: write

@@ -60,6 +60,14 @@ jobs:
       - name: Run host tests and build debug APK
         run: ./gradlew testAndroidHostTest :androidApp:assembleDebug
 
+      - name: Summarize host tests
+        if: always()
+        run: |
+          find . -path '*/test-results/testAndroidHostTest/*.xml' -exec grep -h '<testsuite ' {} + \
+            | awk '{ for (i = 1; i <= NF; i++) if ($i ~ /^(tests|failures|errors|skipped)=/) { split($i, kv, "\""); sum[substr($i, 1, index($i, "=") - 1)] += kv[2] } }
+                END { printf "Host tests: %d run, %d failed, %d errors, %d skipped\n", sum["tests"], sum["failures"], sum["errors"], sum["skipped"] }' \
+            | tee -a "$GITHUB_STEP_SUMMARY"
+
       - name: Upload test reports
         if: failure()
         uses: actions/upload-artifact@v4

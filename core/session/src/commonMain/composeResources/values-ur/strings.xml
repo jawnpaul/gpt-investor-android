@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rate_limit_try_again_shortly">تھوڑا آہستہ چلیں۔ کچھ دیر میں دوبارہ کوشش کریں۔</string>
+    <plurals name="rate_limit_try_again_minutes">
+        <item quantity="one">تھوڑا آہستہ چلیں۔ %1$d منٹ میں دوبارہ کوشش کریں۔</item>
+        <item quantity="other">تھوڑا آہستہ چلیں۔ %1$d منٹ میں دوبارہ کوشش کریں۔</item>
+    </plurals>
+    <plurals name="rate_limit_try_again_hours">
+        <item quantity="one">تھوڑا آہستہ چلیں۔ %1$d گھنٹے میں دوبارہ کوشش کریں۔</item>
+        <item quantity="other">تھوڑا آہستہ چلیں۔ %1$d گھنٹے میں دوبارہ کوشش کریں۔</item>
+    </plurals>
+</resources>

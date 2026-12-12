@@ -1,9 +1,9 @@
 package com.thejawnpaul.gptinvestor.core.session
 
-import com.thejawnpaul.gptinvestor.Res
-import com.thejawnpaul.gptinvestor.rate_limit_try_again_hours
-import com.thejawnpaul.gptinvestor.rate_limit_try_again_minutes
-import com.thejawnpaul.gptinvestor.rate_limit_try_again_shortly
+import com.thejawnpaul.gptinvestor.session.Res
+import com.thejawnpaul.gptinvestor.session.rate_limit_try_again_hours
+import com.thejawnpaul.gptinvestor.session.rate_limit_try_again_minutes
+import com.thejawnpaul.gptinvestor.session.rate_limit_try_again_shortly
 import org.jetbrains.compose.resources.getPluralString
 import org.jetbrains.compose.resources.getString
 

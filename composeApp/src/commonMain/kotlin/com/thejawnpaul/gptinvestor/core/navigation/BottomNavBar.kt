@@ -92,7 +92,10 @@ internal fun NavController.navigateToTab(route: String, homeRoute: String) {
     }
 }
 
-fun isBottomTabRoute(route: String?) = bottomNavItems.any { route in it.matchingRoutes }
+fun isBottomTabRoute(route: String?): Boolean {
+    val path = route?.substringBefore('?') ?: return false
+    return bottomNavItems.any { item -> item.matchingRoutes.any { it.substringBefore('?') == path } }
+}
 
 @OptIn(ExperimentalCalfUiApi::class)
 @Composable

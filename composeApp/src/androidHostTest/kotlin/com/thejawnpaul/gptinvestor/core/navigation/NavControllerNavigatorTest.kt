@@ -144,6 +144,17 @@ class NavControllerNavigatorTest {
     }
 
     @Test
+    fun `should switch tabs for a guest tab link`() {
+        isGuest = true
+
+        navigator.openLink("app://gpt-investor/discover_tab_screen")
+
+        val route = GuestScreen.GuestDiscoverTab.createRoute()
+        verify { navController.navigate(route, any<NavOptionsBuilder.() -> Unit>()) }
+        assertThat(capturedOptions().popUpToRoute).isEqualTo(GuestScreen.GuestHomeTab.route)
+    }
+
+    @Test
     fun `should open an external link outside the app`() {
         navigator.openLink("https://example.com/article")
 

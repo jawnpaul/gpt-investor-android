@@ -17,6 +17,7 @@ class KmpFeatureConventionPlugin : Plugin<Project> {
             sourceSets.getByName("commonMain").dependencies {
                 implementation(project(":core:common"))
                 implementation(project(":core:design-system"))
+                implementation(project(":core:navigation"))
                 implementation(project(":analytics"))
                 implementation(libs.lib("compose-ui"))
                 implementation(libs.lib("compose-foundation"))

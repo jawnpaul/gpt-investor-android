@@ -11,7 +11,7 @@ import platform.Foundation.NSOrderedDescending
 import platform.Foundation.NSOrderedSame
 import platform.Foundation.dateWithTimeIntervalSince1970
 
-actual fun Float.toCurrency(currencySymbol: String): String {
+actual fun Float.toCurrency(currencySymbol: Int): String {
     val formatter = NSNumberFormatter()
     formatter.numberStyle = NSNumberFormatterDecimalStyle
     formatter.minimumFractionDigits = 2u

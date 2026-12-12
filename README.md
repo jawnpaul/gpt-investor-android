@@ -1,5 +1,5 @@
 
-[![Android Build](https://github.com/jawnpaul/gpt-investor-android/actions/workflows/android_build.yml/badge.svg)](https://github.com/jawnpaul/gpt-investor-android/actions/workflows/android_build.yml)
+[![PR checks](https://github.com/jawnpaul/gpt-investor-android/actions/workflows/pr_checks.yml/badge.svg?branch=development)](https://github.com/jawnpaul/gpt-investor-android/actions/workflows/pr_checks.yml)
 
 # gpt-investor-android
 ## _Leveraging the power of AI to empower your financial decision-making!_

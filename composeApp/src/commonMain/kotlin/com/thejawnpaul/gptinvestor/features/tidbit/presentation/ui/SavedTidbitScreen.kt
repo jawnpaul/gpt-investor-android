@@ -32,7 +32,6 @@ import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.paging.compose.itemContentType
 import androidx.paging.compose.itemKey
 import com.thejawnpaul.gptinvestor.Res
-import com.thejawnpaul.gptinvestor.back
 import com.thejawnpaul.gptinvestor.check_connection_try_again
 import com.thejawnpaul.gptinvestor.features.tidbit.presentation.model.TidbitPresentation
 import com.thejawnpaul.gptinvestor.features.tidbit.presentation.viewmodel.TidbitScreenEvent
@@ -44,6 +43,8 @@ import com.thejawnpaul.gptinvestor.theme.GPTInvestorTheme
 import com.thejawnpaul.gptinvestor.theme.GiRadius
 import com.thejawnpaul.gptinvestor.theme.GiSpace
 import com.thejawnpaul.gptinvestor.theme.GiTheme
+import com.thejawnpaul.gptinvestor.theme.Res as GiRes
+import com.thejawnpaul.gptinvestor.theme.back
 import com.thejawnpaul.gptinvestor.theme.components.GiButton
 import com.thejawnpaul.gptinvestor.theme.components.GiButtonSize
 import com.thejawnpaul.gptinvestor.theme.components.GiButtonVariant
@@ -53,9 +54,9 @@ import com.thejawnpaul.gptinvestor.theme.components.GiIcons
 import com.thejawnpaul.gptinvestor.theme.components.GiSkeleton
 import com.thejawnpaul.gptinvestor.theme.components.GiSpinner
 import com.thejawnpaul.gptinvestor.theme.components.GiTopBar
+import com.thejawnpaul.gptinvestor.theme.try_again
 import com.thejawnpaul.gptinvestor.tidbits_error_title
 import com.thejawnpaul.gptinvestor.tidbits_loading
-import com.thejawnpaul.gptinvestor.try_again
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 import org.jetbrains.compose.resources.stringResource
@@ -78,7 +79,7 @@ fun SavedTidbitScreen(
                 title = stringResource(Res.string.saved_tidbits),
                 subtitle = if (count > 0) stringResource(Res.string.saved_count, count) else null,
                 onBack = { onEvent(TidbitScreenEvent.OnBackClick) },
-                backContentDescription = stringResource(Res.string.back)
+                backContentDescription = stringResource(GiRes.string.back)
             )
         }
     ) { innerPadding ->
@@ -116,7 +117,7 @@ internal fun TidbitPagedContent(
             GiErrorState(
                 title = stringResource(Res.string.tidbits_error_title),
                 body = stringResource(Res.string.check_connection_try_again),
-                actionText = stringResource(Res.string.try_again),
+                actionText = stringResource(GiRes.string.try_again),
                 onAction = { lazyPagingItems.retry() },
                 modifier = Modifier.weight(1f)
             )
@@ -189,7 +190,7 @@ internal fun TidbitPagedContent(
                 is LoadState.Error -> item(key = "append-error") {
                     Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                         GiButton(
-                            text = stringResource(Res.string.try_again),
+                            text = stringResource(GiRes.string.try_again),
                             onClick = { lazyPagingItems.retry() },
                             size = GiButtonSize.Medium,
                             variant = GiButtonVariant.Secondary

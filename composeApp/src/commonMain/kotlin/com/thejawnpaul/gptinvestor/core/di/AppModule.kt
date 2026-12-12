@@ -2,6 +2,7 @@ package com.thejawnpaul.gptinvestor.core.di
 
 import com.thejawnpaul.gptinvestor.core.preferences.CorePreferencesModule
 import com.thejawnpaul.gptinvestor.core.session.CoreSessionModule
+import com.thejawnpaul.gptinvestor.features.notification.NotificationModule
 import org.koin.core.annotation.ComponentScan
 import org.koin.core.annotation.Module
 
@@ -13,6 +14,7 @@ import org.koin.core.annotation.Module
         PreferenceModule::class,
         CorePreferencesModule::class,
         CoreSessionModule::class,
+        NotificationModule::class,
         RemoteConfigModule::class
     ]
 )

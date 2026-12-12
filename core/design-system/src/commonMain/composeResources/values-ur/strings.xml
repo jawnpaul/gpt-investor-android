@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="back">واپس</string>
+    <string name="try_again">دوبارہ کوشش کریں</string>
+    <string name="notifications">اطلاعات</string>
+    <string name="undo">واپس کریں</string>
+</resources>

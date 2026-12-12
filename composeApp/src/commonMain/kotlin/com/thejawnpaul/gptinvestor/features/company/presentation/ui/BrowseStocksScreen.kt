@@ -49,7 +49,6 @@ import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.paging.compose.itemKey
 import com.thejawnpaul.gptinvestor.Res
-import com.thejawnpaul.gptinvestor.back
 import com.thejawnpaul.gptinvestor.browse_companies_title
 import com.thejawnpaul.gptinvestor.browse_company_count
 import com.thejawnpaul.gptinvestor.browse_empty_all
@@ -86,6 +85,8 @@ import com.thejawnpaul.gptinvestor.theme.GiEdge
 import com.thejawnpaul.gptinvestor.theme.GiMotion
 import com.thejawnpaul.gptinvestor.theme.GiSpace
 import com.thejawnpaul.gptinvestor.theme.GiTheme
+import com.thejawnpaul.gptinvestor.theme.Res as GiRes
+import com.thejawnpaul.gptinvestor.theme.back
 import com.thejawnpaul.gptinvestor.theme.components.GiButton
 import com.thejawnpaul.gptinvestor.theme.components.GiButtonSize
 import com.thejawnpaul.gptinvestor.theme.components.GiButtonVariant
@@ -103,7 +104,7 @@ import com.thejawnpaul.gptinvestor.theme.components.GiTopBar
 import com.thejawnpaul.gptinvestor.theme.components.giLazyListGroup
 import com.thejawnpaul.gptinvestor.theme.giAnimatePlacement
 import com.thejawnpaul.gptinvestor.theme.isReducedMotionEnabled
-import com.thejawnpaul.gptinvestor.try_again
+import com.thejawnpaul.gptinvestor.theme.try_again
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 import org.jetbrains.compose.resources.pluralStringResource
@@ -136,7 +137,7 @@ fun BrowseStocksScreen(
                 GiTopBar(
                     title = stringResource(Res.string.browse_companies_title),
                     onBack = { onEvent(BrowseStocksEvent.GoBack) },
-                    backContentDescription = stringResource(Res.string.back)
+                    backContentDescription = stringResource(GiRes.string.back)
                 )
                 GiSearchField(
                     value = state.query,
@@ -304,7 +305,7 @@ private fun BrowseStocksContent(
                         modifier = Modifier.weight(1f)
                     )
                     GiButton(
-                        text = stringResource(Res.string.try_again),
+                        text = stringResource(GiRes.string.try_again),
                         onClick = { companies.retry() },
                         size = GiButtonSize.Medium,
                         variant = GiButtonVariant.Text
@@ -494,7 +495,7 @@ private fun BrowseEmptyState(
 
         else -> {
             body = stringResource(Res.string.browse_empty_all)
-            actionText = stringResource(Res.string.try_again)
+            actionText = stringResource(GiRes.string.try_again)
             onAction = onRetry
         }
     }
@@ -561,7 +562,7 @@ private fun BrowseErrorState(onRetry: () -> Unit, modifier: Modifier = Modifier)
             )
         }
         GiButton(
-            text = stringResource(Res.string.try_again),
+            text = stringResource(GiRes.string.try_again),
             onClick = onRetry,
             modifier = Modifier.fillMaxWidth(),
             size = GiButtonSize.Large,

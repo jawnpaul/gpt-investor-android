@@ -28,7 +28,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import com.thejawnpaul.gptinvestor.Res
 import com.thejawnpaul.gptinvestor.ask_me_anything_about_markets
-import com.thejawnpaul.gptinvestor.back
 import com.thejawnpaul.gptinvestor.features.conversation.domain.model.AvailableModel
 import com.thejawnpaul.gptinvestor.features.conversation.domain.model.DefaultConversation
 import com.thejawnpaul.gptinvestor.features.conversation.domain.model.DefaultModel
@@ -39,6 +38,8 @@ import com.thejawnpaul.gptinvestor.theme.GPTInvestorTheme
 import com.thejawnpaul.gptinvestor.theme.GiIconSize
 import com.thejawnpaul.gptinvestor.theme.GiSpace
 import com.thejawnpaul.gptinvestor.theme.GiTheme
+import com.thejawnpaul.gptinvestor.theme.Res as GiRes
+import com.thejawnpaul.gptinvestor.theme.back
 import com.thejawnpaul.gptinvestor.theme.components.GiAskComposer
 import com.thejawnpaul.gptinvestor.theme.components.GiComposerBar
 import com.thejawnpaul.gptinvestor.theme.components.GiDivider
@@ -91,7 +92,7 @@ fun DefaultConversationScreen(
             GiTopBar(
                 title = null,
                 onBack = onNavigateUp,
-                backContentDescription = stringResource(Res.string.back),
+                backContentDescription = stringResource(GiRes.string.back),
                 scrolled = !isGuest
             )
             if (isGuest) {

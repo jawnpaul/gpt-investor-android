@@ -20,7 +20,6 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.paging.PagingData
 import androidx.paging.compose.collectAsLazyPagingItems
 import com.thejawnpaul.gptinvestor.Res
-import com.thejawnpaul.gptinvestor.back
 import com.thejawnpaul.gptinvestor.features.company.domain.model.SectorInput
 import com.thejawnpaul.gptinvestor.features.tidbit.presentation.model.TidbitPresentation
 import com.thejawnpaul.gptinvestor.features.tidbit.presentation.viewmodel.TidbitScreenEvent
@@ -28,6 +27,8 @@ import com.thejawnpaul.gptinvestor.features.tidbit.presentation.viewmodel.Tidbit
 import com.thejawnpaul.gptinvestor.theme.GPTInvestorTheme
 import com.thejawnpaul.gptinvestor.theme.GiSpace
 import com.thejawnpaul.gptinvestor.theme.GiTheme
+import com.thejawnpaul.gptinvestor.theme.Res as GiRes
+import com.thejawnpaul.gptinvestor.theme.back
 import com.thejawnpaul.gptinvestor.theme.components.GiChip
 import com.thejawnpaul.gptinvestor.theme.components.GiIcons
 import com.thejawnpaul.gptinvestor.theme.components.GiTopBar
@@ -59,7 +60,7 @@ fun TidbitScreen(
             GiTopBar(
                 title = stringResource(Res.string.tidbits_title),
                 onBack = { onEvent(TidbitScreenEvent.OnBackClick) },
-                backContentDescription = stringResource(Res.string.back)
+                backContentDescription = stringResource(GiRes.string.back)
             )
         }
     ) { innerPadding ->

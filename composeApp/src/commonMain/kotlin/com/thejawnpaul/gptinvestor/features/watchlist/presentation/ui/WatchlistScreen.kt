@@ -92,6 +92,7 @@ import com.thejawnpaul.gptinvestor.theme.GiMotion
 import com.thejawnpaul.gptinvestor.theme.GiRadius
 import com.thejawnpaul.gptinvestor.theme.GiSpace
 import com.thejawnpaul.gptinvestor.theme.GiTheme
+import com.thejawnpaul.gptinvestor.theme.Res as GiRes
 import com.thejawnpaul.gptinvestor.theme.components.GiBanner
 import com.thejawnpaul.gptinvestor.theme.components.GiBannerTone
 import com.thejawnpaul.gptinvestor.theme.components.GiButton
@@ -110,8 +111,8 @@ import com.thejawnpaul.gptinvestor.theme.components.GiStockRow
 import com.thejawnpaul.gptinvestor.theme.components.GiText
 import com.thejawnpaul.gptinvestor.theme.components.GiTextStyle
 import com.thejawnpaul.gptinvestor.theme.isReducedMotionEnabled
+import com.thejawnpaul.gptinvestor.theme.try_again
 import com.thejawnpaul.gptinvestor.today
-import com.thejawnpaul.gptinvestor.try_again
 import com.thejawnpaul.gptinvestor.upgrade
 import com.thejawnpaul.gptinvestor.watch
 import com.thejawnpaul.gptinvestor.watchlist_daily_summary_body
@@ -186,7 +187,7 @@ fun WatchlistScreen(state: WatchlistUiState, onEvent: (WatchlistEvent) -> Unit, 
                             Res.string.watchlist_error_server
                         }
                     ),
-                    actionText = stringResource(Res.string.try_again),
+                    actionText = stringResource(GiRes.string.try_again),
                     onAction = { onEvent(WatchlistEvent.RetryWatchlist) },
                     modifier = Modifier.weight(1f)
                 )

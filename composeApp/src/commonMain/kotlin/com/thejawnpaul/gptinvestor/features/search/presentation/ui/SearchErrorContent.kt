@@ -27,11 +27,12 @@ import com.thejawnpaul.gptinvestor.discover_search_error_title_generic
 import com.thejawnpaul.gptinvestor.theme.GPTInvestorTheme
 import com.thejawnpaul.gptinvestor.theme.GiSpace
 import com.thejawnpaul.gptinvestor.theme.GiTheme
+import com.thejawnpaul.gptinvestor.theme.Res as GiRes
 import com.thejawnpaul.gptinvestor.theme.components.GiButton
 import com.thejawnpaul.gptinvestor.theme.components.GiIcons
 import com.thejawnpaul.gptinvestor.theme.components.GiText
 import com.thejawnpaul.gptinvestor.theme.components.GiTextStyle
-import com.thejawnpaul.gptinvestor.try_again
+import com.thejawnpaul.gptinvestor.theme.try_again
 import org.jetbrains.compose.resources.stringResource
 
 private val ErrorTopOffset = 120.dp
@@ -72,7 +73,7 @@ fun SearchErrorContent(query: String, onRetry: () -> Unit, modifier: Modifier = 
             )
         }
         GiButton(
-            text = stringResource(Res.string.try_again),
+            text = stringResource(GiRes.string.try_again),
             onClick = onRetry,
             modifier = Modifier.fillMaxWidth(),
             leadingIcon = GiIcons.arrowClockwise

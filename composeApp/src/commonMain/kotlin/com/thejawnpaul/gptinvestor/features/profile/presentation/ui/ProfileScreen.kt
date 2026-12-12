@@ -42,7 +42,6 @@ import com.thejawnpaul.gptinvestor.features.investor.presentation.ui.AppearanceM
 import com.thejawnpaul.gptinvestor.features.profile.presentation.state.ProfileUiState
 import com.thejawnpaul.gptinvestor.features.profile.presentation.viewmodel.ProfileEvent
 import com.thejawnpaul.gptinvestor.history
-import com.thejawnpaul.gptinvestor.notifications
 import com.thejawnpaul.gptinvestor.preferences
 import com.thejawnpaul.gptinvestor.privacy
 import com.thejawnpaul.gptinvestor.profile
@@ -72,6 +71,7 @@ import com.thejawnpaul.gptinvestor.theme.GiMotion
 import com.thejawnpaul.gptinvestor.theme.GiRadius
 import com.thejawnpaul.gptinvestor.theme.GiSpace
 import com.thejawnpaul.gptinvestor.theme.GiTheme
+import com.thejawnpaul.gptinvestor.theme.Res as GiRes
 import com.thejawnpaul.gptinvestor.theme.components.GiAvatar
 import com.thejawnpaul.gptinvestor.theme.components.GiAvatarSize
 import com.thejawnpaul.gptinvestor.theme.components.GiBeamStyle
@@ -86,6 +86,7 @@ import com.thejawnpaul.gptinvestor.theme.components.GiProTag
 import com.thejawnpaul.gptinvestor.theme.components.GiText
 import com.thejawnpaul.gptinvestor.theme.components.GiTextStyle
 import com.thejawnpaul.gptinvestor.theme.components.giBeam
+import com.thejawnpaul.gptinvestor.theme.notifications
 import com.thejawnpaul.gptinvestor.watching
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.pluralStringResource
@@ -202,7 +203,7 @@ private fun PreferencesSection(state: ProfileUiState, onEvent: (ProfileEvent) ->
     AccountSection(title = stringResource(Res.string.preferences)) {
         AccountSettingsRow(
             icon = GiIcons.bell,
-            label = stringResource(Res.string.notifications),
+            label = stringResource(GiRes.string.notifications),
             value = stringResource(
                 if (state.isNotificationsEnabled) Res.string.settings_on else Res.string.settings_off
             ),

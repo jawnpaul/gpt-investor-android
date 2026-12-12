@@ -57,7 +57,6 @@ import com.thejawnpaul.gptinvestor.Res
 import com.thejawnpaul.gptinvestor.add_to_watchlist
 import com.thejawnpaul.gptinvestor.ask_about_company
 import com.thejawnpaul.gptinvestor.ask_anything_about
-import com.thejawnpaul.gptinvestor.back
 import com.thejawnpaul.gptinvestor.brief_footer_sources
 import com.thejawnpaul.gptinvestor.company_context_title
 import com.thejawnpaul.gptinvestor.couldn_t_load_brief
@@ -102,6 +101,8 @@ import com.thejawnpaul.gptinvestor.theme.GPTInvestorTheme
 import com.thejawnpaul.gptinvestor.theme.GiMotion
 import com.thejawnpaul.gptinvestor.theme.GiSpace
 import com.thejawnpaul.gptinvestor.theme.GiTheme
+import com.thejawnpaul.gptinvestor.theme.Res as GiRes
+import com.thejawnpaul.gptinvestor.theme.back
 import com.thejawnpaul.gptinvestor.theme.components.GiAskComposer
 import com.thejawnpaul.gptinvestor.theme.components.GiComposerBar
 import com.thejawnpaul.gptinvestor.theme.components.GiComposerStop
@@ -118,7 +119,7 @@ import com.thejawnpaul.gptinvestor.theme.components.GiTopBar
 import com.thejawnpaul.gptinvestor.theme.components.GiTopBarTitleStyle
 import com.thejawnpaul.gptinvestor.theme.components.rememberGiToastState
 import com.thejawnpaul.gptinvestor.theme.isReducedMotionEnabled
-import com.thejawnpaul.gptinvestor.try_again
+import com.thejawnpaul.gptinvestor.theme.try_again
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -172,7 +173,7 @@ fun CompanyDetailScreen(
                             null
                         },
                         onBack = { onAction(CompanyDetailAction.OnGoBack) },
-                        backContentDescription = stringResource(Res.string.back),
+                        backContentDescription = stringResource(GiRes.string.back),
                         scrolled = !showPinnedRow && listState.canScrollBackward,
                         titleStyle = if (askMode) GiTopBarTitleStyle.Centered else GiTopBarTitleStyle.Start
                     ) {
@@ -279,7 +280,7 @@ fun CompanyDetailScreen(
                         CompanyDisplay.Error -> GiErrorState(
                             title = stringResource(Res.string.couldn_t_load_brief),
                             body = stringResource(state.errorBody),
-                            actionText = stringResource(Res.string.try_again),
+                            actionText = stringResource(GiRes.string.try_again),
                             onAction = { onEvent(CompanyDetailEvent.RetryLoad) },
                             modifier = Modifier.windowInsetsPadding(WindowInsets.navigationBars)
                         )

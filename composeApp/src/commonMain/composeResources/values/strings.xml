@@ -1,6 +1,5 @@
 <resources>
     <string name="app_name">GPT Investor</string>
-    <string name="back">Back</string>
     <string name="star">Star</string>
     <string name="show_less">Show less</string>
     <string name="show_more">Show more</string>
@@ -59,7 +58,6 @@
     <string name="settings">Settings</string>
     <string name="digest_delivery_time">Digest delivery time</string>
     <string name="saved_picks">Saved picks</string>
-    <string name="delete">Delete</string>
     <string name="cancel">Cancel</string>
     <string name="login">Log in</string>
     <string name="email_address">Email address</string>
@@ -188,7 +186,6 @@
     <string name="onboarding_cta_go_to_app">Go to GPT Investor</string>
     <string name="onboarding_brief_error_message">Something went wrong loading your brief.</string>
     <string name="onboarding_brief_limit_message">You’ve used today’s free briefs. Sign up to keep reading.</string>
-    <string name="try_again">Try again</string>
     <string name="onboarding_cta_go_to_app_short">Go to app</string>
     <string name="onboarding_value_plain_english_title">Plain English</string>
     <string name="onboarding_value_plain_english_body">No jargon, no confusion.</string>
@@ -233,7 +230,6 @@
     </plurals>
     <string name="notifications_turn_on_in_settings">Turn on notifications in Settings.</string>
     <string name="preferences">Preferences</string>
-    <string name="notifications">Notifications</string>
     <string name="appearance">Appearance</string>
     <string name="privacy">Privacy</string>
     <string name="watching">Watching</string>
@@ -557,7 +553,6 @@
     <string name="news_sheet_ask">Ask a follow-up question</string>
     <string name="news_price_unavailable">Price unavailable</string>
     <string name="news_info_disclaimer">For information only. Not financial advice. Do your own research.</string>
-    <string name="undo">Undo</string>
     <string name="news_add_stocks">Add stocks</string>
     <string name="news_big_move">A big move. Other news can move prices too.</string>
     <string name="news_cold_start_title">Make this feed yours</string>
@@ -637,60 +632,6 @@
     <string name="experience_hint_beginner">Plain English, no jargon</string>
     <string name="experience_hint_intermediate">Plain English with the key terms explained</string>
     <string name="experience_hint_experienced">Ratios and market context</string>
-    <plurals name="notifications_unread_badge">
-        <item quantity="one">Notifications, %1$d unread</item>
-        <item quantity="other">Notifications, %1$d unread</item>
-    </plurals>
-    <plurals name="inbox_unread_count">
-        <item quantity="one">%1$d unread</item>
-        <item quantity="other">%1$d unread</item>
-    </plurals>
-    <string name="inbox_mark_all_read">Mark all read</string>
-    <string name="inbox_group_new">New</string>
-    <string name="inbox_group_earlier">Earlier</string>
-    <string name="inbox_unread">Unread</string>
-    <string name="inbox_kind_update">Update</string>
-    <string name="inbox_kind_alert">Alert</string>
-    <string name="inbox_kind_message">Message</string>
-    <string name="inbox_delete_message">Delete message</string>
-    <string name="inbox_deleted">Message deleted</string>
-    <string name="inbox_delete_failed">Couldn’t delete the message</string>
-    <string name="inbox_open">Open</string>
-    <string name="inbox_from_team">From the GPT Investor team</string>
-    <string name="inbox_empty_title">No notifications yet</string>
-    <string name="inbox_empty_body">Updates and messages from the GPT Investor team will be saved here, so you can come back to them.</string>
-    <string name="inbox_error_title">Couldn’t load notifications</string>
-    <string name="inbox_error_body">Check your connection and try again.</string>
-    <string name="inbox_message_gone_title">This message is gone</string>
-    <string name="inbox_message_gone_body">It may have been deleted, or it’s older than 90 days.</string>
-    <string name="inbox_time_now">Now</string>
-    <string name="inbox_time_minutes">%1$dm</string>
-    <string name="inbox_time_hours">%1$dh</string>
-    <string name="inbox_time_yesterday">Yesterday</string>
-    <string name="inbox_time_date">%1$d %2$s</string>
-    <string-array name="inbox_weekdays">
-        <item>Mon</item>
-        <item>Tue</item>
-        <item>Wed</item>
-        <item>Thu</item>
-        <item>Fri</item>
-        <item>Sat</item>
-        <item>Sun</item>
-    </string-array>
-    <string-array name="inbox_months">
-        <item>Jan</item>
-        <item>Feb</item>
-        <item>Mar</item>
-        <item>Apr</item>
-        <item>May</item>
-        <item>Jun</item>
-        <item>Jul</item>
-        <item>Aug</item>
-        <item>Sep</item>
-        <item>Oct</item>
-        <item>Nov</item>
-        <item>Dec</item>
-    </string-array>
     <string name="ask_placeholder_understand">What do you want to understand?</string>
     <string name="home_digest_label_morning">Your morning digest</string>
     <string name="home_digest_title">Catch up on your stocks</string>

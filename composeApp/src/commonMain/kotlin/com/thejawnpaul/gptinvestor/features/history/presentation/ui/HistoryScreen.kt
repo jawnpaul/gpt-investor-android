@@ -23,7 +23,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import com.thejawnpaul.gptinvestor.Res
-import com.thejawnpaul.gptinvestor.back
 import com.thejawnpaul.gptinvestor.features.conversation.domain.model.GenAiTextMessage
 import com.thejawnpaul.gptinvestor.features.conversation.domain.model.StructuredConversation
 import com.thejawnpaul.gptinvestor.features.history.presentation.state.HistoryScreenView
@@ -36,6 +35,8 @@ import com.thejawnpaul.gptinvestor.history_title
 import com.thejawnpaul.gptinvestor.theme.GPTInvestorTheme
 import com.thejawnpaul.gptinvestor.theme.GiSpace
 import com.thejawnpaul.gptinvestor.theme.GiTheme
+import com.thejawnpaul.gptinvestor.theme.Res as GiRes
+import com.thejawnpaul.gptinvestor.theme.back
 import com.thejawnpaul.gptinvestor.theme.components.GiDivider
 import com.thejawnpaul.gptinvestor.theme.components.GiEmptyState
 import com.thejawnpaul.gptinvestor.theme.components.GiEyebrow
@@ -62,7 +63,7 @@ fun HistoryScreen(state: HistoryScreenView, onEvent: (HistoryScreenEvent) -> Uni
         GiTopBar(
             title = stringResource(Res.string.history_title),
             onBack = { onEvent(HistoryScreenEvent.GoBack) },
-            backContentDescription = stringResource(Res.string.back),
+            backContentDescription = stringResource(GiRes.string.back),
             scrolled = scrolled
         )
 

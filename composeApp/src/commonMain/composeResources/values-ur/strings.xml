@@ -1,6 +1,5 @@
 <resources>
     <string name="app_name">GPT Investor</string>
-    <string name="back">واپس</string>
     <string name="star">ستارہ</string>
     <string name="show_less">کم دکھائیں</string>
     <string name="show_more">مزید دکھائیں</string>
@@ -59,7 +58,6 @@
     <string name="settings">ترتیبات</string>
     <string name="digest_delivery_time">ڈائجسٹ کی ترسیل کا وقت</string>
     <string name="saved_picks">محفوظ کردہ انتخاب</string>
-    <string name="delete">حذف کریں</string>
     <string name="cancel">منسوخ کریں</string>
     <string name="login">لاگ اِن</string>
     <string name="email_address">ای میل ایڈریس</string>
@@ -347,7 +345,6 @@
     <string name="splash_tagline">آپ کے پیسوں کے بارے میں واضح جوابات</string>
     <string name="onboarding_brief_error_message">آپ کا خلاصہ لوڈ کرتے وقت کچھ غلط ہو گیا۔</string>
     <string name="onboarding_brief_limit_message">آپ آج کے مفت خلاصے استعمال کر چکے ہیں۔ پڑھنا جاری رکھنے کے لیے سائن اپ کریں۔</string>
-    <string name="try_again">دوبارہ کوشش کریں</string>
     <string name="onboarding_cta_go_to_app_short">ایپ پر جائیں</string>
     <string name="guest_session_started">مہمان سیشن شروع ہو گیا</string>
     <string name="digest_detail_empty_title">اس خلاصے میں ابھی کوئی اسٹاک نہیں</string>
@@ -520,7 +517,6 @@
     <string name="share_brief_text">‏GPTInvestor پر %1$s (%2$s) کی مختصر رپورٹ دیکھیں:\nhttps://gptinvestorapp.com/brief/%3$s</string>
     <string name="activity">سرگرمی</string>
     <string name="preferences">ترجیحات</string>
-    <string name="notifications">اطلاعات</string>
     <string name="appearance">ظاہری شکل</string>
     <string name="privacy">رازداری</string>
     <string name="watching">زیرِ نظر</string>
@@ -556,7 +552,6 @@
     <string name="news_sheet_ask">مزید سوال پوچھیں</string>
     <string name="news_price_unavailable">قیمت دستیاب نہیں</string>
     <string name="news_info_disclaimer">صرف معلومات کے لیے۔ یہ مالی مشورہ نہیں ہے۔ خود تحقیق کریں۔</string>
-    <string name="undo">واپس کریں</string>
     <string name="news_add_stocks">اسٹاکس شامل کریں</string>
     <string name="news_big_move">بڑی تبدیلی۔ دوسری خبریں بھی قیمتوں پر اثر ڈال سکتی ہیں۔</string>
     <string name="news_cold_start_title">اس فیڈ کو اپنا بنائیں</string>
@@ -636,60 +631,6 @@
     <string name="experience_hint_beginner">آسان زبان، کوئی اصطلاحات نہیں</string>
     <string name="experience_hint_intermediate">آسان زبان، اہم اصطلاحات کی وضاحت کے ساتھ</string>
     <string name="experience_hint_experienced">تناسب اور مارکیٹ کا پس منظر</string>
-    <plurals name="notifications_unread_badge">
-        <item quantity="one">اطلاعات، %1$d بغیر پڑھی</item>
-        <item quantity="other">اطلاعات، %1$d بغیر پڑھی</item>
-    </plurals>
-    <plurals name="inbox_unread_count">
-        <item quantity="one">%1$d بغیر پڑھی</item>
-        <item quantity="other">%1$d بغیر پڑھی</item>
-    </plurals>
-    <string name="inbox_mark_all_read">سب کو پڑھا ہوا نشان زد کریں</string>
-    <string name="inbox_group_new">نئی</string>
-    <string name="inbox_group_earlier">پہلے کی</string>
-    <string name="inbox_unread">بغیر پڑھی</string>
-    <string name="inbox_kind_update">اپ ڈیٹ</string>
-    <string name="inbox_kind_alert">الرٹ</string>
-    <string name="inbox_kind_message">پیغام</string>
-    <string name="inbox_delete_message">پیغام حذف کریں</string>
-    <string name="inbox_deleted">پیغام حذف ہو گیا</string>
-    <string name="inbox_delete_failed">پیغام حذف نہیں ہو سکا</string>
-    <string name="inbox_open">کھولیں</string>
-    <string name="inbox_from_team">GPT Investor ٹیم کی طرف سے</string>
-    <string name="inbox_empty_title">ابھی کوئی اطلاع نہیں</string>
-    <string name="inbox_empty_body">GPT Investor ٹیم کی اپ ڈیٹس اور پیغامات یہاں محفوظ رہیں گے تاکہ آپ بعد میں انہیں دیکھ سکیں۔</string>
-    <string name="inbox_error_title">اطلاعات لوڈ نہیں ہو سکیں</string>
-    <string name="inbox_error_body">اپنا کنکشن چیک کریں اور دوبارہ کوشش کریں۔</string>
-    <string name="inbox_message_gone_title">یہ پیغام اب موجود نہیں</string>
-    <string name="inbox_message_gone_body">ممکن ہے اسے حذف کر دیا گیا ہو، یا یہ 90 دن سے پرانا ہو۔</string>
-    <string name="inbox_time_now">ابھی</string>
-    <string name="inbox_time_minutes">%1$d منٹ</string>
-    <string name="inbox_time_hours">%1$d گھنٹے</string>
-    <string name="inbox_time_yesterday">کل</string>
-    <string name="inbox_time_date">%1$d %2$s</string>
-    <string-array name="inbox_weekdays">
-        <item>پیر</item>
-        <item>منگل</item>
-        <item>بدھ</item>
-        <item>جمعرات</item>
-        <item>جمعہ</item>
-        <item>ہفتہ</item>
-        <item>اتوار</item>
-    </string-array>
-    <string-array name="inbox_months">
-        <item>جنوری</item>
-        <item>فروری</item>
-        <item>مارچ</item>
-        <item>اپریل</item>
-        <item>مئی</item>
-        <item>جون</item>
-        <item>جولائی</item>
-        <item>اگست</item>
-        <item>ستمبر</item>
-        <item>اکتوبر</item>
-        <item>نومبر</item>
-        <item>دسمبر</item>
-    </string-array>
     <string name="ask_placeholder_understand">آپ کیا سمجھنا چاہتے ہیں؟</string>
     <string name="home_digest_label_morning">آپ کا صبح کا خلاصہ</string>
     <string name="home_digest_title">اپنے اسٹاکس کی تازہ خبر لیں</string>

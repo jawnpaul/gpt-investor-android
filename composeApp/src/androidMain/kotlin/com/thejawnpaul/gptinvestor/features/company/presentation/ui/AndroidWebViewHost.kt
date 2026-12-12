@@ -9,10 +9,10 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.AndroidView
-import com.thejawnpaul.gptinvestor.Res
-import com.thejawnpaul.gptinvestor.back
 import com.thejawnpaul.gptinvestor.core.platform.WebViewHost
 import com.thejawnpaul.gptinvestor.theme.GiTheme
+import com.thejawnpaul.gptinvestor.theme.Res as GiRes
+import com.thejawnpaul.gptinvestor.theme.back
 import com.thejawnpaul.gptinvestor.theme.components.GiTopBar
 import org.jetbrains.compose.resources.stringResource
 import org.koin.core.annotation.Singleton
@@ -30,7 +30,7 @@ class AndroidWebViewHost : WebViewHost {
                 GiTopBar(
                     title = null,
                     onBack = onGoBack,
-                    backContentDescription = stringResource(Res.string.back)
+                    backContentDescription = stringResource(GiRes.string.back)
                 )
             }
         ) { innerPadding ->

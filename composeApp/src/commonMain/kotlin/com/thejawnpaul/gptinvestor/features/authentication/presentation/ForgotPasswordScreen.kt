@@ -35,7 +35,6 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import com.thejawnpaul.gptinvestor.Res
-import com.thejawnpaul.gptinvestor.back
 import com.thejawnpaul.gptinvestor.email_address
 import com.thejawnpaul.gptinvestor.email_placeholder
 import com.thejawnpaul.gptinvestor.error_email_invalid
@@ -52,6 +51,8 @@ import com.thejawnpaul.gptinvestor.theme.GPTInvestorTheme
 import com.thejawnpaul.gptinvestor.theme.GiMotion
 import com.thejawnpaul.gptinvestor.theme.GiSpace
 import com.thejawnpaul.gptinvestor.theme.GiTheme
+import com.thejawnpaul.gptinvestor.theme.Res as GiRes
+import com.thejawnpaul.gptinvestor.theme.back
 import com.thejawnpaul.gptinvestor.theme.components.GiBanner
 import com.thejawnpaul.gptinvestor.theme.components.GiBannerTone
 import com.thejawnpaul.gptinvestor.theme.components.GiButton
@@ -81,7 +82,7 @@ fun ForgotPasswordScreen(
             GiTopBar(
                 title = stringResource(Res.string.forgot_password_title),
                 onBack = { onEvent(ForgotPasswordUiEvent.GoBack) },
-                backContentDescription = stringResource(Res.string.back),
+                backContentDescription = stringResource(GiRes.string.back),
                 scrolled = scrolled,
                 titleStyle = GiTopBarTitleStyle.Page
             )

@@ -69,7 +69,6 @@ import androidx.navigationevent.compose.rememberNavigationEventState
 import androidx.paging.PagingData
 import androidx.paging.compose.collectAsLazyPagingItems
 import com.thejawnpaul.gptinvestor.Res
-import com.thejawnpaul.gptinvestor.back
 import com.thejawnpaul.gptinvestor.clear_search
 import com.thejawnpaul.gptinvestor.features.company.domain.model.KeyNumber
 import com.thejawnpaul.gptinvestor.features.company.presentation.model.CompanyPresentation
@@ -117,6 +116,8 @@ import com.thejawnpaul.gptinvestor.theme.GiMotion
 import com.thejawnpaul.gptinvestor.theme.GiRadius
 import com.thejawnpaul.gptinvestor.theme.GiSpace
 import com.thejawnpaul.gptinvestor.theme.GiTheme
+import com.thejawnpaul.gptinvestor.theme.Res as GiRes
+import com.thejawnpaul.gptinvestor.theme.back
 import com.thejawnpaul.gptinvestor.theme.components.GiBrandMark
 import com.thejawnpaul.gptinvestor.theme.components.GiBrandMarkSize
 import com.thejawnpaul.gptinvestor.theme.components.GiButton
@@ -147,7 +148,7 @@ import com.thejawnpaul.gptinvestor.theme.components.GiWaveIllustration
 import com.thejawnpaul.gptinvestor.theme.components.giBeam
 import com.thejawnpaul.gptinvestor.theme.isReducedMotionEnabled
 import com.thejawnpaul.gptinvestor.theme.rememberGiSharedAxisTransition
-import com.thejawnpaul.gptinvestor.try_again
+import com.thejawnpaul.gptinvestor.theme.try_again
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 import org.jetbrains.compose.resources.StringResource
@@ -475,7 +476,7 @@ private fun PickStockContent(
         GiTopBar(
             title = null,
             onBack = onBack,
-            backContentDescription = stringResource(Res.string.back),
+            backContentDescription = stringResource(GiRes.string.back),
             scrolled = scrolled
         ) {
             GiButton(
@@ -702,7 +703,7 @@ private fun BriefScreen(
                 // The exchange isn't in the onboarding state yet; the board's "TSLA · NASDAQ" falls back to the ticker.
                 title = state.briefTitle,
                 onBack = onBack,
-                backContentDescription = stringResource(Res.string.back),
+                backContentDescription = stringResource(GiRes.string.back),
                 scrolled = state.briefView is BriefView.Success && listScrolled,
                 titleStyle = GiTopBarTitleStyle.Centered
             )
@@ -924,7 +925,7 @@ private fun BriefError(onRetry: () -> Unit, onFinish: () -> Unit, modifier: Modi
         )
         Column(verticalArrangement = Arrangement.spacedBy(GiSpace.x2)) {
             GiButton(
-                text = stringResource(Res.string.try_again),
+                text = stringResource(GiRes.string.try_again),
                 onClick = onRetry,
                 modifier = Modifier.fillMaxWidth()
             )

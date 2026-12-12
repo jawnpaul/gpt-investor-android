@@ -1,6 +1,5 @@
 <resources>
     <string name="app_name">GPT Investor</string>
-    <string name="back">Назад</string>
     <string name="star">Зірка</string>
     <string name="show_less">Показати менше</string>
     <string name="show_more">Показати більше</string>
@@ -59,7 +58,6 @@
     <string name="settings">Налаштування</string>
     <string name="digest_delivery_time">Час доставки дайджесту</string>
     <string name="saved_picks">Збережені вибори</string>
-    <string name="delete">Видалити</string>
     <string name="cancel">Скасувати</string>
     <string name="login">Увійти</string>
     <string name="email_address">Електронна адреса</string>
@@ -349,7 +347,6 @@
     <string name="splash_tagline">Чіткі відповіді про ваші гроші</string>
     <string name="onboarding_brief_error_message">Не вдалося завантажити ваш огляд.</string>
     <string name="onboarding_brief_limit_message">Ви використали сьогоднішні безкоштовні огляди. Зареєструйтеся, щоб читати далі.</string>
-    <string name="try_again">Повторити спробу</string>
     <string name="onboarding_cta_go_to_app_short">До застосунку</string>
     <string name="guest_session_started">Гостьовий сеанс розпочато</string>
     <string name="digest_detail_empty_title">У цьому дайджесті ще немає акцій</string>
@@ -530,7 +527,6 @@
     <string name="share_brief_text">Перегляньте огляд %1$s (%2$s) у GPTInvestor:\nhttps://gptinvestorapp.com/brief/%3$s</string>
     <string name="activity">Активність</string>
     <string name="preferences">Параметри</string>
-    <string name="notifications">Сповіщення</string>
     <string name="appearance">Вигляд</string>
     <string name="privacy">Конфіденційність</string>
     <string name="watching">Відстежуються</string>
@@ -566,7 +562,6 @@
     <string name="news_sheet_ask">Поставити додаткове запитання</string>
     <string name="news_price_unavailable">Ціна недоступна</string>
     <string name="news_info_disclaimer">Лише для інформації. Це не фінансова порада. Проводьте власне дослідження.</string>
-    <string name="undo">Скасувати</string>
     <string name="news_add_stocks">Додати акції</string>
     <string name="news_big_move">Значна зміна. Інші новини також можуть впливати на ціни.</string>
     <string name="news_cold_start_title">Налаштуйте цю стрічку під себе</string>
@@ -656,64 +651,6 @@
     <string name="experience_hint_beginner">Простою мовою, без жаргону</string>
     <string name="experience_hint_intermediate">Простою мовою з поясненням ключових термінів</string>
     <string name="experience_hint_experienced">Показники та ринковий контекст</string>
-    <plurals name="notifications_unread_badge">
-        <item quantity="one">Сповіщення, %1$d непрочитане</item>
-        <item quantity="few">Сповіщення, %1$d непрочитані</item>
-        <item quantity="many">Сповіщення, %1$d непрочитаних</item>
-        <item quantity="other">Сповіщення, %1$d непрочитаного</item>
-    </plurals>
-    <plurals name="inbox_unread_count">
-        <item quantity="one">%1$d непрочитане</item>
-        <item quantity="few">%1$d непрочитані</item>
-        <item quantity="many">%1$d непрочитаних</item>
-        <item quantity="other">%1$d непрочитаного</item>
-    </plurals>
-    <string name="inbox_mark_all_read">Позначити все як прочитане</string>
-    <string name="inbox_group_new">Нові</string>
-    <string name="inbox_group_earlier">Раніше</string>
-    <string name="inbox_unread">Непрочитане</string>
-    <string name="inbox_kind_update">Новина</string>
-    <string name="inbox_kind_alert">Сповіщення</string>
-    <string name="inbox_kind_message">Повідомлення</string>
-    <string name="inbox_delete_message">Видалити повідомлення</string>
-    <string name="inbox_deleted">Повідомлення видалено</string>
-    <string name="inbox_delete_failed">Не вдалося видалити повідомлення</string>
-    <string name="inbox_open">Відкрити</string>
-    <string name="inbox_from_team">Від команди GPT Investor</string>
-    <string name="inbox_empty_title">Сповіщень поки немає</string>
-    <string name="inbox_empty_body">Новини й повідомлення від команди GPT Investor зберігатимуться тут, щоб ви могли до них повернутися.</string>
-    <string name="inbox_error_title">Не вдалося завантажити сповіщення</string>
-    <string name="inbox_error_body">Перевірте з’єднання та повторіть спробу.</string>
-    <string name="inbox_message_gone_title">Цього повідомлення більше немає</string>
-    <string name="inbox_message_gone_body">Можливо, його видалено або воно старше за 90 днів.</string>
-    <string name="inbox_time_now">Щойно</string>
-    <string name="inbox_time_minutes">%1$d хв</string>
-    <string name="inbox_time_hours">%1$d год</string>
-    <string name="inbox_time_yesterday">Учора</string>
-    <string name="inbox_time_date">%1$d %2$s</string>
-    <string-array name="inbox_weekdays">
-        <item>пн</item>
-        <item>вт</item>
-        <item>ср</item>
-        <item>чт</item>
-        <item>пт</item>
-        <item>сб</item>
-        <item>нд</item>
-    </string-array>
-    <string-array name="inbox_months">
-        <item>січ.</item>
-        <item>лют.</item>
-        <item>бер.</item>
-        <item>квіт.</item>
-        <item>трав.</item>
-        <item>черв.</item>
-        <item>лип.</item>
-        <item>серп.</item>
-        <item>вер.</item>
-        <item>жовт.</item>
-        <item>лист.</item>
-        <item>груд.</item>
-    </string-array>
     <string name="ask_placeholder_understand">Що ви хочете зрозуміти?</string>
     <string name="home_digest_label_morning">Ваш ранковий дайджест</string>
     <string name="home_digest_title">Що нового з вашими акціями</string>

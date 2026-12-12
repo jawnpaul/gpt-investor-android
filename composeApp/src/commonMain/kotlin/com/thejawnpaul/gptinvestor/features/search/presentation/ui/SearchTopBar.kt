@@ -16,12 +16,13 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import com.thejawnpaul.gptinvestor.Res
-import com.thejawnpaul.gptinvestor.back
 import com.thejawnpaul.gptinvestor.clear_search
 import com.thejawnpaul.gptinvestor.search_a_stock_to_analyse
 import com.thejawnpaul.gptinvestor.theme.GPTInvestorTheme
 import com.thejawnpaul.gptinvestor.theme.GiSpace
 import com.thejawnpaul.gptinvestor.theme.GiTheme
+import com.thejawnpaul.gptinvestor.theme.Res as GiRes
+import com.thejawnpaul.gptinvestor.theme.back
 import com.thejawnpaul.gptinvestor.theme.components.GiIconButton
 import com.thejawnpaul.gptinvestor.theme.components.GiIcons
 import com.thejawnpaul.gptinvestor.theme.components.GiSearchField
@@ -46,7 +47,7 @@ fun SearchTopBar(
     ) {
         GiIconButton(
             icon = GiIcons.caretLeft,
-            contentDescription = stringResource(Res.string.back),
+            contentDescription = stringResource(GiRes.string.back),
             onClick = onBack
         )
         GiSearchField(

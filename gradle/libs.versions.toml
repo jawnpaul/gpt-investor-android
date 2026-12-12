@@ -176,4 +176,7 @@ kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref 
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
 ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
 ktLint = { id = "org.jlleitschuh.gradle.ktlint", version.ref = "ktLint" }
+gptinvestor-kmp-library = { id = "gptinvestor.kmp.library" }
+gptinvestor-kmp-compose = { id = "gptinvestor.kmp.compose" }
+gptinvestor-kmp-feature = { id = "gptinvestor.kmp.feature" }
 

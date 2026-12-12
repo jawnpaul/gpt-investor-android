@@ -20,10 +20,12 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
 import com.thejawnpaul.gptinvestor.core.platform.PlatformActions
 import com.thejawnpaul.gptinvestor.core.platform.PlatformContext
 import com.thejawnpaul.gptinvestor.core.platform.ToastMessenger
@@ -35,6 +37,7 @@ import com.thejawnpaul.gptinvestor.theme.components.GiToastHost
 import com.thejawnpaul.gptinvestor.theme.components.GiToastResult
 import com.thejawnpaul.gptinvestor.theme.components.rememberGiToastState
 import kotlinx.coroutines.launch
+import org.koin.compose.getKoin
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -52,6 +55,16 @@ fun SetUpNavGraph(
     val toastState = rememberGiToastState()
     val premiumViewModel = koinViewModel<PremiumViewModel>()
     val premiumState by premiumViewModel.state.collectAsState()
+
+    val currentIsGuest by rememberUpdatedState(isGuestSignedIn)
+    val koin = getKoin()
+    val pages = remember(koin) { koin.registeredPages() }
+    val pageScope = remember(navController, platformActions) {
+        val navigator = NavControllerNavigator(navController, platformActions) { currentIsGuest }
+        object : PageScope {
+            override val navigator: Navigator = navigator
+        }
+    }
 
     val startDestination = remember {
         initialDestination(
@@ -113,6 +126,11 @@ fun SetUpNavGraph(
                         watchlistNavGraph(navController, platformActions)
                         profileNavGraph(navController, platformActions)
                         guestNavGraph(navController, platformActions, platformContext)
+                        pages.forEach { page ->
+                            composable(page.route, page.arguments, page.deepLinks) { entry ->
+                                page.content(pageScope, entry)
+                            }
+                        }
                     }
                 }
             }

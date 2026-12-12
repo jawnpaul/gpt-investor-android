@@ -32,11 +32,11 @@ class KmpLibraryConventionPlugin : Plugin<Project> {
                 implementation(libs.lib("kotlin-test"))
                 implementation(libs.lib("coroutine-test"))
                 implementation(project(":remote:remotetest"))
-                implementation(libs.lib("google-truth"))
                 implementation(libs.lib("cashapp-turbine"))
             }
             sourceSets.getByName("androidHostTest").dependencies {
                 implementation(libs.lib("mockk"))
+                implementation(libs.lib("google-truth"))
                 implementation(libs.lib("junit"))
             }
         }

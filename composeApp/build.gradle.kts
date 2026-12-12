@@ -70,6 +70,7 @@ kotlin {
         api(project(":core:common"))
         api(project(":core:preferences"))
         api(project(":core:session"))
+        api(project(":core:navigation"))
         implementation(project(":core:design-system"))
 
         implementation(libs.compose.components.resources)

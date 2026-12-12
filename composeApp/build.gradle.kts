@@ -67,6 +67,7 @@ kotlin {
         implementation(project(":remote:remote"))
 
         api(project(":analytics"))
+        api(project(":core:common"))
         implementation(project(":core:design-system"))
 
         implementation(libs.compose.components.resources)

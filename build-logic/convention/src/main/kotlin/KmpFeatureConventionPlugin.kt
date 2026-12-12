@@ -15,6 +15,7 @@ class KmpFeatureConventionPlugin : Plugin<Project> {
 
         kotlinMultiplatform {
             sourceSets.getByName("commonMain").dependencies {
+                implementation(project(":core:common"))
                 implementation(project(":core:design-system"))
                 implementation(project(":analytics"))
                 implementation(libs.lib("compose-ui"))

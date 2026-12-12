@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rate_limit_try_again_shortly">Etwas langsamer, bitte. Versuchen Sie es gleich noch einmal.</string>
+    <plurals name="rate_limit_try_again_minutes">
+        <item quantity="one">Etwas langsamer, bitte. Versuchen Sie es in %1$d Minute erneut.</item>
+        <item quantity="other">Etwas langsamer, bitte. Versuchen Sie es in %1$d Minuten erneut.</item>
+    </plurals>
+    <plurals name="rate_limit_try_again_hours">
+        <item quantity="one">Etwas langsamer, bitte. Versuchen Sie es in %1$d Stunde erneut.</item>
+        <item quantity="other">Etwas langsamer, bitte. Versuchen Sie es in %1$d Stunden erneut.</item>
+    </plurals>
+</resources>

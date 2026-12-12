@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rate_limit_try_again_shortly">Slow down a little. Try again shortly.</string>
+    <plurals name="rate_limit_try_again_minutes">
+        <item quantity="one">Slow down a little. Try again in %1$d minute.</item>
+        <item quantity="other">Slow down a little. Try again in %1$d minutes.</item>
+    </plurals>
+    <plurals name="rate_limit_try_again_hours">
+        <item quantity="one">Slow down a little. Try again in %1$d hour.</item>
+        <item quantity="other">Slow down a little. Try again in %1$d hours.</item>
+    </plurals>
+</resources>

@@ -68,6 +68,8 @@ kotlin {
 
         api(project(":analytics"))
         api(project(":core:common"))
+        api(project(":core:preferences"))
+        api(project(":core:session"))
         implementation(project(":core:design-system"))
 
         implementation(libs.compose.components.resources)

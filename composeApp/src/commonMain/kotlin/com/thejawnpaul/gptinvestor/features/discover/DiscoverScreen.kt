@@ -86,6 +86,7 @@ import com.thejawnpaul.gptinvestor.theme.GiMotion
 import com.thejawnpaul.gptinvestor.theme.GiRadius
 import com.thejawnpaul.gptinvestor.theme.GiSpace
 import com.thejawnpaul.gptinvestor.theme.GiTheme
+import com.thejawnpaul.gptinvestor.theme.Res as GiRes
 import com.thejawnpaul.gptinvestor.theme.components.GiButton
 import com.thejawnpaul.gptinvestor.theme.components.GiButtonSize
 import com.thejawnpaul.gptinvestor.theme.components.GiButtonVariant
@@ -98,8 +99,8 @@ import com.thejawnpaul.gptinvestor.theme.components.GiText
 import com.thejawnpaul.gptinvestor.theme.components.GiTextStyle
 import com.thejawnpaul.gptinvestor.theme.isReducedMotionEnabled
 import com.thejawnpaul.gptinvestor.theme.rememberGiStateFade
+import com.thejawnpaul.gptinvestor.theme.try_again
 import com.thejawnpaul.gptinvestor.top_picks_today
-import com.thejawnpaul.gptinvestor.try_again
 import kotlinx.coroutines.flow.flowOf
 import org.jetbrains.compose.resources.stringResource
 
@@ -227,7 +228,7 @@ private fun TodaysNewsSection(
                             style = GiTextStyle.BodySmall
                         )
                         GiButton(
-                            text = stringResource(Res.string.try_again),
+                            text = stringResource(GiRes.string.try_again),
                             onClick = stories::refresh,
                             size = GiButtonSize.Small,
                             variant = GiButtonVariant.Text

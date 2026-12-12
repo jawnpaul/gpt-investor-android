@@ -33,6 +33,7 @@ import com.thejawnpaul.gptinvestor.features.attribution.domain.usecases.TrackIns
 import com.thejawnpaul.gptinvestor.features.authentication.presentation.GuestSessionExpiredSheet
 import com.thejawnpaul.gptinvestor.features.conversation.presentation.ui.GuestRateLimitBottomSheet
 import com.thejawnpaul.gptinvestor.features.guest.presentation.GuestScreen
+import com.thejawnpaul.gptinvestor.features.notification.NotificationRoutes
 import com.thejawnpaul.gptinvestor.features.notification.domain.TokenSyncManager
 import com.thejawnpaul.gptinvestor.features.review.domain.ReviewPromptTracker
 import com.thejawnpaul.gptinvestor.features.settings.data.remote.model.UpdateUserSettingsRequest
@@ -164,7 +165,7 @@ fun App(
                         popUpTo(navController.graph.startDestinationId) { inclusive = false }
                         launchSingleTop = true
                     }
-                    navController.navigate(route = Screen.InboxScreen.route)
+                    navController.navigate(route = NotificationRoutes.INBOX)
                     navController.navigate(route = navigationRoute)
                 } else if (navigationRoute == Screen.DigestDetailScreen.route) {
                     // Digest detail reads its state from the Home tab's ViewModel, so Home must be on the stack.
@@ -327,13 +328,13 @@ private fun routeFromAppLink(deepLink: String, isGuest: Boolean): String = when 
         val messageId = extractIdFromDeepLink(deepLink, screen = "inbox_message_screen")
         when {
             isGuest -> homeRoute(isGuest = true)
-            messageId == null -> Screen.InboxScreen.route
-            else -> Screen.InboxMessageScreen.createRoute(messageId)
+            messageId == null -> NotificationRoutes.INBOX
+            else -> NotificationRoutes.inboxMessage(messageId)
         }
     }
 
     deepLink.contains("inbox_screen") -> {
-        if (isGuest) homeRoute(isGuest = true) else Screen.InboxScreen.route
+        if (isGuest) homeRoute(isGuest = true) else NotificationRoutes.INBOX
     }
 
     deepLink.contains("discover") -> {

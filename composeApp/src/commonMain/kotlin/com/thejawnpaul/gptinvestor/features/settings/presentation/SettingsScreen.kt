@@ -45,7 +45,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.thejawnpaul.gptinvestor.Res
-import com.thejawnpaul.gptinvestor.back
 import com.thejawnpaul.gptinvestor.close
 import com.thejawnpaul.gptinvestor.delete_account_body
 import com.thejawnpaul.gptinvestor.delete_account_title
@@ -70,6 +69,8 @@ import com.thejawnpaul.gptinvestor.theme.GiEdge
 import com.thejawnpaul.gptinvestor.theme.GiRadius
 import com.thejawnpaul.gptinvestor.theme.GiSpace
 import com.thejawnpaul.gptinvestor.theme.GiTheme
+import com.thejawnpaul.gptinvestor.theme.Res as GiRes
+import com.thejawnpaul.gptinvestor.theme.back
 import com.thejawnpaul.gptinvestor.theme.components.GiBottomSheet
 import com.thejawnpaul.gptinvestor.theme.components.GiButton
 import com.thejawnpaul.gptinvestor.theme.components.GiDialog
@@ -106,7 +107,7 @@ fun SettingsScreen(
         GiTopBar(
             title = stringResource(Res.string.settings),
             onBack = { onAction(SettingsAction.OnGoBack) },
-            backContentDescription = stringResource(Res.string.back)
+            backContentDescription = stringResource(GiRes.string.back)
         )
         Column(
             modifier = Modifier

@@ -71,6 +71,8 @@ kotlin {
         api(project(":core:preferences"))
         api(project(":core:session"))
         api(project(":core:navigation"))
+        api(project(":feature:notification:api"))
+        implementation(project(":feature:notification:impl"))
         implementation(project(":core:design-system"))
 
         implementation(libs.compose.components.resources)

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="notifications_unread_badge">
+        <item quantity="one">Сповіщення, %1$d непрочитане</item>
+        <item quantity="few">Сповіщення, %1$d непрочитані</item>
+        <item quantity="many">Сповіщення, %1$d непрочитаних</item>
+        <item quantity="other">Сповіщення, %1$d непрочитаного</item>
+    </plurals>
+</resources>

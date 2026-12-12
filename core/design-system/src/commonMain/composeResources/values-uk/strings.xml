@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="back">Назад</string>
+    <string name="try_again">Повторити спробу</string>
+    <string name="notifications">Сповіщення</string>
+    <string name="undo">Скасувати</string>
+</resources>

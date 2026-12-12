@@ -23,6 +23,7 @@ kotlin {
 
 compose.resources {
     packageOfResClass = "com.thejawnpaul.gptinvestor.theme"
+    publicResClass = true
 }
 
 ktlint {

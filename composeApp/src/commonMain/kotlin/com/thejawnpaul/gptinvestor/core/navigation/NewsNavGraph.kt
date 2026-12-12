@@ -19,7 +19,6 @@ import androidx.paging.compose.collectAsLazyPagingItems
 import com.thejawnpaul.gptinvestor.Res
 import com.thejawnpaul.gptinvestor.added_to_watchlist_error
 import com.thejawnpaul.gptinvestor.added_to_watchlist_success
-import com.thejawnpaul.gptinvestor.back
 import com.thejawnpaul.gptinvestor.core.platform.PlatformActions
 import com.thejawnpaul.gptinvestor.discover_news
 import com.thejawnpaul.gptinvestor.failed_to_remove_from_watchlist
@@ -46,13 +45,15 @@ import com.thejawnpaul.gptinvestor.news_share_text
 import com.thejawnpaul.gptinvestor.news_undo_failed
 import com.thejawnpaul.gptinvestor.removed_from_watchlist
 import com.thejawnpaul.gptinvestor.theme.GiTheme
+import com.thejawnpaul.gptinvestor.theme.Res as GiRes
+import com.thejawnpaul.gptinvestor.theme.back
 import com.thejawnpaul.gptinvestor.theme.components.GiHaptics
 import com.thejawnpaul.gptinvestor.theme.components.GiIcons
 import com.thejawnpaul.gptinvestor.theme.components.GiToastResult
 import com.thejawnpaul.gptinvestor.theme.components.GiToastState
 import com.thejawnpaul.gptinvestor.theme.components.GiTopBar
 import com.thejawnpaul.gptinvestor.theme.components.rememberGiToastState
-import com.thejawnpaul.gptinvestor.undo
+import com.thejawnpaul.gptinvestor.theme.undo
 import com.thejawnpaul.gptinvestor.view
 import com.thejawnpaul.gptinvestor.watchlist_sign_in_required
 import kotlinx.coroutines.launch
@@ -113,7 +114,7 @@ private fun NewsFeedDestination(navController: NavHostController, isGuest: Boole
             GiTopBar(
                 title = stringResource(Res.string.discover_news),
                 onBack = { navController.navigateUp() },
-                backContentDescription = stringResource(Res.string.back)
+                backContentDescription = stringResource(GiRes.string.back)
             )
         }
     ) { innerPadding ->
@@ -237,7 +238,7 @@ private suspend fun showWatchToast(
             val result = toastState.show(
                 message = getPluralString(Res.plurals.news_added_all, event.tickers.size, event.tickers.size),
                 icon = GiIcons.check,
-                actionText = getString(Res.string.undo)
+                actionText = getString(GiRes.string.undo)
             )
             if (result == GiToastResult.ActionPerformed) onUndo(event.tickers)
         }

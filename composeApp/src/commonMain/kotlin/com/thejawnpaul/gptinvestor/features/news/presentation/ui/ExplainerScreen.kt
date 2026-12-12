@@ -36,7 +36,6 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.thejawnpaul.gptinvestor.Res
-import com.thejawnpaul.gptinvestor.back
 import com.thejawnpaul.gptinvestor.check_connection_try_again
 import com.thejawnpaul.gptinvestor.features.news.domain.model.Explainer
 import com.thejawnpaul.gptinvestor.features.news.domain.model.StorySource
@@ -62,6 +61,8 @@ import com.thejawnpaul.gptinvestor.theme.GiMotion
 import com.thejawnpaul.gptinvestor.theme.GiRadius
 import com.thejawnpaul.gptinvestor.theme.GiSpace
 import com.thejawnpaul.gptinvestor.theme.GiTheme
+import com.thejawnpaul.gptinvestor.theme.Res as GiRes
+import com.thejawnpaul.gptinvestor.theme.back
 import com.thejawnpaul.gptinvestor.theme.components.GiButton
 import com.thejawnpaul.gptinvestor.theme.components.GiButtonVariant
 import com.thejawnpaul.gptinvestor.theme.components.GiCard
@@ -78,7 +79,7 @@ import com.thejawnpaul.gptinvestor.theme.components.GiToastHost
 import com.thejawnpaul.gptinvestor.theme.components.GiToastState
 import com.thejawnpaul.gptinvestor.theme.components.GiTopBar
 import com.thejawnpaul.gptinvestor.theme.isReducedMotionEnabled
-import com.thejawnpaul.gptinvestor.try_again
+import com.thejawnpaul.gptinvestor.theme.try_again
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -100,7 +101,7 @@ fun ExplainerScreen(
             GiTopBar(
                 title = null,
                 onBack = { onEvent(ExplainerEvent.Back) },
-                backContentDescription = stringResource(Res.string.back),
+                backContentDescription = stringResource(GiRes.string.back),
                 scrolled = scrolled
             )
         },
@@ -136,7 +137,7 @@ fun ExplainerScreen(
                     icon = GiIcons.newspaper,
                     title = stringResource(Res.string.news_story_unavailable_title),
                     body = stringResource(Res.string.news_story_unavailable_body),
-                    actionText = stringResource(Res.string.back),
+                    actionText = stringResource(GiRes.string.back),
                     onAction = { onEvent(ExplainerEvent.Back) },
                     modifier = contentModifier.padding(GiSpace.gutter)
                 )
@@ -144,7 +145,7 @@ fun ExplainerScreen(
                 ExplainerContent.Error -> GiErrorState(
                     title = stringResource(Res.string.news_explainer_error_title),
                     body = stringResource(Res.string.check_connection_try_again),
-                    actionText = stringResource(Res.string.try_again),
+                    actionText = stringResource(GiRes.string.try_again),
                     onAction = { onEvent(ExplainerEvent.Retry) },
                     modifier = contentModifier.padding(GiSpace.gutter)
                 )

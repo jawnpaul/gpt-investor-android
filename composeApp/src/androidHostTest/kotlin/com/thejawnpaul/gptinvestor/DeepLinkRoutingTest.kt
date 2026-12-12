@@ -3,6 +3,7 @@ package com.thejawnpaul.gptinvestor
 import com.google.common.truth.Truth.assertThat
 import com.thejawnpaul.gptinvestor.core.navigation.Screen
 import com.thejawnpaul.gptinvestor.features.guest.presentation.GuestScreen
+import com.thejawnpaul.gptinvestor.features.notification.NotificationRoutes
 import org.junit.Test
 
 class DeepLinkRoutingTest {
@@ -53,14 +54,14 @@ class DeepLinkRoutingTest {
     fun `inbox push opens its message`() {
         val route = getNavigationRouteFromDeepLink("app://gpt-investor/inbox_message_screen/abc123", isGuest = false)
 
-        assertThat(route).isEqualTo(Screen.InboxMessageScreen.createRoute("abc123"))
+        assertThat(route).isEqualTo(NotificationRoutes.inboxMessage("abc123"))
     }
 
     @Test
     fun `inbox link without an id opens the inbox`() {
         val route = getNavigationRouteFromDeepLink("app://gpt-investor/inbox_message_screen/", isGuest = false)
 
-        assertThat(route).isEqualTo(Screen.InboxScreen.route)
+        assertThat(route).isEqualTo(NotificationRoutes.INBOX)
     }
 
     @Test

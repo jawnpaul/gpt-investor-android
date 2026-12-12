@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="back">Zurück</string>
+    <string name="try_again">Erneut versuchen</string>
+    <string name="notifications">Benachrichtigungen</string>
+    <string name="undo">Rückgängig</string>
+</resources>

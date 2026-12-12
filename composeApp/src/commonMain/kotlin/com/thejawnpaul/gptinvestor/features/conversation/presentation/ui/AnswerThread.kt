@@ -56,6 +56,7 @@ import com.thejawnpaul.gptinvestor.show_less
 import com.thejawnpaul.gptinvestor.show_more
 import com.thejawnpaul.gptinvestor.theme.GiMotion
 import com.thejawnpaul.gptinvestor.theme.GiSpace
+import com.thejawnpaul.gptinvestor.theme.Res as GiRes
 import com.thejawnpaul.gptinvestor.theme.components.GiAnswerActionLabels
 import com.thejawnpaul.gptinvestor.theme.components.GiAnswerActions
 import com.thejawnpaul.gptinvestor.theme.components.GiAnswerError
@@ -69,8 +70,8 @@ import com.thejawnpaul.gptinvestor.theme.components.GiStockRow
 import com.thejawnpaul.gptinvestor.theme.components.GiThinkingIndicator
 import com.thejawnpaul.gptinvestor.theme.components.GiUserMessage
 import com.thejawnpaul.gptinvestor.theme.isReducedMotionEnabled
+import com.thejawnpaul.gptinvestor.theme.try_again
 import com.thejawnpaul.gptinvestor.too_complex
-import com.thejawnpaul.gptinvestor.try_again
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
 
@@ -161,7 +162,7 @@ fun answerStrings(): AnswerStrings = AnswerStrings(
     answerErrorBody = stringResource(Res.string.answer_error_body),
     offlineTitle = stringResource(Res.string.answer_offline_title),
     offlineBody = stringResource(Res.string.answer_offline_body),
-    tryAgain = stringResource(Res.string.try_again)
+    tryAgain = stringResource(GiRes.string.try_again)
 )
 
 @Stable

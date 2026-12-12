@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="notifications_unread_badge">
+        <item quantity="one">اطلاعات، %1$d بغیر پڑھی</item>
+        <item quantity="other">اطلاعات، %1$d بغیر پڑھی</item>
+    </plurals>
+</resources>

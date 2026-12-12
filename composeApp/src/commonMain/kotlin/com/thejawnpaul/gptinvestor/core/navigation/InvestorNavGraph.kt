@@ -13,6 +13,7 @@ import com.thejawnpaul.gptinvestor.features.investor.presentation.ui.HomeScreen
 import com.thejawnpaul.gptinvestor.features.investor.presentation.viewmodel.HomeAction
 import com.thejawnpaul.gptinvestor.features.investor.presentation.viewmodel.HomeEvent
 import com.thejawnpaul.gptinvestor.features.investor.presentation.viewmodel.HomeViewModel
+import com.thejawnpaul.gptinvestor.features.notification.NotificationRoutes
 import com.thejawnpaul.gptinvestor.features.onboarding.presentation.ui.AlertsQuestion
 import com.thejawnpaul.gptinvestor.features.review.presentation.DigestReadTracker
 import com.thejawnpaul.gptinvestor.theme.components.GiHaptics
@@ -76,7 +77,7 @@ fun NavGraphBuilder.investorNavGraph(navController: NavHostController) {
                     }
 
                     HomeAction.NavigateToNotifications -> {
-                        navController.navigate(Screen.InboxScreen.route)
+                        navController.navigate(NotificationRoutes.INBOX)
                     }
                 }
             }.launchIn(this)

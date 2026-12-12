@@ -47,7 +47,6 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.thejawnpaul.gptinvestor.Res
-import com.thejawnpaul.gptinvestor.back
 import com.thejawnpaul.gptinvestor.check_connection_try_again
 import com.thejawnpaul.gptinvestor.close
 import com.thejawnpaul.gptinvestor.features.news.domain.model.ExplainerRef
@@ -83,6 +82,8 @@ import com.thejawnpaul.gptinvestor.theme.GiMotion
 import com.thejawnpaul.gptinvestor.theme.GiRadius
 import com.thejawnpaul.gptinvestor.theme.GiSpace
 import com.thejawnpaul.gptinvestor.theme.GiTheme
+import com.thejawnpaul.gptinvestor.theme.Res as GiRes
+import com.thejawnpaul.gptinvestor.theme.back
 import com.thejawnpaul.gptinvestor.theme.components.GiBottomSheet
 import com.thejawnpaul.gptinvestor.theme.components.GiButton
 import com.thejawnpaul.gptinvestor.theme.components.GiButtonVariant
@@ -103,7 +104,7 @@ import com.thejawnpaul.gptinvestor.theme.components.GiToastHost
 import com.thejawnpaul.gptinvestor.theme.components.GiToastState
 import com.thejawnpaul.gptinvestor.theme.components.GiTopBar
 import com.thejawnpaul.gptinvestor.theme.isReducedMotionEnabled
-import com.thejawnpaul.gptinvestor.try_again
+import com.thejawnpaul.gptinvestor.theme.try_again
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -127,7 +128,7 @@ fun StoryScreen(
             GiTopBar(
                 title = null,
                 onBack = { onEvent(StoryEvent.Back) },
-                backContentDescription = stringResource(Res.string.back),
+                backContentDescription = stringResource(GiRes.string.back),
                 scrolled = scrolled
             ) {
                 if (story != null) {
@@ -195,7 +196,7 @@ fun StoryScreen(
                     icon = GiIcons.newspaper,
                     title = stringResource(Res.string.news_story_unavailable_title),
                     body = stringResource(Res.string.news_story_unavailable_body),
-                    actionText = stringResource(Res.string.back),
+                    actionText = stringResource(GiRes.string.back),
                     onAction = { onEvent(StoryEvent.Back) },
                     modifier = contentModifier.padding(GiSpace.gutter)
                 )
@@ -203,7 +204,7 @@ fun StoryScreen(
                 StoryContent.Error -> GiErrorState(
                     title = stringResource(Res.string.news_story_error_title),
                     body = stringResource(Res.string.check_connection_try_again),
-                    actionText = stringResource(Res.string.try_again),
+                    actionText = stringResource(GiRes.string.try_again),
                     onAction = { onEvent(StoryEvent.Retry) },
                     modifier = contentModifier.padding(GiSpace.gutter)
                 )

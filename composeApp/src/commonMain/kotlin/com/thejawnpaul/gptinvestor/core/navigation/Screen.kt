@@ -115,8 +115,4 @@ sealed class Screen(val route: String, val isTopLevel: Boolean) {
         }
     }
     data object BreakdownScreen : Screen("breakdown_screen", false)
-    data object InboxScreen : Screen("inbox_screen", false)
-    data object InboxMessageScreen : Screen("inbox_message_screen/{messageId}", false) {
-        fun createRoute(messageId: String) = "inbox_message_screen/$messageId"
-    }
 }

@@ -53,7 +53,6 @@ import com.thejawnpaul.gptinvestor.add_to_watchlist
 import com.thejawnpaul.gptinvestor.added_to_watchlist_success
 import com.thejawnpaul.gptinvestor.ask_anything_about
 import com.thejawnpaul.gptinvestor.check_connection_try_again
-import com.thejawnpaul.gptinvestor.close
 import com.thejawnpaul.gptinvestor.couldn_t_load_brief
 import com.thejawnpaul.gptinvestor.features.company.data.remote.model.CompanyDetailRemoteResponse
 import com.thejawnpaul.gptinvestor.features.company.domain.model.KeyNumber
@@ -62,7 +61,6 @@ import com.thejawnpaul.gptinvestor.features.company.presentation.ui.brief.briefC
 import com.thejawnpaul.gptinvestor.features.company.presentation.ui.brief.briefItemMotion
 import com.thejawnpaul.gptinvestor.features.company.presentation.ui.brief.companyBriefItems
 import com.thejawnpaul.gptinvestor.features.company.presentation.ui.brief.questionRes
-import com.thejawnpaul.gptinvestor.features.guest.presentation.TopGuestLabel
 import com.thejawnpaul.gptinvestor.features.tidbit.presentation.ui.ContentBookmarkFill
 import com.thejawnpaul.gptinvestor.features.toppick.presentation.TopPickAction
 import com.thejawnpaul.gptinvestor.features.toppick.presentation.TopPickEvent
@@ -82,6 +80,7 @@ import com.thejawnpaul.gptinvestor.theme.GiSpace
 import com.thejawnpaul.gptinvestor.theme.GiTheme
 import com.thejawnpaul.gptinvestor.theme.Res as GiRes
 import com.thejawnpaul.gptinvestor.theme.back
+import com.thejawnpaul.gptinvestor.theme.close
 import com.thejawnpaul.gptinvestor.theme.components.GiAskComposer
 import com.thejawnpaul.gptinvestor.theme.components.GiBanner
 import com.thejawnpaul.gptinvestor.theme.components.GiBannerTone
@@ -102,6 +101,7 @@ import com.thejawnpaul.gptinvestor.theme.components.GiListGroup
 import com.thejawnpaul.gptinvestor.theme.components.GiLogoTile
 import com.thejawnpaul.gptinvestor.theme.components.GiPriceDisplay
 import com.thejawnpaul.gptinvestor.theme.components.GiSheetSubtitle
+import com.thejawnpaul.gptinvestor.theme.components.GiSignInBanner
 import com.thejawnpaul.gptinvestor.theme.components.GiSkeleton
 import com.thejawnpaul.gptinvestor.theme.components.GiText
 import com.thejawnpaul.gptinvestor.theme.components.GiTextStyle
@@ -197,7 +197,7 @@ fun TopPickDetailScreen(
                         }
                     }
                     if (state.isGuestSession) {
-                        TopGuestLabel(
+                        GiSignInBanner(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .background(colors.bg)
@@ -344,7 +344,7 @@ fun TopPickDetailScreen(
                 title = stringResource(Res.string.sources),
                 subtitle = stringResource(Res.string.top_pick_sources_subtitle),
                 subtitleStyle = GiSheetSubtitle.Caption,
-                closeContentDescription = stringResource(Res.string.close)
+                closeContentDescription = stringResource(GiRes.string.close)
             ) {
                 val yahooName = stringResource(Res.string.yahoo_finance)
                 SourceRows(

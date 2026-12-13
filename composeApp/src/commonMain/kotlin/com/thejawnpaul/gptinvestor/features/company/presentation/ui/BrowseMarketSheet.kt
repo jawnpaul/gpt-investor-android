@@ -28,12 +28,13 @@ import com.thejawnpaul.gptinvestor.browse_company_count
 import com.thejawnpaul.gptinvestor.browse_market
 import com.thejawnpaul.gptinvestor.browse_market_all
 import com.thejawnpaul.gptinvestor.browse_market_subtitle
-import com.thejawnpaul.gptinvestor.close
 import com.thejawnpaul.gptinvestor.features.company.domain.model.Market
 import com.thejawnpaul.gptinvestor.theme.GPTInvestorTheme
 import com.thejawnpaul.gptinvestor.theme.GiIconSize
 import com.thejawnpaul.gptinvestor.theme.GiRadius
 import com.thejawnpaul.gptinvestor.theme.GiTheme
+import com.thejawnpaul.gptinvestor.theme.Res as GiRes
+import com.thejawnpaul.gptinvestor.theme.close
 import com.thejawnpaul.gptinvestor.theme.components.GiBottomSheet
 import com.thejawnpaul.gptinvestor.theme.components.GiDivider
 import com.thejawnpaul.gptinvestor.theme.components.GiIcons
@@ -66,7 +67,7 @@ fun BrowseMarketSheet(
     GiBottomSheet(
         onDismissRequest = onDismiss,
         title = title,
-        closeContentDescription = stringResource(Res.string.close),
+        closeContentDescription = stringResource(GiRes.string.close),
         modifier = modifier,
         subtitle = stringResource(Res.string.browse_market_subtitle),
         subtitleStyle = GiSheetSubtitle.Below,

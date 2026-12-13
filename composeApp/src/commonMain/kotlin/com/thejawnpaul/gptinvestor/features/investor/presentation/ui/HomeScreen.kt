@@ -43,11 +43,9 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import com.thejawnpaul.gptinvestor.Res
 import com.thejawnpaul.gptinvestor.ask_placeholder_understand
 import com.thejawnpaul.gptinvestor.choose_the_capabilities_you_d_love_in_the_advanced_ai_model
-import com.thejawnpaul.gptinvestor.close
 import com.thejawnpaul.gptinvestor.continue_
 import com.thejawnpaul.gptinvestor.core.platform.NotificationPermissionController
 import com.thejawnpaul.gptinvestor.features.company.presentation.model.TrendingStockPresentation
-import com.thejawnpaul.gptinvestor.features.guest.presentation.TopGuestLabel
 import com.thejawnpaul.gptinvestor.features.investor.presentation.state.TrendingCompaniesView
 import com.thejawnpaul.gptinvestor.features.investor.presentation.ui.component.HomeDigestCard
 import com.thejawnpaul.gptinvestor.features.investor.presentation.ui.component.HomeStocksSection
@@ -71,6 +69,8 @@ import com.thejawnpaul.gptinvestor.theme.GiEasing
 import com.thejawnpaul.gptinvestor.theme.GiMotion
 import com.thejawnpaul.gptinvestor.theme.GiSpace
 import com.thejawnpaul.gptinvestor.theme.GiTheme
+import com.thejawnpaul.gptinvestor.theme.Res as GiRes
+import com.thejawnpaul.gptinvestor.theme.close
 import com.thejawnpaul.gptinvestor.theme.components.GiAskComposer
 import com.thejawnpaul.gptinvestor.theme.components.GiBottomSheet
 import com.thejawnpaul.gptinvestor.theme.components.GiButton
@@ -83,6 +83,7 @@ import com.thejawnpaul.gptinvestor.theme.components.GiIconTileSize
 import com.thejawnpaul.gptinvestor.theme.components.GiIconTileTone
 import com.thejawnpaul.gptinvestor.theme.components.GiIcons
 import com.thejawnpaul.gptinvestor.theme.components.GiListGroup
+import com.thejawnpaul.gptinvestor.theme.components.GiSignInBanner
 import com.thejawnpaul.gptinvestor.theme.components.GiText
 import com.thejawnpaul.gptinvestor.theme.components.GiTextStyle
 import com.thejawnpaul.gptinvestor.theme.components.GiToastHost
@@ -198,7 +199,7 @@ private fun HomeScreenContent(
                 )
 
                 if (state.isGuestSession) {
-                    TopGuestLabel(modifier = gutter, onClick = { onEvent(HomeEvent.GoToLogin) })
+                    GiSignInBanner(modifier = gutter, onClick = { onEvent(HomeEvent.GoToLogin) })
                 }
 
                 HomeDigestCard(
@@ -307,7 +308,7 @@ fun WaitlistBottomSheet(
         onDismissRequest = onDismiss,
         title = waitlistTitle(joined),
         subtitle = waitlistSubtitle(joined),
-        closeContentDescription = stringResource(Res.string.close),
+        closeContentDescription = stringResource(GiRes.string.close),
         modifier = modifier,
         eyebrow = if (joined) {
             { WaitlistJoinedTile() }

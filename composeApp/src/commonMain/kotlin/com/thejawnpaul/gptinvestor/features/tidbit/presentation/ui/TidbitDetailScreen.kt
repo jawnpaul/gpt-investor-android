@@ -45,7 +45,6 @@ import com.mikepenz.markdown.m3.markdownTypography
 import com.mikepenz.markdown.model.markdownPadding
 import com.thejawnpaul.gptinvestor.Res
 import com.thejawnpaul.gptinvestor.check_connection_try_again
-import com.thejawnpaul.gptinvestor.features.guest.presentation.TopGuestLabel
 import com.thejawnpaul.gptinvestor.features.tidbit.presentation.model.TidbitPresentation
 import com.thejawnpaul.gptinvestor.features.tidbit.presentation.viewmodel.TidbitDetailEvent
 import com.thejawnpaul.gptinvestor.features.tidbit.presentation.viewmodel.TidbitDetailState
@@ -67,6 +66,7 @@ import com.thejawnpaul.gptinvestor.theme.components.GiIconButton
 import com.thejawnpaul.gptinvestor.theme.components.GiIconToggleButton
 import com.thejawnpaul.gptinvestor.theme.components.GiIcons
 import com.thejawnpaul.gptinvestor.theme.components.GiReadingProgress
+import com.thejawnpaul.gptinvestor.theme.components.GiSignInBanner
 import com.thejawnpaul.gptinvestor.theme.components.GiSkeleton
 import com.thejawnpaul.gptinvestor.theme.components.GiText
 import com.thejawnpaul.gptinvestor.theme.components.GiTextStyle
@@ -129,7 +129,7 @@ fun TidbitDetailScreen(
                     )
                 }
                 if (state.isGuestSession) {
-                    TopGuestLabel(
+                    GiSignInBanner(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(start = GiSpace.gutter, end = GiSpace.gutter, bottom = GiSpace.x2),

@@ -56,7 +56,6 @@ import com.thejawnpaul.gptinvestor.discover_breakdown_title
 import com.thejawnpaul.gptinvestor.discover_news
 import com.thejawnpaul.gptinvestor.discover_picks_error_title
 import com.thejawnpaul.gptinvestor.discover_search_stocks
-import com.thejawnpaul.gptinvestor.features.guest.presentation.TopGuestLabel
 import com.thejawnpaul.gptinvestor.features.news.presentation.NewsFeedContent
 import com.thejawnpaul.gptinvestor.features.news.presentation.NewsFeedEvent
 import com.thejawnpaul.gptinvestor.features.news.presentation.NewsFeedState
@@ -95,6 +94,7 @@ import com.thejawnpaul.gptinvestor.theme.components.GiIcons
 import com.thejawnpaul.gptinvestor.theme.components.GiLargeTopBar
 import com.thejawnpaul.gptinvestor.theme.components.GiListGroup
 import com.thejawnpaul.gptinvestor.theme.components.GiSectionHeader
+import com.thejawnpaul.gptinvestor.theme.components.GiSignInBanner
 import com.thejawnpaul.gptinvestor.theme.components.GiText
 import com.thejawnpaul.gptinvestor.theme.components.GiTextStyle
 import com.thejawnpaul.gptinvestor.theme.isReducedMotionEnabled
@@ -130,7 +130,7 @@ fun DiscoverScreen(
         ) {
             if (isGuestSession) {
                 item(key = "guest") {
-                    TopGuestLabel(onClick = { onPicksEvent(DiscoveryEvent.GoToLogin) }, modifier = gutter)
+                    GiSignInBanner(onClick = { onPicksEvent(DiscoveryEvent.GoToLogin) }, modifier = gutter)
                 }
             }
             item(key = "search") {

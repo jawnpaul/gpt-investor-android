@@ -7,7 +7,6 @@
     <string name="open">Open</string>
     <string name="high">High</string>
     <string name="low">Low</string>
-    <string name="close">Close</string>
     <string name="volume">Volume</string>
     <string name="market_cap">Market cap</string>
     <string name="latest_financials">Latest financials</string>
@@ -110,8 +109,6 @@
     <string name="rate_limit_bottom_sheet_description">Upgrade to keep chatting without limits.</string>
     <string name="search_companies_in">Search companies in %1$s</string>
     <string name="search_all_companies">Search all companies</string>
-    <string name="guest_limit_reached_title">Guest limit reached</string>
-    <string name="guest_limit_reached_description">Sign up to keep asking GPT Investor questions.</string>
     <string name="you_re_in_guest_mode_click_here_to_sign_in">You're in guest mode, click here to sign in</string>
     <string name="section_summary">Summary</string>
     <string name="section_key_numbers">Key numbers</string>
@@ -194,13 +191,10 @@
     <string name="top_picks_today">Top picks today</string>
     <string name="couldn_t_load">Couldn't load</string>
     <string name="live_prices_unavailable">Live prices are unavailable right now</string>
-    <string name="you_re_browsing_as_a_guest">You're browsing as a guest</string>
-    <string name="sign_in_to_save_stocks">Sign in to save stocks and track performance</string>
     <string name="good_morning">Good morning</string>
     <string name="good_afternoon">Good afternoon</string>
     <string name="good_evening">Good evening</string>
     <string name="search_a_stock_to_analyse">Search a stock to analyse</string>
-    <string name="sign_in_action">Sign in</string>
     <string name="activity">Activity</string>
     <plurals name="questions_count">
         <item quantity="one">%1$d question</item>
@@ -225,14 +219,6 @@
     <string name="profile">Profile</string>
 
 
-    <string name="guest_session_expired_title_expired">Your guest session ended</string>
-    <string name="guest_session_expired_body_expired">Sign up free to keep reading briefs and save your history.</string>
-    <string name="guest_session_expired_title_limit">You’ve used your free guest briefs</string>
-    <string name="guest_session_expired_body_limit">Sign up free to keep going.</string>
-    <string name="guest_session_expired_title_questions">You’ve used your free guest questions</string>
-    <string name="guest_session_expired_body_questions">Sign up free to keep asking.</string>
-    <string name="guest_session_expired_sign_up">Sign up</string>
-    <string name="guest_session_expired_have_account">I have an account</string>
 
     <string name="morning_digest">Morning digest</string>
     <string name="you_re_not_tracking_any_companies_yet">Add a few companies and your first brief arrives within the hour.</string>

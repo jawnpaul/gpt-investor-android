@@ -45,7 +45,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.thejawnpaul.gptinvestor.Res
-import com.thejawnpaul.gptinvestor.close
 import com.thejawnpaul.gptinvestor.delete_account_body
 import com.thejawnpaul.gptinvestor.delete_account_title
 import com.thejawnpaul.gptinvestor.digest_delivery_time
@@ -71,6 +70,7 @@ import com.thejawnpaul.gptinvestor.theme.GiSpace
 import com.thejawnpaul.gptinvestor.theme.GiTheme
 import com.thejawnpaul.gptinvestor.theme.Res as GiRes
 import com.thejawnpaul.gptinvestor.theme.back
+import com.thejawnpaul.gptinvestor.theme.close
 import com.thejawnpaul.gptinvestor.theme.components.GiBottomSheet
 import com.thejawnpaul.gptinvestor.theme.components.GiButton
 import com.thejawnpaul.gptinvestor.theme.components.GiDialog
@@ -181,7 +181,7 @@ private fun DigestTimePickerSheet(currentHour: Int?, onSave: (Int) -> Unit, onDi
         onDismissRequest = onDismiss,
         sheetState = sheetState,
         title = stringResource(Res.string.digest_delivery_time),
-        closeContentDescription = stringResource(Res.string.close),
+        closeContentDescription = stringResource(GiRes.string.close),
         subtitle = stringResource(Res.string.digest_picker_body),
         subtitleStyle = GiSheetSubtitle.Below
     ) {

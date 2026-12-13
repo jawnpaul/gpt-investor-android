@@ -13,6 +13,7 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.navigation.NavBackStackEntry
 import com.thejawnpaul.gptinvestor.core.platform.isIos
+import com.thejawnpaul.gptinvestor.features.authentication.AuthenticationRoutes
 import com.thejawnpaul.gptinvestor.theme.GiMotion
 
 typealias NavEnterTransition = AnimatedContentTransitionScope<NavBackStackEntry>.() -> EnterTransition
@@ -33,10 +34,10 @@ private fun <T> iosSlideSpec() = tween<T>(IOS_SLIDE_DURATION_MILLIS, easing = io
 private const val SHARED_AXIS_OFFSET_FRACTION = 0.08f
 
 private val authRoutes = setOf(
-    Screen.DefaultAuthenticationScreen.route,
-    Screen.SignUpScreen.route,
-    Screen.LoginScreen.route,
-    Screen.LoginScreen.ROUTE_PATTERN
+    AuthenticationRoutes.LANDING,
+    AuthenticationRoutes.SIGN_UP,
+    AuthenticationRoutes.LOGIN,
+    AuthenticationRoutes.LOGIN_PATTERN
 )
 
 private fun AnimatedContentTransitionScope<NavBackStackEntry>.isWithinAuth() =

@@ -57,6 +57,7 @@ kotlin {
             baseName = "ComposeApp"
             isStatic = true
             export(project(":analytics"))
+            export(project(":feature:authentication:api"))
             linkerOpts("-dead_strip")
             xcf.add(this)
         }
@@ -73,6 +74,8 @@ kotlin {
         api(project(":core:navigation"))
         api(project(":feature:notification:api"))
         implementation(project(":feature:notification:impl"))
+        api(project(":feature:authentication:api"))
+        implementation(project(":feature:authentication:impl"))
         implementation(project(":core:design-system"))
 
         implementation(libs.compose.components.resources)
@@ -133,10 +136,7 @@ kotlin {
                 implementation(libs.install.referrer)
                 implementation(libs.play.review)
                 implementation(libs.jsoup)
-                implementation(libs.androidx.credentials)
-                implementation(libs.androidx.play.services.auth)
                 implementation(libs.androidx.browser)
-                implementation(libs.google.identity)
                 implementation(libs.android.billing)
                 api(libs.koin.android)
                 implementation(libs.ktor.client.android)

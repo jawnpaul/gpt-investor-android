@@ -4,4 +4,7 @@
     <string name="try_again">دوبارہ کوشش کریں</string>
     <string name="notifications">اطلاعات</string>
     <string name="undo">واپس کریں</string>
+    <string name="gpt_investor">GPT Investor</string>
+    <string name="login">لاگ اِن</string>
+    <string name="sign_up">Sign up</string>
 </resources>

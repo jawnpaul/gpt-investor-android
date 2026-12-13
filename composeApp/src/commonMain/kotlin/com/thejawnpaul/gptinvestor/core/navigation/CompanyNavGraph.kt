@@ -15,6 +15,7 @@ import com.thejawnpaul.gptinvestor.added_to_watchlist_success
 import com.thejawnpaul.gptinvestor.answer_copied
 import com.thejawnpaul.gptinvestor.core.platform.PlatformActions
 import com.thejawnpaul.gptinvestor.failed_to_remove_from_watchlist
+import com.thejawnpaul.gptinvestor.features.authentication.AuthenticationRoutes
 import com.thejawnpaul.gptinvestor.features.company.presentation.ui.CompanyDetailScreen
 import com.thejawnpaul.gptinvestor.features.company.presentation.ui.WebViewScreen
 import com.thejawnpaul.gptinvestor.features.company.presentation.viewmodel.CompanyDetailAction
@@ -77,7 +78,7 @@ fun NavGraphBuilder.companyNavGraph(navController: NavHostController, platformAc
                     }
 
                     CompanyDetailAction.OnGoToLogin -> {
-                        navController.navigateClearingBackStack(Screen.LoginScreen.route)
+                        navController.navigateClearingBackStack(AuthenticationRoutes.LOGIN)
                     }
 
                     is CompanyDetailAction.ShowToast -> {

@@ -7,6 +7,10 @@ interface Navigator {
 
     fun popBackStack(): Boolean
 
+    fun navigateUp(): Boolean
+
+    fun previousRoute(): String?
+
     fun openLink(link: String)
 }
 

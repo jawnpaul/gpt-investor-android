@@ -11,7 +11,7 @@ import androidx.navigation.compose.composable
 import com.thejawnpaul.gptinvestor.Res
 import com.thejawnpaul.gptinvestor.core.platform.NotificationPermissionController
 import com.thejawnpaul.gptinvestor.core.platform.PlatformActions
-import com.thejawnpaul.gptinvestor.core.utility.Constants
+import com.thejawnpaul.gptinvestor.core.utility.LegalUrls
 import com.thejawnpaul.gptinvestor.features.profile.presentation.ui.ProfileScreen
 import com.thejawnpaul.gptinvestor.features.profile.presentation.viewmodel.ProfileAction
 import com.thejawnpaul.gptinvestor.features.profile.presentation.viewmodel.ProfileEvent
@@ -53,7 +53,7 @@ fun NavGraphBuilder.profileNavGraph(navController: NavHostController, platformAc
                         )
                     }
                     ProfileAction.NavigateToPrivacy -> {
-                        platformActions.openUrl(Constants.PRIVACY_POLICY_URL)
+                        platformActions.openUrl(LegalUrls.PRIVACY_POLICY)
                     }
                     ProfileAction.NavigateToSavedPicks -> {
                         navController.navigate(

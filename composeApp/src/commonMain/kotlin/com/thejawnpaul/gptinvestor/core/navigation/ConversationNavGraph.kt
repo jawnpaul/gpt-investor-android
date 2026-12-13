@@ -10,6 +10,7 @@ import androidx.navigation.NavType
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import com.thejawnpaul.gptinvestor.core.platform.PlatformActions
+import com.thejawnpaul.gptinvestor.features.authentication.AuthenticationRoutes
 import com.thejawnpaul.gptinvestor.features.conversation.presentation.ui.ConversationScreen
 import com.thejawnpaul.gptinvestor.features.conversation.presentation.viewmodel.ConversationAction
 import com.thejawnpaul.gptinvestor.features.conversation.presentation.viewmodel.ConversationViewModel
@@ -67,7 +68,7 @@ fun NavGraphBuilder.conversationNavGraph(navController: NavHostController, platf
 
                     ConversationAction.OnSignOutGuest -> {}
                     ConversationAction.OnGoToLogin -> {
-                        navController.navigateClearingBackStack(Screen.LoginScreen.route)
+                        navController.navigateClearingBackStack(AuthenticationRoutes.LOGIN)
                     }
 
                     is ConversationAction.OnShare -> {

@@ -80,7 +80,6 @@ import com.thejawnpaul.gptinvestor.features.investor.presentation.ui.component.t
 import com.thejawnpaul.gptinvestor.features.onboarding.domain.model.SuggestedStock
 import com.thejawnpaul.gptinvestor.features.onboarding.presentation.state.BriefView
 import com.thejawnpaul.gptinvestor.features.onboarding.presentation.state.OnboardingUiState
-import com.thejawnpaul.gptinvestor.gpt_investor
 import com.thejawnpaul.gptinvestor.onboarding_body_value_prop
 import com.thejawnpaul.gptinvestor.onboarding_brief_disclaimer
 import com.thejawnpaul.gptinvestor.onboarding_brief_error_message
@@ -108,7 +107,6 @@ import com.thejawnpaul.gptinvestor.onboarding_value_plain_english_body
 import com.thejawnpaul.gptinvestor.onboarding_value_plain_english_title
 import com.thejawnpaul.gptinvestor.onboarding_value_real_time_body
 import com.thejawnpaul.gptinvestor.onboarding_value_real_time_title
-import com.thejawnpaul.gptinvestor.sign_up
 import com.thejawnpaul.gptinvestor.skip
 import com.thejawnpaul.gptinvestor.theme.GPTInvestorTheme
 import com.thejawnpaul.gptinvestor.theme.GiIconSize
@@ -146,8 +144,10 @@ import com.thejawnpaul.gptinvestor.theme.components.GiTopBarTitleStyle
 import com.thejawnpaul.gptinvestor.theme.components.GiUserMessage
 import com.thejawnpaul.gptinvestor.theme.components.GiWaveIllustration
 import com.thejawnpaul.gptinvestor.theme.components.giBeam
+import com.thejawnpaul.gptinvestor.theme.gpt_investor
 import com.thejawnpaul.gptinvestor.theme.isReducedMotionEnabled
 import com.thejawnpaul.gptinvestor.theme.rememberGiSharedAxisTransition
+import com.thejawnpaul.gptinvestor.theme.sign_up
 import com.thejawnpaul.gptinvestor.theme.try_again
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
@@ -420,7 +420,7 @@ private fun ValuePreviewCard(modifier: Modifier = Modifier) {
                 modifier = Modifier.size(GiIconSize.md),
                 tint = colors.ink
             )
-            GiText(text = stringResource(Res.string.gpt_investor), style = GiTextStyle.Link, color = colors.muted)
+            GiText(text = stringResource(GiRes.string.gpt_investor), style = GiTextStyle.Link, color = colors.muted)
         }
         GiText(text = stringResource(Res.string.onboarding_value_card_answer), style = GiTextStyle.Body)
     }
@@ -956,7 +956,7 @@ private fun BriefLimitReached(onSignUp: () -> Unit, modifier: Modifier = Modifie
             textAlign = TextAlign.Center
         )
         GiButton(
-            text = stringResource(Res.string.sign_up),
+            text = stringResource(GiRes.string.sign_up),
             onClick = onSignUp,
             modifier = Modifier.fillMaxWidth()
         )

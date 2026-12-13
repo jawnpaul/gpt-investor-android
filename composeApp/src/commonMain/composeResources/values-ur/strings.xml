@@ -59,11 +59,7 @@
     <string name="digest_delivery_time">ڈائجسٹ کی ترسیل کا وقت</string>
     <string name="saved_picks">محفوظ کردہ انتخاب</string>
     <string name="cancel">منسوخ کریں</string>
-    <string name="login">لاگ اِن</string>
-    <string name="email_address">ای میل ایڈریس</string>
-    <string name="password">پاس ورڈ</string>
     <string name="done">مکمل</string>
-    <string name="gpt_investor">GPT Investor</string>
     <string name="what_do_you_want_to_know">آپ کیا جاننا چاہتے ہیں؟</string>
     <string name="ask_me_a_question">مجھ سے سوال پوچھیں</string>
     <string name="type_something_like">مثلاً کچھ اس طرح لکھیں:</string>
@@ -78,7 +74,6 @@
     <string name="read_more">مزید پڑھیں</string>
     <string name="read_less">کم پڑھیں</string>
     <string name="sources">ذرائع</string>
-    <string name="sign_up">Sign up</string>
     <string name="default_notification_channel_id" translatable="false">fcm_default_channel</string>
     <string name="continue_with_google">‏Google کے ساتھ جاری رکھیں</string>
     <string name="continue_with_email">ای میل کے ساتھ جاری رکھیں</string>
@@ -114,13 +109,8 @@
     <string name="rate_limit_bottom_sheet_description">بغیر کسی حد کے چیٹ جاری رکھنے کے لیے اپ گریڈ کریں۔</string>
     <string name="search_companies_in">%1$s میں کمپنیوں کو تلاش کریں</string>
     <string name="search_all_companies">تمام کمپنیوں کو تلاش کریں</string>
-    <string name="name">نام</string>
-    <string name="continue_as_guest">بطور مہمان جاری رکھیں</string>
     <string name="guest_limit_reached_title">مہمان کی حد پوری ہو گئی</string>
     <string name="guest_limit_reached_description">GPT Investor سے سوالات پوچھتے رہنے کے لیے سائن اپ کریں۔</string>
-    <string name="or">یا</string>
-    <string name="log_in_with_google">‏Google کے ساتھ لاگ اِن کریں</string>
-    <string name="sign_up_with_google">‏Google کے ساتھ سائن اپ کریں</string>
     <string name="you_re_in_guest_mode_click_here_to_sign_in">آپ مہمان موڈ میں ہیں، سائن اِن کرنے کے لیے یہاں کلک کریں</string>
     <string name="section_summary">خلاصہ</string>
     <string name="section_key_numbers">اہم اعداد</string>
@@ -192,18 +182,6 @@
     <string name="post_auth_onboarding_experience_intermediate">کچھ تجربہ ہے</string>
     <string name="post_auth_onboarding_experience_experienced">تجربہ کار سرمایہ کار</string>
 
-    <string name="verify_email_title">اپنی ای میل چیک کریں</string>
-    <string name="verify_email_body">ہم نے %1$s پر تصدیقی لنک بھیج دیا ہے۔ سائن اپ مکمل کرنے کے لیے اسے کھولیں۔ نہیں مل رہا؟ اپنا اسپام فولڈر چیک کریں۔</string>
-    <string name="verify_email_open_app">ای میل ایپ کھولیں</string>
-    <string name="verify_email_resend">ای میل دوبارہ بھیجیں</string>
-    <string name="verify_email_resend_in">%1$s میں دوبارہ بھیجیں</string>
-    <string name="verify_email_rate_limited">بہت زیادہ درخواستیں۔ ٹائمر ختم ہونے پر دوبارہ کوشش کریں۔</string>
-    <string name="verify_email_go_to_login">لاگ اِن پر جائیں</string>
-    <string name="login_error_too_many_attempts">بہت زیادہ کوششیں۔ چند منٹ بعد دوبارہ کوشش کریں۔</string>
-    <string name="login_error_account_disabled">یہ اکاؤنٹ غیر فعال کر دیا گیا ہے۔</string>
-    <string name="login_reset_password">پاس ورڈ ری سیٹ کریں</string>
-    <string name="email_conflict_title">اکاؤنٹ پہلے سے موجود ہے</string>
-    <string name="email_conflict_body">اس ای میل ایڈریس کے ساتھ ایک اکاؤنٹ پہلے سے موجود ہے۔ اس کے بجائے لاگ اِن کرنے کی کوشش کریں۔</string>
     <string name="home">ہوم</string>
     <string name="profile">پروفائل</string>
 
@@ -287,34 +265,6 @@
     <string name="watchlist_full_add_more">واچ لسٹ بھر گئی · مزید شامل کرنے کے لیے کوئی اسٹاک ہٹائیں یا Premium لیں</string>
     <string name="watchlist_slots_used">واچ لسٹ کی %2$d میں سے %1$d جگہیں استعمال ہو چکی ہیں</string>
     <string name="premium_ios_coming_soon">iOS پر ان-ایپ خریداری جلد آ رہی ہے</string>
-    <string name="auth_landing_tagline">کسی بھی اسٹاک پر آسان زبان میں بریف۔</string>
-    <string name="auth_legal">جاری رکھ کر آپ ہماری %1$s اور %2$s سے اتفاق کرتے ہیں۔</string>
-    <string name="terms">شرائط</string>
-    <string name="privacy_policy">رازداری کی پالیسی</string>
-    <string name="auth_have_account">پہلے سے اکاؤنٹ ہے؟ %1$s</string>
-    <string name="signup_name_placeholder">آپ کا نام</string>
-    <string name="email_placeholder">name@example.com</string>
-    <string name="signup_password_placeholder">کم از کم 8 حروف</string>
-    <string name="signup_error_name">اپنا نام درج کریں۔</string>
-    <string name="error_email_invalid">درست ای میل ایڈریس درج کریں، جیسے name@example.com۔</string>
-    <string name="signup_error_password_short">کم از کم 8 حروف استعمال کریں۔</string>
-    <string name="show_password">پاس ورڈ دکھائیں</string>
-    <string name="hide_password">پاس ورڈ چھپائیں</string>
-    <string name="login_password_placeholder">آپ کا پاس ورڈ</string>
-    <string name="login_error_password_empty">اپنا پاس ورڈ درج کریں۔</string>
-    <string name="login_error_invalid_credentials">یہ ای میل اور پاس ورڈ میل نہیں کھاتے۔ دوبارہ کوشش کریں یا %1$s۔</string>
-    <string name="login_reset_password_link">اپنا پاس ورڈ ری سیٹ کریں</string>
-    <string name="forgot_password">پاس ورڈ بھول گئے؟</string>
-    <string name="auth_no_account">کیا آپ کا اکاؤنٹ نہیں ہے؟ %1$s</string>
-    <string name="forgot_password_title">پاس ورڈ ری سیٹ کریں</string>
-    <string name="forgot_password_body">وہ ای میل درج کریں جس سے آپ لاگ ان کرتے ہیں، ہم آپ کو ری سیٹ لنک بھیج دیں گے۔</string>
-    <string name="forgot_password_send">ری سیٹ لنک بھیجیں</string>
-    <string name="forgot_password_sent_title">اپنا ان باکس دیکھیں</string>
-    <string name="forgot_password_sent_body">اگر %1$s کے لیے کوئی اکاؤنٹ موجود ہے تو ہم نے ری سیٹ لنک بھیج دیا ہے۔</string>
-    <string name="forgot_password_resend">ای میل دوبارہ بھیجیں</string>
-    <string name="forgot_password_resend_in">%1$d سیکنڈ میں دوبارہ بھیجیں</string>
-    <string name="forgot_password_back_to_login">لاگ ان پر واپس جائیں</string>
-    <string name="forgot_password_error_rate_limited">بہت زیادہ کوششیں۔ بعد میں دوبارہ کوشش کریں۔</string>
 
     <string name="got_it">ٹھیک ہے</string>
     <string name="brief_spotlight_title">مختصر رپورٹ میں نیا</string>
@@ -346,7 +296,6 @@
     <string name="onboarding_brief_error_message">آپ کا خلاصہ لوڈ کرتے وقت کچھ غلط ہو گیا۔</string>
     <string name="onboarding_brief_limit_message">آپ آج کے مفت خلاصے استعمال کر چکے ہیں۔ پڑھنا جاری رکھنے کے لیے سائن اپ کریں۔</string>
     <string name="onboarding_cta_go_to_app_short">ایپ پر جائیں</string>
-    <string name="guest_session_started">مہمان سیشن شروع ہو گیا</string>
     <string name="digest_detail_empty_title">اس خلاصے میں ابھی کوئی اسٹاک نہیں</string>
     <string name="digest_detail_empty_body">اپنی واچ لسٹ میں کمپنیاں شامل کریں، وہ آپ کے اگلے خلاصے میں نظر آئیں گی۔</string>
     <string name="digest_detail_empty_action">ہوم پر واپس جائیں</string>
@@ -524,8 +473,6 @@
     <string name="light">لائٹ</string>
     <string name="dark">ڈارک</string>
     <string name="system">سسٹم</string>
-    <string name="log_in_with_apple">‏Apple کے ساتھ لاگ اِن کریں</string>
-    <string name="sign_up_with_apple">‏Apple کے ساتھ سائن اپ کریں</string>
     <string name="news_paste_link_title">کوئی خبر کہیں اور دیکھی؟</string>
     <string name="news_paste_link_body">اس کے اسٹاکس دیکھنے کے لیے لنک چیٹ میں پیسٹ کریں</string>
     <string name="news_filter_all">سب</string>

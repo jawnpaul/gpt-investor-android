@@ -10,6 +10,7 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
 import androidx.paging.compose.collectAsLazyPagingItems
+import com.thejawnpaul.gptinvestor.features.authentication.AuthenticationRoutes
 import com.thejawnpaul.gptinvestor.features.breakdown.presentation.ui.BreakdownScreen
 import com.thejawnpaul.gptinvestor.features.breakdown.presentation.viewmodel.BreakdownAction
 import com.thejawnpaul.gptinvestor.features.breakdown.presentation.viewmodel.BreakdownViewModel
@@ -51,7 +52,7 @@ fun NavGraphBuilder.discoverNavGraph(navController: NavHostController) {
                     }
 
                     DiscoveryAction.OnGoToLogin -> {
-                        navController.navigateClearingBackStack(Screen.LoginScreen.route)
+                        navController.navigateClearingBackStack(AuthenticationRoutes.LOGIN)
                     }
 
                     DiscoveryAction.OnGoToSearch -> {
@@ -90,7 +91,7 @@ private fun BreakdownDestination(navController: NavHostController) {
         viewModel.actions.collect { action ->
             when (action) {
                 BreakdownAction.GoBack -> navController.navigateUp()
-                BreakdownAction.GoToLogin -> navController.navigateClearingBackStack(Screen.LoginScreen.route)
+                BreakdownAction.GoToLogin -> navController.navigateClearingBackStack(AuthenticationRoutes.LOGIN)
             }
         }
     }

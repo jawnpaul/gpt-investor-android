@@ -8,6 +8,7 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
+import com.thejawnpaul.gptinvestor.features.authentication.AuthenticationRoutes
 import com.thejawnpaul.gptinvestor.features.digest.presentation.ui.DigestDetailScreen
 import com.thejawnpaul.gptinvestor.features.investor.presentation.ui.HomeScreen
 import com.thejawnpaul.gptinvestor.features.investor.presentation.viewmodel.HomeAction
@@ -54,7 +55,7 @@ fun NavGraphBuilder.investorNavGraph(navController: NavHostController) {
                     }
 
                     HomeAction.OnGoToSignUp -> {
-                        navController.navigate(Screen.SignUpScreen.route) {
+                        navController.navigate(AuthenticationRoutes.SIGN_UP) {
                             popUpTo(navController.graph.startDestinationId) { inclusive = true }
                         }
                     }

@@ -14,6 +14,7 @@ import com.thejawnpaul.gptinvestor.Res
 import com.thejawnpaul.gptinvestor.added_to_watchlist_error
 import com.thejawnpaul.gptinvestor.core.platform.PlatformActions
 import com.thejawnpaul.gptinvestor.failed_to_remove_from_watchlist
+import com.thejawnpaul.gptinvestor.features.authentication.AuthenticationRoutes
 import com.thejawnpaul.gptinvestor.features.onboarding.presentation.ui.AlertsQuestion
 import com.thejawnpaul.gptinvestor.features.toppick.presentation.AllTopPicksViewModel
 import com.thejawnpaul.gptinvestor.features.toppick.presentation.TopPickAction
@@ -64,7 +65,7 @@ fun NavGraphBuilder.topPickNavGraph(navController: NavHostController, platformAc
                     }
 
                     TopPickAction.OnGoToLogin -> {
-                        navController.navigateClearingBackStack(Screen.LoginScreen.route)
+                        navController.navigateClearingBackStack(AuthenticationRoutes.LOGIN)
                     }
 
                     is TopPickAction.OpenCompanyAsk -> {

@@ -6,6 +6,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
+import com.thejawnpaul.gptinvestor.features.authentication.AuthenticationRoutes
 import com.thejawnpaul.gptinvestor.features.onboarding.presentation.OnboardingScreen
 import com.thejawnpaul.gptinvestor.features.onboarding.presentation.viewmodel.OnboardingAction
 import com.thejawnpaul.gptinvestor.features.onboarding.presentation.viewmodel.OnboardingViewModel
@@ -22,16 +23,16 @@ fun NavGraphBuilder.onboardingNavGraph(navController: NavHostController) {
             viewModel.actions.onEach { action ->
                 when (action) {
                     OnboardingAction.NavigateToHome -> {
-                        navController.navigate(Screen.DefaultAuthenticationScreen.route) {
+                        navController.navigate(AuthenticationRoutes.LANDING) {
                             popUpTo(0) { inclusive = true }
                         }
                     }
 
                     OnboardingAction.NavigateToSignUp -> {
-                        navController.navigate(Screen.DefaultAuthenticationScreen.route) {
+                        navController.navigate(AuthenticationRoutes.LANDING) {
                             popUpTo(0) { inclusive = true }
                         }
-                        navController.navigate(Screen.SignUpScreen.route)
+                        navController.navigate(AuthenticationRoutes.SIGN_UP)
                     }
                 }
             }.launchIn(scope)

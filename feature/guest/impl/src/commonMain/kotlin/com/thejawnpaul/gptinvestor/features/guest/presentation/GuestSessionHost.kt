@@ -58,7 +58,7 @@ internal class GuestSessionHost(
 
         LaunchedEffect(Unit) {
             sessionNotifier.signal.collect { event ->
-                if (sheet == null && currentIsGuest) {
+                if (sheet !is GuestSheet.Session && currentIsGuest) {
                     pendingReturnTicker = event.ticker
                     sheet = GuestSheet.Session(event.reason)
                 }
@@ -74,15 +74,14 @@ internal class GuestSessionHost(
         LaunchedEffect(Unit) {
             if (preferences.isGuestLoggedIn.first() == true) {
                 val token = tokenStorage.getAccessToken()
-                if (token != null && JwtExpiryChecker.isExpired(token, Clock.System.now().epochSeconds)) {
-                    sheet = GuestSheet.Session(GuestSessionReason.Expired)
-                }
+                val isExpired = token != null && JwtExpiryChecker.isExpired(token, Clock.System.now().epochSeconds)
+                if (isExpired && sheet !is GuestSheet.Session) sheet = GuestSheet.Session(GuestSessionReason.Expired)
             }
         }
 
-        LaunchedEffect(isUserSignedIn) {
+        LaunchedEffect(isUserSignedIn, isGuest) {
             val ticker = pendingReturnTicker
-            if (isUserSignedIn == true && ticker != null) {
+            if (isUserSignedIn == true && isGuest != true && ticker != null) {
                 pendingReturnTicker = null
                 navigator.openLink("app://gpt-investor/company_detail_screen/$ticker")
             }

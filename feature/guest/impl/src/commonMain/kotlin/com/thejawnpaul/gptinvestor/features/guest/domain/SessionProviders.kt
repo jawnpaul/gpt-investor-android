@@ -41,8 +41,8 @@ internal class PreferencesSessionKindProvider(@Provided private val preferences:
 }
 
 @Singleton(binds = [CapabilityProvider::class])
-internal class GuestCapabilityProvider(@Provided private val preferences: AppPreferences) : CapabilityProvider {
-    override val capabilities: Flow<UserCapabilities> = preferences.isGuestLoggedIn
-        .map { isGuest -> if (isGuest == true) GuestCapabilities else UserCapabilities() }
+internal class GuestCapabilityProvider(private val sessionKindProvider: SessionKindProvider) : CapabilityProvider {
+    override val capabilities: Flow<UserCapabilities> = sessionKindProvider.sessionKind
+        .map { kind -> if (kind == SessionKind.Guest) GuestCapabilities else UserCapabilities() }
         .distinctUntilChanged()
 }

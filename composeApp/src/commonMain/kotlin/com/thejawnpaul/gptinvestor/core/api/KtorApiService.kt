@@ -1,13 +1,5 @@
 package com.thejawnpaul.gptinvestor.core.api
 
-import com.thejawnpaul.gptinvestor.features.authentication.data.remote.FirebaseLoginRequest
-import com.thejawnpaul.gptinvestor.features.authentication.data.remote.ForgotPasswordRequest
-import com.thejawnpaul.gptinvestor.features.authentication.data.remote.ForgotPasswordResponse
-import com.thejawnpaul.gptinvestor.features.authentication.data.remote.LoginRequest
-import com.thejawnpaul.gptinvestor.features.authentication.data.remote.LoginResponse
-import com.thejawnpaul.gptinvestor.features.authentication.data.remote.ResendVerificationResponse
-import com.thejawnpaul.gptinvestor.features.authentication.data.remote.SignUpRequest
-import com.thejawnpaul.gptinvestor.features.authentication.data.remote.SignUpResponse
 import com.thejawnpaul.gptinvestor.features.billing.data.remote.AppleVerifyRequest
 import com.thejawnpaul.gptinvestor.features.billing.data.remote.VerifyPurchaseRequest
 import com.thejawnpaul.gptinvestor.features.billing.data.remote.VerifyPurchaseResponse
@@ -32,7 +24,6 @@ import com.thejawnpaul.gptinvestor.features.conversation.data.remote.DefaultProm
 import com.thejawnpaul.gptinvestor.features.conversation.data.remote.GetEntityRequest
 import com.thejawnpaul.gptinvestor.features.conversation.data.remote.GetEntityResponse
 import com.thejawnpaul.gptinvestor.features.digest.data.remote.model.DigestResponse
-import com.thejawnpaul.gptinvestor.features.guest.data.remote.GuestLoginRequest
 import com.thejawnpaul.gptinvestor.features.news.data.remote.ExplainerRemote
 import com.thejawnpaul.gptinvestor.features.news.data.remote.NewsFeedRemote
 import com.thejawnpaul.gptinvestor.features.news.data.remote.StoryRemote
@@ -188,31 +179,6 @@ class KtorApiService(@Provided private val client: HttpClient) {
             setBody(request)
         }.execute(block)
 
-    suspend fun loginWithEmailAndPassword(request: LoginRequest): KtorResponse<LoginResponse> =
-        client.post("v1.1/login") {
-            setBody(request)
-        }.toKtorResponse()
-
-    suspend fun resendVerificationEmail(request: LoginRequest): KtorResponse<ResendVerificationResponse> =
-        client.post("v1.1/resend-verification") {
-            setBody(request)
-        }.toKtorResponse()
-
-    suspend fun loginWithFirebase(request: FirebaseLoginRequest): KtorResponse<LoginResponse> =
-        client.post("v1.1/firebase-login") {
-            setBody(request)
-        }.toKtorResponse()
-
-    suspend fun signUpWithEmailAndPassword(request: SignUpRequest): KtorResponse<SignUpResponse> =
-        client.post("v1.1/register") {
-            setBody(request)
-        }.toKtorResponse()
-
-    suspend fun requestPasswordReset(request: ForgotPasswordRequest): KtorResponse<ForgotPasswordResponse> =
-        client.post("v1.1/forgot-password") {
-            setBody(request)
-        }.toKtorResponse()
-
     suspend fun verifyPlayPurchase(request: VerifyPurchaseRequest): KtorResponse<VerifyPurchaseResponse> =
         client.post("v1/google-play/verify") {
             setBody(request)
@@ -238,10 +204,6 @@ class KtorApiService(@Provided private val client: HttpClient) {
 
     suspend fun getMarkets(sector: String? = null): KtorResponse<MarketsResponse> = client.get("v1.1/markets") {
         if (!sector.isNullOrBlank()) parameter("sector", sector)
-    }.toKtorResponse()
-
-    suspend fun guestLogin(request: GuestLoginRequest): KtorResponse<LoginResponse> = client.post("v1/guest-login") {
-        setBody(request)
     }.toKtorResponse()
 
     suspend fun getReviewPrompt(): KtorResponse<ReviewPromptResponse> = client.get("v1/review-prompt").toKtorResponse()

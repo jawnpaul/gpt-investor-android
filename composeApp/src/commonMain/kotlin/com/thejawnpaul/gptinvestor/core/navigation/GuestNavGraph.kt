@@ -18,8 +18,9 @@ import com.thejawnpaul.gptinvestor.added_to_watchlist_success
 import com.thejawnpaul.gptinvestor.answer_copied
 import com.thejawnpaul.gptinvestor.core.platform.PlatformActions
 import com.thejawnpaul.gptinvestor.core.platform.PlatformContext
-import com.thejawnpaul.gptinvestor.core.utility.Constants
+import com.thejawnpaul.gptinvestor.core.utility.LegalUrls
 import com.thejawnpaul.gptinvestor.failed_to_remove_from_watchlist
+import com.thejawnpaul.gptinvestor.features.authentication.AuthenticationRoutes
 import com.thejawnpaul.gptinvestor.features.company.presentation.ui.BrowseStocksScreen
 import com.thejawnpaul.gptinvestor.features.company.presentation.ui.CompanyDetailScreen
 import com.thejawnpaul.gptinvestor.features.company.presentation.viewmodel.BrowseStocksAction
@@ -61,13 +62,14 @@ import com.thejawnpaul.gptinvestor.features.toppick.presentation.ui.TopPickDetai
 import com.thejawnpaul.gptinvestor.features.watchlist.presentation.ui.WatchlistScreen
 import com.thejawnpaul.gptinvestor.features.watchlist.presentation.viewmodel.WatchlistAction
 import com.thejawnpaul.gptinvestor.features.watchlist.presentation.viewmodel.WatchlistViewModel
-import com.thejawnpaul.gptinvestor.login
 import com.thejawnpaul.gptinvestor.removed_from_watchlist
 import com.thejawnpaul.gptinvestor.share_brief_text
+import com.thejawnpaul.gptinvestor.theme.Res as GiRes
 import com.thejawnpaul.gptinvestor.theme.components.GiHaptics
 import com.thejawnpaul.gptinvestor.theme.components.GiIcons
 import com.thejawnpaul.gptinvestor.theme.components.GiToastResult
 import com.thejawnpaul.gptinvestor.theme.components.rememberGiToastState
+import com.thejawnpaul.gptinvestor.theme.login
 import com.thejawnpaul.gptinvestor.watchlist_sign_in_required
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
@@ -111,11 +113,11 @@ fun NavGraphBuilder.guestNavGraph(
                     }
 
                     HomeAction.OnGoToSignUp -> {
-                        navController.navigateClearingBackStack(Screen.SignUpScreen.route)
+                        navController.navigateClearingBackStack(AuthenticationRoutes.SIGN_UP)
                     }
 
                     HomeAction.OnGoToLogin -> {
-                        navController.navigateClearingBackStack(Screen.LoginScreen.route)
+                        navController.navigateClearingBackStack(AuthenticationRoutes.LOGIN)
                     }
 
                     HomeAction.NavigateToBrowseStocks -> {
@@ -174,7 +176,7 @@ fun NavGraphBuilder.guestNavGraph(
                     }
 
                     DiscoveryAction.OnGoToLogin -> {
-                        navController.navigateClearingBackStack(Screen.LoginScreen.route)
+                        navController.navigateClearingBackStack(AuthenticationRoutes.LOGIN)
                     }
 
                     DiscoveryAction.OnGoToSearch -> {
@@ -281,7 +283,7 @@ fun NavGraphBuilder.guestNavGraph(
 
                     ConversationAction.OnSignOutGuest -> {}
                     ConversationAction.OnGoToLogin -> {
-                        navController.navigateClearingBackStack(Screen.LoginScreen.route)
+                        navController.navigateClearingBackStack(AuthenticationRoutes.LOGIN)
                     }
 
                     is ConversationAction.OnShare -> {
@@ -339,7 +341,7 @@ fun NavGraphBuilder.guestNavGraph(
                     }
 
                     HistoryDetailAction.OnGoToLogin -> {
-                        navController.navigateClearingBackStack(Screen.LoginScreen.route)
+                        navController.navigateClearingBackStack(AuthenticationRoutes.LOGIN)
                     }
 
                     is HistoryDetailAction.OnShare -> {
@@ -404,7 +406,7 @@ fun NavGraphBuilder.guestNavGraph(
                     }
 
                     CompanyDetailAction.OnGoToLogin -> {
-                        navController.navigateClearingBackStack(Screen.LoginScreen.route)
+                        navController.navigateClearingBackStack(AuthenticationRoutes.LOGIN)
                     }
 
                     is CompanyDetailAction.ShowToast -> {
@@ -431,10 +433,10 @@ fun NavGraphBuilder.guestNavGraph(
                             val result = toastState.show(
                                 message = getString(Res.string.watchlist_sign_in_required),
                                 icon = GiIcons.star,
-                                actionText = getString(Res.string.login)
+                                actionText = getString(GiRes.string.login)
                             )
                             if (result == GiToastResult.ActionPerformed) {
-                                navController.navigateClearingBackStack(Screen.LoginScreen.route)
+                                navController.navigateClearingBackStack(AuthenticationRoutes.LOGIN)
                             }
                         }
                     }
@@ -491,7 +493,7 @@ fun NavGraphBuilder.guestNavGraph(
                     }
 
                     TopPickAction.OnGoToLogin -> {
-                        navController.navigateClearingBackStack(Screen.LoginScreen.route)
+                        navController.navigateClearingBackStack(AuthenticationRoutes.LOGIN)
                     }
 
                     is TopPickAction.OpenCompanyAsk,
@@ -559,7 +561,7 @@ fun NavGraphBuilder.guestNavGraph(
                     }
 
                     TidbitDetailAction.OnGoToLogin -> {
-                        navController.navigateClearingBackStack(Screen.LoginScreen.route)
+                        navController.navigateClearingBackStack(AuthenticationRoutes.LOGIN)
                     }
 
                     TidbitDetailAction.Saved, is TidbitDetailAction.SaveFailed -> Unit
@@ -649,8 +651,10 @@ fun NavGraphBuilder.guestNavGraph(
                     WatchlistAction.NavigateToSearch -> navController.navigate(GuestScreen.GuestSearch.route)
                     WatchlistAction.NavigateToTopPicks -> navController.navigate(GuestScreen.GuestAllTopPicks.route)
                     WatchlistAction.NavigateToSignUp ->
-                        navController.navigateClearingBackStack(Screen.SignUpScreen.route)
-                    WatchlistAction.NavigateToLogin -> navController.navigateClearingBackStack(Screen.LoginScreen.route)
+                        navController.navigateClearingBackStack(AuthenticationRoutes.SIGN_UP)
+                    WatchlistAction.NavigateToLogin -> navController.navigateClearingBackStack(
+                        AuthenticationRoutes.LOGIN
+                    )
                     is WatchlistAction.NavigateToCompanyDetail -> navController.navigate(
                         GuestScreen.GuestCompanyDetail.createRoute(action.ticker)
                     )
@@ -678,9 +682,11 @@ fun NavGraphBuilder.guestNavGraph(
         LaunchedEffect(Unit) {
             viewModel.actions.collect { action ->
                 when (action) {
-                    ProfileAction.NavigateToSignUp -> navController.navigateClearingBackStack(Screen.SignUpScreen.route)
-                    ProfileAction.NavigateToLogin -> navController.navigateClearingBackStack(Screen.LoginScreen.route)
-                    ProfileAction.NavigateToPrivacy -> platformActions.openUrl(Constants.PRIVACY_POLICY_URL)
+                    ProfileAction.NavigateToSignUp -> navController.navigateClearingBackStack(
+                        AuthenticationRoutes.SIGN_UP
+                    )
+                    ProfileAction.NavigateToLogin -> navController.navigateClearingBackStack(AuthenticationRoutes.LOGIN)
+                    ProfileAction.NavigateToPrivacy -> platformActions.openUrl(LegalUrls.PRIVACY_POLICY)
                     else -> Unit
                 }
             }

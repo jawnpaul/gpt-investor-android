@@ -44,7 +44,6 @@ import com.thejawnpaul.gptinvestor.features.conversation.domain.model.GenAiMessa
 import com.thejawnpaul.gptinvestor.features.conversation.domain.model.GenAiTextMessage
 import com.thejawnpaul.gptinvestor.features.conversation.domain.model.answerFailed
 import com.thejawnpaul.gptinvestor.features.investor.presentation.ui.component.tickerStock
-import com.thejawnpaul.gptinvestor.gpt_investor
 import com.thejawnpaul.gptinvestor.helpful
 import com.thejawnpaul.gptinvestor.inaccurate
 import com.thejawnpaul.gptinvestor.not_actionable
@@ -69,6 +68,7 @@ import com.thejawnpaul.gptinvestor.theme.components.GiListGroup
 import com.thejawnpaul.gptinvestor.theme.components.GiStockRow
 import com.thejawnpaul.gptinvestor.theme.components.GiThinkingIndicator
 import com.thejawnpaul.gptinvestor.theme.components.GiUserMessage
+import com.thejawnpaul.gptinvestor.theme.gpt_investor
 import com.thejawnpaul.gptinvestor.theme.isReducedMotionEnabled
 import com.thejawnpaul.gptinvestor.theme.try_again
 import com.thejawnpaul.gptinvestor.too_complex
@@ -142,7 +142,7 @@ data class AnswerStrings(
 
 @Composable
 fun answerStrings(): AnswerStrings = AnswerStrings(
-    name = stringResource(Res.string.gpt_investor),
+    name = stringResource(GiRes.string.gpt_investor),
     disclaimer = stringResource(Res.string.not_financial_advice),
     showMore = stringResource(Res.string.show_more),
     showLess = stringResource(Res.string.show_less),

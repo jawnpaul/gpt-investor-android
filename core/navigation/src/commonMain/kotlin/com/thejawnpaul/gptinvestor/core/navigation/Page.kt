@@ -18,4 +18,6 @@ interface PageProvider {
 
 interface PageScope {
     val navigator: Navigator
+
+    fun showMessage(message: String)
 }

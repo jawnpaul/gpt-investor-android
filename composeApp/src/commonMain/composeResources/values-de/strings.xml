@@ -59,11 +59,7 @@
     <string name="digest_delivery_time">Lieferzeit der Zusammenfassung</string>
     <string name="saved_picks">Gespeicherte Empfehlungen</string>
     <string name="cancel">Abbrechen</string>
-    <string name="login">Anmelden</string>
-    <string name="email_address">E-Mail-Adresse</string>
-    <string name="password">Passwort</string>
     <string name="done">Fertig</string>
-    <string name="gpt_investor">GPT Investor</string>
     <string name="what_do_you_want_to_know">Was möchten Sie wissen?</string>
     <string name="ask_me_a_question">Stellen Sie mir eine Frage</string>
     <string name="type_something_like">Geben Sie beispielsweise Folgendes ein:</string>
@@ -78,7 +74,6 @@
     <string name="read_more">Mehr lesen</string>
     <string name="read_less">Weniger lesen</string>
     <string name="sources">Quellen</string>
-    <string name="sign_up">Registrieren</string>
     <string name="default_notification_channel_id" translatable="false">fcm_default_channel</string>
     <string name="continue_with_google">Mit Google fortfahren</string>
     <string name="continue_with_email">Mit E-Mail fortfahren</string>
@@ -114,13 +109,8 @@
     <string name="rate_limit_bottom_sheet_description">Führen Sie ein Upgrade durch, um ohne Limits weiter zu chatten.</string>
     <string name="search_companies_in">Unternehmen in %1$s suchen</string>
     <string name="search_all_companies">Alle Unternehmen suchen</string>
-    <string name="name">Name</string>
-    <string name="continue_as_guest">Als Gast fortfahren</string>
     <string name="guest_limit_reached_title">Gastlimit erreicht</string>
     <string name="guest_limit_reached_description">Registrieren Sie sich, um GPT Investor weiterhin Fragen zu stellen.</string>
-    <string name="or">oder</string>
-    <string name="log_in_with_google">Mit Google anmelden</string>
-    <string name="sign_up_with_google">Mit Google registrieren</string>
     <string name="you_re_in_guest_mode_click_here_to_sign_in">Sie sind im Gastmodus. Klicken Sie hier, um sich anzumelden</string>
     <string name="section_summary">Zusammenfassung</string>
     <string name="section_key_numbers">Wichtige Zahlen</string>
@@ -192,18 +182,6 @@
     <string name="post_auth_onboarding_experience_intermediate">Etwas Erfahrung</string>
     <string name="post_auth_onboarding_experience_experienced">Erfahrener Anleger</string>
 
-    <string name="verify_email_title">Prüfen Sie Ihre E-Mails</string>
-    <string name="verify_email_body">Wir haben einen Bestätigungslink an %1$s gesendet. Öffnen Sie ihn, um die Registrierung abzuschließen. Nicht gefunden? Prüfen Sie Ihren Spam-Ordner.</string>
-    <string name="verify_email_open_app">E-Mail-App öffnen</string>
-    <string name="verify_email_resend">E-Mail erneut senden</string>
-    <string name="verify_email_resend_in">Erneut senden in %1$s</string>
-    <string name="verify_email_rate_limited">Zu viele Anfragen. Versuche es erneut, wenn der Timer abgelaufen ist.</string>
-    <string name="verify_email_go_to_login">Zur Anmeldung</string>
-    <string name="login_error_too_many_attempts">Zu viele Versuche. Versuchen Sie es in ein paar Minuten erneut.</string>
-    <string name="login_error_account_disabled">Dieses Konto wurde deaktiviert.</string>
-    <string name="login_reset_password">Passwort zurücksetzen</string>
-    <string name="email_conflict_title">Konto existiert bereits</string>
-    <string name="email_conflict_body">Mit dieser E-Mail-Adresse existiert bereits ein Konto. Versuchen Sie stattdessen, sich anzumelden.</string>
     <string name="home">Start</string>
     <string name="profile">Profil</string>
 
@@ -287,34 +265,6 @@
     <string name="watchlist_full_add_more">Watchlist voll · Entferne eine Aktie oder hol dir Premium, um mehr hinzuzufügen</string>
     <string name="watchlist_slots_used">%1$d von %2$d Watchlist-Plätzen belegt</string>
     <string name="premium_ios_coming_soon">In-App-Käufe demnächst auf iOS verfügbar</string>
-    <string name="auth_landing_tagline">Verständliche Briefings zu jeder Aktie.</string>
-    <string name="auth_legal">Indem Sie fortfahren, stimmen Sie unseren %1$s und unserer %2$s zu.</string>
-    <string name="terms">Nutzungsbedingungen</string>
-    <string name="privacy_policy">Datenschutzerklärung</string>
-    <string name="auth_have_account">Sie haben bereits ein Konto? %1$s</string>
-    <string name="signup_name_placeholder">Ihr Name</string>
-    <string name="email_placeholder">name@example.com</string>
-    <string name="signup_password_placeholder">Mindestens 8 Zeichen</string>
-    <string name="signup_error_name">Geben Sie Ihren Namen ein.</string>
-    <string name="error_email_invalid">Geben Sie eine gültige E-Mail-Adresse ein, z. B. name@example.com.</string>
-    <string name="signup_error_password_short">Verwenden Sie mindestens 8 Zeichen.</string>
-    <string name="show_password">Passwort anzeigen</string>
-    <string name="hide_password">Passwort verbergen</string>
-    <string name="login_password_placeholder">Ihr Passwort</string>
-    <string name="login_error_password_empty">Geben Sie Ihr Passwort ein.</string>
-    <string name="login_error_invalid_credentials">E-Mail und Passwort stimmen nicht überein. Versuchen Sie es erneut oder %1$s.</string>
-    <string name="login_reset_password_link">setzen Sie Ihr Passwort zurück</string>
-    <string name="forgot_password">Passwort vergessen?</string>
-    <string name="auth_no_account">Sie haben noch kein Konto? %1$s</string>
-    <string name="forgot_password_title">Passwort zurücksetzen</string>
-    <string name="forgot_password_body">Geben Sie die E-Mail-Adresse ein, mit der Sie sich anmelden, und wir senden Ihnen einen Link zum Zurücksetzen.</string>
-    <string name="forgot_password_send">Link senden</string>
-    <string name="forgot_password_sent_title">Prüfen Sie Ihren Posteingang</string>
-    <string name="forgot_password_sent_body">Falls ein Konto für %1$s existiert, haben wir einen Link zum Zurücksetzen gesendet.</string>
-    <string name="forgot_password_resend">E-Mail erneut senden</string>
-    <string name="forgot_password_resend_in">Erneut senden in %1$d s</string>
-    <string name="forgot_password_back_to_login">Zurück zur Anmeldung</string>
-    <string name="forgot_password_error_rate_limited">Zu viele Versuche. Versuchen Sie es später erneut.</string>
 
     <string name="got_it">Verstanden</string>
     <string name="brief_spotlight_title">Neu in der Kurzanalyse</string>
@@ -346,7 +296,6 @@
     <string name="onboarding_brief_error_message">Beim Laden Ihres Briefings ist ein Fehler aufgetreten.</string>
     <string name="onboarding_brief_limit_message">Sie haben Ihre kostenlosen Briefings für heute aufgebraucht. Registrieren Sie sich, um weiterzulesen.</string>
     <string name="onboarding_cta_go_to_app_short">Zur App</string>
-    <string name="guest_session_started">Gastsitzung gestartet</string>
     <string name="digest_detail_empty_title">Noch keine Aktien in diesem Briefing</string>
     <string name="digest_detail_empty_body">Fügen Sie Unternehmen zu Ihrer Watchlist hinzu, dann erscheinen sie in Ihrem nächsten Briefing.</string>
     <string name="digest_detail_empty_action">Zurück zum Start</string>
@@ -524,8 +473,6 @@
     <string name="light">Hell</string>
     <string name="dark">Dunkel</string>
     <string name="system">System</string>
-    <string name="log_in_with_apple">Mit Apple anmelden</string>
-    <string name="sign_up_with_apple">Mit Apple registrieren</string>
     <string name="news_paste_link_title">Eine Meldung woanders gesehen?</string>
     <string name="news_paste_link_body">Fügen Sie den Link in den Chat ein, um die zugehörigen Aktien zu sehen</string>
     <string name="news_filter_all">Alle</string>

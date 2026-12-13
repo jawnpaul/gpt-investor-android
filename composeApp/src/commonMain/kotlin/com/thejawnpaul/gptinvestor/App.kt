@@ -30,9 +30,10 @@ import com.thejawnpaul.gptinvestor.core.session.GuestSessionReason
 import com.thejawnpaul.gptinvestor.core.session.GuestSessionSource
 import com.thejawnpaul.gptinvestor.core.session.JwtExpiryChecker
 import com.thejawnpaul.gptinvestor.features.attribution.domain.usecases.TrackInstallSourceUseCase
-import com.thejawnpaul.gptinvestor.features.authentication.presentation.GuestSessionExpiredSheet
+import com.thejawnpaul.gptinvestor.features.authentication.AuthenticationRoutes
 import com.thejawnpaul.gptinvestor.features.conversation.presentation.ui.GuestRateLimitBottomSheet
 import com.thejawnpaul.gptinvestor.features.guest.presentation.GuestScreen
+import com.thejawnpaul.gptinvestor.features.guest.presentation.GuestSessionExpiredSheet
 import com.thejawnpaul.gptinvestor.features.notification.NotificationRoutes
 import com.thejawnpaul.gptinvestor.features.notification.domain.TokenSyncManager
 import com.thejawnpaul.gptinvestor.features.review.domain.ReviewPromptTracker
@@ -228,7 +229,7 @@ fun App(
                             onDismiss = { showGuestRateLimitSheet = false },
                             onSignIn = {
                                 showGuestRateLimitSheet = false
-                                navController.navigateClearingBackStack(Screen.SignUpScreen.route)
+                                navController.navigateClearingBackStack(AuthenticationRoutes.SIGN_UP)
                             }
                         )
                     }
@@ -239,11 +240,11 @@ fun App(
                             onDismiss = { showGuestSessionSheet = false },
                             onSignUp = {
                                 showGuestSessionSheet = false
-                                navController.navigateClearingBackStack(Screen.SignUpScreen.route)
+                                navController.navigateClearingBackStack(AuthenticationRoutes.SIGN_UP)
                             },
                             onLogin = {
                                 showGuestSessionSheet = false
-                                navController.navigateClearingBackStack(Screen.LoginScreen.route)
+                                navController.navigateClearingBackStack(AuthenticationRoutes.LOGIN)
                             }
                         )
                     }

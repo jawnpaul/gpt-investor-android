@@ -12,6 +12,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import com.thejawnpaul.gptinvestor.Res
 import com.thejawnpaul.gptinvestor.core.platform.PlatformActions
+import com.thejawnpaul.gptinvestor.features.authentication.AuthenticationRoutes
 import com.thejawnpaul.gptinvestor.features.tidbit.presentation.ui.SavedTidbitScreen
 import com.thejawnpaul.gptinvestor.features.tidbit.presentation.ui.TidbitDetailScreen
 import com.thejawnpaul.gptinvestor.features.tidbit.presentation.ui.TidbitScreen
@@ -60,7 +61,7 @@ fun NavGraphBuilder.tidbitNavGraph(navController: NavHostController, platformAct
                     }
 
                     TidbitDetailAction.OnGoToLogin -> {
-                        navController.navigateClearingBackStack(Screen.LoginScreen.route)
+                        navController.navigateClearingBackStack(AuthenticationRoutes.LOGIN)
                     }
 
                     TidbitDetailAction.Saved -> {

@@ -29,6 +29,7 @@ import androidx.navigation.compose.composable
 import com.thejawnpaul.gptinvestor.core.platform.PlatformActions
 import com.thejawnpaul.gptinvestor.core.platform.PlatformContext
 import com.thejawnpaul.gptinvestor.core.platform.ToastMessenger
+import com.thejawnpaul.gptinvestor.features.authentication.AuthenticationRoutes
 import com.thejawnpaul.gptinvestor.features.guest.presentation.GuestScreen
 import com.thejawnpaul.gptinvestor.features.premium.presentation.ui.PremiumSheet
 import com.thejawnpaul.gptinvestor.features.premium.presentation.viewmodel.PremiumViewModel
@@ -63,6 +64,8 @@ fun SetUpNavGraph(
         val navigator = NavControllerNavigator(navController, platformActions) { currentIsGuest }
         object : PageScope {
             override val navigator: Navigator = navigator
+
+            override fun showMessage(message: String) = platformActions.showMessage(message)
         }
     }
 
@@ -109,7 +112,6 @@ fun SetUpNavGraph(
                         modifier = Modifier.fillMaxSize().padding(innerPadding).consumeWindowInsets(innerPadding)
                     ) {
                         onboardingNavGraph(navController)
-                        authenticationNavGraph(navController, platformActions)
                         investorNavGraph(navController)
                         discoverNavGraph(navController)
                         browseStocksNavGraph(navController)
@@ -149,7 +151,7 @@ fun SetUpNavGraph(
     LaunchedEffect(isUserSignedIn, isGuestSignedIn) {
         val currentRoute = navController.currentDestination?.route ?: return@LaunchedEffect
         if (isUserSignedIn || isGuestSignedIn) {
-            if (currentRoute == Screen.DefaultAuthenticationScreen.route ||
+            if (currentRoute == AuthenticationRoutes.LANDING ||
                 currentRoute == Screen.OnboardingScreen.route
             ) {
                 if (isGuestSignedIn) {
@@ -163,7 +165,7 @@ fun SetUpNavGraph(
         } else {
             val currentRoute = navController.currentDestination?.route
             if (currentRoute != Screen.OnboardingScreen.route) {
-                navController.navigate(Screen.DefaultAuthenticationScreen.route) {
+                navController.navigate(AuthenticationRoutes.LANDING) {
                     popUpTo(0) { inclusive = true }
                 }
             }
@@ -179,7 +181,7 @@ private fun initialDestination(
     isUserSignedIn -> Screen.HomeTabScreen.route
     isGuestSignedIn -> GuestScreen.GuestHomeTab.route
     !hasCompletedOnboarding -> Screen.OnboardingScreen.route
-    else -> Screen.DefaultAuthenticationScreen.route
+    else -> AuthenticationRoutes.LANDING
 }
 
 internal fun navigateToHome(navController: NavHostController, popUpToRoute: String) {

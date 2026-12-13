@@ -7,4 +7,8 @@
     <string name="gpt_investor">GPT Investor</string>
     <string name="login">Anmelden</string>
     <string name="sign_up">Registrieren</string>
+    <string name="close">Schließen</string>
+    <string name="you_re_browsing_as_a_guest">Sie durchsuchen die App als Gast</string>
+    <string name="sign_in_to_save_stocks">Melden Sie sich an, um Aktien zu speichern und die Performance zu verfolgen</string>
+    <string name="sign_in_action">Anmelden</string>
 </resources>

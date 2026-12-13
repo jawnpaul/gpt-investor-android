@@ -60,6 +60,7 @@ fun SetUpNavGraph(
     val currentIsGuest by rememberUpdatedState(isGuestSignedIn)
     val koin = getKoin()
     val pages = remember(koin) { koin.registeredPages() }
+    val overlays = remember(koin) { koin.getAll<AppOverlay>() }
     val pageScope = remember(navController, platformActions) {
         val navigator = NavControllerNavigator(navController, platformActions) { currentIsGuest }
         object : PageScope {
@@ -134,6 +135,10 @@ fun SetUpNavGraph(
                         }
                     }
                 }
+            }
+
+            overlays.forEach { overlay ->
+                with(overlay) { pageScope.Content() }
             }
 
             GiToastHost(

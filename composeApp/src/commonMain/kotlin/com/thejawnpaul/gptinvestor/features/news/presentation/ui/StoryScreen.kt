@@ -48,7 +48,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.thejawnpaul.gptinvestor.Res
 import com.thejawnpaul.gptinvestor.check_connection_try_again
-import com.thejawnpaul.gptinvestor.close
 import com.thejawnpaul.gptinvestor.features.news.domain.model.ExplainerRef
 import com.thejawnpaul.gptinvestor.features.news.domain.model.Story
 import com.thejawnpaul.gptinvestor.features.news.domain.model.StorySource
@@ -84,6 +83,7 @@ import com.thejawnpaul.gptinvestor.theme.GiSpace
 import com.thejawnpaul.gptinvestor.theme.GiTheme
 import com.thejawnpaul.gptinvestor.theme.Res as GiRes
 import com.thejawnpaul.gptinvestor.theme.back
+import com.thejawnpaul.gptinvestor.theme.close
 import com.thejawnpaul.gptinvestor.theme.components.GiBottomSheet
 import com.thejawnpaul.gptinvestor.theme.components.GiButton
 import com.thejawnpaul.gptinvestor.theme.components.GiButtonVariant
@@ -387,7 +387,7 @@ private fun StoryCompanySheet(sheet: StockSheetUi, toastState: GiToastState, onE
         } else {
             sheet.tickerLine
         },
-        closeContentDescription = stringResource(Res.string.close),
+        closeContentDescription = stringResource(GiRes.string.close),
         sheetState = sheetState,
         toastState = toastState,
         leading = { GiLogoTile(initials = sheet.ticker.take(2), imageUrl = sheet.logoUrl) },

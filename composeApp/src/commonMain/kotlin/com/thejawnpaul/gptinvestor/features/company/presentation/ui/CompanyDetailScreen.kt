@@ -84,7 +84,6 @@ import com.thejawnpaul.gptinvestor.features.conversation.presentation.ui.answerS
 import com.thejawnpaul.gptinvestor.features.conversation.presentation.ui.answerThreadItems
 import com.thejawnpaul.gptinvestor.features.conversation.presentation.ui.rememberAnswerThreadState
 import com.thejawnpaul.gptinvestor.features.conversation.presentation.ui.rememberThreadMessages
-import com.thejawnpaul.gptinvestor.features.guest.presentation.TopGuestLabel
 import com.thejawnpaul.gptinvestor.features.investor.presentation.ui.WaitlistBottomSheetContent
 import com.thejawnpaul.gptinvestor.features.investor.presentation.ui.component.tickerStock
 import com.thejawnpaul.gptinvestor.features.toppick.presentation.ui.PriceChartSection
@@ -111,6 +110,7 @@ import com.thejawnpaul.gptinvestor.theme.components.GiErrorState
 import com.thejawnpaul.gptinvestor.theme.components.GiIconButton
 import com.thejawnpaul.gptinvestor.theme.components.GiIconToggleButton
 import com.thejawnpaul.gptinvestor.theme.components.GiIcons
+import com.thejawnpaul.gptinvestor.theme.components.GiSignInBanner
 import com.thejawnpaul.gptinvestor.theme.components.GiStockSummary
 import com.thejawnpaul.gptinvestor.theme.components.GiStockSummarySize
 import com.thejawnpaul.gptinvestor.theme.components.GiToastHost
@@ -197,7 +197,7 @@ fun CompanyDetailScreen(
                         )
                     }
                     if (state.isGuestSession) {
-                        TopGuestLabel(
+                        GiSignInBanner(
                             onClick = { onEvent(CompanyDetailEvent.LoginClicked) },
                             modifier = Modifier.padding(
                                 start = GiSpace.gutter,

@@ -32,7 +32,6 @@ import com.thejawnpaul.gptinvestor.features.conversation.domain.model.AvailableM
 import com.thejawnpaul.gptinvestor.features.conversation.domain.model.DefaultConversation
 import com.thejawnpaul.gptinvestor.features.conversation.domain.model.DefaultModel
 import com.thejawnpaul.gptinvestor.features.conversation.domain.model.DefaultPrompt
-import com.thejawnpaul.gptinvestor.features.guest.presentation.TopGuestLabel
 import com.thejawnpaul.gptinvestor.send
 import com.thejawnpaul.gptinvestor.theme.GPTInvestorTheme
 import com.thejawnpaul.gptinvestor.theme.GiIconSize
@@ -50,6 +49,7 @@ import com.thejawnpaul.gptinvestor.theme.components.GiIconTileTone
 import com.thejawnpaul.gptinvestor.theme.components.GiIcons
 import com.thejawnpaul.gptinvestor.theme.components.GiListGroup
 import com.thejawnpaul.gptinvestor.theme.components.GiListRow
+import com.thejawnpaul.gptinvestor.theme.components.GiSignInBanner
 import com.thejawnpaul.gptinvestor.theme.components.GiText
 import com.thejawnpaul.gptinvestor.theme.components.GiTextStyle
 import com.thejawnpaul.gptinvestor.theme.components.GiToastHost
@@ -96,7 +96,7 @@ fun DefaultConversationScreen(
                 scrolled = !isGuest
             )
             if (isGuest) {
-                TopGuestLabel(
+                GiSignInBanner(
                     onClick = onSignInClick,
                     modifier = Modifier
                         .padding(horizontal = GiSpace.gutter)

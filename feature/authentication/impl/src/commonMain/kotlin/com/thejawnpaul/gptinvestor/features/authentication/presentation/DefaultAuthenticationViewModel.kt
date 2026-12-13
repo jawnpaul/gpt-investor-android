@@ -6,7 +6,7 @@ import com.thejawnpaul.gptinvestor.analytics.AnalyticsLogger
 import com.thejawnpaul.gptinvestor.authentication.Res
 import com.thejawnpaul.gptinvestor.authentication.guest_session_started
 import com.thejawnpaul.gptinvestor.core.utility.LegalUrls
-import com.thejawnpaul.gptinvestor.features.authentication.domain.AuthenticationRepository
+import com.thejawnpaul.gptinvestor.features.authentication.GuestSessionStarter
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -18,7 +18,7 @@ import org.koin.core.annotation.Provided
 
 @KoinViewModel
 internal class DefaultAuthenticationViewModel(
-    private val authRepository: AuthenticationRepository,
+    @Provided private val guestSessionStarter: GuestSessionStarter,
     @Provided private val analyticsLogger: AnalyticsLogger
 ) : ViewModel() {
 
@@ -53,7 +53,7 @@ internal class DefaultAuthenticationViewModel(
     private fun guestLogin() {
         _loading.update { true }
         viewModelScope.launch {
-            authRepository.guestLogin().onSuccess {
+            guestSessionStarter.start().onSuccess {
                 _loading.update { false }
                 _actions.emit(DefaultAuthenticationAction.ShowToast(getString(Res.string.guest_session_started)))
                 handleAction(action = DefaultAuthenticationAction.OnGoToHome)

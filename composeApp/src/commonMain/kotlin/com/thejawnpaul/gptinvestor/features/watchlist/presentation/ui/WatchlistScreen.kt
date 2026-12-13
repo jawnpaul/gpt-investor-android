@@ -82,7 +82,6 @@ import com.thejawnpaul.gptinvestor.in_your_brief
 import com.thejawnpaul.gptinvestor.joins_your_next_brief
 import com.thejawnpaul.gptinvestor.retry
 import com.thejawnpaul.gptinvestor.search_stocks
-import com.thejawnpaul.gptinvestor.sign_in_action
 import com.thejawnpaul.gptinvestor.summary_with_premium
 import com.thejawnpaul.gptinvestor.theme.GPTInvestorTheme
 import com.thejawnpaul.gptinvestor.theme.GiEasing
@@ -111,7 +110,9 @@ import com.thejawnpaul.gptinvestor.theme.components.GiStockRow
 import com.thejawnpaul.gptinvestor.theme.components.GiText
 import com.thejawnpaul.gptinvestor.theme.components.GiTextStyle
 import com.thejawnpaul.gptinvestor.theme.isReducedMotionEnabled
+import com.thejawnpaul.gptinvestor.theme.sign_in_action
 import com.thejawnpaul.gptinvestor.theme.try_again
+import com.thejawnpaul.gptinvestor.theme.you_re_browsing_as_a_guest
 import com.thejawnpaul.gptinvestor.today
 import com.thejawnpaul.gptinvestor.upgrade
 import com.thejawnpaul.gptinvestor.watch
@@ -131,7 +132,6 @@ import com.thejawnpaul.gptinvestor.watchlist_stocks_count
 import com.thejawnpaul.gptinvestor.watchlist_title
 import com.thejawnpaul.gptinvestor.watchlist_up_count
 import com.thejawnpaul.gptinvestor.watchlist_watch_cd
-import com.thejawnpaul.gptinvestor.you_re_browsing_as_a_guest
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import org.jetbrains.compose.resources.pluralStringResource
@@ -631,7 +631,7 @@ private fun WatchlistGuest(onSearch: () -> Unit, onSignIn: () -> Unit, onCreateA
                 )
             }
             GiText(
-                text = stringResource(Res.string.you_re_browsing_as_a_guest),
+                text = stringResource(GiRes.string.you_re_browsing_as_a_guest),
                 modifier = Modifier.padding(top = GiSpace.x2).semantics { heading() },
                 style = GiTextStyle.PageTitle,
                 textAlign = TextAlign.Center
@@ -647,7 +647,7 @@ private fun WatchlistGuest(onSearch: () -> Unit, onSignIn: () -> Unit, onCreateA
                 verticalArrangement = Arrangement.spacedBy(GiSpace.x1)
             ) {
                 GiButton(
-                    text = stringResource(Res.string.sign_in_action),
+                    text = stringResource(GiRes.string.sign_in_action),
                     onClick = onSignIn,
                     modifier = Modifier.fillMaxWidth()
                 )

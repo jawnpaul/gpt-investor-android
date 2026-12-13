@@ -9,7 +9,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import com.thejawnpaul.gptinvestor.Res
-import com.thejawnpaul.gptinvestor.close
 import com.thejawnpaul.gptinvestor.features.premium.presentation.state.PremiumSheetState
 import com.thejawnpaul.gptinvestor.premium_billed_info
 import com.thejawnpaul.gptinvestor.premium_feature_coverage_desc
@@ -23,6 +22,8 @@ import com.thejawnpaul.gptinvestor.premium_sheet_subtitle_watchlist_full
 import com.thejawnpaul.gptinvestor.premium_sheet_title
 import com.thejawnpaul.gptinvestor.subscribe_now
 import com.thejawnpaul.gptinvestor.theme.GiSpace
+import com.thejawnpaul.gptinvestor.theme.Res as GiRes
+import com.thejawnpaul.gptinvestor.theme.close
 import com.thejawnpaul.gptinvestor.theme.components.GiBottomSheet
 import com.thejawnpaul.gptinvestor.theme.components.GiButton
 import com.thejawnpaul.gptinvestor.theme.components.GiButtonSize
@@ -52,7 +53,7 @@ fun PremiumSheet(
     GiBottomSheet(
         onDismissRequest = onDismiss,
         title = stringResource(Res.string.premium_sheet_title),
-        closeContentDescription = stringResource(Res.string.close),
+        closeContentDescription = stringResource(GiRes.string.close),
         modifier = modifier,
         eyebrow = { GiProTag(tone = GiProTagTone.Standalone) },
         subtitle = if (cap != null && used != null) {

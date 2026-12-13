@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="guest_session_expired_title_expired">Ваш гостьовий сеанс завершено</string>
+    <string name="guest_session_expired_body_expired">Зареєструйтеся безкоштовно, щоб продовжити читати огляди та зберігати історію.</string>
+    <string name="guest_session_expired_title_limit">Ви використали безкоштовні гостьові огляди</string>
+    <string name="guest_session_expired_body_limit">Зареєструйтеся безкоштовно, щоб продовжити.</string>
+    <string name="guest_session_expired_title_questions">Ви використали безкоштовні гостьові запитання</string>
+    <string name="guest_session_expired_body_questions">Зареєструйтеся безкоштовно, щоб і далі ставити запитання.</string>
+    <string name="guest_session_expired_sign_up">Зареєструватися</string>
+    <string name="guest_session_expired_have_account">У мене є обліковий запис</string>
+    <string name="guest_limit_reached_title">Ліміт для гостей вичерпано</string>
+    <string name="guest_limit_reached_description">Зареєструйтеся, щоб і далі ставити запитання GPT Investor.</string>
+    <string name="locked_action_title">Зареєструйтеся, щоб зберегти це</string>
+    <string name="locked_action_body">Створіть безкоштовний обліковий запис, щоб зберігати акції та цікавинки, які вам важливі.</string>
+</resources>

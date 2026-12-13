@@ -42,7 +42,6 @@ import com.thejawnpaul.gptinvestor.features.conversation.data.remote.SuggestionR
 import com.thejawnpaul.gptinvestor.features.conversation.domain.model.GenAiMessage
 import com.thejawnpaul.gptinvestor.features.conversation.domain.model.GenAiTextMessage
 import com.thejawnpaul.gptinvestor.features.conversation.domain.model.StructuredConversation
-import com.thejawnpaul.gptinvestor.features.guest.presentation.TopGuestLabel
 import com.thejawnpaul.gptinvestor.history
 import com.thejawnpaul.gptinvestor.send
 import com.thejawnpaul.gptinvestor.stop_answering
@@ -59,6 +58,7 @@ import com.thejawnpaul.gptinvestor.theme.components.GiComposerBar
 import com.thejawnpaul.gptinvestor.theme.components.GiComposerStop
 import com.thejawnpaul.gptinvestor.theme.components.GiIconButton
 import com.thejawnpaul.gptinvestor.theme.components.GiIcons
+import com.thejawnpaul.gptinvestor.theme.components.GiSignInBanner
 import com.thejawnpaul.gptinvestor.theme.components.GiToastHost
 import com.thejawnpaul.gptinvestor.theme.components.GiToastState
 import com.thejawnpaul.gptinvestor.theme.components.GiTopBar
@@ -131,7 +131,7 @@ fun StructuredConversationScreen(
                     )
                 }
                 if (isGuest) {
-                    TopGuestLabel(
+                    GiSignInBanner(
                         onClick = onSignInClick,
                         modifier = Modifier.padding(
                             start = GiSpace.gutter,

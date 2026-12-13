@@ -7,7 +7,6 @@
     <string name="open">کھولیں</string>
     <string name="high">زیادہ</string>
     <string name="low">کم</string>
-    <string name="close">بند کریں</string>
     <string name="volume">حجم</string>
     <string name="market_cap">مارکیٹ کیپ</string>
     <string name="latest_financials">تازہ ترین مالیاتی معلومات</string>
@@ -109,8 +108,6 @@
     <string name="rate_limit_bottom_sheet_description">بغیر کسی حد کے چیٹ جاری رکھنے کے لیے اپ گریڈ کریں۔</string>
     <string name="search_companies_in">%1$s میں کمپنیوں کو تلاش کریں</string>
     <string name="search_all_companies">تمام کمپنیوں کو تلاش کریں</string>
-    <string name="guest_limit_reached_title">مہمان کی حد پوری ہو گئی</string>
-    <string name="guest_limit_reached_description">GPT Investor سے سوالات پوچھتے رہنے کے لیے سائن اپ کریں۔</string>
     <string name="you_re_in_guest_mode_click_here_to_sign_in">آپ مہمان موڈ میں ہیں، سائن اِن کرنے کے لیے یہاں کلک کریں</string>
     <string name="section_summary">خلاصہ</string>
     <string name="section_key_numbers">اہم اعداد</string>
@@ -169,13 +166,10 @@
     <string name="top_picks_today">آج کے بہترین انتخاب</string>
     <string name="couldn_t_load">لوڈ نہیں ہو سکا</string>
     <string name="live_prices_unavailable">لائیو قیمتیں فی الحال دستیاب نہیں ہیں</string>
-    <string name="you_re_browsing_as_a_guest">آپ مہمان کے طور پر براؤز کر رہے ہیں</string>
-    <string name="sign_in_to_save_stocks">اسٹاکس محفوظ کرنے اور کارکردگی کو ٹریک کرنے کے لیے سائن اِن کریں</string>
     <string name="good_morning">صبح بخیر</string>
     <string name="good_afternoon">دوپہر بخیر</string>
     <string name="good_evening">شام بخیر</string>
     <string name="search_a_stock_to_analyse">تجزیے کے لیے اسٹاک تلاش کریں</string>
-    <string name="sign_in_action">سائن اِن</string>
 
     <string name="post_auth_onboarding_experience_label">آپ اپنی سرمایہ کاری کے تجربے کو کیسے بیان کریں گے؟</string>
     <string name="post_auth_onboarding_experience_beginner">میں سرمایہ کاری میں نیا ہوں</string>
@@ -186,14 +180,6 @@
     <string name="profile">پروفائل</string>
 
 
-    <string name="guest_session_expired_title_expired">آپ کا مہمان سیشن ختم ہو گیا</string>
-    <string name="guest_session_expired_body_expired">مزید خلاصے پڑھنے اور اپنی تاریخ محفوظ کرنے کے لیے مفت سائن اپ کریں۔</string>
-    <string name="guest_session_expired_title_limit">آپ نے اپنے مفت مہمان خلاصے استعمال کر لیے</string>
-    <string name="guest_session_expired_body_limit">جاری رکھنے کے لیے مفت سائن اپ کریں۔</string>
-    <string name="guest_session_expired_title_questions">آپ نے اپنے مفت مہمان سوالات استعمال کر لیے</string>
-    <string name="guest_session_expired_body_questions">مزید سوالات پوچھنے کے لیے مفت سائن اپ کریں۔</string>
-    <string name="guest_session_expired_sign_up">سائن اپ</string>
-    <string name="guest_session_expired_have_account">میرا اکاؤنٹ ہے</string>
 
     <string name="morning_digest">صبح کا خلاصہ</string>
     <string name="you_re_not_tracking_any_companies_yet">چند کمپنیاں شامل کریں اور آپ کا پہلا خلاصہ ایک گھنٹے کے اندر آ جائے گا۔</string>

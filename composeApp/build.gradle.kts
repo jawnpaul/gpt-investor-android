@@ -76,6 +76,7 @@ kotlin {
         implementation(project(":feature:notification:impl"))
         api(project(":feature:authentication:api"))
         implementation(project(":feature:authentication:impl"))
+        implementation(project(":feature:guest:impl"))
         implementation(project(":core:design-system"))
 
         implementation(libs.compose.components.resources)

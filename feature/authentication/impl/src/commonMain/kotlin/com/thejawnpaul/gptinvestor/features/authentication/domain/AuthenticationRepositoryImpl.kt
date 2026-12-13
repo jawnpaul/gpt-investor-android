@@ -35,7 +35,6 @@ private const val EVENT_SIGN_UP = "sign-up"
 private const val EVENT_LOG_OUT = "log-out"
 private const val EVENT_GUEST_LOGIN_FAILED = "guest-login-failed"
 private const val EVENT_DELETE_ACCOUNT = "delete-account"
-private const val EVENT_GUEST_SESSION_START = "guest-session-start"
 private const val EVENT_LOG_IN_FAILED = "log-in-failed"
 
 private const val PARAM_USER_ID = "user_id"
@@ -254,24 +253,6 @@ internal class AuthenticationRepositoryImpl(
     ).onSuccess {
         trackAuthEvent(isSignUp = true, method = METHOD_APPLE)
     }.onFailure { logFirebaseLoginFailed(it, METHOD_APPLE) }
-
-    override suspend fun guestLogin(): Result<String> = try {
-        val id = Firebase.installations.getId()
-        val response = apiService.guestLogin(request = GuestTokenRequest(uniqueId = id))
-        if (response.isSuccessful) {
-            response.body?.let { guestLoginResponse ->
-                tokenStorage.saveAccessToken(guestLoginResponse.accessToken ?: "")
-                bearerTokenManager.clearCache()
-                gptInvestorPreferences.setIsGuestLoggedIn(true)
-                analyticsLogger.logEvent(eventName = EVENT_GUEST_SESSION_START, params = mapOf())
-                Result.success(guestLoginResponse.message ?: "Guest login successful")
-            } ?: Result.failure(Exception(response.body?.message ?: "Guest login failed"))
-        } else {
-            Result.failure(Exception(extractApiErrorMessage(response.errorBody, "Guest login failed")))
-        }
-    } catch (e: Exception) {
-        Result.failure(e)
-    }
 
     override suspend fun acquireGuestToken(): Result<Unit> = try {
         val id = Firebase.installations.getId()

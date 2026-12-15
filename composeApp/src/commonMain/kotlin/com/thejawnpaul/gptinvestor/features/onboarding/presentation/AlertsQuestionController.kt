@@ -4,6 +4,7 @@ import com.thejawnpaul.gptinvestor.analytics.AnalyticsLogger
 import com.thejawnpaul.gptinvestor.core.functional.onSuccess
 import com.thejawnpaul.gptinvestor.core.platform.NotificationPermissionController
 import com.thejawnpaul.gptinvestor.core.preferences.AppPreferences
+import com.thejawnpaul.gptinvestor.core.session.CapabilityProvider
 import com.thejawnpaul.gptinvestor.features.notification.domain.NotificationRepository
 import com.thejawnpaul.gptinvestor.features.onboarding.domain.model.AskTrigger
 import com.thejawnpaul.gptinvestor.features.onboarding.domain.usecases.GetQuestionToAskUseCase
@@ -31,6 +32,7 @@ class AlertsQuestionController(
     private val getQuestionToAsk: GetQuestionToAskUseCase,
     private val markQuestionAsked: MarkQuestionAskedUseCase,
     private val preferences: AppPreferences,
+    private val capabilityProvider: CapabilityProvider,
     private val notificationRepository: NotificationRepository,
     private val notificationPermissionController: NotificationPermissionController,
     @Provided private val analyticsLogger: AnalyticsLogger
@@ -49,8 +51,8 @@ class AlertsQuestionController(
             if (_state.value.ticker != null) return@launch
             if (preferences.notificationPermission.first() != null) return@launch
             if (notificationPermissionController.areNotificationsEnabled()) return@launch
-            val isGuest = preferences.isGuestLoggedIn.first() == true
-            getQuestionToAsk.run(GetQuestionToAskUseCase.Params(AskTrigger.WATCHLIST_ADD, isGuest)).first()
+            val hasAccount = capabilityProvider.capabilities.first().hasAccount
+            getQuestionToAsk.run(GetQuestionToAskUseCase.Params(AskTrigger.WATCHLIST_ADD, hasAccount)).first()
                 .onSuccess { question ->
                     _state.update { it.copy(ticker = ticker) }
                     logQuestionEvent(EVENT_QUESTION_SHOWN, mapOf("ticker" to ticker))

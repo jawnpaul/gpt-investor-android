@@ -6,8 +6,8 @@ enum class AskTrigger {
     WATCHLIST_ADD
 }
 
-enum class OnboardingQuestion(val id: String, val trigger: AskTrigger, val askGuests: Boolean) {
-    EXPERIENCE("experience", AskTrigger.HOME, askGuests = false),
-    GOAL("goal", AskTrigger.DISCOVER, askGuests = true),
-    ALERTS("alerts", AskTrigger.WATCHLIST_ADD, askGuests = false)
+enum class OnboardingQuestion(val id: String, val trigger: AskTrigger, val askWithoutAccount: Boolean) {
+    EXPERIENCE("experience", AskTrigger.HOME, askWithoutAccount = false),
+    GOAL("goal", AskTrigger.DISCOVER, askWithoutAccount = true),
+    ALERTS("alerts", AskTrigger.WATCHLIST_ADD, askWithoutAccount = false)
 }

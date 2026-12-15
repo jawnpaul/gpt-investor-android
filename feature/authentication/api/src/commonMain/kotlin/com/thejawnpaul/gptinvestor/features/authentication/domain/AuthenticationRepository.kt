@@ -18,5 +18,5 @@ interface AuthenticationRepository {
     suspend fun signUpWithGoogle(platformContext: PlatformContext): Result<Unit>
 
     suspend fun signUpWithApple(): Result<Unit>
-    suspend fun acquireGuestToken(): Result<Unit>
+    suspend fun acquireTemporaryToken(): Result<Unit>
 }

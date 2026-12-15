@@ -5,6 +5,7 @@ import com.thejawnpaul.gptinvestor.analytics.AnalyticsLogger
 import com.thejawnpaul.gptinvestor.core.functional.Either
 import com.thejawnpaul.gptinvestor.core.functional.Failure
 import com.thejawnpaul.gptinvestor.core.preferences.AppPreferences
+import com.thejawnpaul.gptinvestor.core.session.SessionKind
 import com.thejawnpaul.gptinvestor.features.authentication.domain.AuthenticationRepository
 import com.thejawnpaul.gptinvestor.features.company.data.repository.CompanyRepository
 import com.thejawnpaul.gptinvestor.features.company.domain.model.CompanyBrief
@@ -43,7 +44,7 @@ class OnboardingViewModelBriefTest {
     fun setUp() {
         Dispatchers.setMain(testDispatcher)
         every { appPreferences.isUserLoggedIn } returns flowOf(false)
-        coEvery { authRepository.acquireGuestToken() } returns Result.success(Unit)
+        coEvery { authRepository.acquireTemporaryToken() } returns Result.success(Unit)
         coEvery { onboardingRepository.savePickedStock(any()) } returns Either.Right(Unit)
         coEvery { onboardingRepository.fetchSuggestions() } returns Either.Left(Failure.NetworkConnection)
     }
@@ -57,6 +58,7 @@ class OnboardingViewModelBriefTest {
         getCompanyBriefUseCase = getCompanyBriefUseCase,
         companyRepository = mockk<CompanyRepository>(relaxed = true),
         appPreferences = appPreferences,
+        sessionKindProvider = mockk { every { sessionKind } returns flowOf(SessionKind.Onboarding) },
         authRepository = authRepository,
         onboardingRepository = onboardingRepository,
         analyticsLogger = analyticsLogger
@@ -111,7 +113,7 @@ class OnboardingViewModelBriefTest {
 
     @Test
     fun `a failed guest token is fetched again before the brief`() = runTest(testDispatcher) {
-        coEvery { authRepository.acquireGuestToken() } returnsMany listOf(
+        coEvery { authRepository.acquireTemporaryToken() } returnsMany listOf(
             Result.failure(Exception("guest-login failed")),
             Result.success(Unit)
         )
@@ -121,13 +123,13 @@ class OnboardingViewModelBriefTest {
         vm.onStockSelected("TSLA", "Tesla", "suggested", null)
         advanceUntilIdle()
 
-        coVerify(exactly = 2) { authRepository.acquireGuestToken() }
+        coVerify(exactly = 2) { authRepository.acquireTemporaryToken() }
         verify(exactly = 1) { getCompanyBriefUseCase("TSLA", any()) }
     }
 
     @Test
     fun `no guest token shows the retryable error without requesting the brief`() = runTest(testDispatcher) {
-        coEvery { authRepository.acquireGuestToken() } returns Result.failure(Exception("guest-login failed"))
+        coEvery { authRepository.acquireTemporaryToken() } returns Result.failure(Exception("guest-login failed"))
         stubBrief(Either.Left(Failure.ServerError))
         val vm = viewModel()
 
@@ -143,7 +145,7 @@ class OnboardingViewModelBriefTest {
             )
         }
 
-        coEvery { authRepository.acquireGuestToken() } returns Result.success(Unit)
+        coEvery { authRepository.acquireTemporaryToken() } returns Result.success(Unit)
         vm.onRetryBrief()
         advanceUntilIdle()
 
@@ -157,12 +159,12 @@ class OnboardingViewModelBriefTest {
 
         vm.onStockSelected("TSLA", "Tesla", "suggested", null)
         advanceUntilIdle()
-        coVerify(exactly = 1) { authRepository.acquireGuestToken() }
+        coVerify(exactly = 1) { authRepository.acquireTemporaryToken() }
 
         vm.onRetryBrief()
         advanceUntilIdle()
 
-        coVerify(exactly = 2) { authRepository.acquireGuestToken() }
+        coVerify(exactly = 2) { authRepository.acquireTemporaryToken() }
         verify(exactly = 2) { getCompanyBriefUseCase("TSLA", any()) }
     }
 }

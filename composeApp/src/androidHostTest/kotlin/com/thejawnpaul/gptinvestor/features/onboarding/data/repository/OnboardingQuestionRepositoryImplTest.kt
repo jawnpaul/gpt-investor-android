@@ -7,6 +7,8 @@ import com.thejawnpaul.gptinvestor.core.functional.Either
 import com.thejawnpaul.gptinvestor.core.functional.Failure
 import com.thejawnpaul.gptinvestor.core.platform.InstallationIdProvider
 import com.thejawnpaul.gptinvestor.core.preferences.AppPreferences
+import com.thejawnpaul.gptinvestor.core.session.SessionKind
+import com.thejawnpaul.gptinvestor.core.session.SessionKindProvider
 import com.thejawnpaul.gptinvestor.features.onboarding.data.remote.MarkQuestionAskedRequest
 import com.thejawnpaul.gptinvestor.features.onboarding.data.remote.OnboardingSyncResponse
 import com.thejawnpaul.gptinvestor.features.onboarding.data.remote.SaveOnboardingAnswersResponse
@@ -18,6 +20,7 @@ import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
@@ -33,15 +36,18 @@ class OnboardingQuestionRepositoryImplTest {
     private val installationIdProvider = object : InstallationIdProvider {
         override suspend fun get() = INSTALLATION_ID
     }
-    private val repository = OnboardingQuestionRepositoryImpl(apiService, preferences, installationIdProvider)
+    private val sessionKind = MutableStateFlow(SessionKind.Registered)
+    private val sessionKindProvider = object : SessionKindProvider {
+        override val sessionKind = this@OnboardingQuestionRepositoryImplTest.sessionKind
+    }
+    private val repository =
+        OnboardingQuestionRepositoryImpl(apiService, preferences, sessionKindProvider, installationIdProvider)
     private val ok =
         KtorResponse(isSuccessful = true, body = SaveOnboardingAnswersResponse("ok"), errorBody = null, code = 200)
 
     @Before
     fun setUp() {
         every { preferences.hasCompletedPostAuthOnboarding } returns flowOf(null)
-        every { preferences.isUserLoggedIn } returns flowOf(true)
-        every { preferences.isGuestLoggedIn } returns flowOf(false)
         every { preferences.userId } returns flowOf(USER_ID)
         coEvery { preferences.setHasCompletedPostAuthOnboarding(any()) } returns Unit
         coEvery { apiService.saveOnboardingAnswers(any(), any()) } returns ok
@@ -141,10 +147,10 @@ class OnboardingQuestionRepositoryImplTest {
     @Test
     fun `progress cached for a guest is fetched again once they sign up`() = runTest {
         serverReturns(OnboardingSyncResponse())
-        every { preferences.isGuestLoggedIn } returns flowOf(true)
+        sessionKind.value = SessionKind.Guest
         repository.getProgress()
 
-        every { preferences.isGuestLoggedIn } returns flowOf(false)
+        sessionKind.value = SessionKind.Registered
         val progress = repository.getProgress()
 
         coVerify(exactly = 2) { apiService.syncOnboarding(any()) }
@@ -174,7 +180,7 @@ class OnboardingQuestionRepositoryImplTest {
     @Test
     fun `a guest sync leaves the old-screen flag for the account`() = runTest {
         every { preferences.hasCompletedPostAuthOnboarding } returns flowOf(true)
-        every { preferences.isGuestLoggedIn } returns flowOf(true)
+        sessionKind.value = SessionKind.Guest
         serverReturns(OnboardingSyncResponse())
 
         repository.sync()

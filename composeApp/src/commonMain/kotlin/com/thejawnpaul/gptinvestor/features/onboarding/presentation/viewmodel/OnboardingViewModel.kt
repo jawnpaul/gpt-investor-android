@@ -10,6 +10,11 @@ import com.thejawnpaul.gptinvestor.core.functional.Failure
 import com.thejawnpaul.gptinvestor.core.functional.onFailure
 import com.thejawnpaul.gptinvestor.core.functional.onSuccess
 import com.thejawnpaul.gptinvestor.core.preferences.AppPreferences
+import com.thejawnpaul.gptinvestor.core.session.SESSION_ERROR_EXPIRED
+import com.thejawnpaul.gptinvestor.core.session.SESSION_ERROR_QUOTA
+import com.thejawnpaul.gptinvestor.core.session.SESSION_ERROR_TOKEN
+import com.thejawnpaul.gptinvestor.core.session.SessionKindProvider
+import com.thejawnpaul.gptinvestor.core.session.onboardingUserType
 import com.thejawnpaul.gptinvestor.features.authentication.domain.AuthenticationRepository
 import com.thejawnpaul.gptinvestor.features.company.data.repository.CompanyRepository
 import com.thejawnpaul.gptinvestor.features.company.domain.model.SearchCompanyQuery
@@ -44,6 +49,7 @@ class OnboardingViewModel(
     private val getCompanyBriefUseCase: GetCompanyBriefUseCase,
     private val companyRepository: CompanyRepository,
     private val appPreferences: AppPreferences,
+    private val sessionKindProvider: SessionKindProvider,
     private val authRepository: AuthenticationRepository,
     private val onboardingRepository: IOnboardingRepository,
     @Provided private val analyticsLogger: AnalyticsLogger
@@ -75,17 +81,17 @@ class OnboardingViewModel(
             }
         }.cachedIn(viewModelScope)
 
-    private var guestToken: Deferred<Result<Unit>> = viewModelScope.async { authRepository.acquireGuestToken() }
+    private var temporaryToken: Deferred<Result<Unit>> = viewModelScope.async { authRepository.acquireTemporaryToken() }
 
     @Volatile
-    private var guestTokenRejected = false
+    private var temporaryTokenRejected = false
 
     init {
         logOnboardingStarted()
         viewModelScope.launch {
-            val hasGuestToken = guestToken.await().isSuccess
+            val hasTemporaryToken = temporaryToken.await().isSuccess
             launch { loadDefaultSuggestionLogos() }
-            if (hasGuestToken) {
+            if (hasTemporaryToken) {
                 onboardingRepository.fetchSuggestions().onSuccess { showSuggestions(it, SUGGESTIONS_SOURCE_NETWORK) }
             }
         }
@@ -155,14 +161,14 @@ class OnboardingViewModel(
 
     private fun fetchBrief(ticker: String) {
         viewModelScope.launch {
-            if (guestTokenRejected || guestToken.await().isFailure) {
-                guestTokenRejected = false
-                guestToken = async { authRepository.acquireGuestToken() }
+            if (temporaryTokenRejected || temporaryToken.await().isFailure) {
+                temporaryTokenRejected = false
+                temporaryToken = async { authRepository.acquireTemporaryToken() }
             }
-            if (guestToken.await().isFailure) {
+            if (temporaryToken.await().isFailure) {
                 analyticsLogger.logEvent(
                     eventName = "onboarding-brief-failed",
-                    params = mapOf("ticker" to ticker, "error_type" to "guest_token")
+                    params = mapOf("ticker" to ticker, "error_type" to SESSION_ERROR_TOKEN)
                 )
                 _uiState.update { it.copy(briefView = BriefView.Error("Something went wrong.")) }
                 return@launch
@@ -177,11 +183,11 @@ class OnboardingViewModel(
                 val errorType = when (failure) {
                     is Failure.NetworkConnection -> "network"
                     is Failure.ServerError -> "server"
-                    is Failure.SessionQuotaReached -> "guest_limit"
-                    is Failure.SessionExpired -> "guest_session"
+                    is Failure.SessionQuotaReached -> SESSION_ERROR_QUOTA
+                    is Failure.SessionExpired -> SESSION_ERROR_EXPIRED
                     else -> "unknown"
                 }
-                if (failure is Failure.SessionExpired) guestTokenRejected = true
+                if (failure is Failure.SessionExpired) temporaryTokenRejected = true
                 analyticsLogger.logEvent(
                     eventName = "onboarding-brief-failed",
                     params = mapOf("ticker" to ticker, "error_type" to errorType)
@@ -213,8 +219,7 @@ class OnboardingViewModel(
 
     private fun logOnboardingStarted() {
         viewModelScope.launch {
-            val isRegistered = appPreferences.isUserLoggedIn.first()
-            val userType = if (isRegistered == true) "registered" else "guest"
+            val userType = sessionKindProvider.sessionKind.first().onboardingUserType
             analyticsLogger.logEvent(
                 eventName = "onboarding-started",
                 params = mapOf("user_type" to userType)

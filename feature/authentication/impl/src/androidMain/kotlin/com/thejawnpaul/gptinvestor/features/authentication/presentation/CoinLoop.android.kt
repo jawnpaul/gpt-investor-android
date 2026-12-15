@@ -26,10 +26,11 @@ import androidx.media3.exoplayer.ExoPlayer
 internal actual fun CoinLoopVideo(uri: String, onFirstFrame: () -> Unit, modifier: Modifier) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
-    var firstFrame by remember { mutableStateOf(false) }
     val currentOnFirstFrame by rememberUpdatedState(onFirstFrame)
-    val player = remember(uri) {
-        ExoPlayer.Builder(context).build().apply {
+    var player by remember { mutableStateOf<ExoPlayer?>(null) }
+    var firstFrame by remember { mutableStateOf(false) }
+    DisposableEffect(uri, context, lifecycleOwner) {
+        val exoPlayer = ExoPlayer.Builder(context).build().apply {
             setMediaItem(MediaItem.fromUri(uri))
             volume = 0f
             repeatMode = Player.REPEAT_MODE_ONE
@@ -42,25 +43,26 @@ internal actual fun CoinLoopVideo(uri: String, onFirstFrame: () -> Unit, modifie
             })
             prepare()
         }
-    }
-    DisposableEffect(player, lifecycleOwner) {
+        player = exoPlayer
         val observer = LifecycleEventObserver { _, event ->
             when (event) {
-                Lifecycle.Event.ON_START -> player.prepare()
-                Lifecycle.Event.ON_RESUME -> player.play()
-                Lifecycle.Event.ON_PAUSE -> player.pause()
-                Lifecycle.Event.ON_STOP -> player.stop()
+                Lifecycle.Event.ON_START -> exoPlayer.prepare()
+                Lifecycle.Event.ON_RESUME -> exoPlayer.play()
+                Lifecycle.Event.ON_PAUSE -> exoPlayer.pause()
+                Lifecycle.Event.ON_STOP -> exoPlayer.stop()
                 else -> Unit
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose {
             lifecycleOwner.lifecycle.removeObserver(observer)
-            player.release()
+            player = null
+            exoPlayer.release()
         }
     }
     AndroidView(
-        factory = { TextureView(it).also(player::setVideoTextureView) },
+        factory = ::TextureView,
+        update = { view -> player?.setVideoTextureView(view) },
         modifier = modifier.alpha(if (firstFrame) 1f else 0f)
     )
 }

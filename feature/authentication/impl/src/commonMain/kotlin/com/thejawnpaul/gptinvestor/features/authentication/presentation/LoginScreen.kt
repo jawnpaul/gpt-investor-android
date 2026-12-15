@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
@@ -87,6 +88,7 @@ internal fun LoginScreen(
     onEvent: (LoginUiEvent) -> Unit,
     modifier: Modifier = Modifier,
     invalidSubmits: Flow<LoginField> = emptyFlow(),
+    showBack: Boolean = true,
     platformContext: PlatformContext = koinInject()
 ) {
     val scrollState = rememberScrollState()
@@ -124,9 +126,13 @@ internal fun LoginScreen(
                     .padding(start = GiSpace.gutter, end = GiSpace.gutter, top = GiSpace.x2, bottom = GiSpace.x4),
                 scrollState = scrollState
             ) {
-                AuthBackButton(onClick = {
-                    onEvent(LoginUiEvent.GoBack)
-                }, contentDescription = stringResource(GiRes.string.back))
+                if (showBack) {
+                    AuthBackButton(onClick = {
+                        onEvent(LoginUiEvent.GoBack)
+                    }, contentDescription = stringResource(GiRes.string.back))
+                } else {
+                    Spacer(modifier = Modifier.size(GiSpace.touchTarget))
+                }
                 AuthScreenTitle(
                     text = stringResource(GiRes.string.login),
                     modifier = Modifier.padding(top = GiSpace.x6)

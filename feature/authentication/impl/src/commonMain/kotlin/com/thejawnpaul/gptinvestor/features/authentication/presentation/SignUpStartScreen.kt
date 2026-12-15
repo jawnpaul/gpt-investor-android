@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -34,6 +35,7 @@ import com.thejawnpaul.gptinvestor.theme.back
 import com.thejawnpaul.gptinvestor.theme.components.GiButton
 import com.thejawnpaul.gptinvestor.theme.components.GiButtonSize
 import com.thejawnpaul.gptinvestor.theme.components.GiButtonVariant
+import com.thejawnpaul.gptinvestor.theme.components.GiFillScrollColumn
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
@@ -43,12 +45,13 @@ internal fun SignUpStartScreen(
     state: SignUpUiState,
     onEvent: (SignUpUiEvent) -> Unit,
     modifier: Modifier = Modifier,
+    showBack: Boolean = true,
     platformContext: PlatformContext = koinInject()
 ) {
     GiAuthTheme {
         val colors = GiTheme.colors
         val loadingMethod = state.loadingMethod
-        Column(
+        GiFillScrollColumn(
             modifier = modifier
                 .fillMaxSize()
                 .background(colors.bg)
@@ -61,9 +64,13 @@ internal fun SignUpStartScreen(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                AuthBackButton(onClick = {
-                    onEvent(SignUpUiEvent.GoBack)
-                }, contentDescription = stringResource(GiRes.string.back))
+                if (showBack) {
+                    AuthBackButton(onClick = {
+                        onEvent(SignUpUiEvent.GoBack)
+                    }, contentDescription = stringResource(GiRes.string.back))
+                } else {
+                    Spacer(modifier = Modifier.size(GiSpace.touchTarget))
+                }
                 if (state.showGuest) {
                     GiButton(
                         text = stringResource(Res.string.continue_as_guest),

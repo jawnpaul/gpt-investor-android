@@ -104,7 +104,13 @@ private fun PageScope.LoginPage(exit: AuthenticationExit) {
     val invalidSubmits = remember(viewModel) {
         viewModel.actions.filterIsInstance<LoginUiAction.InvalidSubmit>().map { it.firstInvalid }
     }
-    LoginScreen(state = state.value, onEvent = viewModel::handleEvent, invalidSubmits = invalidSubmits)
+    val showBack = remember { navigator.previousRoute() != null }
+    LoginScreen(
+        state = state.value,
+        onEvent = viewModel::handleEvent,
+        invalidSubmits = invalidSubmits,
+        showBack = showBack
+    )
 }
 
 @Composable
@@ -165,7 +171,8 @@ private fun PageScope.SignUpPage(exit: AuthenticationExit, email: Boolean) {
         }
         SignUpEmailScreen(state = state.value, onEvent = viewModel::handleEvent, invalidSubmits = invalidSubmits)
     } else {
-        SignUpStartScreen(state = state.value, onEvent = viewModel::handleEvent)
+        val showBack = remember { navigator.previousRoute() != null }
+        SignUpStartScreen(state = state.value, onEvent = viewModel::handleEvent, showBack = showBack)
     }
 }
 

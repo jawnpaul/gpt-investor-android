@@ -49,6 +49,7 @@ import com.thejawnpaul.gptinvestor.theme.GiSpace
 import com.thejawnpaul.gptinvestor.theme.GiTheme
 import com.thejawnpaul.gptinvestor.theme.Res as GiRes
 import com.thejawnpaul.gptinvestor.theme.components.GiButton
+import com.thejawnpaul.gptinvestor.theme.components.GiFillScrollColumn
 import com.thejawnpaul.gptinvestor.theme.components.GiIcons
 import com.thejawnpaul.gptinvestor.theme.components.GiText
 import com.thejawnpaul.gptinvestor.theme.components.GiTextStyle
@@ -64,7 +65,7 @@ import org.jetbrains.compose.resources.stringResource
 internal fun DefaultAuthenticationScreen(onEvent: (DefaultAuthenticationEvent) -> Unit, modifier: Modifier = Modifier) {
     GiAuthTheme {
         val colors = GiTheme.colors
-        Column(
+        GiFillScrollColumn(
             modifier = modifier
                 .fillMaxSize()
                 .background(colors.bg)

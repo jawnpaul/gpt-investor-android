@@ -57,7 +57,6 @@ import com.thejawnpaul.gptinvestor.theme.continue_
 import com.thejawnpaul.gptinvestor.theme.gpt_investor
 import com.thejawnpaul.gptinvestor.theme.isReducedMotionEnabled
 import com.thejawnpaul.gptinvestor.theme.login
-import org.jetbrains.compose.resources.ExperimentalResourceApi
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -123,7 +122,6 @@ internal fun DefaultAuthenticationScreen(onEvent: (DefaultAuthenticationEvent) -
     }
 }
 
-@OptIn(ExperimentalResourceApi::class)
 @Composable
 private fun CoinLoop(modifier: Modifier = Modifier) {
     val bg = GiTheme.colors.bg

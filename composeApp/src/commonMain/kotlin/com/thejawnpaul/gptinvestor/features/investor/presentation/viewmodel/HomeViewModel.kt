@@ -17,7 +17,6 @@ import com.thejawnpaul.gptinvestor.core.session.LockedAction
 import com.thejawnpaul.gptinvestor.core.session.LockedActionHandler
 import com.thejawnpaul.gptinvestor.core.session.SessionKind
 import com.thejawnpaul.gptinvestor.core.session.SessionKindProvider
-import com.thejawnpaul.gptinvestor.core.session.UserCapabilities
 import com.thejawnpaul.gptinvestor.core.session.userType
 import com.thejawnpaul.gptinvestor.core.utility.toTwoDecimalPlaces
 import com.thejawnpaul.gptinvestor.features.authentication.data.remote.User
@@ -129,9 +128,6 @@ class HomeViewModel(
     private val lockedActionHandler: LockedActionHandler
 ) : ViewModel() {
 
-    private val capabilities = capabilityProvider.capabilities
-        .stateIn(viewModelScope, SharingStarted.Eagerly, UserCapabilities())
-
     private val _uiState = MutableStateFlow(
         HomeUiState(
             timePeriod = computeTimePeriod(),
@@ -158,7 +154,7 @@ class HomeViewModel(
     val uiState = combine(
         _uiState.asStateFlow(),
         preferences.userName,
-        capabilities,
+        capabilityProvider.capabilities,
         inboxRepository.inbox,
         preferences.notificationPermission
     ) { state, userName, capabilities, inbox, notificationPermission ->

@@ -100,7 +100,7 @@ class CompanyViewModel(
     val selectedCompany =
         combine(
             _selectedCompany,
-            capabilities,
+            capabilityProvider.capabilities,
             appPreferences.hasBriefSpotlightSeen
         ) { company, capabilities, spotlightSeen ->
             company.copy(

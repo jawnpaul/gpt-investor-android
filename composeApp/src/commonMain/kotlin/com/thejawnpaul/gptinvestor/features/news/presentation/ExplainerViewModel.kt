@@ -88,7 +88,11 @@ class ExplainerViewModel(
     private var hasLoaded = false
     private var loadJob: Job? = null
 
-    val state: StateFlow<ExplainerState> = combine(_state, watch.state, capabilities) { state, watch, capabilities ->
+    val state: StateFlow<ExplainerState> = combine(_state, watch.state, capabilityProvider.capabilities) {
+            state,
+            watch,
+            capabilities
+        ->
         state.copy(watch = watch, canGiveFeedback = capabilities.canGiveFeedback)
     }
         .onStart { if (!hasLoaded) start() }

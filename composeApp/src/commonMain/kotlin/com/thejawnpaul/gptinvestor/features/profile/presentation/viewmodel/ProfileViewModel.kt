@@ -8,6 +8,8 @@ import com.thejawnpaul.gptinvestor.core.functional.onSuccess
 import com.thejawnpaul.gptinvestor.core.platform.AppInfo
 import com.thejawnpaul.gptinvestor.core.platform.NotificationPermissionController
 import com.thejawnpaul.gptinvestor.core.preferences.AppPreferences
+import com.thejawnpaul.gptinvestor.core.session.CapabilityProvider
+import com.thejawnpaul.gptinvestor.core.session.UserCapabilities
 import com.thejawnpaul.gptinvestor.dark
 import com.thejawnpaul.gptinvestor.features.authentication.domain.AuthenticationRepository
 import com.thejawnpaul.gptinvestor.features.conversation.domain.repository.IConversationRepository
@@ -56,6 +58,7 @@ class ProfileViewModel(
     private val onboardingQuestionRepository: IOnboardingQuestionRepository,
     private val saveAnswer: SaveAnswerUseCase,
     appInfo: AppInfo,
+    private val capabilityProvider: CapabilityProvider,
     @Provided private val analyticsLogger: AnalyticsLogger
 ) : ViewModel() {
 
@@ -76,7 +79,7 @@ class ProfileViewModel(
         settingsRepository.isPremium,
         topPickRepository.getSavedTopPicksCount(),
         tidbitRepository.getSavedTidbitsCount().onStart { emit(0) },
-        appPreferences.isGuestLoggedIn,
+        capabilityProvider.capabilities,
         onboardingQuestionRepository.getQuestionState(OnboardingQuestion.EXPERIENCE),
         _state
     ) { args ->
@@ -86,7 +89,7 @@ class ProfileViewModel(
         val isPremium = args[3] as Boolean
         val savedPicksCount = args[4] as Int
         val savedTidbitsCount = args[5] as Int
-        val isGuestLoggedIn = args[6] as Boolean?
+        val capabilities = args[6] as UserCapabilities
         val experience = args[7] as QuestionState?
         val currentState = args[8] as ProfileUiState
 
@@ -97,7 +100,8 @@ class ProfileViewModel(
             isPremiumUser = isPremium,
             savedPicksCount = savedPicksCount,
             savedTidbitsCount = savedTidbitsCount,
-            isGuestSession = isGuestLoggedIn == true,
+            hasAccount = capabilities.hasAccount,
+            canUseNotifications = capabilities.canUseNotifications,
             experience = InvestingExperience.fromAnswer(experience?.answer)
         )
     }.stateIn(
@@ -109,7 +113,7 @@ class ProfileViewModel(
     init {
         getTheme()
         viewModelScope.launch {
-            if (appPreferences.isGuestLoggedIn.first() != true) onboardingQuestionRepository.getProgress()
+            if (capabilityProvider.capabilities.first().hasAccount) onboardingQuestionRepository.getProgress()
         }
     }
 
@@ -169,7 +173,7 @@ class ProfileViewModel(
             }
 
             ProfileEvent.ScreenShown -> viewModelScope.launch {
-                if (appPreferences.isGuestLoggedIn.first() == true) return@launch
+                if (!capabilityProvider.capabilities.first().hasAccount) return@launch
                 launch { syncNotificationPermission() }
                 watchlistRepository.getWatchlist().onSuccess { watchlist ->
                     _state.update { it.copy(watchingCount = watchlist.items.size) }

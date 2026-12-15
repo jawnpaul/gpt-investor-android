@@ -7,6 +7,8 @@ import com.thejawnpaul.gptinvestor.core.functional.Either
 import com.thejawnpaul.gptinvestor.core.platform.AppInfo
 import com.thejawnpaul.gptinvestor.core.platform.NotificationPermissionController
 import com.thejawnpaul.gptinvestor.core.preferences.AppPreferences
+import com.thejawnpaul.gptinvestor.core.session.CapabilityProvider
+import com.thejawnpaul.gptinvestor.core.session.UserCapabilities
 import com.thejawnpaul.gptinvestor.features.authentication.domain.AuthenticationRepository
 import com.thejawnpaul.gptinvestor.features.conversation.domain.repository.IConversationRepository
 import com.thejawnpaul.gptinvestor.features.notification.domain.NotificationRepository
@@ -55,6 +57,11 @@ class ProfileViewModelTest {
     private val notificationRepository: NotificationRepository = mockk(relaxed = true)
     private val notificationPermissionController: NotificationPermissionController = mockk()
     private val appInfo: AppInfo = mockk()
+    private val capabilities = MutableStateFlow(UserCapabilities())
+    private val capabilityProvider: CapabilityProvider = mockk {
+        every { capabilities } returns
+            this@ProfileViewModelTest.capabilities
+    }
     private val onboardingQuestionRepository: IOnboardingQuestionRepository = mockk(relaxed = true) {
         every { getQuestionState(any()) } returns flowOf(null)
     }
@@ -71,7 +78,6 @@ class ProfileViewModelTest {
         every { topPickRepository.getSavedTopPicksCount() } returns flowOf(0)
         every { tidbitRepository.getSavedTidbitsCount() } returns flowOf(0)
         every { appPreferences.themePreference } returns flowOf("System")
-        every { appPreferences.isGuestLoggedIn } returns flowOf(false)
         coEvery { notificationPermissionController.areNotificationsEnabled() } returns false
         coEvery { watchlistRepository.getWatchlist() } returns
             Either.Right(WatchlistData(items = emptyList(), recommendations = emptyList()))
@@ -98,6 +104,7 @@ class ProfileViewModelTest {
         onboardingQuestionRepository,
         mockk<SaveAnswerUseCase>(relaxed = true),
         appInfo,
+        capabilityProvider,
         analyticsLogger
     )
 
@@ -125,14 +132,14 @@ class ProfileViewModelTest {
     }
 
     @Test
-    fun `state marks guest session when guest is logged in`() = runTest(testDispatcher) {
-        every { appPreferences.isGuestLoggedIn } returns flowOf(true)
+    fun `state has no account when the session has none`() = runTest(testDispatcher) {
+        capabilities.value = UserCapabilities(hasAccount = false)
 
         val vm = buildViewModel()
         backgroundScope.launch { vm.state.collect { } }
         advanceUntilIdle()
 
-        assertThat(vm.state.value.isGuestSession).isTrue()
+        assertThat(vm.state.value.hasAccount).isFalse()
     }
 
     @Test

@@ -108,10 +108,6 @@ fun NavGraphBuilder.guestNavGraph(
                         haptics.performHapticFeedback(if (action.added) GiHaptics.Confirm else GiHaptics.Reject)
                     }
 
-                    HomeAction.OnGoToSignUp -> {
-                        navController.navigateClearingBackStack(AuthenticationRoutes.SIGN_UP)
-                    }
-
                     HomeAction.OnGoToLogin -> {
                         navController.navigateClearingBackStack(AuthenticationRoutes.LOGIN)
                     }

@@ -74,7 +74,6 @@
     <string name="read_less">کم پڑھیں</string>
     <string name="sources">ذرائع</string>
     <string name="default_notification_channel_id" translatable="false">fcm_default_channel</string>
-    <string name="continue_with_google">‏Google کے ساتھ جاری رکھیں</string>
     <string name="continue_with_email">ای میل کے ساتھ جاری رکھیں</string>
     <string name="ask_anything_learn_everything">کچھ بھی پوچھیں۔ \n سب کچھ سیکھیں۔</string>
     <string name="next">اگلا</string>
@@ -87,7 +86,6 @@
     <string name="join_our_waitlist">ہماری انتظار کی فہرست میں شامل ہوں</string>
     <string name="you_are_a_real_mvp">آپ واقعی کمال ہیں</string>
     <string name="thank_you_for_joining_our_waitlist">ہماری انتظار کی فہرست میں شامل ہونے کا شکریہ! \nہم آپ کو باخبر رکھیں گے۔</string>
-    <string name="continue_">جاری رکھیں</string>
     <string name="discover">دریافت کریں</string>
     <string name="search">تلاش کریں</string>
     <string name="financial_clarity_powered_by_ai">مالیاتی وضاحت \nAI کی مدد سے</string>

@@ -1,10 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="auth_have_account">پہلے سے اکاؤنٹ ہے؟ %1$s</string>
-    <string name="auth_landing_tagline">کسی بھی اسٹاک پر آسان زبان میں بریف۔</string>
+    <string name="auth_continue_with_lead">جاری رکھیں بذریعہ</string>
+    <string name="auth_email_word">ای میل</string>
+    <string name="auth_have_account_lead">پہلے سے اکاؤنٹ ہے؟</string>
+    <string name="auth_landing_headline">ہر اسٹاک کے فیصلے پر پُراعتماد رہیں</string>
     <string name="auth_legal">جاری رکھ کر آپ ہماری %1$s اور %2$s سے اتفاق کرتے ہیں۔</string>
-    <string name="auth_no_account">کیا آپ کا اکاؤنٹ نہیں ہے؟ %1$s</string>
+    <string name="auth_new_here_lead">‏GPT Investor پر نئے ہیں؟</string>
+    <string name="auth_usp_carousel">‏GPT Investor کیا کرتا ہے</string>
+    <string name="auth_usp_explained">ہر اسٹاک کی آسان وضاحت</string>
+    <string name="auth_usp_news">وہ خبریں دیکھیں جو آپ کے اسٹاک کو متاثر کرتی ہیں</string>
+    <string name="auth_usp_watch">اپنے اسٹاک پر نظر رکھیں</string>
     <string name="continue_as_guest">بطور مہمان جاری رکھیں</string>
+    <string name="continue_with_apple">‏Apple کے ساتھ جاری رکھیں</string>
+    <string name="continue_with_google">‏Google کے ساتھ جاری رکھیں</string>
+    <string name="create_account">اکاؤنٹ بنائیں</string>
     <string name="email_address">ای میل ایڈریس</string>
     <string name="email_conflict_body">اس ای میل ایڈریس کے ساتھ ایک اکاؤنٹ پہلے سے موجود ہے۔ اس کے بجائے لاگ اِن کرنے کی کوشش کریں۔</string>
     <string name="email_conflict_title">اکاؤنٹ پہلے سے موجود ہے</string>
@@ -36,7 +45,7 @@
     <string name="password">پاس ورڈ</string>
     <string name="privacy_policy">رازداری کی پالیسی</string>
     <string name="show_password">پاس ورڈ دکھائیں</string>
-    <string name="sign_up_with_apple">‏Apple کے ساتھ سائن اپ کریں</string>
+    <string name="sign_up_with_email">ای میل سے سائن اپ کریں</string>
     <string name="sign_up_with_google">‏Google کے ساتھ سائن اپ کریں</string>
     <string name="signup_error_name">اپنا نام درج کریں۔</string>
     <string name="signup_error_password_short">کم از کم 8 حروف استعمال کریں۔</string>

@@ -1,10 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="auth_have_account">Sie haben bereits ein Konto? %1$s</string>
-    <string name="auth_landing_tagline">Verständliche Briefings zu jeder Aktie.</string>
+    <string name="auth_continue_with_lead">Weiter mit</string>
+    <string name="auth_email_word">E-Mail</string>
+    <string name="auth_have_account_lead">Sie haben bereits ein Konto?</string>
+    <string name="auth_landing_headline">Treffen Sie jede Aktienentscheidung mit Zuversicht</string>
     <string name="auth_legal">Indem Sie fortfahren, stimmen Sie unseren %1$s und unserer %2$s zu.</string>
-    <string name="auth_no_account">Sie haben noch kein Konto? %1$s</string>
+    <string name="auth_new_here_lead">Neu bei GPT Investor?</string>
+    <string name="auth_usp_carousel">Was GPT Investor kann</string>
+    <string name="auth_usp_explained">Jede Aktie verständlich erklärt</string>
+    <string name="auth_usp_news">Verfolgen Sie Nachrichten, die Ihre Aktie bewegen</string>
+    <string name="auth_usp_watch">Behalten Sie Ihre Aktie im Blick</string>
     <string name="continue_as_guest">Als Gast fortfahren</string>
+    <string name="continue_with_apple">Mit Apple fortfahren</string>
+    <string name="continue_with_google">Mit Google fortfahren</string>
+    <string name="create_account">Konto erstellen</string>
     <string name="email_address">E-Mail-Adresse</string>
     <string name="email_conflict_body">Mit dieser E-Mail-Adresse existiert bereits ein Konto. Versuchen Sie stattdessen, sich anzumelden.</string>
     <string name="email_conflict_title">Konto existiert bereits</string>
@@ -36,7 +45,7 @@
     <string name="password">Passwort</string>
     <string name="privacy_policy">Datenschutzerklärung</string>
     <string name="show_password">Passwort anzeigen</string>
-    <string name="sign_up_with_apple">Mit Apple registrieren</string>
+    <string name="sign_up_with_email">Mit E-Mail registrieren</string>
     <string name="sign_up_with_google">Mit Google registrieren</string>
     <string name="signup_error_name">Geben Sie Ihren Namen ein.</string>
     <string name="signup_error_password_short">Verwenden Sie mindestens 8 Zeichen.</string>

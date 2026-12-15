@@ -27,6 +27,7 @@ import com.thejawnpaul.gptinvestor.core.session.SessionKindProvider
 import com.thejawnpaul.gptinvestor.core.session.UserCapabilities
 import com.thejawnpaul.gptinvestor.core.session.hasSession
 import com.thejawnpaul.gptinvestor.features.attribution.domain.usecases.TrackInstallSourceUseCase
+import com.thejawnpaul.gptinvestor.features.authentication.AuthenticationRoutes
 import com.thejawnpaul.gptinvestor.features.notification.NotificationRoutes
 import com.thejawnpaul.gptinvestor.features.notification.domain.TokenSyncManager
 import com.thejawnpaul.gptinvestor.features.review.domain.ReviewPromptTracker
@@ -37,6 +38,7 @@ import com.thejawnpaul.gptinvestor.theme.GPTInvestorTheme
 import com.thejawnpaul.gptinvestor.theme.GiMotion
 import io.ktor.http.decodeURLPart
 import kotlin.time.Clock
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.datetime.TimeZone
@@ -142,7 +144,15 @@ fun App(
             else -> null
         }
     ) {
-        GPTInvestorTheme(userThemePreference = themePreference) {
+        val onAuthEntry by remember(navController) {
+            navController.currentBackStackEntryFlow
+                .map { it.destination.route in AuthenticationRoutes.entryRoutes }
+                .distinctUntilChanged()
+        }.collectAsState(initial = false)
+        GPTInvestorTheme(
+            userThemePreference = themePreference,
+            systemBarsDark = if (onAuthEntry) true else null
+        ) {
             AnimatedContent(
                 targetState = showSplash,
                 transitionSpec = {
@@ -161,7 +171,8 @@ fun App(
                     SetUpNavGraph(
                         navController = navController,
                         hasSession = hasSession,
-                        hasCompletedOnboarding = hasCompletedOnboarding ?: false
+                        hasCompletedOnboarding = hasCompletedOnboarding ?: false,
+                        onAuthEntry = onAuthEntry
                     )
 
                     LaunchedEffect(Unit) {

@@ -5,6 +5,9 @@ import com.google.common.truth.Truth.assertThat
 import com.thejawnpaul.gptinvestor.analytics.AnalyticsLogger
 import com.thejawnpaul.gptinvestor.core.platform.EmailAppOpener
 import com.thejawnpaul.gptinvestor.core.platform.PlatformContext
+import com.thejawnpaul.gptinvestor.core.session.SessionKind
+import com.thejawnpaul.gptinvestor.core.session.SessionKindProvider
+import com.thejawnpaul.gptinvestor.features.authentication.GuestSessionStarter
 import com.thejawnpaul.gptinvestor.features.authentication.domain.AccountDisabledException
 import com.thejawnpaul.gptinvestor.features.authentication.domain.AuthenticationRepository
 import com.thejawnpaul.gptinvestor.features.authentication.domain.EmailAlreadyExistsException
@@ -21,6 +24,7 @@ import io.mockk.verify
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
@@ -44,6 +48,11 @@ class SignUpViewModelTest {
         every { canOpen(any()) } returns true
         every { open(any()) } returns true
     }
+    private val guestSessionStarter: GuestSessionStarter = mockk()
+    private val sessionKind = MutableStateFlow(SessionKind.Onboarding)
+    private val sessionKindProvider = object : SessionKindProvider {
+        override val sessionKind = this@SignUpViewModelTest.sessionKind
+    }
 
     @Before
     fun setUp() {
@@ -55,7 +64,8 @@ class SignUpViewModelTest {
         Dispatchers.resetMain()
     }
 
-    private fun buildViewModel() = SignUpViewModel(authRepository, analyticsLogger, emailAppOpener)
+    private fun buildViewModel() =
+        SignUpViewModel(authRepository, analyticsLogger, emailAppOpener, guestSessionStarter, sessionKindProvider)
 
     private fun TestScope.signedUpViewModel(): SignUpViewModel {
         coEvery { authRepository.signUpWithEmailAndPassword(any(), any(), any()) } returns Result.success("ok")
@@ -391,5 +401,59 @@ class SignUpViewModelTest {
 
         assertThat(viewModel.signUpUiState.value.verifyEmail?.resendCountdown).isEqualTo("5:00")
         assertThat(viewModel.signUpUiState.value.verifyEmail?.resendBlocked).isFalse()
+    }
+
+    @Test
+    fun `continue as guest shows for someone without a session`() = runTest {
+        val viewModel = buildViewModel()
+        advanceUntilIdle()
+
+        assertThat(viewModel.signUpUiState.value.showGuest).isTrue()
+    }
+
+    @Test
+    fun `continue as guest is hidden for someone already browsing as a guest`() = runTest {
+        sessionKind.value = SessionKind.Guest
+        val viewModel = buildViewModel()
+        advanceUntilIdle()
+
+        assertThat(viewModel.signUpUiState.value.showGuest).isFalse()
+    }
+
+    @Test
+    fun `continue as guest starts a guest session and leaves sign up`() = runTest {
+        coEvery { guestSessionStarter.start() } returns Result.success("token")
+        val viewModel = buildViewModel()
+
+        viewModel.actions.test {
+            viewModel.handleEvent(SignUpUiEvent.ContinueAsGuest)
+            assertThat(awaitItem()).isEqualTo(SignUpUiAction.OnGuestSessionStarted)
+        }
+        assertThat(viewModel.signUpUiState.value.loadingMethod).isNull()
+        verify { analyticsLogger.logEvent("guest-login-clicked", any()) }
+    }
+
+    @Test
+    fun `a failed guest session shows the error and stays on sign up`() = runTest {
+        coEvery { guestSessionStarter.start() } returns Result.failure(Exception("Offline"))
+        val viewModel = buildViewModel()
+
+        viewModel.actions.test {
+            viewModel.handleEvent(SignUpUiEvent.ContinueAsGuest)
+            assertThat(awaitItem()).isEqualTo(SignUpUiAction.OnShowToast("Offline"))
+            expectNoEvents()
+        }
+        assertThat(viewModel.signUpUiState.value.loadingMethod).isNull()
+    }
+
+    @Test
+    fun `continue with email opens the email step`() = runTest {
+        val viewModel = buildViewModel()
+
+        viewModel.actions.test {
+            viewModel.handleEvent(SignUpUiEvent.GoToEmail)
+            assertThat(awaitItem()).isEqualTo(SignUpUiAction.OnGoToEmailSignUp)
+        }
+        verify { analyticsLogger.logEvent("email-sign-up-clicked", any()) }
     }
 }

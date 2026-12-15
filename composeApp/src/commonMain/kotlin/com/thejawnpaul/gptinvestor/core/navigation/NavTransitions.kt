@@ -33,15 +33,9 @@ private fun <T> iosSlideSpec() = tween<T>(IOS_SLIDE_DURATION_MILLIS, easing = io
 
 private const val SHARED_AXIS_OFFSET_FRACTION = 0.08f
 
-private val authRoutes = setOf(
-    AuthenticationRoutes.LANDING,
-    AuthenticationRoutes.SIGN_UP,
-    AuthenticationRoutes.LOGIN,
-    AuthenticationRoutes.LOGIN_PATTERN
-)
-
 private fun AnimatedContentTransitionScope<NavBackStackEntry>.isWithinAuth() =
-    initialState.destination.route in authRoutes && targetState.destination.route in authRoutes
+    initialState.destination.route in AuthenticationRoutes.entryRoutes &&
+        targetState.destination.route in AuthenticationRoutes.entryRoutes
 
 private fun sharedAxisOffset(fullWidth: Int) = (fullWidth * SHARED_AXIS_OFFSET_FRACTION).toInt()
 

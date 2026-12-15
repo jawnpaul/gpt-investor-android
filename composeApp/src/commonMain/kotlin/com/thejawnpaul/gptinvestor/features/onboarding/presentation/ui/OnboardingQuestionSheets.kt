@@ -22,7 +22,6 @@ import com.thejawnpaul.gptinvestor.Res
 import com.thejawnpaul.gptinvestor.alerts_ask_accept
 import com.thejawnpaul.gptinvestor.alerts_ask_body
 import com.thejawnpaul.gptinvestor.alerts_ask_title
-import com.thejawnpaul.gptinvestor.continue_
 import com.thejawnpaul.gptinvestor.experience_hint_beginner
 import com.thejawnpaul.gptinvestor.experience_hint_experienced
 import com.thejawnpaul.gptinvestor.experience_hint_intermediate
@@ -43,6 +42,7 @@ import com.thejawnpaul.gptinvestor.theme.components.GiChip
 import com.thejawnpaul.gptinvestor.theme.components.GiChipSize
 import com.thejawnpaul.gptinvestor.theme.components.GiHaptics
 import com.thejawnpaul.gptinvestor.theme.components.GiSheetSubtitle
+import com.thejawnpaul.gptinvestor.theme.continue_
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
@@ -101,7 +101,7 @@ fun ExperienceQuestionSheet(
             verticalArrangement = Arrangement.spacedBy(GiSpace.x2)
         ) {
             GiButton(
-                text = stringResource(Res.string.continue_),
+                text = stringResource(GiRes.string.continue_),
                 onClick = {
                     haptics.performHapticFeedback(GiHaptics.Confirm)
                     hideThen(onContinue)

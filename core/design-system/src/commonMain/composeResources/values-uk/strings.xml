@@ -11,4 +11,5 @@
     <string name="sign_in_banner_title">Ви переглядаєте як гість</string>
     <string name="sign_in_to_save_stocks">Увійдіть, щоб зберігати акції та відстежувати їхню ефективність</string>
     <string name="sign_in_action">Sign in</string>
+    <string name="continue_">Продовжити</string>
 </resources>

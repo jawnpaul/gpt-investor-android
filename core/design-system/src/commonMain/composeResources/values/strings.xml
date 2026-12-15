@@ -11,4 +11,5 @@
     <string name="sign_in_banner_title">You're browsing as a guest</string>
     <string name="sign_in_to_save_stocks">Sign in to save stocks and track performance</string>
     <string name="sign_in_action">Sign in</string>
+    <string name="continue_">Continue</string>
 </resources>

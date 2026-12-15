@@ -16,13 +16,14 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -37,7 +38,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import com.thejawnpaul.gptinvestor.authentication.Res
 import com.thejawnpaul.gptinvestor.authentication.apple_icon
-import com.thejawnpaul.gptinvestor.authentication.auth_no_account
+import com.thejawnpaul.gptinvestor.authentication.auth_new_here_lead
 import com.thejawnpaul.gptinvestor.authentication.email_address
 import com.thejawnpaul.gptinvestor.authentication.email_placeholder
 import com.thejawnpaul.gptinvestor.authentication.error_email_invalid
@@ -57,6 +58,7 @@ import com.thejawnpaul.gptinvestor.core.platform.Platform
 import com.thejawnpaul.gptinvestor.core.platform.PlatformContext
 import com.thejawnpaul.gptinvestor.core.platform.PlatformType
 import com.thejawnpaul.gptinvestor.theme.GPTInvestorTheme
+import com.thejawnpaul.gptinvestor.theme.GiAuthTheme
 import com.thejawnpaul.gptinvestor.theme.GiMotion
 import com.thejawnpaul.gptinvestor.theme.GiSpace
 import com.thejawnpaul.gptinvestor.theme.GiTheme
@@ -69,11 +71,8 @@ import com.thejawnpaul.gptinvestor.theme.components.GiFillScrollColumn
 import com.thejawnpaul.gptinvestor.theme.components.GiHaptics
 import com.thejawnpaul.gptinvestor.theme.components.GiIcons
 import com.thejawnpaul.gptinvestor.theme.components.GiLink
-import com.thejawnpaul.gptinvestor.theme.components.GiLinkText
 import com.thejawnpaul.gptinvestor.theme.components.GiOrDivider
 import com.thejawnpaul.gptinvestor.theme.components.GiTextField
-import com.thejawnpaul.gptinvestor.theme.components.GiTopBar
-import com.thejawnpaul.gptinvestor.theme.components.GiTopBarTitleStyle
 import com.thejawnpaul.gptinvestor.theme.login
 import com.thejawnpaul.gptinvestor.theme.rememberGiStateFade
 import com.thejawnpaul.gptinvestor.theme.sign_up
@@ -89,10 +88,10 @@ internal fun LoginScreen(
     onEvent: (LoginUiEvent) -> Unit,
     modifier: Modifier = Modifier,
     invalidSubmits: Flow<LoginField> = emptyFlow(),
+    showBack: Boolean = true,
     platformContext: PlatformContext = koinInject()
 ) {
     val scrollState = rememberScrollState()
-    val scrolled by remember { derivedStateOf { scrollState.value > 0 } }
     val haptics = LocalHapticFeedback.current
     val focusRequesters = remember { LoginField.entries.associateWith { FocusRequester() } }
     LaunchedEffect(invalidSubmits) {
@@ -111,154 +110,162 @@ internal fun LoginScreen(
         state.showInvalidCredentials -> stringResource(Res.string.login_error_invalid_credentials, resetLinkText)
         else -> null
     }
-    Scaffold(
-        modifier = modifier,
-        containerColor = GiTheme.colors.bg,
-        contentWindowInsets = WindowInsets(0),
-        topBar = {
-            GiTopBar(
-                title = stringResource(GiRes.string.login),
-                onBack = { onEvent(LoginUiEvent.GoBack) },
-                backContentDescription = stringResource(GiRes.string.back),
-                scrolled = scrolled,
-                titleStyle = GiTopBarTitleStyle.Page
-            )
-        }
-    ) { innerPadding ->
-        GiFillScrollColumn(
-            modifier = Modifier
-                .padding(innerPadding)
-                .fillMaxSize()
-                .navigationBarsPadding()
-                .imePadding()
-                .padding(start = GiSpace.gutter, end = GiSpace.gutter, top = GiSpace.x4, bottom = GiSpace.x4),
-            scrollState = scrollState
-        ) {
-            Column(verticalArrangement = Arrangement.spacedBy(GiSpace.x4)) {
-                GiTextField(
-                    value = state.email,
-                    onValueChange = { onEvent(LoginUiEvent.EmailChanged(it)) },
-                    label = stringResource(Res.string.email_address),
-                    modifier = Modifier.focusRequester(focusRequesters.getValue(LoginField.Email)),
-                    placeholder = stringResource(Res.string.email_placeholder),
-                    errorText = if (state.emailError) stringResource(Res.string.error_email_invalid) else null,
-                    isError = state.emailError || state.showInvalidCredentials,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Next),
-                    leadingIcon = GiIcons.envelopeSimple,
-                    contentType = ContentType.Username + ContentType.EmailAddress
+    GiAuthTheme {
+        Scaffold(
+            modifier = modifier,
+            containerColor = GiTheme.colors.bg,
+            contentWindowInsets = WindowInsets(0)
+        ) { innerPadding ->
+            GiFillScrollColumn(
+                modifier = Modifier
+                    .padding(innerPadding)
+                    .fillMaxSize()
+                    .statusBarsPadding()
+                    .navigationBarsPadding()
+                    .imePadding()
+                    .padding(start = GiSpace.gutter, end = GiSpace.gutter, top = GiSpace.x2, bottom = GiSpace.x4),
+                scrollState = scrollState
+            ) {
+                if (showBack) {
+                    AuthBackButton(onClick = {
+                        onEvent(LoginUiEvent.GoBack)
+                    }, contentDescription = stringResource(GiRes.string.back))
+                } else {
+                    Spacer(modifier = Modifier.size(GiSpace.touchTarget))
+                }
+                AuthScreenTitle(
+                    text = stringResource(GiRes.string.login),
+                    modifier = Modifier.padding(top = GiSpace.x6)
                 )
-                Column {
+                Column(
+                    modifier = Modifier.padding(top = GiSpace.x6),
+                    verticalArrangement = Arrangement.spacedBy(GiSpace.x4)
+                ) {
                     GiTextField(
-                        value = state.password,
-                        onValueChange = { onEvent(LoginUiEvent.PasswordChanged(it)) },
-                        label = stringResource(Res.string.password),
-                        modifier = Modifier.focusRequester(focusRequesters.getValue(LoginField.Password)),
-                        placeholder = stringResource(Res.string.login_password_placeholder),
-                        errorText = passwordErrorText,
-                        isError = state.passwordError || state.showInvalidCredentials,
+                        value = state.email,
+                        onValueChange = { onEvent(LoginUiEvent.EmailChanged(it)) },
+                        label = stringResource(Res.string.email_address),
+                        modifier = Modifier.focusRequester(focusRequesters.getValue(LoginField.Email)),
+                        placeholder = stringResource(Res.string.email_placeholder),
+                        errorText = if (state.emailError) stringResource(Res.string.error_email_invalid) else null,
+                        isError = state.emailError || state.showInvalidCredentials,
                         keyboardOptions = KeyboardOptions(
-                            keyboardType = KeyboardType.Password,
-                            imeAction = ImeAction.Done
+                            keyboardType = KeyboardType.Email,
+                            imeAction = ImeAction.Next
                         ),
-                        keyboardActions = KeyboardActions(onDone = { onEvent(LoginUiEvent.LoginClick) }),
-                        leadingIcon = GiIcons.lock,
-                        isPassword = true,
-                        showPasswordContentDescription = stringResource(Res.string.show_password),
-                        hidePasswordContentDescription = stringResource(Res.string.hide_password),
-                        contentType = ContentType.Password,
-                        errorLink = if (state.showInvalidCredentials && !state.passwordError) {
-                            GiLink(resetLinkText) { onEvent(LoginUiEvent.ForgotPasswordClick) }
-                        } else {
-                            null
-                        }
+                        leadingIcon = GiIcons.envelopeSimple,
+                        contentType = ContentType.Username + ContentType.EmailAddress
                     )
-                    AnimatedVisibility(
-                        visible = !state.showInvalidCredentials,
-                        modifier = Modifier.align(Alignment.End),
-                        enter = fadeIn(tween(GiMotion.BASE, delayMillis = GiMotion.INSTANT, easing = EaseOutQuart)),
-                        exit = fadeOut(tween(GiMotion.INSTANT, easing = LinearEasing))
-                    ) {
-                        GiButton(
-                            text = stringResource(Res.string.forgot_password),
-                            onClick = { onEvent(LoginUiEvent.ForgotPasswordClick) },
-                            size = GiButtonSize.Small,
-                            variant = GiButtonVariant.Text
+                    Column {
+                        GiTextField(
+                            value = state.password,
+                            onValueChange = { onEvent(LoginUiEvent.PasswordChanged(it)) },
+                            label = stringResource(Res.string.password),
+                            modifier = Modifier.focusRequester(focusRequesters.getValue(LoginField.Password)),
+                            placeholder = stringResource(Res.string.login_password_placeholder),
+                            errorText = passwordErrorText,
+                            isError = state.passwordError || state.showInvalidCredentials,
+                            keyboardOptions = KeyboardOptions(
+                                keyboardType = KeyboardType.Password,
+                                imeAction = ImeAction.Done
+                            ),
+                            keyboardActions = KeyboardActions(onDone = { onEvent(LoginUiEvent.LoginClick) }),
+                            leadingIcon = GiIcons.lock,
+                            isPassword = true,
+                            showPasswordContentDescription = stringResource(Res.string.show_password),
+                            hidePasswordContentDescription = stringResource(Res.string.hide_password),
+                            contentType = ContentType.Password,
+                            errorLink = if (state.showInvalidCredentials && !state.passwordError) {
+                                GiLink(resetLinkText) { onEvent(LoginUiEvent.ForgotPasswordClick) }
+                            } else {
+                                null
+                            }
+                        )
+                        AnimatedVisibility(
+                            visible = !state.showInvalidCredentials,
+                            modifier = Modifier.align(Alignment.End),
+                            enter = fadeIn(tween(GiMotion.BASE, delayMillis = GiMotion.INSTANT, easing = EaseOutQuart)),
+                            exit = fadeOut(tween(GiMotion.INSTANT, easing = LinearEasing))
+                        ) {
+                            GiButton(
+                                text = stringResource(Res.string.forgot_password),
+                                onClick = { onEvent(LoginUiEvent.ForgotPasswordClick) },
+                                size = GiButtonSize.Small,
+                                variant = GiButtonVariant.Text
+                            )
+                        }
+                        AnimatedContent(
+                            targetState = state.verifyEmail,
+                            transitionSpec = verifyEmailTransition,
+                            contentKey = { it != null }
+                        ) { verifyEmail ->
+                            if (verifyEmail != null) {
+                                VerifyEmailPanel(
+                                    state = verifyEmail,
+                                    onOpenEmailApp = { onEvent(LoginUiEvent.OpenEmailAppClick) },
+                                    onResend = { onEvent(LoginUiEvent.ResendVerificationClick) },
+                                    modifier = Modifier.padding(top = GiSpace.x4)
+                                )
+                            }
+                        }
+                        AnimatedContent(
+                            targetState = state.accountBlock,
+                            transitionSpec = accountBlockTransition,
+                            contentKey = { it != null }
+                        ) { block ->
+                            if (block != null) {
+                                AccountBlockBanner(
+                                    block = block,
+                                    modifier = Modifier.padding(top = GiSpace.x4),
+                                    onResetPassword = { onEvent(LoginUiEvent.ForgotPasswordClick) }
+                                )
+                            }
+                        }
+                    }
+                    GiButton(
+                        text = stringResource(GiRes.string.login),
+                        onClick = { onEvent(LoginUiEvent.LoginClick) },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            // The "Forgot password?" link supplies the 16 gap above the button while it shows.
+                            .then(if (state.showInvalidCredentials) Modifier.padding(top = GiSpace.x2) else Modifier),
+                        enabled = state.isLoginEnabled,
+                        loading = loadingMethod == AuthMethod.Email
+                    )
+                }
+                GiOrDivider(text = stringResource(Res.string.or), modifier = Modifier.padding(top = GiSpace.x6))
+                Column(
+                    modifier = Modifier.padding(top = GiSpace.x4),
+                    verticalArrangement = Arrangement.spacedBy(GiSpace.x3)
+                ) {
+                    if (Platform.type == PlatformType.IOS) {
+                        AuthProviderButton(
+                            text = stringResource(Res.string.log_in_with_apple),
+                            onClick = { onEvent(LoginUiEvent.LoginWithApple) },
+                            modifier = Modifier.fillMaxWidth(),
+                            icon = painterResource(Res.drawable.apple_icon),
+                            tintIcon = true,
+                            enabled = state.isAppleEnabled,
+                            loading = loadingMethod == AuthMethod.Apple
                         )
                     }
-                    AnimatedContent(
-                        targetState = state.verifyEmail,
-                        transitionSpec = verifyEmailTransition,
-                        contentKey = { it != null }
-                    ) { verifyEmail ->
-                        if (verifyEmail != null) {
-                            VerifyEmailPanel(
-                                state = verifyEmail,
-                                onOpenEmailApp = { onEvent(LoginUiEvent.OpenEmailAppClick) },
-                                onResend = { onEvent(LoginUiEvent.ResendVerificationClick) },
-                                modifier = Modifier.padding(top = GiSpace.x4)
-                            )
-                        }
-                    }
-                    AnimatedContent(
-                        targetState = state.accountBlock,
-                        transitionSpec = accountBlockTransition,
-                        contentKey = { it != null }
-                    ) { block ->
-                        if (block != null) {
-                            AccountBlockBanner(
-                                block = block,
-                                modifier = Modifier.padding(top = GiSpace.x4),
-                                onResetPassword = { onEvent(LoginUiEvent.ForgotPasswordClick) }
-                            )
-                        }
-                    }
-                }
-                GiButton(
-                    text = stringResource(GiRes.string.login),
-                    onClick = { onEvent(LoginUiEvent.LoginClick) },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        // The "Forgot password?" link supplies the 16 gap above the button while it shows.
-                        .then(if (state.showInvalidCredentials) Modifier.padding(top = GiSpace.x2) else Modifier),
-                    enabled = state.isLoginEnabled,
-                    loading = loadingMethod == AuthMethod.Email
-                )
-            }
-            GiOrDivider(text = stringResource(Res.string.or), modifier = Modifier.padding(top = GiSpace.x6))
-            Column(
-                modifier = Modifier.padding(top = GiSpace.x4),
-                verticalArrangement = Arrangement.spacedBy(GiSpace.x3)
-            ) {
-                if (Platform.type == PlatformType.IOS) {
-                    GiButton(
-                        text = stringResource(Res.string.log_in_with_apple),
-                        onClick = { onEvent(LoginUiEvent.LoginWithApple) },
+                    AuthProviderButton(
+                        text = stringResource(Res.string.log_in_with_google),
+                        onClick = { onEvent(LoginUiEvent.LoginWithGoogle(platformContext = platformContext)) },
                         modifier = Modifier.fillMaxWidth(),
-                        variant = GiButtonVariant.Secondary,
-                        leadingPainter = painterResource(Res.drawable.apple_icon),
-                        enabled = state.isAppleEnabled,
-                        loading = loadingMethod == AuthMethod.Apple
+                        icon = painterResource(Res.drawable.google_icon),
+                        enabled = state.isGoogleEnabled,
+                        loading = loadingMethod == AuthMethod.Google
                     )
                 }
-                GiButton(
-                    text = stringResource(Res.string.log_in_with_google),
-                    onClick = { onEvent(LoginUiEvent.LoginWithGoogle(platformContext = platformContext)) },
-                    modifier = Modifier.fillMaxWidth(),
-                    variant = GiButtonVariant.Secondary,
-                    leadingPainter = painterResource(Res.drawable.google_icon),
-                    tintLeadingIcon = false,
-                    enabled = state.isGoogleEnabled,
-                    loading = loadingMethod == AuthMethod.Google
+                Spacer(modifier = Modifier.weight(1f))
+                AuthFooterLink(
+                    prefix = stringResource(Res.string.auth_new_here_lead),
+                    action = signUpText,
+                    onClick = { onEvent(LoginUiEvent.GoToSignUp) },
+                    modifier = Modifier.padding(top = GiSpace.x8)
                 )
             }
-            Spacer(modifier = Modifier.weight(1f))
-            GiLinkText(
-                text = stringResource(Res.string.auth_no_account, signUpText),
-                links = listOf(GiLink(signUpText) { onEvent(LoginUiEvent.GoToSignUp) }),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = GiSpace.x8)
-            )
         }
     }
 }

@@ -7,5 +7,6 @@ import androidx.compose.ui.graphics.Color
 internal expect fun SetPlatformColors(
     statusBarColor: Color,
     navigationBarColor: Color,
-    useDarkTheme: Boolean
+    useDarkTheme: Boolean,
+    darkSystemBars: Boolean
 )

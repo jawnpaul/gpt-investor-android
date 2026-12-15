@@ -186,19 +186,19 @@ private fun HomeScreenContent(
                     overline = state.todayLabel,
                     titleStyle = GiTextStyle.StatNumber,
                     titleWeight = FontWeight.Medium,
-                    actions = if (state.isGuestSession) {
-                        null
-                    } else {
+                    actions = if (state.canUseNotifications) {
                         {
                             NotificationBell(
                                 unreadCount = state.unreadNotifications,
                                 onClick = { onEvent(HomeEvent.OpenNotifications) }
                             )
                         }
+                    } else {
+                        null
                     }
                 )
 
-                if (state.isGuestSession) {
+                if (state.showSignInBanner) {
                     GiSignInBanner(modifier = gutter, onClick = { onEvent(HomeEvent.GoToLogin) })
                 }
 
@@ -441,7 +441,8 @@ private fun HomeScreenPreview() {
     GPTInvestorTheme {
         HomeScreenContent(
             state = HomeUiState(
-                isGuestSession = true,
+                showSignInBanner = true,
+                canUseNotifications = false,
                 topPicksView = TopPicksView(
                     topPicks = listOf(
                         TopPickPresentation(

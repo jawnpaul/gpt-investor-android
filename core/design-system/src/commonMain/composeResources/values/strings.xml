@@ -8,7 +8,7 @@
     <string name="login">Log in</string>
     <string name="sign_up">Sign up</string>
     <string name="close">Close</string>
-    <string name="you_re_browsing_as_a_guest">You're browsing as a guest</string>
+    <string name="sign_in_banner_title">You're browsing as a guest</string>
     <string name="sign_in_to_save_stocks">Sign in to save stocks and track performance</string>
     <string name="sign_in_action">Sign in</string>
 </resources>

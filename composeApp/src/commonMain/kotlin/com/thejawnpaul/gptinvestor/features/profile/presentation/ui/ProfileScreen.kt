@@ -47,7 +47,7 @@ import com.thejawnpaul.gptinvestor.privacy
 import com.thejawnpaul.gptinvestor.profile
 import com.thejawnpaul.gptinvestor.profile_app_version
 import com.thejawnpaul.gptinvestor.profile_free_plan
-import com.thejawnpaul.gptinvestor.profile_guest
+import com.thejawnpaul.gptinvestor.profile_no_account
 import com.thejawnpaul.gptinvestor.profile_premium_plan
 import com.thejawnpaul.gptinvestor.profile_questions
 import com.thejawnpaul.gptinvestor.profile_see_premium
@@ -113,8 +113,8 @@ fun ProfileScreen(state: ProfileUiState, onEvent: (ProfileEvent) -> Unit, modifi
                 .padding(start = GiSpace.gutter, end = GiSpace.gutter, top = GiSpace.x3, bottom = GiSpace.sectionGap),
             verticalArrangement = Arrangement.spacedBy(GiSpace.sectionGap)
         ) {
-            if (state.isGuestSession) {
-                GuestAccountCard(
+            if (!state.hasAccount) {
+                AccountPromptCard(
                     onSignIn = { onEvent(ProfileEvent.SignInClicked) },
                     onCreateAccount = { onEvent(ProfileEvent.CreateAccountClicked) }
                 )
@@ -130,7 +130,7 @@ fun ProfileScreen(state: ProfileUiState, onEvent: (ProfileEvent) -> Unit, modifi
 
             PreferencesSection(state = state, onEvent = onEvent)
 
-            if (!state.isGuestSession) {
+            if (state.hasAccount) {
                 AccountSection(title = stringResource(Res.string.settings)) {
                     AccountSettingsRow(
                         icon = GiIcons.gearSix,
@@ -351,7 +351,7 @@ private fun StatTile(label: String, count: Int, modifier: Modifier = Modifier, o
 }
 
 @Composable
-private fun GuestAccountCard(onSignIn: () -> Unit, onCreateAccount: () -> Unit) {
+private fun AccountPromptCard(onSignIn: () -> Unit, onCreateAccount: () -> Unit) {
     val colors = GiTheme.colors
     Column(
         modifier = Modifier
@@ -369,7 +369,7 @@ private fun GuestAccountCard(onSignIn: () -> Unit, onCreateAccount: () -> Unit) 
         ) {
             GiAvatar(initials = null, size = GiAvatarSize.Large)
             Column(modifier = Modifier.weight(1f)) {
-                GiText(text = stringResource(Res.string.profile_guest), style = GiTextStyle.SectionTitle)
+                GiText(text = stringResource(Res.string.profile_no_account), style = GiTextStyle.SectionTitle)
                 GiText(text = stringResource(GiRes.string.sign_in_to_save_stocks), style = GiTextStyle.MetaRelaxed)
             }
         }
@@ -429,8 +429,8 @@ private fun ProfileScreenSignOutPreview() {
 
 @PreviewLightDark
 @Composable
-private fun GuestProfileScreenPreview() {
+private fun NoAccountProfileScreenPreview() {
     GPTInvestorTheme {
-        ProfileScreen(state = ProfileUiState(isGuestSession = true), onEvent = {})
+        ProfileScreen(state = ProfileUiState(hasAccount = false, canUseNotifications = false), onEvent = {})
     }
 }

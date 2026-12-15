@@ -12,6 +12,12 @@ import com.thejawnpaul.gptinvestor.core.functional.onFailure
 import com.thejawnpaul.gptinvestor.core.functional.onSuccess
 import com.thejawnpaul.gptinvestor.core.preferences.AppPreferences
 import com.thejawnpaul.gptinvestor.core.remoteconfig.RemoteConfigClient
+import com.thejawnpaul.gptinvestor.core.session.CapabilityProvider
+import com.thejawnpaul.gptinvestor.core.session.LockedAction
+import com.thejawnpaul.gptinvestor.core.session.LockedActionHandler
+import com.thejawnpaul.gptinvestor.core.session.SessionKind
+import com.thejawnpaul.gptinvestor.core.session.SessionKindProvider
+import com.thejawnpaul.gptinvestor.core.session.userType
 import com.thejawnpaul.gptinvestor.core.utility.toTwoDecimalPlaces
 import com.thejawnpaul.gptinvestor.features.authentication.data.remote.User
 import com.thejawnpaul.gptinvestor.features.authentication.domain.AuthenticationRepository
@@ -116,7 +122,10 @@ class HomeViewModel(
     private val alertsQuestionController: AlertsQuestionController,
     inboxRepository: IInboxRepository,
     private val refreshInbox: RefreshInboxUseCase,
-    private val reviewPromptTracker: ReviewPromptTracker
+    private val reviewPromptTracker: ReviewPromptTracker,
+    private val capabilityProvider: CapabilityProvider,
+    private val sessionKindProvider: SessionKindProvider,
+    private val lockedActionHandler: LockedActionHandler
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(
@@ -145,16 +154,17 @@ class HomeViewModel(
     val uiState = combine(
         _uiState.asStateFlow(),
         preferences.userName,
-        preferences.isGuestLoggedIn,
+        capabilityProvider.capabilities,
         inboxRepository.inbox,
         preferences.notificationPermission
-    ) { state, userName, isGuestLoggedIn, inbox, notificationPermission ->
+    ) { state, userName, capabilities, inbox, notificationPermission ->
         state.copy(
-            isGuestSession = isGuestLoggedIn == true,
+            showSignInBanner = capabilities.showSignInBanner,
+            canUseNotifications = capabilities.canUseNotifications,
             requestForNotificationPermission = notificationPermission,
             preferencesLoaded = true,
             firstName = extractFirstName(userName),
-            unreadNotifications = if (isGuestLoggedIn == true) 0 else inbox?.unreadCount ?: 0
+            unreadNotifications = if (capabilities.canUseNotifications) inbox?.unreadCount ?: 0 else 0
         )
     }.combine(trendingToShow) { state, trending ->
         state.copy(trendingToShow = trending)
@@ -310,7 +320,7 @@ class HomeViewModel(
 
     private fun syncOnboarding() {
         viewModelScope.launch {
-            if (preferences.isUserLoggedIn.first() != true || preferences.isGuestLoggedIn.first() == true) {
+            if (sessionKindProvider.sessionKind.first() != SessionKind.Registered) {
                 _uiState.update { it.copy(homeQuestionSettled = true) }
                 return@launch
             }
@@ -345,7 +355,8 @@ class HomeViewModel(
     }
 
     private suspend fun isNotificationPermissionUnanswered(): Boolean =
-        preferences.isGuestLoggedIn.first() != true && preferences.notificationPermission.first() == null
+        capabilityProvider.capabilities.first().canUseNotifications &&
+            preferences.notificationPermission.first() == null
 
     private fun logExperienceQuestionEvent(event: String, extra: Map<String, Any> = emptyMap()) {
         analyticsLogger.logEvent(event, mapOf("question" to "experience", "source" to "home_sheet") + extra)
@@ -482,7 +493,7 @@ class HomeViewModel(
                         eventName = "trending-stock-tapped",
                         params = mapOf(
                             "ticker" to event.ticker,
-                            "user_type" to if (uiState.value.isGuestSession) "guest" else "authenticated"
+                            "user_type" to sessionKindProvider.sessionKind.first().userType
                         )
                     )
                     _actions.emit(HomeAction.OnGoToCompanyDetail(event.ticker))
@@ -529,7 +540,9 @@ class HomeViewModel(
                             }
                             when (failure) {
                                 is WatchlistFailure.SignUpRequired -> {
-                                    processAction(HomeAction.OnGoToSignUp)
+                                    lockedActionHandler.onLockedAction(
+                                        LockedAction.AddToWatchlist(event.ticker, source = "home_digest")
+                                    )
                                 }
 
                                 is WatchlistFailure.WatchlistFull -> {
@@ -562,7 +575,7 @@ class HomeViewModel(
                 }
 
                 HomeEvent.RefreshNotifications -> {
-                    if (preferences.isGuestLoggedIn.first() != true) refreshInbox(Unit)
+                    if (capabilityProvider.capabilities.first().canUseNotifications) refreshInbox(Unit)
                 }
 
                 HomeEvent.OpenNotifications -> {
@@ -719,12 +732,12 @@ class HomeViewModel(
 
     private fun logHomeScreenViewed() {
         viewModelScope.launch {
-            val isGuest = preferences.isGuestLoggedIn.first() == true
+            val userType = sessionKindProvider.sessionKind.first().userType
             val isFirstInstall = preferences.isFirstInstall.first() == true
             analyticsLogger.logEvent(
                 eventName = "home-screen-viewed",
                 params = mapOf(
-                    "user_type" to if (isGuest) "guest" else "authenticated",
+                    "user_type" to userType,
                     "is_returning_user" to !isFirstInstall
                 )
             )
@@ -749,7 +762,7 @@ class HomeViewModel(
         }
         digestJob?.cancel()
         digestJob = viewModelScope.launch {
-            val isGuest = preferences.isGuestLoggedIn.first() == true
+            val canBeAskedForReview = capabilityProvider.capabilities.first().canBeAskedForReview
             val watchlistResult = async { watchlistRepository.getWatchlist() }
             val result = digestRepository.getDailyDigest()
             ensureActive()
@@ -810,14 +823,10 @@ class HomeViewModel(
                 if (!quiet) {
                     _uiState.update { state ->
                         state.copy(
-                            dailyDigestView = if (isGuest) {
-                                state.dailyDigestView.copy(loading = false, status = DailyDigestStatus.EMPTY)
-                            } else {
-                                state.dailyDigestView.copy(loading = false, error = true)
-                            }
+                            dailyDigestView = state.dailyDigestView.copy(loading = false, error = true)
                         )
                     }
-                    if (!isGuest) reviewPromptTracker.onSetback()
+                    if (canBeAskedForReview) reviewPromptTracker.onSetback()
                 }
             }
             val watchlist = watchlistResult.await()
@@ -927,7 +936,8 @@ data class HomeUiState(
     val selectedWaitlistOptions: List<String> = emptyList(),
     val defaultPrompts: List<DefaultPrompt> = emptyList(),
     val homeTidbitView: HomeTidbitView = HomeTidbitView(),
-    val isGuestSession: Boolean = false,
+    val showSignInBanner: Boolean = false,
+    val canUseNotifications: Boolean = true,
     val timePeriod: TimePeriod = TimePeriod.MORNING,
     val todayLabel: String? = null,
     val firstName: String? = null,
@@ -950,7 +960,7 @@ data class HomeUiState(
         get() = preferencesLoaded &&
             homeQuestionSettled &&
             !showExperienceQuestion &&
-            !isGuestSession &&
+            canUseNotifications &&
             requestForNotificationPermission == null
 
     val canConfirmExperience: Boolean
@@ -999,7 +1009,6 @@ sealed interface HomeAction {
     data class OnGoToCompanyDetail(val ticker: String) : HomeAction
     data class ShowToast(val message: String) : HomeAction
     data class AddStockFinished(val added: Boolean) : HomeAction
-    data object OnGoToSignUp : HomeAction
     data object OnGoToLogin : HomeAction
     data object NavigateToBrowseStocks : HomeAction
     data object NavigateToDigestDetail : HomeAction

@@ -8,14 +8,14 @@ import com.thejawnpaul.gptinvestor.theme.GPTInvestorTheme
 import com.thejawnpaul.gptinvestor.theme.GiTheme
 import com.thejawnpaul.gptinvestor.theme.Res
 import com.thejawnpaul.gptinvestor.theme.sign_in_action
+import com.thejawnpaul.gptinvestor.theme.sign_in_banner_title
 import com.thejawnpaul.gptinvestor.theme.sign_in_to_save_stocks
-import com.thejawnpaul.gptinvestor.theme.you_re_browsing_as_a_guest
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun GiSignInBanner(onClick: () -> Unit, modifier: Modifier = Modifier) {
     GiBanner(
-        title = stringResource(Res.string.you_re_browsing_as_a_guest),
+        title = stringResource(Res.string.sign_in_banner_title),
         modifier = modifier,
         subtitle = stringResource(Res.string.sign_in_to_save_stocks),
         leading = {

@@ -5,6 +5,8 @@ import com.thejawnpaul.gptinvestor.analytics.AnalyticsLogger
 import com.thejawnpaul.gptinvestor.core.functional.Either
 import com.thejawnpaul.gptinvestor.core.functional.Failure
 import com.thejawnpaul.gptinvestor.core.preferences.AppPreferences
+import com.thejawnpaul.gptinvestor.core.session.SessionKind
+import com.thejawnpaul.gptinvestor.core.session.UserCapabilities
 import com.thejawnpaul.gptinvestor.features.billing.domain.repository.IBillingRepository
 import com.thejawnpaul.gptinvestor.features.digest.data.remote.model.DigestItemRemote
 import com.thejawnpaul.gptinvestor.features.digest.data.remote.model.DigestResponse
@@ -24,6 +26,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -49,7 +52,6 @@ class HomeViewModelDigestTest {
     }
     private val preferences: AppPreferences = mockk(relaxed = true) {
         every { userName } returns flowOf(null)
-        every { isGuestLoggedIn } returns flowOf(false)
         every { notificationPermission } returns flowOf(true)
         every { isFirstInstall } returns flowOf(false)
         every { isUserLoggedIn } returns flowOf(true)
@@ -271,7 +273,10 @@ class HomeViewModelDigestTest {
             alertsQuestionController = mockk(relaxed = true),
             inboxRepository = inboxRepository,
             refreshInbox = mockk(relaxed = true),
-            reviewPromptTracker = mockk(relaxed = true)
+            reviewPromptTracker = mockk(relaxed = true),
+            capabilityProvider = mockk { every { capabilities } returns MutableStateFlow(UserCapabilities()) },
+            sessionKindProvider = mockk { every { sessionKind } returns flowOf(SessionKind.Registered) },
+            lockedActionHandler = mockk(relaxed = true)
         )
         backgroundScope.launch { vm.uiState.collect { } }
         return vm

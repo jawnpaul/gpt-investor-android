@@ -8,7 +8,7 @@
     <string name="login">لاگ اِن</string>
     <string name="sign_up">Sign up</string>
     <string name="close">بند کریں</string>
-    <string name="you_re_browsing_as_a_guest">آپ مہمان کے طور پر براؤز کر رہے ہیں</string>
+    <string name="sign_in_banner_title">آپ مہمان کے طور پر براؤز کر رہے ہیں</string>
     <string name="sign_in_to_save_stocks">اسٹاکس محفوظ کرنے اور کارکردگی کو ٹریک کرنے کے لیے سائن اِن کریں</string>
     <string name="sign_in_action">سائن اِن</string>
 </resources>

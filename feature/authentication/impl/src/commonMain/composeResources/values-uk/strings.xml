@@ -1,10 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="auth_have_account">Вже маєте обліковий запис? %1$s</string>
-    <string name="auth_landing_tagline">Зрозумілі огляди будь-якої акції.</string>
+    <string name="auth_continue_with_lead">Продовжити з</string>
+    <string name="auth_email_word">електронною поштою</string>
+    <string name="auth_have_account_lead">Вже маєте обліковий запис?</string>
+    <string name="auth_landing_headline">Будьте впевнені в кожному рішенні щодо акцій</string>
     <string name="auth_legal">Продовжуючи, ви погоджуєтеся з нашими %1$s і %2$s.</string>
-    <string name="auth_no_account">Немає облікового запису? %1$s</string>
+    <string name="auth_new_here_lead">Уперше в GPT Investor?</string>
+    <string name="auth_usp_carousel">Що вміє GPT Investor</string>
+    <string name="auth_usp_explained">Будь-яка акція простими словами</string>
+    <string name="auth_usp_news">Стежте за новинами, що рухають ваші акції</string>
+    <string name="auth_usp_watch">Стежте за своїми акціями</string>
     <string name="continue_as_guest">Продовжити як гість</string>
+    <string name="continue_with_apple">Продовжити з Apple</string>
+    <string name="continue_with_google">Продовжити з Google</string>
+    <string name="create_account">Створити обліковий запис</string>
     <string name="email_address">Електронна адреса</string>
     <string name="email_conflict_body">Обліковий запис із цією електронною адресою вже існує. Спробуйте натомість увійти.</string>
     <string name="email_conflict_title">Обліковий запис уже існує</string>
@@ -36,7 +45,7 @@
     <string name="password">Пароль</string>
     <string name="privacy_policy">Політикою конфіденційності</string>
     <string name="show_password">Показати пароль</string>
-    <string name="sign_up_with_apple">Зареєструватися з Apple</string>
+    <string name="sign_up_with_email">Реєстрація електронною поштою</string>
     <string name="sign_up_with_google">Зареєструватися через Google</string>
     <string name="signup_error_name">Введіть своє ім’я.</string>
     <string name="signup_error_password_short">Використайте щонайменше 8 символів.</string>

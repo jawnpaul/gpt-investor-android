@@ -1,10 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="auth_have_account">Already have an account? %1$s</string>
-    <string name="auth_landing_tagline">Plain-English briefs on any stock.</string>
+    <string name="auth_continue_with_lead">Continue with</string>
+    <string name="auth_email_word">email</string>
+    <string name="auth_have_account_lead">Already have an account?</string>
+    <string name="auth_landing_headline">Feel confident about every stock decision</string>
     <string name="auth_legal">By continuing you agree to our %1$s and %2$s.</string>
-    <string name="auth_no_account">Don't have an account? %1$s</string>
+    <string name="auth_new_here_lead">New to GPT Investor?</string>
+    <string name="auth_usp_carousel">What GPT Investor does</string>
+    <string name="auth_usp_explained">Any stock explained</string>
+    <string name="auth_usp_news">Follow news that moves your stock</string>
+    <string name="auth_usp_watch">Watch your stock</string>
     <string name="continue_as_guest">Continue as guest</string>
+    <string name="continue_with_apple">Continue with Apple</string>
+    <string name="continue_with_google">Continue with Google</string>
+    <string name="create_account">Create account</string>
     <string name="email_address">Email address</string>
     <string name="email_conflict_body">An account with this email address already exists. Try logging in instead.</string>
     <string name="email_conflict_title">Account already exists</string>
@@ -36,7 +45,7 @@
     <string name="password">Password</string>
     <string name="privacy_policy">Privacy Policy</string>
     <string name="show_password">Show password</string>
-    <string name="sign_up_with_apple">Sign up with Apple</string>
+    <string name="sign_up_with_email">Sign up with email</string>
     <string name="sign_up_with_google">Sign up with Google</string>
     <string name="signup_error_name">Enter your name.</string>
     <string name="signup_error_password_short">Use at least 8 characters.</string>

@@ -5,10 +5,11 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalAutofillManager
 import androidx.navigation.NavType
 import androidx.navigation.navArgument
+import com.thejawnpaul.gptinvestor.authentication.Res
+import com.thejawnpaul.gptinvestor.authentication.guest_session_started
 import com.thejawnpaul.gptinvestor.core.navigation.NavigateOptions
 import com.thejawnpaul.gptinvestor.core.navigation.Navigator
 import com.thejawnpaul.gptinvestor.core.navigation.Page
@@ -20,6 +21,7 @@ import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
+import org.jetbrains.compose.resources.getString
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.annotation.Provided
 import org.koin.core.annotation.Single
@@ -27,7 +29,7 @@ import org.koin.core.annotation.Single
 @Single(binds = [PageProvider::class])
 internal class AuthenticationPages(@Provided private val exit: AuthenticationExit) : PageProvider {
     override val pages = listOf(
-        Page(route = AuthenticationRoutes.LANDING) { LandingPage(exit) },
+        Page(route = AuthenticationRoutes.LANDING) { LandingPage() },
         Page(
             route = AuthenticationRoutes.LOGIN_PATTERN,
             arguments = listOf(
@@ -46,34 +48,26 @@ internal class AuthenticationPages(@Provided private val exit: AuthenticationExi
                 }
             )
         ) { ForgotPasswordPage() },
-        Page(route = AuthenticationRoutes.SIGN_UP) { SignUpPage(exit) }
+        Page(route = AuthenticationRoutes.SIGN_UP) { SignUpPage(exit, email = false) },
+        Page(route = AuthenticationRoutes.SIGN_UP_EMAIL) { SignUpPage(exit, email = true) }
     )
 }
 
 @Composable
-private fun PageScope.LandingPage(exit: AuthenticationExit) {
+private fun PageScope.LandingPage() {
     val viewModel = koinViewModel<DefaultAuthenticationViewModel>()
-    val state = viewModel.loading.collectAsState()
     val scope = rememberCoroutineScope()
     LaunchedEffect(Unit) {
         viewModel.actions.onEach { action ->
             when (action) {
-                DefaultAuthenticationAction.OnGoToHome -> exit.onGuestSessionStarted(navigator)
-
                 DefaultAuthenticationAction.OnGoToSignUp -> navigator.navigate(AuthenticationRoutes.SIGN_UP)
 
-                is DefaultAuthenticationAction.ShowToast -> showMessage(action.message)
-
-                is DefaultAuthenticationAction.OpenUrl -> navigator.openLink(action.url)
+                DefaultAuthenticationAction.OnGoToLogin -> navigator.navigate(AuthenticationRoutes.LOGIN)
             }
         }.launchIn(scope)
     }
 
-    DefaultAuthenticationScreen(
-        modifier = Modifier,
-        onEvent = viewModel::handleEvent,
-        loading = state.value
-    )
+    DefaultAuthenticationScreen(onEvent = viewModel::handleEvent)
 }
 
 @Composable
@@ -87,7 +81,10 @@ private fun PageScope.LoginPage(exit: AuthenticationExit) {
             when (action) {
                 LoginUiAction.OnGoBack -> navigator.navigateUp()
 
-                LoginUiAction.OnGoToSignUp -> navigator.navigate(AuthenticationRoutes.SIGN_UP)
+                LoginUiAction.OnGoToSignUp -> navigator.navigate(
+                    route = AuthenticationRoutes.SIGN_UP,
+                    options = NavigateOptions(popUpToRoute = AuthenticationRoutes.LOGIN_PATTERN, inclusive = true)
+                )
 
                 is LoginUiAction.OnShowToast -> showMessage(action.message)
 
@@ -129,7 +126,7 @@ private fun PageScope.ForgotPasswordPage() {
 }
 
 @Composable
-private fun PageScope.SignUpPage(exit: AuthenticationExit) {
+private fun PageScope.SignUpPage(exit: AuthenticationExit, email: Boolean) {
     val viewModel = koinViewModel<SignUpViewModel>()
     val state = viewModel.signUpUiState.collectAsState()
     val scope = rememberCoroutineScope()
@@ -141,9 +138,18 @@ private fun PageScope.SignUpPage(exit: AuthenticationExit) {
 
                 SignUpUiAction.OnGoToHome -> exit.onSignedIn(navigator)
 
-                SignUpUiAction.OnGoToLogin -> navigator.navigate(AuthenticationRoutes.LOGIN)
+                SignUpUiAction.OnGoToLogin -> navigator.replaceSignUpWithLogin(email = "")
 
                 is SignUpUiAction.OnContinueToLogin -> navigator.replaceSignUpWithLogin(action.email)
+
+                SignUpUiAction.OnGuestSessionStarted -> {
+                    showMessage(getString(Res.string.guest_session_started))
+                    exit.onGuestSessionStarted(navigator)
+                }
+
+                SignUpUiAction.OnGoToEmailSignUp -> navigator.navigate(AuthenticationRoutes.SIGN_UP_EMAIL)
+
+                is SignUpUiAction.OpenUrl -> navigator.openLink(action.url)
 
                 SignUpUiAction.OnAccountCreated -> autofillManager?.commit()
 
@@ -153,24 +159,19 @@ private fun PageScope.SignUpPage(exit: AuthenticationExit) {
             }
         }.launchIn(scope)
     }
-    val invalidSubmits = remember(viewModel) {
-        viewModel.actions.filterIsInstance<SignUpUiAction.InvalidSubmit>().map { it.firstInvalid }
+    if (email) {
+        val invalidSubmits = remember(viewModel) {
+            viewModel.actions.filterIsInstance<SignUpUiAction.InvalidSubmit>().map { it.firstInvalid }
+        }
+        SignUpEmailScreen(state = state.value, onEvent = viewModel::handleEvent, invalidSubmits = invalidSubmits)
+    } else {
+        SignUpStartScreen(state = state.value, onEvent = viewModel::handleEvent)
     }
-    SignUpScreen(
-        modifier = Modifier,
-        state = state.value,
-        onEvent = viewModel::handleEvent,
-        invalidSubmits = invalidSubmits
-    )
 }
 
 private fun Navigator.replaceSignUpWithLogin(email: String) {
-    val loginIsBelow = previousRoute() == AuthenticationRoutes.LOGIN_PATTERN
     navigate(
         route = AuthenticationRoutes.login(email),
-        options = NavigateOptions(
-            popUpToRoute = if (loginIsBelow) AuthenticationRoutes.LOGIN_PATTERN else AuthenticationRoutes.SIGN_UP,
-            inclusive = true
-        )
+        options = NavigateOptions(popUpToRoute = AuthenticationRoutes.SIGN_UP, inclusive = true)
     )
 }

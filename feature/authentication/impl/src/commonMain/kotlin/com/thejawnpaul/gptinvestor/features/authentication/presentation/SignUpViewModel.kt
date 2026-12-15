@@ -5,6 +5,10 @@ import androidx.lifecycle.viewModelScope
 import com.thejawnpaul.gptinvestor.analytics.AnalyticsLogger
 import com.thejawnpaul.gptinvestor.core.platform.EmailAppOpener
 import com.thejawnpaul.gptinvestor.core.platform.PlatformContext
+import com.thejawnpaul.gptinvestor.core.session.SessionKind
+import com.thejawnpaul.gptinvestor.core.session.SessionKindProvider
+import com.thejawnpaul.gptinvestor.core.utility.LegalUrls
+import com.thejawnpaul.gptinvestor.features.authentication.GuestSessionStarter
 import com.thejawnpaul.gptinvestor.features.authentication.domain.AuthenticationRepository
 import com.thejawnpaul.gptinvestor.features.authentication.domain.EmailAlreadyExistsException
 import com.thejawnpaul.gptinvestor.features.authentication.domain.EmailNotVerifiedException
@@ -15,6 +19,8 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.koin.core.annotation.KoinViewModel
@@ -24,7 +30,9 @@ import org.koin.core.annotation.Provided
 internal class SignUpViewModel(
     private val authRepository: AuthenticationRepository,
     @Provided private val analyticsLogger: AnalyticsLogger,
-    private val emailAppOpener: EmailAppOpener
+    private val emailAppOpener: EmailAppOpener,
+    @Provided private val guestSessionStarter: GuestSessionStarter,
+    @Provided sessionKindProvider: SessionKindProvider
 ) : ViewModel() {
     private val _signUpUiState = MutableStateFlow(SignUpUiState())
     val signUpUiState = _signUpUiState.asStateFlow()
@@ -34,6 +42,12 @@ internal class SignUpViewModel(
 
     private var signedUpCredentials: EmailCredentials? = null
     private var resendCountdownJob: Job? = null
+
+    init {
+        sessionKindProvider.sessionKind.onEach { kind ->
+            _signUpUiState.update { it.copy(showGuest = kind != SessionKind.Guest) }
+        }.launchIn(viewModelScope)
+    }
 
     fun handleEvent(event: SignUpUiEvent) {
         when (event) {
@@ -93,6 +107,34 @@ internal class SignUpViewModel(
             SignUpUiEvent.ContinueToLoginClick -> {
                 val email = _signUpUiState.value.verifyEmail?.email ?: return
                 handleAction(action = SignUpUiAction.OnContinueToLogin(email = email))
+            }
+
+            SignUpUiEvent.ContinueAsGuest -> {
+                if (_signUpUiState.value.loadingMethod != null) return
+                analyticsLogger.logEvent(eventName = "guest-login-clicked", params = mapOf())
+                startGuestSession()
+            }
+
+            SignUpUiEvent.GoToEmail -> {
+                analyticsLogger.logEvent(eventName = "email-sign-up-clicked", params = mapOf())
+                handleAction(action = SignUpUiAction.OnGoToEmailSignUp)
+            }
+
+            SignUpUiEvent.OpenTerms -> handleAction(action = SignUpUiAction.OpenUrl(LegalUrls.TERMS))
+
+            SignUpUiEvent.OpenPrivacyPolicy -> handleAction(action = SignUpUiAction.OpenUrl(LegalUrls.PRIVACY_POLICY))
+        }
+    }
+
+    private fun startGuestSession() {
+        _signUpUiState.update { it.copy(loadingMethod = AuthMethod.Guest) }
+        viewModelScope.launch {
+            guestSessionStarter.start().onSuccess {
+                _signUpUiState.update { it.copy(loadingMethod = null) }
+                _actions.emit(SignUpUiAction.OnGuestSessionStarted)
+            }.onFailure { failure ->
+                _signUpUiState.update { it.copy(loadingMethod = null) }
+                _actions.emit(SignUpUiAction.OnShowToast(failure.message.toString()))
             }
         }
     }
@@ -324,7 +366,8 @@ internal data class SignUpUiState(
     val accountBlock: AccountBlock? = null,
     val nameError: Boolean = false,
     val emailError: Boolean = false,
-    val passwordError: Boolean = false
+    val passwordError: Boolean = false,
+    val showGuest: Boolean = false
 ) {
     val isSignUpEnabled: Boolean
         get() = SignUpField.entries.none { isInvalid(it) } && isAvailable(AuthMethod.Email)
@@ -334,6 +377,9 @@ internal data class SignUpUiState(
 
     val isAppleEnabled: Boolean
         get() = isAvailable(AuthMethod.Apple)
+
+    val isGuestEnabled: Boolean
+        get() = isAvailable(AuthMethod.Guest)
 
     private fun isAvailable(method: AuthMethod): Boolean = loadingMethod == null || loadingMethod == method
 }
@@ -366,6 +412,10 @@ internal sealed interface SignUpUiEvent {
     data object ResendVerificationClick : SignUpUiEvent
     data object OpenEmailAppClick : SignUpUiEvent
     data object ContinueToLoginClick : SignUpUiEvent
+    data object ContinueAsGuest : SignUpUiEvent
+    data object GoToEmail : SignUpUiEvent
+    data object OpenTerms : SignUpUiEvent
+    data object OpenPrivacyPolicy : SignUpUiEvent
 }
 
 internal sealed interface SignUpUiAction {
@@ -375,5 +425,8 @@ internal sealed interface SignUpUiAction {
     data object OnAccountCreated : SignUpUiAction
     data object OnGoBack : SignUpUiAction
     data object OnGoToHome : SignUpUiAction
+    data object OnGuestSessionStarted : SignUpUiAction
+    data object OnGoToEmailSignUp : SignUpUiAction
+    data class OpenUrl(val url: String) : SignUpUiAction
     data class InvalidSubmit(val firstInvalid: SignUpField) : SignUpUiAction
 }

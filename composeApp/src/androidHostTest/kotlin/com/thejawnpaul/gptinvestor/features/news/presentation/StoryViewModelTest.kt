@@ -6,7 +6,10 @@ import com.google.common.truth.Truth.assertThat
 import com.thejawnpaul.gptinvestor.analytics.AnalyticsLogger
 import com.thejawnpaul.gptinvestor.core.functional.Either
 import com.thejawnpaul.gptinvestor.core.functional.Failure
-import com.thejawnpaul.gptinvestor.core.preferences.AppPreferences
+import com.thejawnpaul.gptinvestor.core.session.CapabilityProvider
+import com.thejawnpaul.gptinvestor.core.session.LockedAction
+import com.thejawnpaul.gptinvestor.core.session.LockedActionHandler
+import com.thejawnpaul.gptinvestor.core.session.UserCapabilities
 import com.thejawnpaul.gptinvestor.features.news.domain.NewsFailure
 import com.thejawnpaul.gptinvestor.features.news.domain.NewsRepository
 import com.thejawnpaul.gptinvestor.features.onboarding.presentation.AlertsQuestionController
@@ -44,11 +47,15 @@ class StoryViewModelTest {
 
     private val testDispatcher = StandardTestDispatcher()
     private val repository: NewsRepository = mockk()
-    private val appPreferences: AppPreferences = mockk(relaxed = true)
     private val watchlistRepository: WatchlistRepository = mockk()
     private val premiumEventBus: PremiumEventBus = mockk(relaxed = true)
     private val analyticsLogger: AnalyticsLogger = mockk(relaxed = true)
-    private val guest = MutableStateFlow<Boolean?>(false)
+    private val capabilities = MutableStateFlow(UserCapabilities())
+    private val capabilityProvider: CapabilityProvider = mockk {
+        every { capabilities } returns
+            this@StoryViewModelTest.capabilities
+    }
+    private val lockedActionHandler: LockedActionHandler = mockk(relaxed = true)
     private val watchlistChanges = MutableSharedFlow<Unit>()
 
     private val story = testStory(
@@ -60,7 +67,6 @@ class StoryViewModelTest {
     @Before
     fun setUp() {
         Dispatchers.setMain(testDispatcher)
-        every { appPreferences.isGuestLoggedIn } returns guest
         coEvery { repository.getStory("s1") } returns Either.Right(story)
         every { watchlistRepository.changes } returns watchlistChanges
         every { repository.getShareUrl("s1") } returns SHARE_URL
@@ -73,7 +79,8 @@ class StoryViewModelTest {
 
     private fun TestScope.viewModel() = StoryViewModel(
         newsRepository = repository,
-        appPreferences = appPreferences,
+        capabilityProvider = capabilityProvider,
+        lockedActionHandler = lockedActionHandler,
         addStocks = AddStocksToWatchlistUseCase(testDispatcher, this, watchlistRepository),
         removeStocks = RemoveStocksFromWatchlistUseCase(testDispatcher, this, watchlistRepository),
         premiumEventBus = premiumEventBus,
@@ -173,18 +180,16 @@ class StoryViewModelTest {
     }
 
     @Test
-    fun `should ask guests to sign in instead of starring`() = runTest(testDispatcher) {
-        guest.value = true
+    fun `should report a locked action instead of starring without watchlist access`() = runTest(testDispatcher) {
+        capabilities.value = UserCapabilities(canUseWatchlist = false)
         val vm = viewModel()
-        vm.actions.test {
-            vm.state.test {
-                advanceUntilIdle()
-                vm.handleEvent(StoryEvent.ToggleWatch("XOM"))
-                advanceUntilIdle()
-                cancelAndIgnoreRemainingEvents()
-            }
-            assertThat(awaitItem()).isEqualTo(StoryAction.Watch(StockWatchEvent.SignInRequired))
+        vm.state.test {
+            advanceUntilIdle()
+            vm.handleEvent(StoryEvent.ToggleWatch("XOM"))
+            advanceUntilIdle()
+            cancelAndIgnoreRemainingEvents()
         }
+        verify { lockedActionHandler.onLockedAction(LockedAction.AddToWatchlist("XOM", "story")) }
         coVerify(exactly = 0) { watchlistRepository.addStocksToWatchlist(any()) }
     }
 

@@ -200,7 +200,7 @@ fun StructuredConversationScreen(
                 strings = strings,
                 thread = thread,
                 listState = listState,
-                isGuest = isGuest,
+                canGiveFeedback = !isGuest,
                 offlineAnswerIds = offlineAnswerIds,
                 onCompanyClick = onOpenCompany,
                 onCopy = onCopy,

@@ -6,7 +6,9 @@ import androidx.lifecycle.viewModelScope
 import com.thejawnpaul.gptinvestor.analytics.AnalyticsLogger
 import com.thejawnpaul.gptinvestor.core.functional.onFailure
 import com.thejawnpaul.gptinvestor.core.functional.onSuccess
-import com.thejawnpaul.gptinvestor.core.preferences.AppPreferences
+import com.thejawnpaul.gptinvestor.core.session.CapabilityProvider
+import com.thejawnpaul.gptinvestor.core.session.LockedActionHandler
+import com.thejawnpaul.gptinvestor.core.session.UserCapabilities
 import com.thejawnpaul.gptinvestor.features.news.domain.NewsFailure
 import com.thejawnpaul.gptinvestor.features.news.domain.NewsRepository
 import com.thejawnpaul.gptinvestor.features.news.domain.model.Story
@@ -37,7 +39,8 @@ import org.koin.core.annotation.Provided
 @KoinViewModel
 class StoryViewModel(
     private val newsRepository: NewsRepository,
-    private val appPreferences: AppPreferences,
+    private val capabilityProvider: CapabilityProvider,
+    private val lockedActionHandler: LockedActionHandler,
     addStocks: AddStocksToWatchlistUseCase,
     removeStocks: RemoveStocksFromWatchlistUseCase,
     premiumEventBus: PremiumEventBus,
@@ -61,6 +64,9 @@ class StoryViewModel(
     private val _actions = MutableSharedFlow<StoryAction>()
     val actions = _actions.asSharedFlow()
 
+    private val capabilities = capabilityProvider.capabilities
+        .stateIn(viewModelScope, SharingStarted.Eagerly, UserCapabilities())
+
     private val watch = StockWatchController(
         addStocks = addStocks,
         removeStocks = removeStocks,
@@ -68,7 +74,8 @@ class StoryViewModel(
         analyticsLogger = analyticsLogger,
         scope = viewModelScope,
         source = "story",
-        isGuest = { state.value.isGuestSession },
+        canUseWatchlist = { capabilities.value.canUseWatchlist },
+        lockedActionHandler = lockedActionHandler,
         onEvent = { event ->
             watchedTicker(event)?.let(alertsQuestionController::onStockAdded)
             _actions.emit(StoryAction.Watch(event))
@@ -80,12 +87,8 @@ class StoryViewModel(
     private var loadJob: Job? = null
     private var shareJob: Job? = null
 
-    val state: StateFlow<StoryState> = combine(_state, watch.state, appPreferences.isGuestLoggedIn) {
-            state,
-            watch,
-            guest
-        ->
-        state.copy(watch = watch, isGuestSession = guest == true)
+    val state: StateFlow<StoryState> = combine(_state, watch.state) { state, watch ->
+        state.copy(watch = watch)
     }
         .onStart { if (!hasLoaded) start() }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), _state.value)
@@ -221,7 +224,6 @@ data class StoryState(
     val sheetTicker: String? = null,
     val sharePreviewOpen: Boolean = false,
     val shareImage: ByteArray? = null,
-    val isGuestSession: Boolean = false,
     val watch: StockWatchState = StockWatchState()
 ) {
     val content: StoryContent

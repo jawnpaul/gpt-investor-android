@@ -6,7 +6,9 @@ import androidx.lifecycle.viewModelScope
 import com.thejawnpaul.gptinvestor.analytics.AnalyticsLogger
 import com.thejawnpaul.gptinvestor.core.functional.onFailure
 import com.thejawnpaul.gptinvestor.core.functional.onSuccess
-import com.thejawnpaul.gptinvestor.core.preferences.AppPreferences
+import com.thejawnpaul.gptinvestor.core.session.CapabilityProvider
+import com.thejawnpaul.gptinvestor.core.session.LockedActionHandler
+import com.thejawnpaul.gptinvestor.core.session.UserCapabilities
 import com.thejawnpaul.gptinvestor.features.news.domain.NewsFailure
 import com.thejawnpaul.gptinvestor.features.news.domain.NewsRepository
 import com.thejawnpaul.gptinvestor.features.news.domain.model.Explainer
@@ -38,7 +40,8 @@ import org.koin.core.annotation.Provided
 class ExplainerViewModel(
     private val newsRepository: NewsRepository,
     private val tidbitRepository: TidbitRepository,
-    private val appPreferences: AppPreferences,
+    private val capabilityProvider: CapabilityProvider,
+    private val lockedActionHandler: LockedActionHandler,
     addStocks: AddStocksToWatchlistUseCase,
     removeStocks: RemoveStocksFromWatchlistUseCase,
     premiumEventBus: PremiumEventBus,
@@ -64,6 +67,9 @@ class ExplainerViewModel(
 
     private val _state = MutableStateFlow(ExplainerState())
 
+    private val capabilities = capabilityProvider.capabilities
+        .stateIn(viewModelScope, SharingStarted.Eagerly, UserCapabilities())
+
     private val watch = StockWatchController(
         addStocks = addStocks,
         removeStocks = removeStocks,
@@ -71,7 +77,8 @@ class ExplainerViewModel(
         analyticsLogger = analyticsLogger,
         scope = viewModelScope,
         source = "explainer",
-        isGuest = { state.value.isGuestSession },
+        canUseWatchlist = { capabilities.value.canUseWatchlist },
+        lockedActionHandler = lockedActionHandler,
         onEvent = { event ->
             watchedTicker(event)?.let(alertsQuestionController::onStockAdded)
             _actions.emit(ExplainerAction.Watch(event))
@@ -81,12 +88,8 @@ class ExplainerViewModel(
     private var hasLoaded = false
     private var loadJob: Job? = null
 
-    val state: StateFlow<ExplainerState> = combine(_state, watch.state, appPreferences.isGuestLoggedIn) {
-            state,
-            watch,
-            guest
-        ->
-        state.copy(watch = watch, isGuestSession = guest == true)
+    val state: StateFlow<ExplainerState> = combine(_state, watch.state, capabilities) { state, watch, capabilities ->
+        state.copy(watch = watch, canGiveFeedback = capabilities.canGiveFeedback)
     }
         .onStart { if (!hasLoaded) start() }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), _state.value)
@@ -188,7 +191,7 @@ data class ExplainerState(
     val unavailable: Boolean = false,
     val isLiked: Boolean = false,
     val isBookmarked: Boolean = false,
-    val isGuestSession: Boolean = false,
+    val canGiveFeedback: Boolean = true,
     val watch: StockWatchState = StockWatchState()
 ) {
     val stocks: List<StoryStock>

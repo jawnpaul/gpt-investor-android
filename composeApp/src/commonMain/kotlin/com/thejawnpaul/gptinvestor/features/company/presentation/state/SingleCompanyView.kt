@@ -37,7 +37,8 @@ data class SingleCompanyView(
     ),
     val selectedWaitlistOptions: List<String> = emptyList(),
     val showWaitListBottomSheet: Boolean = false,
-    val isGuestSession: Boolean = false,
+    val showSignInBanner: Boolean = false,
+    val canGiveFeedback: Boolean = true,
     val showSpotlight: Boolean = false,
     val watchlistPending: Boolean = false
 ) {

@@ -74,7 +74,6 @@
     <string name="read_less">Згорнути</string>
     <string name="sources">Джерела</string>
     <string name="default_notification_channel_id" translatable="false">fcm_default_channel</string>
-    <string name="continue_with_google">Продовжити з Google</string>
     <string name="continue_with_email">Продовжити з електронною поштою</string>
     <string name="ask_anything_learn_everything">Запитуйте що завгодно. \n Дізнавайтеся все.</string>
     <string name="next">Далі</string>
@@ -87,7 +86,6 @@
     <string name="join_our_waitlist">Приєднатися до нашого списку очікування</string>
     <string name="you_are_a_real_mvp">Ви справжній MVP</string>
     <string name="thank_you_for_joining_our_waitlist">Дякуємо, що приєдналися до нашого списку очікування! \nМи триматимемо вас у курсі подій.</string>
-    <string name="continue_">Продовжити</string>
     <string name="discover">Відкрити</string>
     <string name="search">Пошук</string>
     <string name="financial_clarity_powered_by_ai">Фінансова ясність \nна основі ШІ</string>

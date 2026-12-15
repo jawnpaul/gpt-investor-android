@@ -43,7 +43,6 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import com.thejawnpaul.gptinvestor.Res
 import com.thejawnpaul.gptinvestor.ask_placeholder_understand
 import com.thejawnpaul.gptinvestor.choose_the_capabilities_you_d_love_in_the_advanced_ai_model
-import com.thejawnpaul.gptinvestor.continue_
 import com.thejawnpaul.gptinvestor.core.platform.NotificationPermissionController
 import com.thejawnpaul.gptinvestor.features.company.presentation.model.TrendingStockPresentation
 import com.thejawnpaul.gptinvestor.features.investor.presentation.state.TrendingCompaniesView
@@ -89,6 +88,7 @@ import com.thejawnpaul.gptinvestor.theme.components.GiTextStyle
 import com.thejawnpaul.gptinvestor.theme.components.GiToastHost
 import com.thejawnpaul.gptinvestor.theme.components.GiToastState
 import com.thejawnpaul.gptinvestor.theme.components.rememberGiToastState
+import com.thejawnpaul.gptinvestor.theme.continue_
 import com.thejawnpaul.gptinvestor.theme.giAnimatePlacement
 import com.thejawnpaul.gptinvestor.theme.isReducedMotionEnabled
 import com.thejawnpaul.gptinvestor.trending_today
@@ -399,7 +399,7 @@ private fun WaitlistBody(
 ) {
     if (joined) {
         GiButton(
-            text = stringResource(Res.string.continue_),
+            text = stringResource(GiRes.string.continue_),
             onClick = onDismiss,
             modifier = Modifier.fillMaxWidth()
         )

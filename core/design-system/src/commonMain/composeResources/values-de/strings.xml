@@ -11,4 +11,5 @@
     <string name="sign_in_banner_title">Sie durchsuchen die App als Gast</string>
     <string name="sign_in_to_save_stocks">Melden Sie sich an, um Aktien zu speichern und die Performance zu verfolgen</string>
     <string name="sign_in_action">Anmelden</string>
+    <string name="continue_">Weiter</string>
 </resources>

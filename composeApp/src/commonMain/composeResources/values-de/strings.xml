@@ -74,7 +74,6 @@
     <string name="read_less">Weniger lesen</string>
     <string name="sources">Quellen</string>
     <string name="default_notification_channel_id" translatable="false">fcm_default_channel</string>
-    <string name="continue_with_google">Mit Google fortfahren</string>
     <string name="continue_with_email">Mit E-Mail fortfahren</string>
     <string name="ask_anything_learn_everything">Fragen Sie alles. \n Lernen Sie alles.</string>
     <string name="next">Weiter</string>
@@ -87,7 +86,6 @@
     <string name="join_our_waitlist">Auf unsere Warteliste setzen</string>
     <string name="you_are_a_real_mvp">Sie sind ein echter MVP</string>
     <string name="thank_you_for_joining_our_waitlist">Vielen Dank, dass Sie sich auf unsere Warteliste gesetzt haben! \nWir halten Sie auf dem Laufenden.</string>
-    <string name="continue_">Weiter</string>
     <string name="discover">Entdecken</string>
     <string name="search">Suchen</string>
     <string name="financial_clarity_powered_by_ai">Finanzielle Klarheit \ndank KI</string>

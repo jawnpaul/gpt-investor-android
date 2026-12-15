@@ -213,7 +213,7 @@ private fun JoinBar(state: BreakdownUiState, onJoin: () -> Unit) {
             }
             GiButton(
                 text = stringResource(
-                    if (state.isGuest) Res.string.breakdown_sign_in_to_join else Res.string.join_the_waitlist
+                    if (!state.canJoinWaitlist) Res.string.breakdown_sign_in_to_join else Res.string.join_the_waitlist
                 ),
                 onClick = onJoin,
                 modifier = Modifier.fillMaxWidth(),

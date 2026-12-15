@@ -273,7 +273,6 @@ fun NavGraphBuilder.guestNavGraph(
                         scope.launch { toastState.show(message = action.message) }
                     }
 
-                    ConversationAction.OnSignOutGuest -> {}
                     ConversationAction.OnGoToLogin -> {
                         navController.navigateClearingBackStack(AuthenticationRoutes.LOGIN)
                     }

@@ -8,12 +8,16 @@ import com.thejawnpaul.gptinvestor.analytics.AnalyticsLogger
 import com.thejawnpaul.gptinvestor.core.functional.Failure
 import com.thejawnpaul.gptinvestor.core.functional.onFailure
 import com.thejawnpaul.gptinvestor.core.functional.onSuccess
-import com.thejawnpaul.gptinvestor.core.preferences.AppPreferences
+import com.thejawnpaul.gptinvestor.core.session.CapabilityProvider
+import com.thejawnpaul.gptinvestor.core.session.SessionKind
+import com.thejawnpaul.gptinvestor.core.session.SessionKindProvider
 import com.thejawnpaul.gptinvestor.core.session.SessionLimitEvent
 import com.thejawnpaul.gptinvestor.core.session.SessionLimitNotifier
 import com.thejawnpaul.gptinvestor.core.session.SessionLimitReason
 import com.thejawnpaul.gptinvestor.core.session.SessionLimitSource
+import com.thejawnpaul.gptinvestor.core.session.UserCapabilities
 import com.thejawnpaul.gptinvestor.core.session.rateLimitRetryMessage
+import com.thejawnpaul.gptinvestor.core.session.userType
 import com.thejawnpaul.gptinvestor.features.conversation.data.error.GenAIException
 import com.thejawnpaul.gptinvestor.features.conversation.domain.model.AvailableModel
 import com.thejawnpaul.gptinvestor.features.conversation.domain.model.Conversation
@@ -37,6 +41,8 @@ import kotlin.time.Clock
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.koin.core.annotation.KoinViewModel
@@ -51,11 +57,17 @@ class ConversationViewModel(
     private val feedBackRepository: FeedbackRepository,
     private val modelsRepository: ModelsRepository,
     private val premiumEventBus: PremiumEventBus,
-    private val appPreferences: AppPreferences,
+    private val capabilityProvider: CapabilityProvider,
+    private val sessionKindProvider: SessionKindProvider,
     @Provided private val analyticsLogger: AnalyticsLogger,
     private val sessionLimitNotifier: SessionLimitNotifier,
     private val reviewPromptTracker: ReviewPromptTracker
 ) : ViewModel() {
+
+    private val capabilities = capabilityProvider.capabilities
+        .stateIn(viewModelScope, SharingStarted.Eagerly, UserCapabilities())
+    private val sessionKind = sessionKindProvider.sessionKind
+        .stateIn(viewModelScope, SharingStarted.Eagerly, SessionKind.Registered)
 
     private val conversationViewMutableStateFlow = MutableStateFlow(ConversationView())
     val conversation get() = conversationViewMutableStateFlow
@@ -85,13 +97,18 @@ class ConversationViewModel(
         getDefaultPrompts()
         getAvailableModels()
         startConversation(title = title, chatInput = chatInput)
-        checkGuestStatus()
+        observeCapabilities()
     }
 
-    private fun checkGuestStatus() {
+    private fun observeCapabilities() {
         viewModelScope.launch {
-            appPreferences.isGuestLoggedIn.collect { isGuest ->
-                conversationViewMutableStateFlow.update { it.copy(isGuest = isGuest ?: false) }
+            capabilityProvider.capabilities.collect { capabilities ->
+                conversationViewMutableStateFlow.update {
+                    it.copy(
+                        showSignInBanner = capabilities.showSignInBanner,
+                        canGiveFeedback = capabilities.canGiveFeedback
+                    )
+                }
             }
         }
     }
@@ -226,7 +243,7 @@ class ConversationViewModel(
     private fun handleConversationFailure(failure: Failure) {
         if (failure is Failure.SessionQuotaReached) {
             withdrawAnswer()
-            if (conversationViewMutableStateFlow.value.isGuest) {
+            if (!capabilities.value.hasAccount) {
                 sessionLimitNotifier.notify(
                     SessionLimitEvent(reason = SessionLimitReason.QuestionLimit, source = SessionLimitSource.Stream)
                 )
@@ -276,17 +293,16 @@ class ConversationViewModel(
             }
 
             is Failure.RateLimitExceeded -> {
-                val isGuest = conversationViewMutableStateFlow.value.isGuest
                 analyticsLogger.logEvent(
                     eventName = "rate-limit-hit",
                     params = mapOf(
-                        "user_type" to if (isGuest) "guest" else "authenticated",
+                        "user_type" to sessionKind.value.userType,
                         "upgrade" to failure.upgrade
                     )
                 )
                 Logger.e("Rate limit exceeded")
                 when {
-                    isGuest -> sessionLimitNotifier.notify(
+                    !capabilities.value.canUpgradeToPremium -> sessionLimitNotifier.notify(
                         SessionLimitEvent(reason = SessionLimitReason.Limit, source = SessionLimitSource.Stream)
                     )
 
@@ -524,13 +540,9 @@ class ConversationViewModel(
 
     fun handleUpgradeClick() {
         viewModelScope.launch {
-            if (conversationViewMutableStateFlow.value.isGuest) {
-                appPreferences.setIsGuestLoggedIn(false)
-                processAction(ConversationAction.OnSignOutGuest)
-            } else {
-                handleEvent(ConversationEvent.ShowRateLimitBottomSheet(showBottomSheet = false))
-                premiumEventBus.requestPremium(source = "conversation_rate_limit")
-            }
+            if (!capabilities.value.canUpgradeToPremium) return@launch
+            handleEvent(ConversationEvent.ShowRateLimitBottomSheet(showBottomSheet = false))
+            premiumEventBus.requestPremium(source = "conversation_rate_limit")
         }
     }
 
@@ -556,11 +568,7 @@ class ConversationViewModel(
         val params = buildMap {
             put("source", source)
             title?.let { put("title", it) }
-            if (conversation.value.isGuest) {
-                put("user_type", "guest")
-            } else {
-                put("user_type", "authenticated")
-            }
+            put("user_type", sessionKind.value.userType)
         }
         analyticsLogger.logEvent(eventName = "message-sent", params = params)
     }
@@ -597,7 +605,6 @@ sealed interface ConversationAction {
     data class OnGoToWebView(val url: String) : ConversationAction
     data class OnCopy(val text: String) : ConversationAction
     data class ShowToast(val message: String) : ConversationAction
-    data object OnSignOutGuest : ConversationAction
     data object OnGoToLogin : ConversationAction
     data class OnShare(val text: String) : ConversationAction
     data object OnGoToHistory : ConversationAction

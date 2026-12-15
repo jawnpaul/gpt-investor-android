@@ -6,7 +6,9 @@ import com.thejawnpaul.gptinvestor.analytics.AnalyticsLogger
 import com.thejawnpaul.gptinvestor.core.functional.getOrElse
 import com.thejawnpaul.gptinvestor.core.functional.onFailure
 import com.thejawnpaul.gptinvestor.core.functional.onSuccess
-import com.thejawnpaul.gptinvestor.core.preferences.AppPreferences
+import com.thejawnpaul.gptinvestor.core.session.CapabilityProvider
+import com.thejawnpaul.gptinvestor.core.session.SessionKindProvider
+import com.thejawnpaul.gptinvestor.core.session.userType
 import com.thejawnpaul.gptinvestor.features.authentication.domain.AuthenticationRepository
 import com.thejawnpaul.gptinvestor.features.breakdown.domain.usecases.GetBreakdownWaitlistStatusUseCase
 import com.thejawnpaul.gptinvestor.features.breakdown.domain.usecases.JoinBreakdownWaitlistUseCase
@@ -26,7 +28,8 @@ import org.koin.core.annotation.Provided
 class BreakdownViewModel(
     private val getWaitlistStatus: GetBreakdownWaitlistStatusUseCase,
     private val joinWaitlist: JoinBreakdownWaitlistUseCase,
-    private val preferences: AppPreferences,
+    private val capabilityProvider: CapabilityProvider,
+    private val sessionKindProvider: SessionKindProvider,
     private val authenticationRepository: AuthenticationRepository,
     @Provided private val analyticsLogger: AnalyticsLogger
 ) : ViewModel() {
@@ -39,21 +42,21 @@ class BreakdownViewModel(
 
     init {
         viewModelScope.launch {
-            val isGuest = preferences.isGuestLoggedIn.first() == true
+            val canJoinWaitlist = capabilityProvider.capabilities.first().canJoinWaitlist
             _state.update {
                 it.copy(
-                    isReady = isGuest,
-                    isGuest = isGuest,
+                    isReady = !canJoinWaitlist,
+                    canJoinWaitlist = canJoinWaitlist,
                     email = authenticationRepository.currentUser?.email?.takeIf { email -> email.isNotBlank() }
                 )
             }
-            if (isGuest) {
-                logViewed(isGuest = true, joined = false)
+            if (!canJoinWaitlist) {
+                logViewed(joined = false)
             } else {
                 getWaitlistStatus(Unit) { result ->
                     val joined = result.getOrElse(false)
                     _state.update { it.copy(isReady = true, joined = it.joined || joined) }
-                    logViewed(isGuest = false, joined = joined)
+                    logViewed(joined = joined)
                 }
             }
         }
@@ -69,7 +72,7 @@ class BreakdownViewModel(
     private fun join() {
         val current = _state.value
         if (!current.canJoin) return
-        if (current.isGuest) {
+        if (!current.canJoinWaitlist) {
             analyticsLogger.logEvent("breakdown-sign-in-tapped", emptyMap())
             emit(BreakdownAction.GoToLogin)
             return
@@ -87,14 +90,16 @@ class BreakdownViewModel(
         }
     }
 
-    private fun logViewed(isGuest: Boolean, joined: Boolean) {
-        analyticsLogger.logEvent(
-            eventName = "breakdown-viewed",
-            params = mapOf(
-                "user_type" to if (isGuest) "guest" else "authenticated",
-                "already_joined" to joined
+    private fun logViewed(joined: Boolean) {
+        viewModelScope.launch {
+            analyticsLogger.logEvent(
+                eventName = "breakdown-viewed",
+                params = mapOf(
+                    "user_type" to sessionKindProvider.sessionKind.first().userType,
+                    "already_joined" to joined
+                )
             )
-        )
+        }
     }
 
     private fun emit(action: BreakdownAction) {

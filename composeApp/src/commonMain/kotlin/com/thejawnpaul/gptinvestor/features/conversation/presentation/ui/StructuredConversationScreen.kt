@@ -76,7 +76,8 @@ fun StructuredConversationScreen(
     isAnswering: Boolean,
     inputQuery: String,
     suggestions: List<SuggestionRemote>,
-    isGuest: Boolean,
+    showSignInBanner: Boolean,
+    canGiveFeedback: Boolean,
     onNavigateUp: () -> Unit,
     onOpenHistory: () -> Unit,
     onInputQueryChange: (String) -> Unit,
@@ -130,7 +131,7 @@ fun StructuredConversationScreen(
                         onClick = onOpenHistory
                     )
                 }
-                if (isGuest) {
+                if (showSignInBanner) {
                     GiSignInBanner(
                         onClick = onSignInClick,
                         modifier = Modifier.padding(
@@ -200,7 +201,7 @@ fun StructuredConversationScreen(
                 strings = strings,
                 thread = thread,
                 listState = listState,
-                canGiveFeedback = !isGuest,
+                canGiveFeedback = canGiveFeedback,
                 offlineAnswerIds = offlineAnswerIds,
                 onCompanyClick = onOpenCompany,
                 onCopy = onCopy,
@@ -309,7 +310,8 @@ private fun StructuredConversationScreenPreview() {
             isAnswering = true,
             inputQuery = "",
             suggestions = emptyList(),
-            isGuest = false,
+            showSignInBanner = false,
+            canGiveFeedback = true,
             onNavigateUp = {},
             onOpenHistory = {},
             onInputQueryChange = {},
@@ -341,7 +343,8 @@ private fun StructuredConversationScreenIdlePreview() {
                 SuggestionRemote(label = "Compare NVDA and AMD", query = "Compare NVDA and AMD"),
                 SuggestionRemote(label = "Is Apple overvalued?", query = "Is Apple overvalued?")
             ),
-            isGuest = false,
+            showSignInBanner = false,
+            canGiveFeedback = true,
             onNavigateUp = {},
             onOpenHistory = {},
             onInputQueryChange = {},

@@ -128,7 +128,7 @@ fun TidbitDetailScreen(
                         onClick = { onEvent(TidbitDetailEvent.GoBack) }
                     )
                 }
-                if (state.isGuestSession) {
+                if (state.showSignInBanner) {
                     GiSignInBanner(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -143,7 +143,7 @@ fun TidbitDetailScreen(
                 state.isLoading -> TidbitDetailSkeleton()
                 presentation != null -> TidbitArticle(
                     presentation = presentation,
-                    isGuest = state.isGuestSession,
+                    canGiveFeedback = state.canGiveFeedback,
                     isBookmarked = state.isBookmarked,
                     scrollState = scrollState,
                     onEvent = onEvent
@@ -170,7 +170,7 @@ fun TidbitDetailScreen(
 @Composable
 private fun TidbitArticle(
     presentation: TidbitPresentation,
-    isGuest: Boolean,
+    canGiveFeedback: Boolean,
     isBookmarked: Boolean,
     scrollState: androidx.compose.foundation.ScrollState,
     onEvent: (TidbitDetailEvent) -> Unit
@@ -244,7 +244,7 @@ private fun TidbitArticle(
 
         val actions: @Composable () -> Unit = {
             Row(horizontalArrangement = Arrangement.spacedBy(GiSpace.x2)) {
-                if (!isGuest) {
+                if (canGiveFeedback) {
                     GiIconToggleButton(
                         checked = isLiked,
                         onCheckedChange = {

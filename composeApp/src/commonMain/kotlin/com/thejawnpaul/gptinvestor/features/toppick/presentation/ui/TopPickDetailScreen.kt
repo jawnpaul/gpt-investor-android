@@ -140,7 +140,7 @@ fun TopPickDetailScreen(
     val company = state.companyPresentation
     val brief = state.brief
     val isWatched = brief?.isWatched == true
-    val signedIn = state.isSignedIn
+    val showFullBrief = state.showFullBrief
     val companyName = brief?.name ?: company?.name ?: pick?.companyName.orEmpty()
     val watchedMessage = stringResource(Res.string.added_to_watchlist_success)
     var isLiked by remember { mutableStateOf(false) }
@@ -179,7 +179,7 @@ fun TopPickDetailScreen(
                             onClick = { onEvent(TopPickEvent.ShareTopPick) },
                             enabled = pick != null
                         )
-                        if (signedIn) {
+                        if (state.showWatchlistToggle) {
                             GiIconToggleButton(
                                 checked = isWatched,
                                 onCheckedChange = {
@@ -196,7 +196,7 @@ fun TopPickDetailScreen(
                             )
                         }
                     }
-                    if (state.isGuestSession) {
+                    if (state.showSignInBanner) {
                         GiSignInBanner(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -208,7 +208,7 @@ fun TopPickDetailScreen(
                 }
             },
             bottomBar = {
-                if (signedIn && pick != null) {
+                if (state.showAskComposer && pick != null) {
                     GiComposerBar(
                         modifier = Modifier.windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets.ime)),
                         docked = false
@@ -251,7 +251,7 @@ fun TopPickDetailScreen(
                                 PickCard(
                                     pick = pick,
                                     isLiked = isLiked,
-                                    showActions = signedIn,
+                                    showActions = state.showPickActions,
                                     onLike = {
                                         onEvent(if (it) TopPickEvent.LikeTopPick else TopPickEvent.RemoveLikeTopPick)
                                         isLiked = it
@@ -272,7 +272,7 @@ fun TopPickDetailScreen(
                                 )
                             }
                             val history = company?.historicalData.orEmpty()
-                            if (signedIn && history.isNotEmpty()) {
+                            if (showFullBrief && history.isNotEmpty()) {
                                 item(key = "chart", contentType = "chart") {
                                     PriceChartSection(
                                         companyName = companyName,
@@ -284,11 +284,11 @@ fun TopPickDetailScreen(
                         }
                         val footer: @Composable ColumnScope.() -> Unit = {
                             PickFooter(
-                                company = if (signedIn) company else null,
+                                company = if (showFullBrief) company else null,
                                 onSources = { onEvent(TopPickEvent.ClickNewsSources(show = true)) }
                             )
                         }
-                        if (signedIn && brief != null) {
+                        if (showFullBrief && brief != null) {
                             companyBriefItems(
                                 brief = brief,
                                 onKeyNumberClick = { selectedKeyNumber = it },
@@ -300,14 +300,14 @@ fun TopPickDetailScreen(
                         } else {
                             item(key = "hero", contentType = "hero") { PickHeader(pick = pick, company = company) }
                             pickItems()
-                            if (signedIn && state.briefFailed) {
+                            if (showFullBrief && state.briefFailed) {
                                 item(key = "briefError", contentType = "state") {
                                     BriefLoadError(
                                         onRetry = { onEvent(TopPickEvent.RetryBrief) },
                                         modifier = briefItemMotion()
                                     )
                                 }
-                            } else if (signedIn) {
+                            } else if (showFullBrief) {
                                 item(key = "briefLoading", contentType = "state") {
                                     BriefSectionsSkeleton(modifier = briefItemMotion())
                                 }

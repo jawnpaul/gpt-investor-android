@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -37,6 +38,7 @@ import com.thejawnpaul.gptinvestor.theme.GiSpace
 import com.thejawnpaul.gptinvestor.theme.components.GiToastHost
 import com.thejawnpaul.gptinvestor.theme.components.GiToastResult
 import com.thejawnpaul.gptinvestor.theme.components.rememberGiToastState
+import com.thejawnpaul.gptinvestor.theme.giAuthColors
 import kotlinx.coroutines.launch
 import org.koin.compose.getKoin
 import org.koin.compose.koinInject
@@ -47,7 +49,8 @@ fun SetUpNavGraph(
     navController: NavHostController,
     modifier: Modifier = Modifier,
     hasSession: Boolean = false,
-    hasCompletedOnboarding: Boolean = false
+    hasCompletedOnboarding: Boolean = false,
+    onAuthEntry: Boolean = false
 ) {
     val platformActions: PlatformActions = koinInject()
     val toastMessenger: ToastMessenger = koinInject()
@@ -97,6 +100,7 @@ fun SetUpNavGraph(
     Scaffold(
         modifier = modifier,
         contentWindowInsets = WindowInsets(0),
+        containerColor = if (onAuthEntry) giAuthColors.bg else MaterialTheme.colorScheme.background,
         bottomBar = { BottomNavBar(navController) }
     ) { innerPadding ->
         Box(modifier = Modifier.fillMaxSize()) {

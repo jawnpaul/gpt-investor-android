@@ -171,7 +171,8 @@ fun App(
                     SetUpNavGraph(
                         navController = navController,
                         hasSession = hasSession,
-                        hasCompletedOnboarding = hasCompletedOnboarding ?: false
+                        hasCompletedOnboarding = hasCompletedOnboarding ?: false,
+                        onAuthEntry = onAuthEntry
                     )
 
                     LaunchedEffect(Unit) {

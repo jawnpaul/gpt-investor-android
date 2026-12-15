@@ -10,6 +10,7 @@ import com.thejawnpaul.gptinvestor.Res
 import com.thejawnpaul.gptinvestor.added_to_watchlist
 import com.thejawnpaul.gptinvestor.core.platform.PlatformActions
 import com.thejawnpaul.gptinvestor.failed_to_remove_from_watchlist
+import com.thejawnpaul.gptinvestor.features.authentication.AuthenticationRoutes
 import com.thejawnpaul.gptinvestor.features.onboarding.presentation.ui.AlertsQuestion
 import com.thejawnpaul.gptinvestor.features.watchlist.presentation.ui.WatchlistScreen
 import com.thejawnpaul.gptinvestor.features.watchlist.presentation.viewmodel.WatchlistAction
@@ -29,8 +30,11 @@ fun NavGraphBuilder.watchlistNavGraph(navController: NavHostController, platform
                 when (action) {
                     WatchlistAction.NavigateToSearch -> navController.navigate(Screen.SearchScreen.route)
                     WatchlistAction.NavigateToTopPicks -> navController.navigate(Screen.AllTopPicksScreen.route)
-                    WatchlistAction.NavigateToSignUp -> {}
-                    WatchlistAction.NavigateToLogin -> {}
+                    WatchlistAction.NavigateToSignUp ->
+                        navController.navigateClearingBackStack(AuthenticationRoutes.SIGN_UP)
+                    WatchlistAction.NavigateToLogin -> navController.navigateClearingBackStack(
+                        AuthenticationRoutes.LOGIN
+                    )
                     is WatchlistAction.NavigateToCompanyDetail -> navController.navigate(
                         Screen.CompanyDetailScreen.createRoute(action.ticker)
                     )

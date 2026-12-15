@@ -624,7 +624,9 @@ class HomeViewModel(
                             "locked_stocks" to digest.lockedStocksCount
                         )
                     )
-                    _actions.emit(HomeAction.NavigateToDigestDetail)
+                    if (capabilityProvider.capabilities.first().canOpenDigest) {
+                        _actions.emit(HomeAction.NavigateToDigestDetail)
+                    }
                 }
 
                 HomeEvent.DigestDetailViewed -> {

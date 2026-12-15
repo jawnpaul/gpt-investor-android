@@ -95,14 +95,14 @@ sealed class Screen(val route: String, val isTopLevel: Boolean) {
     data object SearchScreen : Screen("search_screen", false)
     data object AllTrendingScreen : Screen("all_trending_screen", false)
     data object DigestDetailScreen : Screen("digest_detail_screen", false)
-    data object NewsFeedScreen : Screen("news_feed_screen?guest={guest}&filter={filter}&topic={topic}", false) {
-        fun createRoute(isGuest: Boolean, filter: NewsFilter = NewsFilter.All): String {
+    data object NewsFeedScreen : Screen("news_feed_screen?filter={filter}&topic={topic}", false) {
+        fun createRoute(filter: NewsFilter = NewsFilter.All): String {
             val topic = (filter as? NewsFilter.Topic)?.topic?.label
-            return buildString {
-                append("news_feed_screen?guest=$isGuest")
-                if (filter != NewsFilter.All) append("&filter=${filter.id.encodeURLParameter()}")
-                if (topic != null) append("&topic=${topic.encodeURLParameter()}")
+            val params = buildList {
+                if (filter != NewsFilter.All) add("filter=${filter.id.encodeURLParameter()}")
+                if (topic != null) add("topic=${topic.encodeURLParameter()}")
             }
+            return if (params.isEmpty()) "news_feed_screen" else "news_feed_screen?${params.joinToString("&")}"
         }
     }
     data object BreakdownScreen : Screen("breakdown_screen", false)

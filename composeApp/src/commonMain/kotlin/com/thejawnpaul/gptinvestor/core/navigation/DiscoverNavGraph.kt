@@ -76,7 +76,6 @@ fun NavGraphBuilder.discoverNavGraph(navController: NavHostController) {
 
         DiscoverTabsDestination(
             navController = navController,
-            isGuest = false,
             picksState = state.value,
             onPicksEvent = viewModel::handleEvent
         )
@@ -101,7 +100,6 @@ private fun BreakdownDestination(navController: NavHostController) {
 @Composable
 internal fun DiscoverTabsDestination(
     navController: NavHostController,
-    isGuest: Boolean,
     picksState: DiscoveryScreenState,
     onPicksEvent: (DiscoveryEvent) -> Unit
 ) {
@@ -110,7 +108,7 @@ internal fun DiscoverTabsDestination(
     val stories = newsViewModel.stories.collectAsLazyPagingItems()
 
     LaunchedEffect(Unit) {
-        newsViewModel.actions.collect { handleNewsFeedAction(it, navController, isGuest) }
+        newsViewModel.actions.collect { handleNewsFeedAction(it, navController) }
     }
     LaunchedEffect(newsState.latestPublishedAt) { newsViewModel.handleEvent(NewsFeedEvent.MarkSeen) }
 
@@ -120,6 +118,6 @@ internal fun DiscoverTabsDestination(
         newsState = newsState,
         stories = stories,
         onNewsEvent = newsViewModel::handleEvent,
-        onSeeAllNews = { navController.navigate(Screen.NewsFeedScreen.createRoute(isGuest, newsState.filter)) }
+        onSeeAllNews = { navController.navigate(Screen.NewsFeedScreen.createRoute(newsState.filter)) }
     )
 }

@@ -22,8 +22,11 @@ import com.thejawnpaul.gptinvestor.core.navigation.Screen
 import com.thejawnpaul.gptinvestor.core.navigation.SetUpNavGraph
 import com.thejawnpaul.gptinvestor.core.platform.ProvideAppNightMode
 import com.thejawnpaul.gptinvestor.core.preferences.AppPreferences
+import com.thejawnpaul.gptinvestor.core.session.CapabilityProvider
+import com.thejawnpaul.gptinvestor.core.session.SessionKindProvider
+import com.thejawnpaul.gptinvestor.core.session.UserCapabilities
+import com.thejawnpaul.gptinvestor.core.session.hasSession
 import com.thejawnpaul.gptinvestor.features.attribution.domain.usecases.TrackInstallSourceUseCase
-import com.thejawnpaul.gptinvestor.features.guest.presentation.GuestScreen
 import com.thejawnpaul.gptinvestor.features.notification.NotificationRoutes
 import com.thejawnpaul.gptinvestor.features.notification.domain.TokenSyncManager
 import com.thejawnpaul.gptinvestor.features.review.domain.ReviewPromptTracker
@@ -34,6 +37,7 @@ import com.thejawnpaul.gptinvestor.theme.GPTInvestorTheme
 import com.thejawnpaul.gptinvestor.theme.GiMotion
 import io.ktor.http.decodeURLPart
 import kotlin.time.Clock
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.offsetAt
@@ -51,12 +55,16 @@ fun App(
     val settingsRepository: SettingsRepository = koinInject()
     val trackInstallSource: TrackInstallSourceUseCase = koinInject()
     val reviewPromptTracker: ReviewPromptTracker = koinInject()
+    val sessionKindProvider: SessionKindProvider = koinInject()
+    val capabilityProvider: CapabilityProvider = koinInject()
 
     val themePreference by remember(preferences) {
         preferences.themePreference.map { it ?: "System" }
     }.collectAsState(initial = null)
     val isUserSignedIn by preferences.isUserLoggedIn.collectAsState(initial = false)
-    val isGuestSignedIn by preferences.isGuestLoggedIn.collectAsState(initial = false)
+    val hasSession by remember(sessionKindProvider) {
+        sessionKindProvider.sessionKind.map { it.hasSession }
+    }.collectAsState(initial = false)
     val hasCompletedOnboarding by preferences.hasCompletedOnboarding.collectAsState(initial = null)
 
     var showSplash by remember { mutableStateOf(true) }
@@ -87,13 +95,13 @@ fun App(
         }
     }
 
-    LaunchedEffect(deepLinkRoute, isNavGraphReady, isUserSignedIn, isGuestSignedIn) {
-        if (deepLinkRoute != null &&
-            isNavGraphReady &&
-            (isUserSignedIn == true || isGuestSignedIn == true)
-        ) {
+    LaunchedEffect(deepLinkRoute, isNavGraphReady, hasSession) {
+        if (deepLinkRoute != null && isNavGraphReady && hasSession) {
             try {
-                val navigationRoute = getNavigationRouteFromDeepLink(deepLinkRoute, isGuest = isGuestSignedIn == true)
+                val navigationRoute = getNavigationRouteFromDeepLink(
+                    deepLinkRoute,
+                    capabilityProvider.capabilities.first()
+                )
                 if (navigationRoute.startsWith("inbox_message_screen/")) {
                     navController.navigate(route = Screen.HomeTabScreen.route) {
                         popUpTo(navController.graph.startDestinationId) { inclusive = false }
@@ -152,8 +160,7 @@ fun App(
                 } else {
                     SetUpNavGraph(
                         navController = navController,
-                        isUserSignedIn = isUserSignedIn == true,
-                        isGuestSignedIn = isGuestSignedIn == true,
+                        hasSession = hasSession,
                         hasCompletedOnboarding = hasCompletedOnboarding ?: false
                     )
 
@@ -174,12 +181,12 @@ internal fun currentTimezoneSettings(): UpdateUserSettingsRequest {
     )
 }
 
-internal fun getNavigationRouteFromDeepLink(deepLink: String, isGuest: Boolean): String {
+internal fun getNavigationRouteFromDeepLink(deepLink: String, capabilities: UserCapabilities): String {
     if (deepLink.startsWith("https://")) {
-        val link = appLinkFromWebLink(deepLink) ?: return homeRoute(isGuest)
-        return routeFromAppLink(link, isGuest)
+        val link = appLinkFromWebLink(deepLink) ?: return Screen.HomeTabScreen.route
+        return routeFromAppLink(link, capabilities)
     }
-    return routeFromAppLink(deepLink, isGuest)
+    return routeFromAppLink(deepLink, capabilities)
 }
 
 internal fun appLinkFromWebLink(webLink: String): String? {
@@ -197,64 +204,46 @@ private val WEB_LINK_SCREENS = mapOf(
     "news" to "story_screen"
 )
 
-private fun routeFromAppLink(deepLink: String, isGuest: Boolean): String = when {
+private fun routeFromAppLink(deepLink: String, capabilities: UserCapabilities): String = when {
     deepLink.contains("tidbit_detail_screen") -> {
         val tidbitId = extractIdFromDeepLink(deepLink, screen = "tidbit_detail_screen")
-        when {
-            tidbitId == null && isGuest -> GuestScreen.GuestTidbitScreen.route
-            tidbitId == null -> Screen.TidbitScreen.route
-            isGuest -> GuestScreen.GuestTidbitDetail.createRoute(tidbitId)
-            else -> Screen.TidbitDetailScreen.createRoute(tidbitId = tidbitId)
-        }
+        if (tidbitId == null) Screen.TidbitScreen.route else Screen.TidbitDetailScreen.createRoute(tidbitId = tidbitId)
     }
 
     deepLink.contains("story_screen") -> {
         val storyId = extractIdFromDeepLink(deepLink, screen = "story_screen")
             ?.let { runCatching { it.decodeURLPart() }.getOrNull() }
-        when {
-            storyId == null -> homeRoute(isGuest)
-            isGuest -> GuestScreen.GuestStory.createRoute(storyId)
-            else -> Screen.StoryScreen.createRoute(storyId)
-        }
+        if (storyId == null) Screen.HomeTabScreen.route else Screen.StoryScreen.createRoute(storyId)
     }
 
-    deepLink.contains("news_feed_screen") -> Screen.NewsFeedScreen.createRoute(isGuest)
+    deepLink.contains("news_feed_screen") -> Screen.NewsFeedScreen.createRoute()
 
     deepLink.contains("company_detail_screen") -> {
         val ticker = extractIdFromDeepLink(deepLink, screen = "company_detail_screen")
-        when {
-            ticker == null -> homeRoute(isGuest)
-            isGuest -> GuestScreen.GuestCompanyDetail.createRoute(ticker)
-            else -> Screen.CompanyDetailScreen.createRoute(ticker)
-        }
+        if (ticker == null) Screen.HomeTabScreen.route else Screen.CompanyDetailScreen.createRoute(ticker)
     }
 
     deepLink.contains("digest_detail_screen") -> {
-        if (isGuest) homeRoute(isGuest = true) else Screen.DigestDetailScreen.route
+        if (capabilities.canOpenDigest) Screen.DigestDetailScreen.route else Screen.HomeTabScreen.route
     }
 
     deepLink.contains("inbox_message_screen") -> {
         val messageId = extractIdFromDeepLink(deepLink, screen = "inbox_message_screen")
         when {
-            isGuest -> homeRoute(isGuest = true)
+            !capabilities.canUseNotifications -> Screen.HomeTabScreen.route
             messageId == null -> NotificationRoutes.INBOX
             else -> NotificationRoutes.inboxMessage(messageId)
         }
     }
 
     deepLink.contains("inbox_screen") -> {
-        if (isGuest) homeRoute(isGuest = true) else NotificationRoutes.INBOX
+        if (capabilities.canUseNotifications) NotificationRoutes.INBOX else Screen.HomeTabScreen.route
     }
 
-    deepLink.contains("discover") -> {
-        if (isGuest) GuestScreen.GuestDiscoverTab.createRoute() else Screen.DiscoverTabScreen.route
-    }
+    deepLink.contains("discover") -> Screen.DiscoverTabScreen.route
 
-    else -> homeRoute(isGuest)
+    else -> Screen.HomeTabScreen.route
 }
-
-private fun homeRoute(isGuest: Boolean): String =
-    if (isGuest) GuestScreen.GuestHomeTab.route else Screen.HomeTabScreen.route
 
 // Deep links look like app://gpt-investor/<screen>/<id>.
 private fun extractIdFromDeepLink(deepLink: String, screen: String): String? {

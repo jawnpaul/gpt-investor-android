@@ -22,7 +22,6 @@ import com.thejawnpaul.gptinvestor.added_to_watchlist_success
 import com.thejawnpaul.gptinvestor.core.platform.PlatformActions
 import com.thejawnpaul.gptinvestor.discover_news
 import com.thejawnpaul.gptinvestor.failed_to_remove_from_watchlist
-import com.thejawnpaul.gptinvestor.features.guest.presentation.GuestScreen
 import com.thejawnpaul.gptinvestor.features.news.presentation.ExplainerAction
 import com.thejawnpaul.gptinvestor.features.news.presentation.ExplainerEvent
 import com.thejawnpaul.gptinvestor.features.news.presentation.ExplainerViewModel
@@ -64,10 +63,6 @@ fun NavGraphBuilder.newsNavGraph(navController: NavHostController, platformActio
     composable(
         route = Screen.NewsFeedScreen.route,
         arguments = listOf(
-            navArgument("guest") {
-                type = NavType.BoolType
-                defaultValue = false
-            },
             navArgument("filter") {
                 type = NavType.StringType
                 nullable = true
@@ -83,30 +78,24 @@ fun NavGraphBuilder.newsNavGraph(navController: NavHostController, platformActio
                 defaultValue = "news_feed"
             }
         )
-    ) { entry ->
-        NewsFeedDestination(navController, isGuest = entry.savedStateHandle.get<Boolean>("guest") == true)
+    ) {
+        NewsFeedDestination(navController)
     }
     composable(route = Screen.StoryScreen.route) {
-        StoryDestination(navController, platformActions, isGuest = false)
-    }
-    composable(route = GuestScreen.GuestStory.route) {
-        StoryDestination(navController, platformActions, isGuest = true)
+        StoryDestination(navController, platformActions)
     }
     composable(route = Screen.ExplainerScreen.route) {
-        ExplainerDestination(navController, platformActions, isGuest = false)
-    }
-    composable(route = GuestScreen.GuestExplainer.route) {
-        ExplainerDestination(navController, platformActions, isGuest = true)
+        ExplainerDestination(navController, platformActions)
     }
 }
 
 @Composable
-private fun NewsFeedDestination(navController: NavHostController, isGuest: Boolean) {
+private fun NewsFeedDestination(navController: NavHostController) {
     val viewModel = koinViewModel<NewsFeedViewModel>()
     val state by viewModel.state.collectAsState()
     val stories = viewModel.stories.collectAsLazyPagingItems()
     LaunchedEffect(Unit) {
-        viewModel.actions.collect { handleNewsFeedAction(it, navController, isGuest) }
+        viewModel.actions.collect { handleNewsFeedAction(it, navController) }
     }
     LaunchedEffect(state.latestPublishedAt) { viewModel.handleEvent(NewsFeedEvent.MarkSeen) }
     Scaffold(
@@ -130,7 +119,7 @@ private fun NewsFeedDestination(navController: NavHostController, isGuest: Boole
 }
 
 @Composable
-private fun StoryDestination(navController: NavHostController, platformActions: PlatformActions, isGuest: Boolean) {
+private fun StoryDestination(navController: NavHostController, platformActions: PlatformActions) {
     val viewModel = koinViewModel<StoryViewModel>()
     val state by viewModel.state.collectAsState()
     val toastState = rememberGiToastState()
@@ -139,21 +128,16 @@ private fun StoryDestination(navController: NavHostController, platformActions: 
         viewModel.actions.collect { action ->
             when (action) {
                 StoryAction.GoBack -> navController.navigateUp()
-                is StoryAction.OpenCompany -> navController.openCompany(action.ticker, isGuest)
+                is StoryAction.OpenCompany -> navController.openCompany(action.ticker)
                 is StoryAction.OpenChat -> navController.openChat(
                     input = action.stock?.let { getString(Res.string.news_ask_stock_prompt, it.name) }
                         ?: getString(Res.string.news_ask_story_prompt),
                     title = action.title,
-                    isGuest = isGuest,
                     ticker = action.stock?.ticker,
                     storyId = action.storyId
                 )
                 is StoryAction.OpenExplainer -> navController.navigate(
-                    if (isGuest) {
-                        GuestScreen.GuestExplainer.createRoute(action.storyId)
-                    } else {
-                        Screen.ExplainerScreen.createRoute(action.storyId)
-                    }
+                    Screen.ExplainerScreen.createRoute(action.storyId)
                 )
 
                 is StoryAction.OpenUrl -> platformActions.openUrl(action.url)
@@ -167,7 +151,7 @@ private fun StoryDestination(navController: NavHostController, platformActions: 
                 )
 
                 is StoryAction.Watch -> launch {
-                    showWatchToast(action.event, toastState, haptics, navController, isGuest) { tickers ->
+                    showWatchToast(action.event, toastState, haptics, navController) { tickers ->
                         viewModel.handleEvent(StoryEvent.UndoWatchAll(tickers))
                     }
                 }
@@ -175,16 +159,14 @@ private fun StoryDestination(navController: NavHostController, platformActions: 
         }
     }
     StoryScreen(state = state, onEvent = viewModel::handleEvent, toastState = toastState)
-    if (!isGuest) {
-        AlertsQuestion(
-            state = viewModel.alertsQuestion.collectAsState().value,
-            onEvent = viewModel::onAlertsQuestionEvent
-        )
-    }
+    AlertsQuestion(
+        state = viewModel.alertsQuestion.collectAsState().value,
+        onEvent = viewModel::onAlertsQuestionEvent
+    )
 }
 
 @Composable
-private fun ExplainerDestination(navController: NavHostController, platformActions: PlatformActions, isGuest: Boolean) {
+private fun ExplainerDestination(navController: NavHostController, platformActions: PlatformActions) {
     val viewModel = koinViewModel<ExplainerViewModel>()
     val state by viewModel.state.collectAsState()
     val toastState = rememberGiToastState()
@@ -193,14 +175,14 @@ private fun ExplainerDestination(navController: NavHostController, platformActio
         viewModel.actions.collect { action ->
             when (action) {
                 ExplainerAction.GoBack -> navController.navigateUp()
-                is ExplainerAction.OpenCompany -> navController.openCompany(action.ticker, isGuest)
+                is ExplainerAction.OpenCompany -> navController.openCompany(action.ticker)
                 is ExplainerAction.OpenUrl -> platformActions.openUrl(action.url)
                 is ExplainerAction.Share -> platformActions.shareText(
                     getString(Res.string.news_share_text, action.title, action.link)
                 )
 
                 is ExplainerAction.Watch -> launch {
-                    showWatchToast(action.event, toastState, haptics, navController, isGuest) { tickers ->
+                    showWatchToast(action.event, toastState, haptics, navController) { tickers ->
                         viewModel.handleEvent(ExplainerEvent.UndoWatchAll(tickers))
                     }
                 }
@@ -208,12 +190,10 @@ private fun ExplainerDestination(navController: NavHostController, platformActio
         }
     }
     ExplainerScreen(state = state, onEvent = viewModel::handleEvent, toastState = toastState)
-    if (!isGuest) {
-        AlertsQuestion(
-            state = viewModel.alertsQuestion.collectAsState().value,
-            onEvent = viewModel::onAlertsQuestionEvent
-        )
-    }
+    AlertsQuestion(
+        state = viewModel.alertsQuestion.collectAsState().value,
+        onEvent = viewModel::onAlertsQuestionEvent
+    )
 }
 
 private suspend fun showWatchToast(
@@ -221,7 +201,6 @@ private suspend fun showWatchToast(
     toastState: GiToastState,
     haptics: HapticFeedback,
     navController: NavHostController,
-    isGuest: Boolean,
     onUndo: (List<String>) -> Unit
 ) {
     when (event) {
@@ -232,7 +211,7 @@ private suspend fun showWatchToast(
                 icon = GiIcons.check,
                 actionText = getString(Res.string.view)
             )
-            if (result == GiToastResult.ActionPerformed) navController.openWatchlist(isGuest)
+            if (result == GiToastResult.ActionPerformed) navController.openWatchlist()
         }
 
         is StockWatchEvent.AddedAll -> {
@@ -266,41 +245,23 @@ private suspend fun showWatchToast(
     }
 }
 
-private fun NavHostController.openCompany(ticker: String, isGuest: Boolean) = navigate(
-    if (isGuest) GuestScreen.GuestCompanyDetail.createRoute(ticker) else Screen.CompanyDetailScreen.createRoute(ticker)
-)
+private fun NavHostController.openCompany(ticker: String) = navigate(Screen.CompanyDetailScreen.createRoute(ticker))
 
-private fun NavHostController.openChat(
-    input: String,
-    title: String?,
-    isGuest: Boolean,
-    ticker: String? = null,
-    storyId: String? = null
-) = navigate(
-    if (isGuest) {
-        GuestScreen.GuestConversation.createRoute(chatInput = input, title = title, ticker = ticker, storyId = storyId)
-    } else {
+private fun NavHostController.openChat(input: String, title: String?, ticker: String? = null, storyId: String? = null) =
+    navigate(
         Screen.ConversationScreen.createRoute(chatInput = input, title = title, ticker = ticker, storyId = storyId)
-    }
-)
+    )
 
-internal fun NavHostController.openStory(id: String, isGuest: Boolean) = navigate(
-    if (isGuest) GuestScreen.GuestStory.createRoute(id) else Screen.StoryScreen.createRoute(id)
-)
+internal fun NavHostController.openStory(id: String) = navigate(Screen.StoryScreen.createRoute(id))
 
-private fun NavHostController.openWatchlist(isGuest: Boolean) = if (isGuest) {
-    navigateToTab(GuestScreen.GuestWatchlistTab.route, GuestScreen.GuestHomeTab.route)
-} else {
+private fun NavHostController.openWatchlist() =
     navigateToTab(Screen.WatchlistTabScreen.route, Screen.HomeTabScreen.route)
-}
 
-internal fun handleNewsFeedAction(action: NewsFeedAction, navController: NavHostController, isGuest: Boolean) {
+internal fun handleNewsFeedAction(action: NewsFeedAction, navController: NavHostController) {
     when (action) {
-        is NewsFeedAction.OpenStory -> navController.openStory(action.id, isGuest)
-        NewsFeedAction.OpenChat -> navController.openChat(input = "", title = null, isGuest = isGuest)
-        NewsFeedAction.OpenWatchlist -> navController.openWatchlist(isGuest)
-        NewsFeedAction.OpenBrowse -> navController.navigate(
-            if (isGuest) GuestScreen.GuestBrowseStocks.createRoute() else Screen.BrowseStocksScreen.createRoute()
-        )
+        is NewsFeedAction.OpenStory -> navController.openStory(action.id)
+        NewsFeedAction.OpenChat -> navController.openChat(input = "", title = null)
+        NewsFeedAction.OpenWatchlist -> navController.openWatchlist()
+        NewsFeedAction.OpenBrowse -> navController.navigate(Screen.BrowseStocksScreen.createRoute())
     }
 }

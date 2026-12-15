@@ -79,7 +79,7 @@ class TopPickViewModel(
 
     private val _topPickView = MutableStateFlow(TopPickDetailView())
     val topPickView =
-        combine(_topPickView, capabilities) { state, capabilities ->
+        combine(_topPickView, capabilityProvider.capabilities) { state, capabilities ->
             state.copy(
                 showSignInBanner = capabilities.showSignInBanner,
                 canViewFullBrief = capabilities.canViewFullBrief,

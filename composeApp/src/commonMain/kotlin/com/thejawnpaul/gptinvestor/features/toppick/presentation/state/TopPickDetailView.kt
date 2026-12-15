@@ -12,11 +12,17 @@ data class TopPickDetailView(
     val companyPresentation: CompanyDetailRemoteResponse? = null,
     val showAuthenticateDialog: Boolean = false,
     val showNewsSourcesBottomSheet: Boolean = false,
-    val isGuestSession: Boolean = false,
+    val showSignInBanner: Boolean = false,
+    val canViewFullBrief: Boolean = true,
+    val canUseWatchlist: Boolean = true,
+    val canGiveFeedback: Boolean = true,
     val brief: CompanyBrief? = null,
     val briefLoading: Boolean = false,
     val briefFailed: Boolean = false,
     val watchlistPending: Boolean = false
 ) {
-    val isSignedIn: Boolean get() = isLoggedIn && !isGuestSession
+    val showWatchlistToggle: Boolean get() = isLoggedIn && canUseWatchlist
+    val showAskComposer: Boolean get() = isLoggedIn && canViewFullBrief
+    val showPickActions: Boolean get() = isLoggedIn && canGiveFeedback
+    val showFullBrief: Boolean get() = isLoggedIn && canViewFullBrief
 }

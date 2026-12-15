@@ -196,7 +196,7 @@ fun CompanyDetailScreen(
                             loading = state.watchlistPending
                         )
                     }
-                    if (state.isGuestSession) {
+                    if (state.showSignInBanner) {
                         GiSignInBanner(
                             onClick = { onEvent(CompanyDetailEvent.LoginClicked) },
                             modifier = Modifier.padding(
@@ -440,7 +440,7 @@ private fun CompanyDetailBriefContent(
             strings = strings,
             thread = thread,
             listState = listState,
-            isGuest = state.isGuestSession,
+            canGiveFeedback = state.canGiveFeedback,
             offlineAnswerIds = state.offlineAnswerIds,
             onCompanyClick = { ticker ->
                 if (ticker.equals(brief.ticker, ignoreCase = true)) {

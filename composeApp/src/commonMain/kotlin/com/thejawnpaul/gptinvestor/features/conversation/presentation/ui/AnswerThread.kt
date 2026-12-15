@@ -213,7 +213,7 @@ fun LazyListScope.answerThreadItems(
     strings: AnswerStrings,
     thread: AnswerThreadState,
     listState: LazyListState,
-    isGuest: Boolean,
+    canGiveFeedback: Boolean,
     offlineAnswerIds: Set<Long>,
     onCompanyClick: (String) -> Unit,
     onCopy: (String) -> Unit,
@@ -252,7 +252,7 @@ fun LazyListScope.answerThreadItems(
                         thread.settlingCollapse = instant
                         thread.expanded[message.id] = !expandedNow
                     },
-                    isGuest = isGuest,
+                    canGiveFeedback = canGiveFeedback,
                     offline = message.id in offlineAnswerIds,
                     showReasons = thread.showReasonsFor == message.id,
                     onCopy = onCopy,
@@ -289,7 +289,7 @@ private fun ThreadAnswer(
     collapsed: Boolean,
     animateCollapse: Boolean,
     onToggleCollapse: () -> Unit,
-    isGuest: Boolean,
+    canGiveFeedback: Boolean,
     offline: Boolean,
     showReasons: Boolean,
     onCopy: (String) -> Unit,
@@ -325,18 +325,18 @@ private fun ThreadAnswer(
                             -1 -> GiFeedback.NotHelpful
                             else -> GiFeedback.None
                         },
-                        onHelpful = if (isGuest) {
-                            null
-                        } else {
+                        onHelpful = if (canGiveFeedback) {
                             { onFeedback(message.id, 1, null) }
-                        },
-                        onNotHelpful = if (isGuest) {
-                            null
                         } else {
+                            null
+                        },
+                        onNotHelpful = if (canGiveFeedback) {
                             {
                                 onFeedback(message.id, -1, null)
                                 onNotHelpful()
                             }
+                        } else {
+                            null
                         }
                     )
                 }

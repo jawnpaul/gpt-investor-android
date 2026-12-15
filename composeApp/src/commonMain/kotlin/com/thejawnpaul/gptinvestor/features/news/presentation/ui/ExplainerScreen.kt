@@ -298,7 +298,7 @@ private fun ExplainerActions(state: ExplainerState, onEvent: (ExplainerEvent) ->
         horizontalArrangement = Arrangement.spacedBy(GiSpace.x2),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        if (!state.isGuestSession) {
+        if (state.canGiveFeedback) {
             GiIconToggleButton(
                 checked = state.isLiked,
                 onCheckedChange = { onEvent(ExplainerEvent.SetHelpful(it)) },

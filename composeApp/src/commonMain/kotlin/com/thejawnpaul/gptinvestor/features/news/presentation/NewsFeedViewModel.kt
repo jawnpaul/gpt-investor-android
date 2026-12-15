@@ -10,6 +10,7 @@ import androidx.paging.filter
 import androidx.paging.map
 import com.thejawnpaul.gptinvestor.analytics.AnalyticsLogger
 import com.thejawnpaul.gptinvestor.core.preferences.AppPreferences
+import com.thejawnpaul.gptinvestor.core.session.CapabilityProvider
 import com.thejawnpaul.gptinvestor.features.news.domain.NewsRepository
 import com.thejawnpaul.gptinvestor.features.news.domain.model.NewsTopic
 import com.thejawnpaul.gptinvestor.features.watchlist.domain.WatchlistRepository
@@ -38,6 +39,7 @@ class NewsFeedViewModel(
     savedStateHandle: SavedStateHandle,
     private val newsRepository: NewsRepository,
     private val appPreferences: AppPreferences,
+    private val capabilityProvider: CapabilityProvider,
     private val watchlistRepository: WatchlistRepository,
     @Provided private val analyticsLogger: AnalyticsLogger
 ) : ViewModel() {
@@ -45,16 +47,16 @@ class NewsFeedViewModel(
     private val initialFilter =
         newsFilterOf(savedStateHandle.get<String>("filter"), savedStateHandle.get<String>("topic"))
 
-    private val storySource = if (savedStateHandle.contains("guest")) "news_feed" else "discover"
+    private val storySource = savedStateHandle.get<String>("source") ?: "discover"
 
     private val _state = MutableStateFlow(NewsFeedState(filter = initialFilter))
 
     val state: StateFlow<NewsFeedState> = combine(
         _state,
         appPreferences.newsLastSeenAt,
-        appPreferences.isGuestLoggedIn
-    ) { state, seen, guest ->
-        state.copy(lastSeenAt = seen ?: 0L, isGuestSession = guest == true)
+        capabilityProvider.capabilities
+    ) { state, seen, capabilities ->
+        state.copy(lastSeenAt = seen ?: 0L, hasPersonalizedFeed = capabilities.hasPersonalizedFeed)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), NewsFeedState(filter = initialFilter))
 
     private val filter = MutableStateFlow(initialFilter)
@@ -140,7 +142,7 @@ data class NewsFeedState(
     val topics: List<NewsTopic> = emptyList(),
     val personalised: Boolean = true,
     val latestPublishedAt: Long = 0L,
-    val isGuestSession: Boolean = false,
+    val hasPersonalizedFeed: Boolean = true,
     val lastSeenAt: Long = 0L
 ) {
     val hasNewStories: Boolean
@@ -149,7 +151,7 @@ data class NewsFeedState(
     val filters: List<NewsFilter>
         get() = buildList {
             add(NewsFilter.All)
-            if (!isGuestSession) add(NewsFilter.ForYou)
+            if (hasPersonalizedFeed) add(NewsFilter.ForYou)
             topics.mapTo(this, NewsFilter::Topic)
         }
 

@@ -22,7 +22,6 @@ import com.thejawnpaul.gptinvestor.added_to_watchlist_success
 import com.thejawnpaul.gptinvestor.core.platform.PlatformActions
 import com.thejawnpaul.gptinvestor.discover_news
 import com.thejawnpaul.gptinvestor.failed_to_remove_from_watchlist
-import com.thejawnpaul.gptinvestor.features.authentication.AuthenticationRoutes
 import com.thejawnpaul.gptinvestor.features.guest.presentation.GuestScreen
 import com.thejawnpaul.gptinvestor.features.news.presentation.ExplainerAction
 import com.thejawnpaul.gptinvestor.features.news.presentation.ExplainerEvent
@@ -53,10 +52,8 @@ import com.thejawnpaul.gptinvestor.theme.components.GiToastResult
 import com.thejawnpaul.gptinvestor.theme.components.GiToastState
 import com.thejawnpaul.gptinvestor.theme.components.GiTopBar
 import com.thejawnpaul.gptinvestor.theme.components.rememberGiToastState
-import com.thejawnpaul.gptinvestor.theme.login
 import com.thejawnpaul.gptinvestor.theme.undo
 import com.thejawnpaul.gptinvestor.view
-import com.thejawnpaul.gptinvestor.watchlist_sign_in_required
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.getPluralString
 import org.jetbrains.compose.resources.getString
@@ -80,6 +77,10 @@ fun NavGraphBuilder.newsNavGraph(navController: NavHostController, platformActio
                 type = NavType.StringType
                 nullable = true
                 defaultValue = null
+            },
+            navArgument("source") {
+                type = NavType.StringType
+                defaultValue = "news_feed"
             }
         )
     ) { entry ->
@@ -261,19 +262,6 @@ private suspend fun showWatchToast(
         StockWatchEvent.UndoFailed -> {
             haptics.performHapticFeedback(GiHaptics.Reject)
             toastState.show(message = getString(Res.string.news_undo_failed))
-        }
-
-        StockWatchEvent.SignInRequired -> {
-            val result = toastState.show(
-                message = getString(Res.string.watchlist_sign_in_required),
-                icon = GiIcons.star,
-                actionText = getString(GiRes.string.login)
-            )
-            if (result ==
-                GiToastResult.ActionPerformed
-            ) {
-                navController.navigateClearingBackStack(AuthenticationRoutes.LOGIN)
-            }
         }
     }
 }

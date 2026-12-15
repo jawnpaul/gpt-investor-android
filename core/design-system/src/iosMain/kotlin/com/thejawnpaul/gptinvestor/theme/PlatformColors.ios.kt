@@ -45,7 +45,8 @@ private fun statusBarView(): UIView {
 internal actual fun SetPlatformColors(
     statusBarColor: Color,
     navigationBarColor: Color,
-    useDarkTheme: Boolean
+    useDarkTheme: Boolean,
+    darkSystemBars: Boolean
 ) {
     val statusBar = statusBarView()
     /**
@@ -56,7 +57,7 @@ internal actual fun SetPlatformColors(
     SideEffect {
         statusBar.backgroundColor = statusBarColor.toUIColor()
         UIApplication.sharedApplication.setStatusBarStyle(
-            if (useDarkTheme) UIStatusBarStyleLightContent else UIStatusBarStyleDarkContent,
+            if (darkSystemBars) UIStatusBarStyleLightContent else UIStatusBarStyleDarkContent,
             animated = true
         )
         UIApplication.sharedApplication.windows

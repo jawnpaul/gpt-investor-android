@@ -83,7 +83,7 @@ class DiscoverViewModel(
     private fun askGoalQuestion() {
         viewModelScope.launch {
             val hasAccount = capabilityProvider.capabilities.first().hasAccount
-            getQuestionToAsk(GetQuestionToAskUseCase.Params(AskTrigger.DISCOVER, !hasAccount)) { result ->
+            getQuestionToAsk(GetQuestionToAskUseCase.Params(AskTrigger.DISCOVER, hasAccount)) { result ->
                 result.onSuccess { question ->
                     _discoveryScreenState.update { it.copy(showGoalBanner = true) }
                     markQuestionAsked(question)

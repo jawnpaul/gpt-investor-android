@@ -24,7 +24,7 @@ class GetQuestionToAskUseCase(
     private val askSession: AskSession
 ) : BaseUseCase<GetQuestionToAskUseCase.Params, OnboardingQuestion>(coroutineScope, dispatcher) {
 
-    data class Params(val trigger: AskTrigger, val isGuest: Boolean)
+    data class Params(val trigger: AskTrigger, val hasAccount: Boolean)
 
     override suspend fun run(params: Params): Flow<Either<Failure, OnboardingQuestion>> = flow {
         val progress = when (val result = repository.getProgress()) {
@@ -35,7 +35,7 @@ class GetQuestionToAskUseCase(
             is Either.Right -> result.b
         }
         val question = OnboardingQuestion.entries
-            .filter { it.trigger == params.trigger && (it.askGuests || !params.isGuest) }
+            .filter { it.trigger == params.trigger && (it.askWithoutAccount || params.hasAccount) }
             .firstOrNull { !progress.stateOf(it).isSettled }
         if (question != null && askSession.claim(progress.owner)) {
             emit(Either.Right(question))

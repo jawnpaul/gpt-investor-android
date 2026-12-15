@@ -254,7 +254,7 @@ internal class AuthenticationRepositoryImpl(
         trackAuthEvent(isSignUp = true, method = METHOD_APPLE)
     }.onFailure { logFirebaseLoginFailed(it, METHOD_APPLE) }
 
-    override suspend fun acquireGuestToken(): Result<Unit> = try {
+    override suspend fun acquireTemporaryToken(): Result<Unit> = try {
         val id = Firebase.installations.getId()
         val response = apiService.guestLogin(request = GuestTokenRequest(uniqueId = id))
         if (response.isSuccessful) {

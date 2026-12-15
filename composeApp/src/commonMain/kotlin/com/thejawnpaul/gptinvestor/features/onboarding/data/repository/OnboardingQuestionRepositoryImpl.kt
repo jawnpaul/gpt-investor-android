@@ -6,6 +6,9 @@ import com.thejawnpaul.gptinvestor.core.functional.Either
 import com.thejawnpaul.gptinvestor.core.functional.Failure
 import com.thejawnpaul.gptinvestor.core.platform.InstallationIdProvider
 import com.thejawnpaul.gptinvestor.core.preferences.AppPreferences
+import com.thejawnpaul.gptinvestor.core.session.NO_ACCOUNT_OWNER
+import com.thejawnpaul.gptinvestor.core.session.SessionKind
+import com.thejawnpaul.gptinvestor.core.session.SessionKindProvider
 import com.thejawnpaul.gptinvestor.features.onboarding.data.remote.MarkQuestionAskedRequest
 import com.thejawnpaul.gptinvestor.features.onboarding.domain.model.OnboardingProgress
 import com.thejawnpaul.gptinvestor.features.onboarding.domain.model.OnboardingQuestion
@@ -29,6 +32,7 @@ import org.koin.core.annotation.Singleton
 class OnboardingQuestionRepositoryImpl(
     private val apiService: KtorApiService,
     private val preferences: AppPreferences,
+    private val sessionKindProvider: SessionKindProvider,
     private val installationIdProvider: InstallationIdProvider
 ) : IOnboardingQuestionRepository {
 
@@ -104,7 +108,7 @@ class OnboardingQuestionRepositoryImpl(
         call { apiService.markOnboardingQuestionAsked(installationId(), MarkQuestionAskedRequest(question.id)) }
 
     private suspend fun migrateLegacyScreen(current: OnboardingProgress) {
-        if (current.owner == GUEST_OWNER) return
+        if (current.owner == NO_ACCOUNT_OWNER) return
         if (preferences.hasCompletedPostAuthOnboarding.first() != true) return
         val results = LEGACY_SCREEN_QUESTIONS.filterNot { current.stateOf(it).isSettled }.map { question ->
             recordAsked(question)
@@ -114,11 +118,10 @@ class OnboardingQuestionRepositoryImpl(
     }
 
     private fun ownerFlow(): Flow<String> = combine(
-        preferences.isUserLoggedIn,
-        preferences.isGuestLoggedIn,
+        sessionKindProvider.sessionKind,
         preferences.userId
-    ) { isUserLoggedIn, isGuestLoggedIn, userId ->
-        userId?.takeIf { isUserLoggedIn == true && isGuestLoggedIn != true } ?: GUEST_OWNER
+    ) { sessionKind, userId ->
+        userId?.takeIf { sessionKind == SessionKind.Registered } ?: NO_ACCOUNT_OWNER
     }
 
     private suspend fun owner(): String = ownerFlow().first()
@@ -133,7 +136,6 @@ class OnboardingQuestionRepositoryImpl(
     private suspend fun installationId(): String = installationIdProvider.get()
 
     private companion object {
-        const val GUEST_OWNER = "guest"
         val LEGACY_SCREEN_QUESTIONS = listOf(OnboardingQuestion.EXPERIENCE)
     }
 }

@@ -344,7 +344,7 @@ class HomeViewModel(
     }
 
     private fun askExperienceQuestion() {
-        getQuestionToAsk(GetQuestionToAskUseCase.Params(AskTrigger.HOME, isGuest = false)) { result ->
+        getQuestionToAsk(GetQuestionToAskUseCase.Params(AskTrigger.HOME, hasAccount = true)) { result ->
             result.onSuccess { question ->
                 _uiState.update { it.copy(showExperienceQuestion = true) }
                 markQuestionAsked(question)

@@ -8,6 +8,9 @@ enum class SessionKind {
     Onboarding
 }
 
+val SessionKind.isTemporary: Boolean
+    get() = this == SessionKind.Guest
+
 interface SessionKindProvider {
     val sessionKind: Flow<SessionKind>
 }

@@ -7,10 +7,15 @@ import co.touchlab.kermit.Logger
 import com.thejawnpaul.gptinvestor.analytics.AnalyticsLogger
 import com.thejawnpaul.gptinvestor.core.api.KtorApiService
 import com.thejawnpaul.gptinvestor.core.api.parseApiError
+import com.thejawnpaul.gptinvestor.core.api.sessionFailure
 import com.thejawnpaul.gptinvestor.core.api.toRateLimitExceeded
 import com.thejawnpaul.gptinvestor.core.functional.Either
 import com.thejawnpaul.gptinvestor.core.functional.Failure
 import com.thejawnpaul.gptinvestor.core.preferences.AppPreferences
+import com.thejawnpaul.gptinvestor.core.session.SESSION_LIMIT_EVENT
+import com.thejawnpaul.gptinvestor.core.session.SessionKind
+import com.thejawnpaul.gptinvestor.core.session.SessionKindProvider
+import com.thejawnpaul.gptinvestor.core.session.userTypeWithOnboarding
 import com.thejawnpaul.gptinvestor.core.utility.toHttpsUrl
 import com.thejawnpaul.gptinvestor.features.company.data.local.dao.CompanyDao
 import com.thejawnpaul.gptinvestor.features.company.data.local.model.PriceChange
@@ -43,7 +48,8 @@ class CompanyRepository(
     private val apiService: KtorApiService,
     private val companyDao: CompanyDao,
     @Provided private val analyticsLogger: AnalyticsLogger,
-    private val appPreferences: AppPreferences
+    private val appPreferences: AppPreferences,
+    private val sessionKindProvider: SessionKindProvider
 ) : ICompanyRepository {
 
     override suspend fun getAllSector(): Flow<Either<Failure, List<SectorInput>>> = flow {
@@ -148,13 +154,8 @@ class CompanyRepository(
     }
 
     override suspend fun getCompanyBrief(ticker: String): Flow<Either<Failure, CompanyBrief>> = flow {
-        val isGuest = appPreferences.isGuestLoggedIn.first() == true
-        val isRegistered = appPreferences.isUserLoggedIn.first() == true
-        val userType = when {
-            isRegistered -> "authenticated"
-            isGuest -> "guest"
-            else -> "onboarding"
-        }
+        val sessionKind = sessionKindProvider.sessionKind.first()
+        val userType = sessionKind.userTypeWithOnboarding
 
         analyticsLogger.logEvent(
             eventName = "brief-started",
@@ -178,7 +179,14 @@ class CompanyRepository(
                     emit(Either.Right(it.toBrief()))
                 }
             } else {
-                val failure = mapBriefError(response.code, response.errorBody, !isRegistered, ticker, userType)
+                val failure =
+                    mapBriefError(
+                        response.code,
+                        response.errorBody,
+                        sessionKind != SessionKind.Registered,
+                        ticker,
+                        userType
+                    )
                 emit(Either.Left(failure))
             }
         } catch (e: Exception) {
@@ -200,38 +208,18 @@ class CompanyRepository(
     private fun mapBriefError(
         code: Int,
         errorBody: String?,
-        hasGuestToken: Boolean,
+        hasLimitedToken: Boolean,
         ticker: String,
         userType: String
     ): Failure {
         val apiError = parseApiError(errorBody)
         val errorCode = apiError.code
+        val sessionFailure = apiError.sessionFailure()
 
         return when {
-            errorCode == "guest_session_expired" || errorCode == "invalid_guest_token" -> {
-                analyticsLogger.logEvent(
-                    eventName = "guest-session-expired",
-                    params = mapOf(
-                        "reason" to "expired",
-                        "source" to "request",
-                        "ticker" to ticker,
-                        "user_type" to userType
-                    )
-                )
-                Failure.GuestSessionExpired
-            }
-
-            errorCode == "guest_limit_reached" -> {
-                analyticsLogger.logEvent(
-                    eventName = "guest-session-expired",
-                    params = mapOf(
-                        "reason" to "limit",
-                        "source" to "request",
-                        "ticker" to ticker,
-                        "user_type" to userType
-                    )
-                )
-                Failure.GuestLimitReached
+            sessionFailure != null -> {
+                logSessionLimit(sessionFailure, ticker, userType)
+                sessionFailure
             }
 
             errorCode == "rate_limited" || code == 429 -> {
@@ -257,17 +245,9 @@ class CompanyRepository(
                 apiError.toRateLimitExceeded()
             }
 
-            code == 401 && hasGuestToken -> {
-                analyticsLogger.logEvent(
-                    eventName = "guest-session-expired",
-                    params = mapOf(
-                        "reason" to "expired",
-                        "source" to "request",
-                        "ticker" to ticker,
-                        "user_type" to userType
-                    )
-                )
-                Failure.GuestSessionExpired
+            code == 401 && hasLimitedToken -> {
+                logSessionLimit(Failure.SessionExpired, ticker, userType)
+                Failure.SessionExpired
             }
 
             else -> {
@@ -283,6 +263,18 @@ class CompanyRepository(
                 Failure.ServerError
             }
         }
+    }
+
+    private fun logSessionLimit(failure: Failure, ticker: String, userType: String) {
+        analyticsLogger.logEvent(
+            eventName = SESSION_LIMIT_EVENT,
+            params = mapOf(
+                "reason" to if (failure == Failure.SessionQuotaReached) "limit" else "expired",
+                "source" to "request",
+                "ticker" to ticker,
+                "user_type" to userType
+            )
+        )
     }
 
     override fun searchCompaniesPaged(

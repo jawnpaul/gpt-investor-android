@@ -71,7 +71,7 @@ class OnboardingViewModelBriefTest {
 
     @Test
     fun `guest limit shows the limit reached state`() = runTest(testDispatcher) {
-        stubBrief(Either.Left(Failure.GuestLimitReached))
+        stubBrief(Either.Left(Failure.SessionQuotaReached))
         val vm = viewModel()
 
         vm.onStockSelected("TSLA", "Tesla", "suggested", null)
@@ -152,7 +152,7 @@ class OnboardingViewModelBriefTest {
 
     @Test
     fun `retry after a rejected guest token fetches a new one`() = runTest(testDispatcher) {
-        stubBrief(Either.Left(Failure.GuestSessionExpired))
+        stubBrief(Either.Left(Failure.SessionExpired))
         val vm = viewModel()
 
         vm.onStockSelected("TSLA", "Tesla", "suggested", null)

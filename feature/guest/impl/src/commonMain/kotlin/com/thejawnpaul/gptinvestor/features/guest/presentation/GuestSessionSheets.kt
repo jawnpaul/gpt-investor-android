@@ -6,7 +6,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import com.thejawnpaul.gptinvestor.core.session.GuestSessionReason
+import com.thejawnpaul.gptinvestor.core.session.SessionLimitReason
 import com.thejawnpaul.gptinvestor.guest.Res
 import com.thejawnpaul.gptinvestor.guest.guest_session_expired_body_expired
 import com.thejawnpaul.gptinvestor.guest.guest_session_expired_body_limit
@@ -29,7 +29,7 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun GuestSessionExpiredSheet(
-    reason: GuestSessionReason,
+    reason: SessionLimitReason,
     onDismiss: () -> Unit,
     onSignUp: () -> Unit,
     onLogin: () -> Unit,
@@ -38,20 +38,20 @@ internal fun GuestSessionExpiredSheet(
     GuestSignUpSheet(
         title = stringResource(
             when (reason) {
-                GuestSessionReason.Expired -> Res.string.guest_session_expired_title_expired
-                GuestSessionReason.Limit -> Res.string.guest_session_expired_title_limit
-                GuestSessionReason.QuestionLimit -> Res.string.guest_session_expired_title_questions
+                SessionLimitReason.Expired -> Res.string.guest_session_expired_title_expired
+                SessionLimitReason.Limit -> Res.string.guest_session_expired_title_limit
+                SessionLimitReason.QuestionLimit -> Res.string.guest_session_expired_title_questions
             }
         ),
         subtitle = stringResource(
             when (reason) {
-                GuestSessionReason.Expired -> Res.string.guest_session_expired_body_expired
-                GuestSessionReason.Limit -> Res.string.guest_session_expired_body_limit
-                GuestSessionReason.QuestionLimit -> Res.string.guest_session_expired_body_questions
+                SessionLimitReason.Expired -> Res.string.guest_session_expired_body_expired
+                SessionLimitReason.Limit -> Res.string.guest_session_expired_body_limit
+                SessionLimitReason.QuestionLimit -> Res.string.guest_session_expired_body_questions
             }
         ),
         loginText = stringResource(
-            if (reason == GuestSessionReason.QuestionLimit) {
+            if (reason == SessionLimitReason.QuestionLimit) {
                 GiRes.string.login
             } else {
                 Res.string.guest_session_expired_have_account

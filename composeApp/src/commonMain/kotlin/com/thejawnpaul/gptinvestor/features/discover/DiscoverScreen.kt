@@ -23,6 +23,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
@@ -106,7 +107,6 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun DiscoverScreen(
-    isGuestSession: Boolean,
     picksState: DiscoveryScreenState,
     onPicksEvent: (DiscoveryEvent) -> Unit,
     newsState: NewsFeedState,
@@ -117,6 +117,12 @@ fun DiscoverScreen(
 ) {
     val reducedMotion = isReducedMotionEnabled()
     val gutter = Modifier.padding(horizontal = GiSpace.gutter)
+    val listState = rememberLazyListState()
+    remember(picksState.showSignInBanner) {
+        if (listState.firstVisibleItemIndex == 0 && listState.firstVisibleItemScrollOffset == 0) {
+            listState.requestScrollToItem(0)
+        }
+    }
     Scaffold(
         modifier = modifier,
         containerColor = GiTheme.colors.bg,
@@ -125,11 +131,12 @@ fun DiscoverScreen(
     ) { innerPadding ->
         LazyColumn(
             modifier = Modifier.padding(innerPadding).fillMaxSize(),
+            state = listState,
             contentPadding = PaddingValues(top = GiSpace.x2, bottom = GiSpace.sectionGap),
             verticalArrangement = Arrangement.spacedBy(GiSpace.sectionGap)
         ) {
-            if (isGuestSession) {
-                item(key = "guest") {
+            if (picksState.showSignInBanner) {
+                item(key = "sign_in_banner") {
                     GiSignInBanner(onClick = { onPicksEvent(DiscoveryEvent.GoToLogin) }, modifier = gutter)
                 }
             }
@@ -500,7 +507,6 @@ private val previewPicks = listOf(
 private fun DiscoverPreview(state: DiscoveryScreenState) {
     GPTInvestorTheme {
         DiscoverScreen(
-            isGuestSession = state.isGuestSession,
             picksState = state,
             onPicksEvent = {},
             newsState = NewsFeedState(),
@@ -520,8 +526,8 @@ private fun DiscoverScreenLoadedPreview() {
 
 @PreviewLightDark
 @Composable
-private fun DiscoverScreenGuestErrorPreview() {
+private fun DiscoverScreenSignInErrorPreview() {
     DiscoverPreview(
-        DiscoveryScreenState(isGuestSession = true, topPicksView = TopPicksView(error = "Something went wrong"))
+        DiscoveryScreenState(showSignInBanner = true, topPicksView = TopPicksView(error = "Something went wrong"))
     )
 }

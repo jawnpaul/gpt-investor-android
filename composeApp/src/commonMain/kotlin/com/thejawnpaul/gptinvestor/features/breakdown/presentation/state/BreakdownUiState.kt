@@ -2,7 +2,7 @@ package com.thejawnpaul.gptinvestor.features.breakdown.presentation.state
 
 data class BreakdownUiState(
     val isReady: Boolean = false,
-    val isGuest: Boolean = false,
+    val canJoinWaitlist: Boolean = true,
     val joined: Boolean = false,
     val joining: Boolean = false,
     val joinFailed: Boolean = false,

@@ -6,7 +6,10 @@ import androidx.lifecycle.viewModelScope
 import com.thejawnpaul.gptinvestor.analytics.AnalyticsLogger
 import com.thejawnpaul.gptinvestor.core.functional.onFailure
 import com.thejawnpaul.gptinvestor.core.functional.onSuccess
-import com.thejawnpaul.gptinvestor.core.preferences.AppPreferences
+import com.thejawnpaul.gptinvestor.core.session.CapabilityProvider
+import com.thejawnpaul.gptinvestor.core.session.SessionKind
+import com.thejawnpaul.gptinvestor.core.session.SessionKindProvider
+import com.thejawnpaul.gptinvestor.core.session.userType
 import com.thejawnpaul.gptinvestor.features.company.data.repository.CompanyRepository
 import com.thejawnpaul.gptinvestor.features.company.domain.model.SectorInput
 import com.thejawnpaul.gptinvestor.features.onboarding.domain.model.AskTrigger
@@ -42,7 +45,8 @@ import org.koin.core.annotation.Provided
 class DiscoverViewModel(
     private val companyRepository: CompanyRepository,
     private val getTopPicksUseCase: GetTopPicksUseCase,
-    private val appPreferences: AppPreferences,
+    private val capabilityProvider: CapabilityProvider,
+    private val sessionKindProvider: SessionKindProvider,
     private val savedStateHandle: SavedStateHandle,
     private val onboardingQuestionRepository: IOnboardingQuestionRepository,
     private val getQuestionToAsk: GetQuestionToAskUseCase,
@@ -52,13 +56,16 @@ class DiscoverViewModel(
 
 ) : ViewModel() {
 
+    private val sessionKind = sessionKindProvider.sessionKind
+        .stateIn(viewModelScope, SharingStarted.Eagerly, SessionKind.Registered)
+
     private val _discoveryScreenState = MutableStateFlow(DiscoveryScreenState())
     val discoveryScreenState = combine(
         _discoveryScreenState,
-        appPreferences.isGuestLoggedIn,
+        capabilityProvider.capabilities,
         onboardingQuestionRepository.getQuestionState(OnboardingQuestion.GOAL)
-    ) { state, isGuestLoggedIn, goal ->
-        state.copy(isGuestSession = isGuestLoggedIn == true, savedGoal = InvestingGoal.fromAnswer(goal?.answer))
+    ) { state, capabilities, goal ->
+        state.copy(showSignInBanner = capabilities.showSignInBanner, savedGoal = InvestingGoal.fromAnswer(goal?.answer))
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000),
@@ -75,8 +82,8 @@ class DiscoverViewModel(
 
     private fun askGoalQuestion() {
         viewModelScope.launch {
-            val isGuest = appPreferences.isGuestLoggedIn.first() == true
-            getQuestionToAsk(GetQuestionToAskUseCase.Params(AskTrigger.DISCOVER, isGuest)) { result ->
+            val hasAccount = capabilityProvider.capabilities.first().hasAccount
+            getQuestionToAsk(GetQuestionToAskUseCase.Params(AskTrigger.DISCOVER, !hasAccount)) { result ->
                 result.onSuccess { question ->
                     _discoveryScreenState.update { it.copy(showGoalBanner = true) }
                     markQuestionAsked(question)
@@ -112,7 +119,7 @@ class DiscoverViewModel(
                     eventName = "discover-top-pick-tapped",
                     params = mapOf(
                         "top_pick_id" to event.id,
-                        "user_type" to if (discoveryScreenState.value.isGuestSession) "guest" else "authenticated"
+                        "user_type" to sessionKind.value.userType
                     )
                 )
                 processAction(DiscoveryAction.OnGoToPickDetail(id = event.id))
@@ -126,7 +133,7 @@ class DiscoverViewModel(
                 analyticsLogger.logEvent(
                     eventName = "discover-search-tapped",
                     params = mapOf(
-                        "user_type" to if (discoveryScreenState.value.isGuestSession) "guest" else "authenticated"
+                        "user_type" to sessionKind.value.userType
                     )
                 )
                 processAction(DiscoveryAction.OnGoToSearch)
@@ -206,7 +213,7 @@ data class DiscoveryScreenState(
     val sectors: List<SectorInput> = emptyList(),
     val query: String = "",
     val selected: SectorInput? = null,
-    val isGuestSession: Boolean = false,
+    val showSignInBanner: Boolean = false,
     val topPicksView: TopPicksView = TopPicksView(),
     val savedGoal: InvestingGoal? = null,
     val showGoalBanner: Boolean = false

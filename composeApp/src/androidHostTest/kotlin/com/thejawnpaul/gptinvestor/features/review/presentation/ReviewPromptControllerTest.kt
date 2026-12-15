@@ -5,6 +5,7 @@ import com.thejawnpaul.gptinvestor.core.functional.Either
 import com.thejawnpaul.gptinvestor.core.functional.Failure
 import com.thejawnpaul.gptinvestor.core.platform.StoreReviewRequester
 import com.thejawnpaul.gptinvestor.core.preferences.AppPreferences
+import com.thejawnpaul.gptinvestor.core.session.UserCapabilities
 import com.thejawnpaul.gptinvestor.features.premium.domain.PremiumEventBus
 import com.thejawnpaul.gptinvestor.features.review.domain.model.ReviewMoment
 import com.thejawnpaul.gptinvestor.features.review.domain.repository.IReviewPromptRepository
@@ -15,6 +16,7 @@ import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
@@ -32,13 +34,12 @@ class ReviewPromptControllerTest {
 
     private fun TestScope.controller(
         activeMoments: Either<Failure, Set<String>> = Either.Right(setOf(ReviewMoment.BriefRead.id)),
-        isGuest: Boolean = false,
+        canBeAskedForReview: Boolean = true,
         isSignedIn: Boolean = true,
         isAvailable: Boolean = true,
         dialogLaunched: Boolean = true
     ): ReviewPromptController {
         coEvery { repository.getActiveMoments() } returns activeMoments
-        every { preferences.isGuestLoggedIn } returns flowOf(isGuest)
         every { preferences.isUserLoggedIn } returns flowOf(isSignedIn)
         every { storeReviewRequester.isAvailable } returns isAvailable
         coEvery { storeReviewRequester.requestReview() } returns dialogLaunched
@@ -48,6 +49,10 @@ class ReviewPromptControllerTest {
             markShown = MarkReviewPromptShownUseCase(dispatcher, backgroundScope, repository),
             premiumEventBus = premiumEventBus,
             preferences = preferences,
+            capabilityProvider = mockk {
+                every { capabilities } returns
+                    MutableStateFlow(UserCapabilities(canBeAskedForReview = canBeAskedForReview))
+            },
             storeReviewRequester = storeReviewRequester,
             analyticsLogger = analyticsLogger,
             scope = backgroundScope
@@ -104,8 +109,8 @@ class ReviewPromptControllerTest {
     }
 
     @Test
-    fun `should not request a review for a guest`() = runTest {
-        val controller = controller(isGuest = true)
+    fun `should not request a review when the session cannot be asked`() = runTest {
+        val controller = controller(canBeAskedForReview = false)
 
         controller.onMoment(ReviewMoment.BriefRead)
         runCurrent()

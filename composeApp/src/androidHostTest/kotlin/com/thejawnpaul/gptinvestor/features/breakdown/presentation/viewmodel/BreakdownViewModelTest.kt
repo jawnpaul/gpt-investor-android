@@ -5,7 +5,10 @@ import com.google.common.truth.Truth.assertThat
 import com.thejawnpaul.gptinvestor.analytics.AnalyticsLogger
 import com.thejawnpaul.gptinvestor.core.functional.Either
 import com.thejawnpaul.gptinvestor.core.functional.Failure
-import com.thejawnpaul.gptinvestor.core.preferences.AppPreferences
+import com.thejawnpaul.gptinvestor.core.session.CapabilityProvider
+import com.thejawnpaul.gptinvestor.core.session.SessionKind
+import com.thejawnpaul.gptinvestor.core.session.SessionKindProvider
+import com.thejawnpaul.gptinvestor.core.session.UserCapabilities
 import com.thejawnpaul.gptinvestor.features.authentication.data.remote.User
 import com.thejawnpaul.gptinvestor.features.authentication.domain.AuthenticationRepository
 import com.thejawnpaul.gptinvestor.features.breakdown.domain.repository.IBreakdownRepository
@@ -18,6 +21,7 @@ import io.mockk.mockk
 import io.mockk.verify
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -35,14 +39,19 @@ class BreakdownViewModelTest {
 
     private val testDispatcher = StandardTestDispatcher()
     private val repository: IBreakdownRepository = mockk()
-    private val preferences: AppPreferences = mockk(relaxed = true)
+    private val capabilities = MutableStateFlow(UserCapabilities())
+    private val capabilityProvider: CapabilityProvider = mockk {
+        every { capabilities } returns this@BreakdownViewModelTest.capabilities
+    }
+    private val sessionKindProvider: SessionKindProvider = mockk {
+        every { sessionKind } returns flowOf(SessionKind.Registered)
+    }
     private val authenticationRepository: AuthenticationRepository = mockk(relaxed = true)
     private val analyticsLogger: AnalyticsLogger = mockk(relaxed = true)
 
     @Before
     fun setUp() {
         Dispatchers.setMain(testDispatcher)
-        every { preferences.isGuestLoggedIn } returns flowOf(false)
         every { authenticationRepository.currentUser } returns User(email = "ada@example.com")
     }
 
@@ -54,7 +63,8 @@ class BreakdownViewModelTest {
     private fun TestScope.viewModel() = BreakdownViewModel(
         getWaitlistStatus = GetBreakdownWaitlistStatusUseCase(testDispatcher, this, repository),
         joinWaitlist = JoinBreakdownWaitlistUseCase(testDispatcher, this, repository),
-        preferences = preferences,
+        capabilityProvider = capabilityProvider,
+        sessionKindProvider = sessionKindProvider,
         authenticationRepository = authenticationRepository,
         analyticsLogger = analyticsLogger
     )
@@ -123,8 +133,8 @@ class BreakdownViewModelTest {
     }
 
     @Test
-    fun `should send guests to sign in without calling the waitlist`() = runTest(testDispatcher) {
-        every { preferences.isGuestLoggedIn } returns flowOf(true)
+    fun `should send sessions that cannot join to sign in without calling the waitlist`() = runTest(testDispatcher) {
+        capabilities.value = UserCapabilities(canJoinWaitlist = false)
         val viewModel = viewModel()
         advanceUntilIdle()
 

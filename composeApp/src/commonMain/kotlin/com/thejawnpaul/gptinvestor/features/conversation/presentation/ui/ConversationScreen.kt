@@ -62,7 +62,8 @@ fun ConversationScreen(
                     isAnswering = state.loading,
                     inputQuery = state.query,
                     suggestions = structured?.suggestedPrompts.orEmpty(),
-                    isGuest = state.isGuest,
+                    showSignInBanner = state.showSignInBanner,
+                    canGiveFeedback = state.canGiveFeedback,
                     onNavigateUp = { onAction(ConversationAction.OnGoBack) },
                     onOpenHistory = { onEvent(ConversationEvent.GoToHistory) },
                     onInputQueryChange = { onEvent(ConversationEvent.UpdateInputQuery(it)) },
@@ -88,7 +89,7 @@ fun ConversationScreen(
                 DefaultConversationScreen(
                     modifier = Modifier,
                     conversation = default,
-                    isGuest = state.isGuest,
+                    showSignInBanner = state.showSignInBanner,
                     onNavigateUp = {
                         onAction(ConversationAction.OnGoBack)
                     },

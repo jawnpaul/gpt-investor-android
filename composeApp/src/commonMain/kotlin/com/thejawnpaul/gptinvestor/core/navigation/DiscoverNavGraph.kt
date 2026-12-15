@@ -115,7 +115,6 @@ internal fun DiscoverTabsDestination(
     LaunchedEffect(newsState.latestPublishedAt) { newsViewModel.handleEvent(NewsFeedEvent.MarkSeen) }
 
     DiscoverScreen(
-        isGuestSession = isGuest,
         picksState = picksState,
         onPicksEvent = onPicksEvent,
         newsState = newsState,

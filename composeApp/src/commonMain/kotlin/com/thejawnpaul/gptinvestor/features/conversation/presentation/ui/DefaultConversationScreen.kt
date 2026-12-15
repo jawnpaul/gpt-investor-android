@@ -66,7 +66,7 @@ private const val COMPOSER_LARGE_TEXT_LINES = 3
 @Composable
 fun DefaultConversationScreen(
     conversation: DefaultConversation,
-    isGuest: Boolean,
+    showSignInBanner: Boolean,
     onPromptClick: (prompt: DefaultPrompt) -> Unit,
     onNavigateUp: () -> Unit,
     inputQuery: String,
@@ -93,9 +93,9 @@ fun DefaultConversationScreen(
                 title = null,
                 onBack = onNavigateUp,
                 backContentDescription = stringResource(GiRes.string.back),
-                scrolled = !isGuest
+                scrolled = !showSignInBanner
             )
-            if (isGuest) {
+            if (showSignInBanner) {
                 GiSignInBanner(
                     onClick = onSignInClick,
                     modifier = Modifier
@@ -202,7 +202,7 @@ private fun DefaultConversationScreenPreview() {
                     DefaultPrompt(title = "Explain P/E ratio", query = "Explain P/E ratio")
                 )
             ),
-            isGuest = true,
+            showSignInBanner = true,
             onPromptClick = {},
             onNavigateUp = {},
             inputQuery = "",

@@ -9,10 +9,10 @@ import com.thejawnpaul.gptinvestor.core.functional.Failure
 import com.thejawnpaul.gptinvestor.core.functional.onFailure
 import com.thejawnpaul.gptinvestor.core.functional.onSuccess
 import com.thejawnpaul.gptinvestor.core.preferences.AppPreferences
-import com.thejawnpaul.gptinvestor.core.session.GuestSessionEvent
-import com.thejawnpaul.gptinvestor.core.session.GuestSessionNotifier
-import com.thejawnpaul.gptinvestor.core.session.GuestSessionReason
-import com.thejawnpaul.gptinvestor.core.session.GuestSessionSource
+import com.thejawnpaul.gptinvestor.core.session.SessionLimitEvent
+import com.thejawnpaul.gptinvestor.core.session.SessionLimitNotifier
+import com.thejawnpaul.gptinvestor.core.session.SessionLimitReason
+import com.thejawnpaul.gptinvestor.core.session.SessionLimitSource
 import com.thejawnpaul.gptinvestor.core.session.rateLimitRetryMessage
 import com.thejawnpaul.gptinvestor.features.conversation.data.error.GenAIException
 import com.thejawnpaul.gptinvestor.features.conversation.domain.model.AvailableModel
@@ -53,7 +53,7 @@ class ConversationViewModel(
     private val premiumEventBus: PremiumEventBus,
     private val appPreferences: AppPreferences,
     @Provided private val analyticsLogger: AnalyticsLogger,
-    private val guestSessionNotifier: GuestSessionNotifier,
+    private val sessionLimitNotifier: SessionLimitNotifier,
     private val reviewPromptTracker: ReviewPromptTracker
 ) : ViewModel() {
 
@@ -224,11 +224,11 @@ class ConversationViewModel(
     }
 
     private fun handleConversationFailure(failure: Failure) {
-        if (failure is Failure.GuestLimitReached) {
+        if (failure is Failure.SessionQuotaReached) {
             withdrawAnswer()
             if (conversationViewMutableStateFlow.value.isGuest) {
-                guestSessionNotifier.notify(
-                    GuestSessionEvent(reason = GuestSessionReason.QuestionLimit, source = GuestSessionSource.Stream)
+                sessionLimitNotifier.notify(
+                    SessionLimitEvent(reason = SessionLimitReason.QuestionLimit, source = SessionLimitSource.Stream)
                 )
             }
             return
@@ -269,9 +269,9 @@ class ConversationViewModel(
                 if (!shownInline) processAction(ConversationAction.ShowToast("An error occurred"))
             }
 
-            is Failure.GuestSessionExpired -> {
-                guestSessionNotifier.notify(
-                    GuestSessionEvent(reason = GuestSessionReason.Expired, source = GuestSessionSource.Stream)
+            is Failure.SessionExpired -> {
+                sessionLimitNotifier.notify(
+                    SessionLimitEvent(reason = SessionLimitReason.Expired, source = SessionLimitSource.Stream)
                 )
             }
 
@@ -286,8 +286,8 @@ class ConversationViewModel(
                 )
                 Logger.e("Rate limit exceeded")
                 when {
-                    isGuest -> guestSessionNotifier.notify(
-                        GuestSessionEvent(reason = GuestSessionReason.Limit, source = GuestSessionSource.Stream)
+                    isGuest -> sessionLimitNotifier.notify(
+                        SessionLimitEvent(reason = SessionLimitReason.Limit, source = SessionLimitSource.Stream)
                     )
 
                     failure.upgrade -> premiumEventBus.requestPremium(source = "conversation_rate_limit")

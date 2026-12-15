@@ -9,10 +9,10 @@ import com.thejawnpaul.gptinvestor.core.functional.Failure
 import com.thejawnpaul.gptinvestor.core.functional.onFailure
 import com.thejawnpaul.gptinvestor.core.functional.onSuccess
 import com.thejawnpaul.gptinvestor.core.preferences.AppPreferences
-import com.thejawnpaul.gptinvestor.core.session.GuestSessionEvent
-import com.thejawnpaul.gptinvestor.core.session.GuestSessionNotifier
-import com.thejawnpaul.gptinvestor.core.session.GuestSessionReason
-import com.thejawnpaul.gptinvestor.core.session.GuestSessionSource
+import com.thejawnpaul.gptinvestor.core.session.SessionLimitEvent
+import com.thejawnpaul.gptinvestor.core.session.SessionLimitNotifier
+import com.thejawnpaul.gptinvestor.core.session.SessionLimitReason
+import com.thejawnpaul.gptinvestor.core.session.SessionLimitSource
 import com.thejawnpaul.gptinvestor.core.session.rateLimitRetryMessage
 import com.thejawnpaul.gptinvestor.features.company.domain.model.KeyNumberType
 import com.thejawnpaul.gptinvestor.features.company.domain.usecases.GetCompanyBriefUseCase
@@ -69,7 +69,7 @@ class CompanyViewModel(
     private val watchlistRepository: WatchlistRepository,
     private val premiumEventBus: PremiumEventBus,
     @Provided private val analyticsLogger: AnalyticsLogger,
-    private val guestSessionNotifier: GuestSessionNotifier,
+    private val sessionLimitNotifier: SessionLimitNotifier,
     private val alertsQuestionController: AlertsQuestionController,
     private val reviewPromptTracker: ReviewPromptTracker
 ) : ViewModel() {
@@ -156,22 +156,22 @@ class CompanyViewModel(
                         )
                     }
                     when (failure) {
-                        is Failure.GuestSessionExpired -> {
+                        is Failure.SessionExpired -> {
                             // UnauthorizedCallbackImpl already emitted the notifier for 401 path;
                             // emit here too to cover cases where the auth plugin did not intercept
-                            guestSessionNotifier.notify(
-                                GuestSessionEvent(
-                                    reason = GuestSessionReason.Expired,
-                                    source = GuestSessionSource.Request,
+                            sessionLimitNotifier.notify(
+                                SessionLimitEvent(
+                                    reason = SessionLimitReason.Expired,
+                                    source = SessionLimitSource.Request,
                                     ticker = ticker
                                 )
                             )
                         }
-                        is Failure.GuestLimitReached -> {
-                            guestSessionNotifier.notify(
-                                GuestSessionEvent(
-                                    reason = GuestSessionReason.Limit,
-                                    source = GuestSessionSource.Request,
+                        is Failure.SessionQuotaReached -> {
+                            sessionLimitNotifier.notify(
+                                SessionLimitEvent(
+                                    reason = SessionLimitReason.Limit,
+                                    source = SessionLimitSource.Request,
                                     ticker = ticker
                                 )
                             )
@@ -351,10 +351,10 @@ class CompanyViewModel(
 
     private fun handleCompanyInputResponseFailure(failure: Failure) {
         Logger.e(failure.toString())
-        if (failure is Failure.GuestLimitReached) {
+        if (failure is Failure.SessionQuotaReached) {
             withdrawAnswer()
-            guestSessionNotifier.notify(
-                GuestSessionEvent(reason = GuestSessionReason.QuestionLimit, source = GuestSessionSource.Request)
+            sessionLimitNotifier.notify(
+                SessionLimitEvent(reason = SessionLimitReason.QuestionLimit, source = SessionLimitSource.Request)
             )
             return
         }
@@ -363,11 +363,11 @@ class CompanyViewModel(
             state.pendingQuery == null && (last as? GenAiTextMessage)?.answerFailed == true
         }
         when (failure) {
-            is Failure.GuestSessionExpired -> {
-                guestSessionNotifier.notify(
-                    GuestSessionEvent(
-                        reason = GuestSessionReason.Expired,
-                        source = GuestSessionSource.Request
+            is Failure.SessionExpired -> {
+                sessionLimitNotifier.notify(
+                    SessionLimitEvent(
+                        reason = SessionLimitReason.Expired,
+                        source = SessionLimitSource.Request
                     )
                 )
             }
@@ -650,10 +650,10 @@ class CompanyViewModel(
 
     private fun handleRateLimit(failure: Failure.RateLimitExceeded, source: String, ticker: String? = null) {
         when {
-            isGuestSession.value -> guestSessionNotifier.notify(
-                GuestSessionEvent(
-                    reason = GuestSessionReason.Limit,
-                    source = GuestSessionSource.Request,
+            isGuestSession.value -> sessionLimitNotifier.notify(
+                SessionLimitEvent(
+                    reason = SessionLimitReason.Limit,
+                    source = SessionLimitSource.Request,
                     ticker = ticker
                 )
             )

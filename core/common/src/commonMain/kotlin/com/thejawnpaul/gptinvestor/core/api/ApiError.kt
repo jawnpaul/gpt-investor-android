@@ -30,3 +30,9 @@ fun parseApiError(body: String?): ApiError {
 
 fun ApiError.toRateLimitExceeded(): Failure.RateLimitExceeded =
     Failure.RateLimitExceeded(upgrade = upgrade ?: true, retryAfterSeconds = retryAfterSeconds)
+
+fun ApiError.sessionFailure(): Failure? = when (code) {
+    "guest_session_expired", "invalid_guest_token" -> Failure.SessionExpired
+    "guest_limit_reached" -> Failure.SessionQuotaReached
+    else -> null
+}

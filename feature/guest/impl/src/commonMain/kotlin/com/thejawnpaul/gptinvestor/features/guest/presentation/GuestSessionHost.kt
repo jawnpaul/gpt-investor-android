@@ -13,10 +13,10 @@ import com.thejawnpaul.gptinvestor.core.navigation.NavigateOptions
 import com.thejawnpaul.gptinvestor.core.navigation.Navigator
 import com.thejawnpaul.gptinvestor.core.navigation.PageScope
 import com.thejawnpaul.gptinvestor.core.preferences.AppPreferences
-import com.thejawnpaul.gptinvestor.core.session.GuestRateLimitNotifier
-import com.thejawnpaul.gptinvestor.core.session.GuestSessionNotifier
-import com.thejawnpaul.gptinvestor.core.session.GuestSessionReason
 import com.thejawnpaul.gptinvestor.core.session.JwtExpiryChecker
+import com.thejawnpaul.gptinvestor.core.session.RateLimitNotifier
+import com.thejawnpaul.gptinvestor.core.session.SessionLimitNotifier
+import com.thejawnpaul.gptinvestor.core.session.SessionLimitReason
 import com.thejawnpaul.gptinvestor.features.authentication.AuthenticationRoutes
 import com.thejawnpaul.gptinvestor.features.guest.domain.GuestLockedActionHandler
 import com.thejawnpaul.gptinvestor.remote.TokenStorage
@@ -28,7 +28,7 @@ import org.koin.core.annotation.Single
 private sealed interface GuestSheet {
     data object RateLimit : GuestSheet
 
-    data class Session(val reason: GuestSessionReason) : GuestSheet
+    data class Session(val reason: SessionLimitReason) : GuestSheet
 
     data object LockedAction : GuestSheet
 }
@@ -37,8 +37,8 @@ private sealed interface GuestSheet {
 internal class GuestSessionHost(
     @Provided private val preferences: AppPreferences,
     @Provided private val tokenStorage: TokenStorage,
-    @Provided private val rateLimitNotifier: GuestRateLimitNotifier,
-    @Provided private val sessionNotifier: GuestSessionNotifier,
+    @Provided private val rateLimitNotifier: RateLimitNotifier,
+    @Provided private val sessionNotifier: SessionLimitNotifier,
     private val lockedActionHandler: GuestLockedActionHandler
 ) : AppOverlay {
 
@@ -75,7 +75,7 @@ internal class GuestSessionHost(
             if (preferences.isGuestLoggedIn.first() == true) {
                 val token = tokenStorage.getAccessToken()
                 val isExpired = token != null && JwtExpiryChecker.isExpired(token, Clock.System.now().epochSeconds)
-                if (isExpired && sheet !is GuestSheet.Session) sheet = GuestSheet.Session(GuestSessionReason.Expired)
+                if (isExpired && sheet !is GuestSheet.Session) sheet = GuestSheet.Session(SessionLimitReason.Expired)
             }
         }
 

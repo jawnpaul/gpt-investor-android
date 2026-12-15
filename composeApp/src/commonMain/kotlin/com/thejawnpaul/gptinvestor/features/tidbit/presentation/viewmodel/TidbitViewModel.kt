@@ -8,7 +8,7 @@ import androidx.paging.cachedIn
 import androidx.paging.map
 import com.thejawnpaul.gptinvestor.analytics.AnalyticsLogger
 import com.thejawnpaul.gptinvestor.core.preferences.AppPreferences
-import com.thejawnpaul.gptinvestor.core.session.GuestRateLimitNotifier
+import com.thejawnpaul.gptinvestor.core.session.RateLimitNotifier
 import com.thejawnpaul.gptinvestor.features.company.domain.model.SectorInput
 import com.thejawnpaul.gptinvestor.features.tidbit.domain.TidbitRepository
 import com.thejawnpaul.gptinvestor.features.tidbit.domain.model.Tidbit
@@ -33,7 +33,7 @@ class TidbitViewModel(
     private val repository: TidbitRepository,
     private val savedStateHandle: SavedStateHandle,
     private val appPreferences: AppPreferences,
-    private val guestRateLimitNotifier: GuestRateLimitNotifier,
+    private val rateLimitNotifier: RateLimitNotifier,
     @Provided private val analyticsLogger: AnalyticsLogger
 ) : ViewModel() {
 
@@ -172,7 +172,7 @@ class TidbitViewModel(
 
             is TidbitDetailEvent.OnClickBookmark -> {
                 if (_tidbitDetailState.value.isGuestSession) {
-                    guestRateLimitNotifier.notifyRateLimit()
+                    rateLimitNotifier.notifyRateLimit()
                     return@handleDetailEvent
                 }
 
@@ -197,7 +197,7 @@ class TidbitViewModel(
 
             is TidbitDetailEvent.OnClickLike -> {
                 if (_tidbitDetailState.value.isGuestSession) {
-                    guestRateLimitNotifier.notifyRateLimit()
+                    rateLimitNotifier.notifyRateLimit()
                     return@handleDetailEvent
                 }
 
@@ -323,7 +323,7 @@ class TidbitViewModel(
 
             is TidbitScreenEvent.OnTidbitLikeClick -> {
                 if (_tidbitMainScreenState.value.isGuest) {
-                    guestRateLimitNotifier.notifyRateLimit()
+                    rateLimitNotifier.notifyRateLimit()
                     return@handleMainScreenEvent
                 }
 
@@ -340,7 +340,7 @@ class TidbitViewModel(
 
             is TidbitScreenEvent.OnTidbitSaveClick -> {
                 if (_tidbitMainScreenState.value.isGuest) {
-                    guestRateLimitNotifier.notifyRateLimit()
+                    rateLimitNotifier.notifyRateLimit()
                     return@handleMainScreenEvent
                 }
                 val action = if (event.newValue) "bookmark" else "remove_bookmark"

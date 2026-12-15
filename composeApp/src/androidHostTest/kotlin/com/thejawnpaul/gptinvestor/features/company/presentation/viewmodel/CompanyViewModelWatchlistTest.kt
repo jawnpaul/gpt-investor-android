@@ -7,7 +7,7 @@ import com.thejawnpaul.gptinvestor.analytics.AnalyticsLogger
 import com.thejawnpaul.gptinvestor.core.functional.Either
 import com.thejawnpaul.gptinvestor.core.functional.Failure
 import com.thejawnpaul.gptinvestor.core.preferences.AppPreferences
-import com.thejawnpaul.gptinvestor.core.session.GuestSessionNotifier
+import com.thejawnpaul.gptinvestor.core.session.SessionLimitNotifier
 import com.thejawnpaul.gptinvestor.features.company.domain.usecases.GetCompanyBriefUseCase
 import com.thejawnpaul.gptinvestor.features.company.domain.usecases.GetCompanyUseCase
 import com.thejawnpaul.gptinvestor.features.conversation.domain.repository.ModelsRepository
@@ -75,7 +75,7 @@ class CompanyViewModelWatchlistTest {
         watchlistRepository = watchlistRepository,
         premiumEventBus = PremiumEventBus(),
         analyticsLogger = mockk<AnalyticsLogger>(relaxed = true),
-        guestSessionNotifier = mockk<GuestSessionNotifier>(relaxed = true),
+        sessionLimitNotifier = mockk<SessionLimitNotifier>(relaxed = true),
         alertsQuestionController = mockk<AlertsQuestionController>(relaxed = true),
         reviewPromptTracker = mockk<ReviewPromptTracker>(relaxed = true)
     )

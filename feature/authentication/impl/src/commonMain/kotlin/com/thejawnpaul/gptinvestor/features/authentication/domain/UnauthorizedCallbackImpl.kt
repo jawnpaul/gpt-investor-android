@@ -1,10 +1,10 @@
 package com.thejawnpaul.gptinvestor.features.authentication.domain
 
 import com.thejawnpaul.gptinvestor.core.preferences.AppPreferences
-import com.thejawnpaul.gptinvestor.core.session.GuestSessionEvent
-import com.thejawnpaul.gptinvestor.core.session.GuestSessionNotifier
-import com.thejawnpaul.gptinvestor.core.session.GuestSessionReason
-import com.thejawnpaul.gptinvestor.core.session.GuestSessionSource
+import com.thejawnpaul.gptinvestor.core.session.SessionLimitEvent
+import com.thejawnpaul.gptinvestor.core.session.SessionLimitNotifier
+import com.thejawnpaul.gptinvestor.core.session.SessionLimitReason
+import com.thejawnpaul.gptinvestor.core.session.SessionLimitSource
 import com.thejawnpaul.gptinvestor.remote.UnauthorizedCallback
 import dev.gitlive.firebase.Firebase
 import dev.gitlive.firebase.installations.installations
@@ -20,16 +20,16 @@ internal class UnauthorizedCallbackImpl :
     KoinComponent {
     private val authenticationRepository: AuthenticationRepository by inject()
     private val appPreferences: AppPreferences by inject()
-    private val guestSessionNotifier: GuestSessionNotifier by inject()
+    private val sessionLimitNotifier: SessionLimitNotifier by inject()
 
     override fun onUnauthorized() {
         runBlocking {
             val isGuest = appPreferences.isGuestLoggedIn.first() == true
             if (isGuest) {
-                guestSessionNotifier.notify(
-                    GuestSessionEvent(
-                        reason = GuestSessionReason.Expired,
-                        source = GuestSessionSource.Request
+                sessionLimitNotifier.notify(
+                    SessionLimitEvent(
+                        reason = SessionLimitReason.Expired,
+                        source = SessionLimitSource.Request
                     )
                 )
             } else if (appPreferences.isUserLoggedIn.first() == true) {

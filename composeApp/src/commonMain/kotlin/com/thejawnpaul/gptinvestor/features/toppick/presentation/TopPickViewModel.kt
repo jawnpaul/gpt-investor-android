@@ -9,7 +9,7 @@ import com.thejawnpaul.gptinvestor.core.functional.Failure
 import com.thejawnpaul.gptinvestor.core.functional.onFailure
 import com.thejawnpaul.gptinvestor.core.functional.onSuccess
 import com.thejawnpaul.gptinvestor.core.preferences.AppPreferences
-import com.thejawnpaul.gptinvestor.core.session.GuestRateLimitNotifier
+import com.thejawnpaul.gptinvestor.core.session.RateLimitNotifier
 import com.thejawnpaul.gptinvestor.features.authentication.domain.AuthenticationRepository
 import com.thejawnpaul.gptinvestor.features.company.domain.usecases.GetCompanyBriefUseCase
 import com.thejawnpaul.gptinvestor.features.company.domain.usecases.GetCompanyUseCase
@@ -53,7 +53,7 @@ class TopPickViewModel(
     private val shareTopPickUseCase: ShareTopPickUseCase,
     private val getCompanyUseCase: GetCompanyUseCase,
     private val appPreferences: AppPreferences,
-    private val guestRateLimitNotifier: GuestRateLimitNotifier,
+    private val rateLimitNotifier: RateLimitNotifier,
     private val getCompanyBriefUseCase: GetCompanyBriefUseCase,
     private val watchlistRepository: WatchlistRepository,
     private val premiumEventBus: PremiumEventBus,
@@ -126,7 +126,7 @@ class TopPickViewModel(
     private fun handleGetTopPickFailure(failure: Failure) {
         _topPickView.update { it.copy(loading = false) }
         if (failure is Failure.RateLimitExceeded && isGuestSession.value) {
-            guestRateLimitNotifier.notifyRateLimit()
+            rateLimitNotifier.notifyRateLimit()
         }
         Logger.e(failure.toString())
     }

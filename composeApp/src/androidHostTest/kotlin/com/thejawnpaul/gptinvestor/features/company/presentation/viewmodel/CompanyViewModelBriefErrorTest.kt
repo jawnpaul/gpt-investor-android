@@ -9,7 +9,7 @@ import com.thejawnpaul.gptinvestor.check_connection_try_again
 import com.thejawnpaul.gptinvestor.core.functional.Either
 import com.thejawnpaul.gptinvestor.core.functional.Failure
 import com.thejawnpaul.gptinvestor.core.preferences.AppPreferences
-import com.thejawnpaul.gptinvestor.core.session.GuestSessionNotifier
+import com.thejawnpaul.gptinvestor.core.session.SessionLimitNotifier
 import com.thejawnpaul.gptinvestor.features.company.domain.model.CompanyBrief
 import com.thejawnpaul.gptinvestor.features.company.domain.usecases.GetCompanyBriefUseCase
 import com.thejawnpaul.gptinvestor.features.company.domain.usecases.GetCompanyUseCase
@@ -75,7 +75,7 @@ class CompanyViewModelBriefErrorTest {
             watchlistRepository = mockk<WatchlistRepository>(relaxed = true),
             premiumEventBus = PremiumEventBus(),
             analyticsLogger = mockk<AnalyticsLogger>(relaxed = true),
-            guestSessionNotifier = mockk<GuestSessionNotifier>(relaxed = true),
+            sessionLimitNotifier = mockk<SessionLimitNotifier>(relaxed = true),
             alertsQuestionController = mockk<AlertsQuestionController>(relaxed = true),
             reviewPromptTracker = mockk<ReviewPromptTracker>(relaxed = true)
         )

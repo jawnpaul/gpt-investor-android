@@ -6,7 +6,7 @@ import kotlinx.coroutines.flow.asSharedFlow
 import org.koin.core.annotation.Singleton
 
 @Singleton
-class GuestRateLimitNotifier {
+class RateLimitNotifier {
     private val _signal = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     val signal: SharedFlow<Unit> = _signal.asSharedFlow()
 

@@ -177,16 +177,16 @@ class OnboardingViewModel(
                 val errorType = when (failure) {
                     is Failure.NetworkConnection -> "network"
                     is Failure.ServerError -> "server"
-                    is Failure.GuestLimitReached -> "guest_limit"
-                    is Failure.GuestSessionExpired -> "guest_session"
+                    is Failure.SessionQuotaReached -> "guest_limit"
+                    is Failure.SessionExpired -> "guest_session"
                     else -> "unknown"
                 }
-                if (failure is Failure.GuestSessionExpired) guestTokenRejected = true
+                if (failure is Failure.SessionExpired) guestTokenRejected = true
                 analyticsLogger.logEvent(
                     eventName = "onboarding-brief-failed",
                     params = mapOf("ticker" to ticker, "error_type" to errorType)
                 )
-                val briefView = if (failure is Failure.GuestLimitReached) {
+                val briefView = if (failure is Failure.SessionQuotaReached) {
                     BriefView.LimitReached
                 } else {
                     BriefView.Error("Something went wrong.")

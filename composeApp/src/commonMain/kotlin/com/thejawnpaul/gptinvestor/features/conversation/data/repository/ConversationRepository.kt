@@ -3,11 +3,13 @@ package com.thejawnpaul.gptinvestor.features.conversation.data.repository
 import co.touchlab.kermit.Logger
 import com.thejawnpaul.gptinvestor.core.api.KtorApiService
 import com.thejawnpaul.gptinvestor.core.api.parseApiError
+import com.thejawnpaul.gptinvestor.core.api.sessionFailure
 import com.thejawnpaul.gptinvestor.core.api.toRateLimitExceeded
 import com.thejawnpaul.gptinvestor.core.functional.Either
 import com.thejawnpaul.gptinvestor.core.functional.Failure
-import com.thejawnpaul.gptinvestor.core.preferences.AppPreferences
 import com.thejawnpaul.gptinvestor.core.remoteconfig.RemoteConfigClient
+import com.thejawnpaul.gptinvestor.core.session.SessionKindProvider
+import com.thejawnpaul.gptinvestor.core.session.isTemporary
 import com.thejawnpaul.gptinvestor.core.utility.Constants
 import com.thejawnpaul.gptinvestor.features.company.data.remote.model.CompanyDetailRemoteResponse
 import com.thejawnpaul.gptinvestor.features.conversation.data.local.dao.ConversationDao
@@ -55,7 +57,7 @@ class ConversationRepository(
     private val messageDao: MessageDao,
     private val conversationDao: ConversationDao,
     private val remoteConfig: RemoteConfigClient,
-    private val appPreferences: AppPreferences
+    private val sessionKindProvider: SessionKindProvider
 ) : IConversationRepository {
 
     private val json = Json { ignoreUnknownKeys = true }
@@ -133,7 +135,7 @@ class ConversationRepository(
                 tickerSymbol = prompt.tickerSymbol,
                 storyId = prompt.storyId
             )
-            val isGuest = appPreferences.isGuestLoggedIn.first() == true
+            val hasLimitedSession = sessionKindProvider.sessionKind.first().isTemporary
             apiService.chatAiResponse(aiChatRequest) { chatResponse ->
                 if (chatResponse.status.value in 200..299) {
                     streaming = true
@@ -161,7 +163,7 @@ class ConversationRepository(
                             emit(Either.Right(conversation.copy(messageList = updatedMessages)))
                         }
                     }
-                    emit(Either.Left(mapHttpCodeToFailure(chatResponse.status.value, errorBody, isGuest)))
+                    emit(Either.Left(mapHttpCodeToFailure(chatResponse.status.value, errorBody, hasLimitedSession)))
                 }
             }
         } catch (e: Exception) {
@@ -226,7 +228,7 @@ class ConversationRepository(
                 tickerSymbol = prompt.tickerSymbol,
                 storyId = prompt.storyId
             )
-            val isGuestInput = appPreferences.isGuestLoggedIn.first() == true
+            val hasLimitedSessionInput = sessionKindProvider.sessionKind.first().isTemporary
             apiService.chatAiResponse(aiChatRequest) { chatResponse ->
                 if (chatResponse.status.value in 200..299) {
                     streaming = true
@@ -242,8 +244,8 @@ class ConversationRepository(
                     } catch (_: Exception) {
                         null
                     }
-                    val failure = mapHttpCodeToFailure(chatResponse.status.value, errorBody, isGuestInput)
-                    if (failure is Failure.GuestLimitReached) {
+                    val failure = mapHttpCodeToFailure(chatResponse.status.value, errorBody, hasLimitedSessionInput)
+                    if (failure is Failure.SessionQuotaReached) {
                         saveStoppedAnswer(newMessageId, "")
                     } else {
                         val updatedMessages = ArrayList(conversation.messageList)
@@ -478,7 +480,7 @@ class ConversationRepository(
                                 errorResponse.error.let { error ->
                                     Logger.e("SSE Error: $error")
                                     val failure = mapSseErrorToFailure(data)
-                                    if (failure is Failure.GuestLimitReached) {
+                                    if (failure is Failure.SessionQuotaReached) {
                                         saveStoppedAnswer(messageId, "")
                                     } else {
                                         val updatedMessages = ArrayList(currentConversation.messageList)
@@ -582,17 +584,12 @@ class ConversationRepository(
         }
     }
 
-    private fun mapHttpCodeToFailure(code: Int, errorBody: String?, isGuest: Boolean): Failure {
+    private fun mapHttpCodeToFailure(code: Int, errorBody: String?, hasLimitedSession: Boolean): Failure {
         val apiError = parseApiError(errorBody)
-        return when {
-            apiError.code == "guest_session_expired" || apiError.code == "invalid_guest_token" ->
-                Failure.GuestSessionExpired
-
-            apiError.code == "guest_limit_reached" -> Failure.GuestLimitReached
-
+        return apiError.sessionFailure() ?: when {
             apiError.code == "rate_limited" -> apiError.toRateLimitExceeded()
 
-            code == 401 && isGuest && apiError.code == null -> Failure.GuestSessionExpired
+            code == 401 && hasLimitedSession && apiError.code == null -> Failure.SessionExpired
 
             code == 429 -> apiError.toRateLimitExceeded()
 
@@ -605,12 +602,7 @@ class ConversationRepository(
     private fun mapSseErrorToFailure(data: String): Failure {
         val apiError = parseApiError(data)
         val normalized = data.lowercase()
-        return when {
-            apiError.code == "guest_session_expired" || apiError.code == "invalid_guest_token" ->
-                Failure.GuestSessionExpired
-
-            apiError.code == "guest_limit_reached" -> Failure.GuestLimitReached
-
+        return apiError.sessionFailure() ?: when {
             apiError.code == "rate_limited" -> apiError.toRateLimitExceeded()
 
             normalized.contains("429") || normalized.contains("rate_limit") -> Failure.RateLimitExceeded()

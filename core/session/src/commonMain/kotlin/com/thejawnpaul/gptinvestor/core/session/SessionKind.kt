@@ -14,3 +14,5 @@ val SessionKind.isTemporary: Boolean
 interface SessionKindProvider {
     val sessionKind: Flow<SessionKind>
 }
+
+val SessionKind.hasSession: Boolean get() = this != SessionKind.Onboarding

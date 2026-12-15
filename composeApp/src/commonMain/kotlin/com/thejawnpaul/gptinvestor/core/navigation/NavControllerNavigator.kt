@@ -3,14 +3,14 @@ package com.thejawnpaul.gptinvestor.core.navigation
 import androidx.navigation.NavHostController
 import com.thejawnpaul.gptinvestor.appLinkFromWebLink
 import com.thejawnpaul.gptinvestor.core.platform.PlatformActions
-import com.thejawnpaul.gptinvestor.features.guest.presentation.GuestScreen
+import com.thejawnpaul.gptinvestor.core.session.UserCapabilities
 import com.thejawnpaul.gptinvestor.getNavigationRouteFromDeepLink
 import org.koin.core.Koin
 
 internal class NavControllerNavigator(
     private val navController: NavHostController,
     private val platformActions: PlatformActions,
-    private val isGuest: () -> Boolean
+    private val capabilities: () -> UserCapabilities
 ) : Navigator {
 
     override fun navigate(route: String, options: NavigateOptions) {
@@ -25,8 +25,7 @@ internal class NavControllerNavigator(
     }
 
     override fun navigateToTab(route: String) {
-        val homeRoute = if (isGuest()) GuestScreen.GuestHomeTab.route else Screen.HomeTabScreen.route
-        navController.navigateToTab(route, homeRoute)
+        navController.navigateToTab(route, Screen.HomeTabScreen.route)
     }
 
     override fun popBackStack(): Boolean = navController.popBackStack()
@@ -41,7 +40,7 @@ internal class NavControllerNavigator(
             platformActions.openUrl(link)
             return
         }
-        val route = getNavigationRouteFromDeepLink(link, isGuest())
+        val route = getNavigationRouteFromDeepLink(link, capabilities())
         if (isBottomTabRoute(route)) navigateToTab(route) else navController.navigate(route)
     }
 

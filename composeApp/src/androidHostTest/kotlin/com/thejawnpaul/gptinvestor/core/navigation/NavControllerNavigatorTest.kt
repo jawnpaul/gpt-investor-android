@@ -7,7 +7,7 @@ import androidx.navigation.NavOptionsBuilder
 import androidx.navigation.navOptions
 import com.google.common.truth.Truth.assertThat
 import com.thejawnpaul.gptinvestor.core.platform.PlatformActions
-import com.thejawnpaul.gptinvestor.features.guest.presentation.GuestScreen
+import com.thejawnpaul.gptinvestor.core.session.UserCapabilities
 import io.mockk.every
 import io.mockk.just
 import io.mockk.mockk
@@ -22,8 +22,8 @@ class NavControllerNavigatorTest {
     private val navController = mockk<NavHostController>(relaxed = true)
     private val platformActions = mockk<PlatformActions>(relaxed = true)
     private val builder = slot<NavOptionsBuilder.() -> Unit>()
-    private var isGuest = false
-    private val navigator = NavControllerNavigator(navController, platformActions) { isGuest }
+    private var capabilities = UserCapabilities()
+    private val navigator = NavControllerNavigator(navController, platformActions) { capabilities }
 
     @Before
     fun setUp() {
@@ -95,15 +95,6 @@ class NavControllerNavigatorTest {
     }
 
     @Test
-    fun `should switch tabs from the guest home for guests`() {
-        isGuest = true
-
-        navigator.navigateToTab(GuestScreen.GuestHomeTab.route)
-
-        assertThat(capturedOptions().popUpToRoute).isEqualTo(GuestScreen.GuestHomeTab.route)
-    }
-
-    @Test
     fun `should pop the back stack`() {
         every { navController.popBackStack() } returns true
 
@@ -127,12 +118,12 @@ class NavControllerNavigatorTest {
     }
 
     @Test
-    fun `should open a guest route for guests`() {
-        isGuest = true
+    fun `should send an inbox link home when the session has no notifications`() {
+        capabilities = UserCapabilities(canUseNotifications = false)
 
-        navigator.openLink("app://gpt-investor/company_detail_screen/AAPL")
+        navigator.openLink("app://gpt-investor/inbox_screen")
 
-        verify { navController.navigate(GuestScreen.GuestCompanyDetail.createRoute("AAPL"), null, null) }
+        verify { navController.navigate(Screen.HomeTabScreen.route, any<NavOptionsBuilder.() -> Unit>()) }
     }
 
     @Test
@@ -141,17 +132,6 @@ class NavControllerNavigatorTest {
 
         verify { navController.navigate(Screen.DiscoverTabScreen.route, any<NavOptionsBuilder.() -> Unit>()) }
         assertThat(capturedOptions().popUpToRoute).isEqualTo(Screen.HomeTabScreen.route)
-    }
-
-    @Test
-    fun `should switch tabs for a guest tab link`() {
-        isGuest = true
-
-        navigator.openLink("app://gpt-investor/discover_tab_screen")
-
-        val route = GuestScreen.GuestDiscoverTab.createRoute()
-        verify { navController.navigate(route, any<NavOptionsBuilder.() -> Unit>()) }
-        assertThat(capturedOptions().popUpToRoute).isEqualTo(GuestScreen.GuestHomeTab.route)
     }
 
     @Test

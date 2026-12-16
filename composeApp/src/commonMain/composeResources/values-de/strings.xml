@@ -261,14 +261,12 @@
     <string name="stop_answering">Antwort stoppen</string>
     <string name="ask_a_follow_up">Folgefrage stellen…</string>
     <string name="thinking">Denkt nach…</string>
-    <string name="splash_tagline">Klare Antworten rund um Ihr Geld</string>
     <string name="onboarding_brief_error_message">Beim Laden Ihres Briefings ist ein Fehler aufgetreten.</string>
     <string name="onboarding_brief_limit_message">Sie haben Ihre kostenlosen Briefings für heute aufgebraucht. Registrieren Sie sich, um weiterzulesen.</string>
     <string name="onboarding_cta_go_to_app_short">Zur App</string>
     <string name="digest_detail_empty_title">Noch keine Aktien in diesem Briefing</string>
     <string name="digest_detail_empty_body">Fügen Sie Unternehmen zu Ihrer Watchlist hinzu, dann erscheinen sie in Ihrem nächsten Briefing.</string>
     <string name="digest_detail_empty_action">Zurück zum Start</string>
-    <string name="offline_opening_saved">Keine Verbindung. Ihre gespeicherten Daten werden geöffnet…</string>
     <string name="loading_company_brief">Kurzanalyse zu %1$s wird geladen</string>
     <string name="why_sentiment">Warum %1$s?</string>
     <string name="answer_error_title">Wir konnten das nicht beantworten.</string>
@@ -584,4 +582,5 @@
         <item quantity="one">Verbundene Aktie</item>
         <item quantity="other">Verbundene Aktien</item>
     </plurals>
+    <string name="app_loading">Wird geladen</string>
 </resources>

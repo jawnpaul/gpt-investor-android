@@ -263,14 +263,12 @@
     <string name="stop_answering">Зупинити відповідь</string>
     <string name="ask_a_follow_up">Поставте уточнювальне запитання…</string>
     <string name="thinking">Думаю…</string>
-    <string name="splash_tagline">Чіткі відповіді про ваші гроші</string>
     <string name="onboarding_brief_error_message">Не вдалося завантажити ваш огляд.</string>
     <string name="onboarding_brief_limit_message">Ви використали сьогоднішні безкоштовні огляди. Зареєструйтеся, щоб читати далі.</string>
     <string name="onboarding_cta_go_to_app_short">До застосунку</string>
     <string name="digest_detail_empty_title">У цьому дайджесті ще немає акцій</string>
     <string name="digest_detail_empty_body">Додайте компанії до списку спостереження, і вони з’являться у вашому наступному дайджесті.</string>
     <string name="digest_detail_empty_action">Назад на головну</string>
-    <string name="offline_opening_saved">Немає з’єднання. Відкриваємо ваші збережені дані…</string>
     <string name="loading_company_brief">Завантажуємо огляд %1$s</string>
     <string name="why_sentiment">Чому %1$s?</string>
     <string name="answer_error_title">Не вдалося відповісти.</string>
@@ -606,4 +604,5 @@
         <item quantity="many">Пов’язані акції</item>
         <item quantity="other">Пов’язані акції</item>
     </plurals>
+    <string name="app_loading">Завантаження</string>
 </resources>

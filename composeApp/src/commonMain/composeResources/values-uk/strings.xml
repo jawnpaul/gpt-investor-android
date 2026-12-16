@@ -605,4 +605,10 @@
         <item quantity="other">Пов’язані акції</item>
     </plurals>
     <string name="app_loading">Завантаження</string>
+    <plurals name="home_digest_title_count">
+        <item quantity="one">Ваша %1$d акція: пояснення</item>
+        <item quantity="few">Ваші %1$d акції: пояснення</item>
+        <item quantity="many">Ваші %1$d акцій: пояснення</item>
+        <item quantity="other">Ваші %1$d акції: пояснення</item>
+    </plurals>
 </resources>

@@ -65,7 +65,7 @@ class HomeDigestTest {
         val view = DailyDigestView(stocks = listOf(apple), suggestedStocks = companies, watchlist = emptyList())
 
         assertEquals(true, view.toHomeDigestUi(false).stocks is HomeStocksUi.Suggestions)
-        assertEquals(DigestCardUi.Ready(isStale = false), view.toHomeDigestUi(false).card)
+        assertEquals(DigestCardUi.Ready(isStale = false, stockCount = 1), view.toHomeDigestUi(false).card)
         assertEquals(HomeStocksUi.Hidden, view.copy(suggestedStocks = emptyList()).toHomeDigestUi(false).stocks)
     }
 
@@ -102,7 +102,14 @@ class HomeDigestTest {
     fun `should show a ready card when only locked stocks are in the digest`() {
         val view = DailyDigestView(lockedStocks = listOf(locked), lockedStocksCount = 1, isPremium = false)
 
-        assertEquals(DigestCardUi.Ready(isStale = false), view.toHomeDigestUi(false).card)
+        assertEquals(DigestCardUi.Ready(isStale = false, stockCount = 1), view.toHomeDigestUi(false).card)
+    }
+
+    @Test
+    fun `should count the digest's open and locked stocks on the ready card`() {
+        val view = DailyDigestView(stocks = listOf(apple), lockedStocks = listOf(locked), lockedStocksCount = 1)
+
+        assertEquals(DigestCardUi.Ready(isStale = false, stockCount = 2), view.toHomeDigestUi(false).card)
     }
 
     @Test

@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -28,12 +27,14 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Icon
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -44,12 +45,14 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import com.thejawnpaul.gptinvestor.Res
 import com.thejawnpaul.gptinvestor.add
 import com.thejawnpaul.gptinvestor.check_connection_try_again
 import com.thejawnpaul.gptinvestor.core.ui.Brand3dIcon
 import com.thejawnpaul.gptinvestor.core.ui.Brand3dImage
+import com.thejawnpaul.gptinvestor.core.ui.giMetal
 import com.thejawnpaul.gptinvestor.couldn_t_load_your_digest
 import com.thejawnpaul.gptinvestor.digest_pending_description
 import com.thejawnpaul.gptinvestor.digest_pending_description_at
@@ -78,6 +81,7 @@ import com.thejawnpaul.gptinvestor.home_digest_get_notified
 import com.thejawnpaul.gptinvestor.home_digest_label_morning
 import com.thejawnpaul.gptinvestor.home_digest_read
 import com.thejawnpaul.gptinvestor.home_digest_title
+import com.thejawnpaul.gptinvestor.home_digest_title_count
 import com.thejawnpaul.gptinvestor.home_popular_to_start
 import com.thejawnpaul.gptinvestor.home_your_watchlist
 import com.thejawnpaul.gptinvestor.latest_digest
@@ -89,6 +93,7 @@ import com.thejawnpaul.gptinvestor.theme.GiMotion
 import com.thejawnpaul.gptinvestor.theme.GiRadius
 import com.thejawnpaul.gptinvestor.theme.GiSpace
 import com.thejawnpaul.gptinvestor.theme.GiTheme
+import com.thejawnpaul.gptinvestor.theme.LocalGiColors
 import com.thejawnpaul.gptinvestor.theme.components.GiButton
 import com.thejawnpaul.gptinvestor.theme.components.GiButtonSize
 import com.thejawnpaul.gptinvestor.theme.components.GiButtonVariant
@@ -101,13 +106,18 @@ import com.thejawnpaul.gptinvestor.theme.components.GiSkeleton
 import com.thejawnpaul.gptinvestor.theme.components.GiSpinner
 import com.thejawnpaul.gptinvestor.theme.components.GiText
 import com.thejawnpaul.gptinvestor.theme.components.GiTextStyle
+import com.thejawnpaul.gptinvestor.theme.giLightColors
 import com.thejawnpaul.gptinvestor.theme.rememberGiStateFade
 import com.thejawnpaul.gptinvestor.today_s_digest
 import com.thejawnpaul.gptinvestor.unlock
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
-private val HeroArt = 168.dp
-private val HeroTextWidth = 210.dp
+private val HeroArt = 249.dp
+private val HeroArtBleedX = 121.dp
+private val HeroArtBleedY = 32.dp
+private val HeroTextWidth = 200.dp
+private val DigestMetal = Color(0xFFC9D6EA)
 private val TileLogo = 32.dp
 private val RailTileWidth = 108.dp
 private val RailTileHeight = 144.dp
@@ -158,7 +168,11 @@ fun HomeDigestCard(
             )
             is DigestCardUi.Ready -> HeroCard(
                 label = stringResource(if (current.isStale) Res.string.latest_digest else Res.string.today_s_digest),
-                title = stringResource(Res.string.home_digest_title),
+                title = if (current.stockCount > 0) {
+                    pluralStringResource(Res.plurals.home_digest_title_count, current.stockCount, current.stockCount)
+                } else {
+                    stringResource(Res.string.home_digest_title)
+                },
                 action = stringResource(Res.string.home_digest_read),
                 onAction = onOpenDigest,
                 onClick = onOpenDigest
@@ -189,6 +203,26 @@ private fun HeroCard(
     subtitle: String? = null,
     showArt: Boolean = true
 ) {
+    if (GiTheme.colors.isDark) {
+        CompositionLocalProvider(LocalGiColors provides giLightColors) {
+            HeroCardContent(label, title, action, onAction, modifier, onClick, subtitle, showArt)
+        }
+    } else {
+        HeroCardContent(label, title, action, onAction, modifier, onClick, subtitle, showArt)
+    }
+}
+
+@Composable
+private fun HeroCardContent(
+    label: String,
+    title: String,
+    action: String?,
+    onAction: () -> Unit,
+    modifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null,
+    subtitle: String? = null,
+    showArt: Boolean = true
+) {
     val colors = GiTheme.colors
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
@@ -196,8 +230,7 @@ private fun HeroCard(
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = 148.dp)
-            .clip(GiRadius.lg)
-            .background(colors.violetSoft)
+            .giMetal(base = DigestMetal, shape = GiRadius.lg)
             .then(
                 if (onClick != null) {
                     Modifier.clickable(
@@ -214,11 +247,16 @@ private fun HeroCard(
     ) {
         if (showArt) {
             Brand3dImage(
-                icon = Brand3dIcon.Chart,
+                icon = Brand3dIcon.ResearchMetal,
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
-                    .offset(x = GiSpace.x3, y = GiSpace.x5)
-                    .size(HeroArt)
+                    .layout { measurable, _ ->
+                        val art = HeroArt.roundToPx()
+                        val placeable = measurable.measure(Constraints.fixed(art, art))
+                        layout(0, 0) {
+                            placeable.place(HeroArtBleedX.roundToPx() - art, HeroArtBleedY.roundToPx() - art)
+                        }
+                    }
             )
         }
         Column(

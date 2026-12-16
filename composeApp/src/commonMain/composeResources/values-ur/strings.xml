@@ -583,4 +583,8 @@
         <item quantity="other">منسلک اسٹاکس</item>
     </plurals>
     <string name="app_loading">لوڈ ہو رہا ہے</string>
+    <plurals name="home_digest_title_count">
+        <item quantity="one">آپ کا اسٹاک، آسان الفاظ میں</item>
+        <item quantity="other">آپ کے %1$d اسٹاکس، آسان الفاظ میں</item>
+    </plurals>
 </resources>

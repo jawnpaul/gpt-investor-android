@@ -584,4 +584,8 @@
         <item quantity="other">Connected stocks</item>
     </plurals>
     <string name="app_loading">Loading</string>
+    <plurals name="home_digest_title_count">
+        <item quantity="one">Your stock, explained</item>
+        <item quantity="other">Your %1$d stocks, explained</item>
+    </plurals>
 </resources>

@@ -49,6 +49,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -100,6 +101,7 @@ import com.thejawnpaul.gptinvestor.theme.components.GiButtonVariant
 import com.thejawnpaul.gptinvestor.theme.components.GiDivider
 import com.thejawnpaul.gptinvestor.theme.components.GiEmptyState
 import com.thejawnpaul.gptinvestor.theme.components.GiErrorState
+import com.thejawnpaul.gptinvestor.theme.components.GiHaptics
 import com.thejawnpaul.gptinvestor.theme.components.GiIconButton
 import com.thejawnpaul.gptinvestor.theme.components.GiIconButtonVariant
 import com.thejawnpaul.gptinvestor.theme.components.GiIcons
@@ -356,11 +358,13 @@ private fun WatchlistContent(
         }
     }
     val pullState = rememberPullToRefreshState()
+    val haptics = LocalHapticFeedback.current
     var isRefreshing by remember { mutableStateOf(false) }
     LaunchedEffect(state.isLoading) { if (!state.isLoading) isRefreshing = false }
     PullToRefreshBox(
         isRefreshing = isRefreshing,
         onRefresh = {
+            haptics.performHapticFeedback(GiHaptics.Selection)
             isRefreshing = true
             onEvent(WatchlistEvent.RetryWatchlist)
         },

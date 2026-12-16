@@ -24,8 +24,10 @@ import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
@@ -118,7 +120,7 @@ class OnboardingViewModelBriefTest {
 
         vm.onStockSelected("TSLA", "Tesla", "suggested", null)
         vm.onFinish()
-        advanceUntilIdle()
+        advanceTimeBy(1_000)
 
         assertThat(actions).isEmpty()
         assertThat(vm.uiState.value.finishing).isTrue()
@@ -170,5 +172,28 @@ class OnboardingViewModelBriefTest {
 
         assertThat(actions).containsExactly(OnboardingAction.NavigateToHome)
         coVerify(exactly = 0) { onboardingRepository.savePickedStock(any()) }
+    }
+
+    @Test
+    fun `finish goes Home after 3 seconds if the pick is still saving`() = runTest(testDispatcher) {
+        coEvery { onboardingRepository.savePickedStock(any()) } coAnswers
+            {
+                CompletableDeferred<Unit>().await()
+                Either.Right(Unit)
+            }
+        stubBrief(Either.Left(Failure.ServerError))
+        val vm = viewModel()
+        val actions = mutableListOf<OnboardingAction>()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.actions.toList(actions) }
+
+        vm.onStockSelected("TSLA", "Tesla", "suggested", null)
+        vm.onFinish()
+        advanceTimeBy(2_999)
+        assertThat(actions).isEmpty()
+
+        advanceTimeBy(2)
+        runCurrent()
+
+        assertThat(actions).containsExactly(OnboardingAction.NavigateToHome)
     }
 }

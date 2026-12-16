@@ -140,7 +140,7 @@ class OnboardingViewModel(
         )
         _uiState.update { it.copy(finishing = true) }
         viewModelScope.launch {
-            savePickedStockJob?.join()
+            withTimeoutOrNull(PICK_SAVE_WAIT_MS) { savePickedStockJob?.join() }
             val action = if (_uiState.value.briefView is BriefView.LimitReached) {
                 OnboardingAction.NavigateToSignUp
             } else {
@@ -231,6 +231,7 @@ sealed interface OnboardingAction {
 
 private const val PICK_SCREEN_INDEX = 2
 private const val SUGGESTIONS_WAIT_MS = 3_000L
+private const val PICK_SAVE_WAIT_MS = 3_000L
 private const val SUGGESTIONS_SOURCE_NETWORK = "network"
 private const val SUGGESTIONS_SOURCE_DEFAULT = "default"
 private const val DEFAULT_SUGGESTIONS_MARKET = "US"

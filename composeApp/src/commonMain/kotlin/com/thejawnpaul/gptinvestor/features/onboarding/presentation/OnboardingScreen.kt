@@ -14,8 +14,8 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -564,7 +564,7 @@ private fun BriefScreen(
                     briefScope = briefScope
                 )
                 is BriefView.Error -> BriefError(finishing = state.finishing, onRetry = onRetry, onFinish = onFinish)
-                is BriefView.LimitReached -> BriefLimitReached(onSignUp = onFinish)
+                is BriefView.LimitReached -> BriefLimitReached(finishing = state.finishing, onSignUp = onFinish)
             }
         }
     }
@@ -765,7 +765,7 @@ private fun BriefError(finishing: Boolean, onRetry: () -> Unit, onFinish: () -> 
 }
 
 @Composable
-private fun BriefLimitReached(onSignUp: () -> Unit, modifier: Modifier = Modifier) {
+private fun BriefLimitReached(finishing: Boolean, onSignUp: () -> Unit, modifier: Modifier = Modifier) {
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -782,7 +782,8 @@ private fun BriefLimitReached(onSignUp: () -> Unit, modifier: Modifier = Modifie
         GiButton(
             text = stringResource(GiRes.string.sign_up),
             onClick = onSignUp,
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth(),
+            loading = finishing
         )
     }
 }

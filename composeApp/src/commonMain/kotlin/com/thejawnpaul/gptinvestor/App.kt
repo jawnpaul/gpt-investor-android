@@ -234,7 +234,7 @@ fun App(
     }
 }
 
-private const val START_SCREEN_HOLD_MS = 1_200L
+private const val START_SCREEN_HOLD_MS = 800L
 private const val LIFT_OFF_MS = 500
 private const val START_SCREEN_EXIT_SCALE = 0.92f
 

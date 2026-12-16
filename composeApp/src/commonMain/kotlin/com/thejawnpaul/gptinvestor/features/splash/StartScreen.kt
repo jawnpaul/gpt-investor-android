@@ -56,6 +56,7 @@ import com.thejawnpaul.gptinvestor.theme.components.GiText
 import com.thejawnpaul.gptinvestor.theme.components.GiTextStyle
 import com.thejawnpaul.gptinvestor.theme.gpt_investor
 import com.thejawnpaul.gptinvestor.theme.isReducedMotionEnabled
+import kotlin.coroutines.cancellation.CancellationException
 import kotlin.math.PI
 import kotlin.math.floor
 import kotlin.math.roundToInt
@@ -166,11 +167,17 @@ private fun StartScreenFrame(
 @Composable
 private fun LoadingCoins(onFirstFrame: () -> Unit, modifier: Modifier = Modifier) {
     val sheets = produceState<Map<DrawableResource, ImageBitmap>?>(null) {
-        value = withContext(Dispatchers.Default) {
-            val environment = getSystemResourceEnvironment()
-            CoinOrder.flatten().distinct().map { coin ->
-                async { coin to getDrawableResourceBytes(environment, coin).decodeToImageBitmap() }
-            }.awaitAll().toMap()
+        value = try {
+            withContext(Dispatchers.Default) {
+                val environment = getSystemResourceEnvironment()
+                CoinOrder.flatten().distinct().map { coin ->
+                    async { coin to getDrawableResourceBytes(environment, coin).decodeToImageBitmap() }
+                }.awaitAll().toMap()
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Throwable) {
+            emptyMap()
         }
     }.value
     val seconds = remember { mutableFloatStateOf(0f) }
@@ -187,7 +194,7 @@ private fun LoadingCoins(onFirstFrame: () -> Unit, modifier: Modifier = Modifier
         if (sheets == null) return@LaunchedEffect
         val start = withFrameNanos { it }
         firstFrame()
-        if (reducedMotion) return@LaunchedEffect
+        if (reducedMotion || sheets.isEmpty()) return@LaunchedEffect
         while (true) {
             withFrameNanos { now -> seconds.floatValue = (now - start) / 1_000_000_000f }
         }
@@ -199,7 +206,7 @@ private fun LoadingCoins(onFirstFrame: () -> Unit, modifier: Modifier = Modifier
             .graphicsLayer { this.alpha = alpha }
             .semantics { contentDescription = loadingLabel }
     ) {
-        if (sheets == null) return@Canvas
+        if (sheets.isNullOrEmpty()) return@Canvas
         val t = seconds.floatValue
         val sprite = SpriteSize.toPx()
         val pitch = CoinPitch.toPx()

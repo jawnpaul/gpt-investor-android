@@ -1,7 +1,6 @@
 package com.thejawnpaul.gptinvestor.features.onboarding.presentation
 
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExperimentalSharedTransitionApi
@@ -10,12 +9,12 @@ import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -23,7 +22,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
-import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -32,7 +30,6 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -50,6 +47,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -80,33 +78,18 @@ import com.thejawnpaul.gptinvestor.features.investor.presentation.ui.component.t
 import com.thejawnpaul.gptinvestor.features.onboarding.domain.model.SuggestedStock
 import com.thejawnpaul.gptinvestor.features.onboarding.presentation.state.BriefView
 import com.thejawnpaul.gptinvestor.features.onboarding.presentation.state.OnboardingUiState
-import com.thejawnpaul.gptinvestor.onboarding_body_value_prop
 import com.thejawnpaul.gptinvestor.onboarding_brief_disclaimer
 import com.thejawnpaul.gptinvestor.onboarding_brief_error_message
 import com.thejawnpaul.gptinvestor.onboarding_brief_limit_message
-import com.thejawnpaul.gptinvestor.onboarding_cta_get_started
 import com.thejawnpaul.gptinvestor.onboarding_cta_go_to_app_short
 import com.thejawnpaul.gptinvestor.onboarding_cta_start_exploring
-import com.thejawnpaul.gptinvestor.onboarding_cta_try_it_now
-import com.thejawnpaul.gptinvestor.onboarding_headline_how_it_works
 import com.thejawnpaul.gptinvestor.onboarding_headline_stock_selection
-import com.thejawnpaul.gptinvestor.onboarding_headline_value_prop
 import com.thejawnpaul.gptinvestor.onboarding_loading_headline
 import com.thejawnpaul.gptinvestor.onboarding_loading_subtitle
 import com.thejawnpaul.gptinvestor.onboarding_search_placeholder
-import com.thejawnpaul.gptinvestor.onboarding_skip_for_now
-import com.thejawnpaul.gptinvestor.onboarding_step_of
 import com.thejawnpaul.gptinvestor.onboarding_subtext_stock_selection
 import com.thejawnpaul.gptinvestor.onboarding_success_body
 import com.thejawnpaul.gptinvestor.onboarding_success_headline
-import com.thejawnpaul.gptinvestor.onboarding_value_card_answer
-import com.thejawnpaul.gptinvestor.onboarding_value_card_question
-import com.thejawnpaul.gptinvestor.onboarding_value_follow_up_body
-import com.thejawnpaul.gptinvestor.onboarding_value_follow_up_title
-import com.thejawnpaul.gptinvestor.onboarding_value_plain_english_body
-import com.thejawnpaul.gptinvestor.onboarding_value_plain_english_title
-import com.thejawnpaul.gptinvestor.onboarding_value_real_time_body
-import com.thejawnpaul.gptinvestor.onboarding_value_real_time_title
 import com.thejawnpaul.gptinvestor.skip
 import com.thejawnpaul.gptinvestor.theme.GPTInvestorTheme
 import com.thejawnpaul.gptinvestor.theme.GiIconSize
@@ -124,45 +107,34 @@ import com.thejawnpaul.gptinvestor.theme.components.GiButtonVariant
 import com.thejawnpaul.gptinvestor.theme.components.GiCard
 import com.thejawnpaul.gptinvestor.theme.components.GiContentSheet
 import com.thejawnpaul.gptinvestor.theme.components.GiDivider
-import com.thejawnpaul.gptinvestor.theme.components.GiFillScrollColumn
-import com.thejawnpaul.gptinvestor.theme.components.GiIconTile
-import com.thejawnpaul.gptinvestor.theme.components.GiIconTileSize
-import com.thejawnpaul.gptinvestor.theme.components.GiIconTileTone
 import com.thejawnpaul.gptinvestor.theme.components.GiIcons
 import com.thejawnpaul.gptinvestor.theme.components.GiListGroup
 import com.thejawnpaul.gptinvestor.theme.components.GiListRow
 import com.thejawnpaul.gptinvestor.theme.components.GiLogoTile
 import com.thejawnpaul.gptinvestor.theme.components.GiSearchField
 import com.thejawnpaul.gptinvestor.theme.components.GiSkeleton
-import com.thejawnpaul.gptinvestor.theme.components.GiStepDots
 import com.thejawnpaul.gptinvestor.theme.components.GiStockSummary
 import com.thejawnpaul.gptinvestor.theme.components.GiStockSummarySize
 import com.thejawnpaul.gptinvestor.theme.components.GiText
 import com.thejawnpaul.gptinvestor.theme.components.GiTextStyle
 import com.thejawnpaul.gptinvestor.theme.components.GiTopBar
 import com.thejawnpaul.gptinvestor.theme.components.GiTopBarTitleStyle
-import com.thejawnpaul.gptinvestor.theme.components.GiUserMessage
-import com.thejawnpaul.gptinvestor.theme.components.GiWaveIllustration
 import com.thejawnpaul.gptinvestor.theme.components.giBeam
-import com.thejawnpaul.gptinvestor.theme.gpt_investor
 import com.thejawnpaul.gptinvestor.theme.isReducedMotionEnabled
 import com.thejawnpaul.gptinvestor.theme.rememberGiSharedAxisTransition
 import com.thejawnpaul.gptinvestor.theme.sign_up
 import com.thejawnpaul.gptinvestor.theme.try_again
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
-import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 private val EaseOutQuart = CubicBezierEasing(0.25f, 1f, 0.5f, 1f)
 
-private const val STEP_COUNT = 3
 private const val GRID_COLUMNS = 3
+private val SKELETON_LOGO_SIZE = 40.dp
 private const val LARGE_TEXT_GRID_COLUMNS = 2
 private const val LARGE_TEXT_FONT_SCALE = 1.5f
 private const val BEAM_STRENGTH = 0.6f
-private const val PICK_STEP = 2
-private const val BRIEF_SCREEN = 3
 private const val MAX_SEARCH_RESULTS = 20
 private const val SOURCE_SUGGESTED = "suggested"
 private const val SOURCE_SEARCH = "search"
@@ -174,9 +146,7 @@ private data class LogoTransition(val sharedScope: SharedTransitionScope, val fl
 fun OnboardingScreen(
     state: OnboardingUiState,
     searchResults: Flow<PagingData<CompanyPresentation>>,
-    onNextScreen: () -> Unit,
-    onBack: () -> Unit,
-    onSkip: (Int) -> Unit,
+    onSkip: () -> Unit,
     onSelectStock: (ticker: String, companyName: String, source: String, logoUrl: String?) -> Unit,
     onSearchQueryChange: (String) -> Unit,
     onBackToStockSelection: () -> Unit,
@@ -187,15 +157,13 @@ fun OnboardingScreen(
     val transition = rememberGiSharedAxisTransition()
     NavigationBackHandler(
         state = rememberNavigationEventState(currentInfo = NavigationEventInfo.None),
-        isBackEnabled = state.currentScreen > 0,
-        onBackCompleted = {
-            if (state.currentScreen == BRIEF_SCREEN) onBackToStockSelection() else onBack()
-        }
+        isBackEnabled = state.showBrief,
+        onBackCompleted = onBackToStockSelection
     )
     SharedTransitionLayout(modifier = modifier) {
         val sharedScope = this
         AnimatedContent(
-            targetState = state.currentScreen == BRIEF_SCREEN,
+            targetState = state.showBrief,
             transitionSpec = { transition(targetState) },
             label = "onboardingFlow"
         ) { showBrief ->
@@ -209,15 +177,16 @@ fun OnboardingScreen(
                     onFinish = onFinish
                 )
             } else {
-                OnboardingSteps(
+                PickStockContent(
                     state = state,
                     searchResults = searchResults,
                     logoTransition = logoTransition,
-                    onNextScreen = onNextScreen,
-                    onBack = onBack,
                     onSkip = onSkip,
                     onSelectStock = onSelectStock,
-                    onSearchQueryChange = onSearchQueryChange
+                    onSearchQueryChange = onSearchQueryChange,
+                    modifier = Modifier
+                        .background(GiTheme.colors.bg)
+                        .navigationBarsPadding()
                 )
             }
         }
@@ -246,213 +215,10 @@ private fun pickLogoKey(ticker: String) = "onboarding-pick-logo-$ticker"
 private fun briefLogoKey(ticker: String) = "onboarding-brief-logo-$ticker"
 
 @Composable
-private fun OnboardingSteps(
-    state: OnboardingUiState,
-    searchResults: Flow<PagingData<CompanyPresentation>>,
-    logoTransition: LogoTransition,
-    onNextScreen: () -> Unit,
-    onBack: () -> Unit,
-    onSkip: (Int) -> Unit,
-    onSelectStock: (ticker: String, companyName: String, source: String, logoUrl: String?) -> Unit,
-    onSearchQueryChange: (String) -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val step = state.currentScreen.coerceAtMost(PICK_STEP)
-    val transition = rememberGiSharedAxisTransition()
-    Scaffold(
-        modifier = modifier,
-        containerColor = GiTheme.colors.bg,
-        contentWindowInsets = WindowInsets(0),
-        bottomBar = { OnboardingFooter(step = step, onNext = onNextScreen, onSkip = { onSkip(step) }) }
-    ) { innerPadding ->
-        AnimatedContent(
-            targetState = step,
-            modifier = Modifier
-                .padding(innerPadding)
-                .consumeWindowInsets(innerPadding)
-                .fillMaxSize(),
-            transitionSpec = { transition(targetState > initialState) },
-            label = "onboardingStep"
-        ) { current ->
-            when (current) {
-                0 -> WelcomeContent()
-                1 -> ValuePropsContent()
-                else -> PickStockContent(
-                    state = state,
-                    searchResults = searchResults,
-                    logoTransition = logoTransition,
-                    onBack = onBack,
-                    onSkip = { onSkip(PICK_STEP) },
-                    onSelectStock = onSelectStock,
-                    onSearchQueryChange = onSearchQueryChange
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun OnboardingFooter(step: Int, onNext: () -> Unit, onSkip: () -> Unit, modifier: Modifier = Modifier) {
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .navigationBarsPadding()
-            .padding(start = GiSpace.gutter, end = GiSpace.gutter, top = GiSpace.x2, bottom = GiSpace.x4),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        OnboardingStepDots(current = step)
-        AnimatedVisibility(
-            visible = step < PICK_STEP,
-            enter = expandVertically(GiMotion.smooth()) + fadeIn(tween(GiMotion.BASE, easing = EaseOutQuart)),
-            exit = shrinkVertically(GiMotion.smooth()) + fadeOut(tween(GiMotion.INSTANT, easing = LinearEasing))
-        ) {
-            Column(
-                modifier = Modifier.padding(top = GiSpace.x4),
-                verticalArrangement = Arrangement.spacedBy(GiSpace.x2)
-            ) {
-                GiButton(
-                    text = stringResource(
-                        if (step == 0) Res.string.onboarding_cta_get_started else Res.string.onboarding_cta_try_it_now
-                    ),
-                    onClick = onNext,
-                    modifier = Modifier.fillMaxWidth()
-                )
-                GiButton(
-                    text = stringResource(Res.string.onboarding_skip_for_now),
-                    onClick = onSkip,
-                    modifier = Modifier.fillMaxWidth(),
-                    size = GiButtonSize.Medium,
-                    variant = GiButtonVariant.TextMuted
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun WelcomeContent(modifier: Modifier = Modifier) {
-    GiFillScrollColumn(
-        modifier = modifier
-            .fillMaxSize()
-            .statusBarsPadding()
-            .padding(top = GiSpace.x3)
-    ) {
-        Spacer(modifier = Modifier.weight(1f))
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(start = GiSpace.gutter, end = GiSpace.gutter, top = GiSpace.x10),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(GiSpace.x3)
-        ) {
-            GiBrandMark(modifier = Modifier.padding(bottom = GiSpace.x3))
-            GiText(
-                text = stringResource(Res.string.onboarding_headline_value_prop),
-                modifier = Modifier.semantics { heading() },
-                style = GiTextStyle.Hero,
-                textAlign = TextAlign.Center
-            )
-            GiText(
-                text = stringResource(Res.string.onboarding_body_value_prop),
-                style = GiTextStyle.Input,
-                color = GiTheme.colors.muted,
-                textAlign = TextAlign.Center
-            )
-        }
-        Spacer(modifier = Modifier.weight(1f))
-        GiWaveIllustration()
-    }
-}
-
-@Composable
-private fun ValuePropsContent(modifier: Modifier = Modifier) {
-    GiFillScrollColumn(
-        modifier = modifier
-            .fillMaxSize()
-            .statusBarsPadding()
-            .padding(start = GiSpace.gutter, end = GiSpace.gutter, top = GiSpace.x3)
-    ) {
-        ValuePreviewCard(modifier = Modifier.padding(top = GiSpace.x6))
-        Column(
-            modifier = Modifier.padding(top = GiSpace.x8, bottom = GiSpace.x2),
-            verticalArrangement = Arrangement.spacedBy(GiSpace.x6)
-        ) {
-            GiText(
-                text = stringResource(Res.string.onboarding_headline_how_it_works),
-                modifier = Modifier.semantics { heading() },
-                style = GiTextStyle.Display
-            )
-            Column(verticalArrangement = Arrangement.spacedBy(GiSpace.x4)) {
-                ValuePropRow(
-                    title = Res.string.onboarding_value_plain_english_title,
-                    body = Res.string.onboarding_value_plain_english_body
-                )
-                ValuePropRow(
-                    title = Res.string.onboarding_value_real_time_title,
-                    body = Res.string.onboarding_value_real_time_body
-                )
-                ValuePropRow(
-                    title = Res.string.onboarding_value_follow_up_title,
-                    body = Res.string.onboarding_value_follow_up_body
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun ValuePreviewCard(modifier: Modifier = Modifier) {
-    val colors = GiTheme.colors
-    GiCard(
-        modifier = modifier
-            .fillMaxWidth()
-            .clearAndSetSemantics {},
-        contentPadding = PaddingValues(GiSpace.x5)
-    ) {
-        GiUserMessage(text = stringResource(Res.string.onboarding_value_card_question))
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(GiSpace.x2),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Icon(
-                imageVector = GiIcons.mark,
-                contentDescription = null,
-                modifier = Modifier.size(GiIconSize.md),
-                tint = colors.ink
-            )
-            GiText(text = stringResource(GiRes.string.gpt_investor), style = GiTextStyle.Link, color = colors.muted)
-        }
-        GiText(text = stringResource(Res.string.onboarding_value_card_answer), style = GiTextStyle.Body)
-    }
-}
-
-@Composable
-private fun ValuePropRow(title: StringResource, body: StringResource, modifier: Modifier = Modifier) {
-    Row(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(GiSpace.x3)) {
-        GiIconTile(icon = GiIcons.check, size = GiIconTileSize.Small, tone = GiIconTileTone.Gain)
-        Column {
-            GiText(text = stringResource(title), style = GiTextStyle.Label)
-            GiText(text = stringResource(body), style = GiTextStyle.MetaRelaxed)
-        }
-    }
-}
-
-@Composable
-private fun OnboardingStepDots(current: Int, modifier: Modifier = Modifier) {
-    GiStepDots(
-        count = STEP_COUNT,
-        current = current,
-        modifier = modifier,
-        contentDescription = stringResource(Res.string.onboarding_step_of, current + 1, STEP_COUNT)
-    )
-}
-
-@Composable
 private fun PickStockContent(
     state: OnboardingUiState,
     searchResults: Flow<PagingData<CompanyPresentation>>,
     logoTransition: LogoTransition,
-    onBack: () -> Unit,
     onSkip: () -> Unit,
     onSelectStock: (ticker: String, companyName: String, source: String, logoUrl: String?) -> Unit,
     onSearchQueryChange: (String) -> Unit,
@@ -475,7 +241,7 @@ private fun PickStockContent(
     Column(modifier = modifier.fillMaxSize()) {
         GiTopBar(
             title = null,
-            onBack = onBack,
+            onBack = null,
             backContentDescription = stringResource(GiRes.string.back),
             scrolled = scrolled
         ) {
@@ -508,24 +274,37 @@ private fun PickStockContent(
                     color = GiTheme.colors.muted
                 )
             }
-            SuggestedStocksGrid(
-                stocks = state.suggestedStocks,
-                onSelectStock = {
-                    selectStock(it.ticker, it.name, SOURCE_SUGGESTED, it.logoUrl.ifBlank { null })
+            AnimatedContent(
+                targetState = state.suggestionsLoading,
+                modifier = Modifier.padding(top = GiSpace.x7),
+                transitionSpec = {
+                    fadeIn(tween(GiMotion.BASE, easing = EaseOutQuart)) togetherWith
+                        fadeOut(tween(GiMotion.FAST, easing = LinearEasing))
                 },
-                logoModifierFor = { ticker ->
-                    if (tappedLogo == "$SOURCE_SUGGESTED:$ticker") {
-                        sharedLogoModifier(
-                            pickLogoKey(ticker),
-                            logoTransition.sharedScope,
-                            logoTransition.flowScope
-                        )
-                    } else {
-                        Modifier
-                    }
-                },
-                modifier = Modifier.padding(top = GiSpace.x7)
-            )
+                label = "suggestedStocks"
+            ) { loading ->
+                if (loading) {
+                    SuggestedStocksSkeleton(count = state.suggestedStocks.size)
+                } else {
+                    SuggestedStocksGrid(
+                        stocks = state.suggestedStocks,
+                        onSelectStock = {
+                            selectStock(it.ticker, it.name, SOURCE_SUGGESTED, it.logoUrl.ifBlank { null })
+                        },
+                        logoModifierFor = { ticker ->
+                            if (tappedLogo == "$SOURCE_SUGGESTED:$ticker") {
+                                sharedLogoModifier(
+                                    pickLogoKey(ticker),
+                                    logoTransition.sharedScope,
+                                    logoTransition.flowScope
+                                )
+                            } else {
+                                Modifier
+                            }
+                        }
+                    )
+                }
+            }
             GiSearchField(
                 value = state.searchQuery,
                 onValueChange = onSearchQueryChange,
@@ -628,6 +407,49 @@ private fun SuggestedStocksGrid(
                 repeat(columns - rowStocks.size) { Spacer(modifier = Modifier.weight(1f)) }
             }
         }
+    }
+}
+
+@Composable
+private fun SuggestedStocksSkeleton(count: Int, modifier: Modifier = Modifier) {
+    val columns = if (isLargeText()) LARGE_TEXT_GRID_COLUMNS else GRID_COLUMNS
+    val rows = remember(count, columns) { List(count) { it }.chunked(columns) }
+    Column(
+        modifier = modifier.clearAndSetSemantics {},
+        verticalArrangement = Arrangement.spacedBy(GiSpace.x3)
+    ) {
+        rows.forEach { row ->
+            Row(horizontalArrangement = Arrangement.spacedBy(GiSpace.x3)) {
+                row.forEach { SuggestedStockTileSkeleton(modifier = Modifier.weight(1f)) }
+                repeat(columns - row.size) { Spacer(modifier = Modifier.weight(1f)) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SuggestedStockTileSkeleton(modifier: Modifier = Modifier) {
+    GiCard(
+        modifier = modifier,
+        contentPadding = PaddingValues(horizontal = GiSpace.x2, vertical = GiSpace.x4)
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(GiSpace.x2)
+        ) {
+            GiSkeleton(modifier = Modifier.size(SKELETON_LOGO_SIZE))
+            SkeletonLine(placeholder = "AAPL", style = GiTextStyle.Label)
+            SkeletonLine(placeholder = "Microsoft", style = GiTextStyle.Meta)
+        }
+    }
+}
+
+@Composable
+private fun SkeletonLine(placeholder: String, style: GiTextStyle, modifier: Modifier = Modifier) {
+    Box(modifier = modifier) {
+        GiSkeleton(modifier = Modifier.matchParentSize())
+        GiText(text = placeholder, style = style, color = Color.Transparent, maxLines = 1)
     }
 }
 
@@ -741,7 +563,7 @@ private fun BriefScreen(
                     sharedScope = logoTransition.sharedScope,
                     briefScope = briefScope
                 )
-                is BriefView.Error -> BriefError(onRetry = onRetry, onFinish = onFinish)
+                is BriefView.Error -> BriefError(finishing = state.finishing, onRetry = onRetry, onFinish = onFinish)
                 is BriefView.LimitReached -> BriefLimitReached(onSignUp = onFinish)
             }
         }
@@ -892,7 +714,8 @@ private fun BriefContent(
                 GiButton(
                     text = stringResource(Res.string.onboarding_cta_start_exploring),
                     onClick = onFinish,
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth(),
+                    loading = state.finishing
                 )
                 GiText(
                     text = stringResource(Res.string.onboarding_brief_disclaimer),
@@ -909,7 +732,7 @@ private fun BriefContent(
 }
 
 @Composable
-private fun BriefError(onRetry: () -> Unit, onFinish: () -> Unit, modifier: Modifier = Modifier) {
+private fun BriefError(finishing: Boolean, onRetry: () -> Unit, onFinish: () -> Unit, modifier: Modifier = Modifier) {
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -934,7 +757,8 @@ private fun BriefError(onRetry: () -> Unit, onFinish: () -> Unit, modifier: Modi
                 onClick = onFinish,
                 modifier = Modifier.fillMaxWidth(),
                 size = GiButtonSize.Medium,
-                variant = GiButtonVariant.TextMuted
+                variant = GiButtonVariant.TextMuted,
+                loading = finishing
             )
         }
     }
@@ -973,8 +797,6 @@ private fun OnboardingScreenPreview(state: OnboardingUiState) {
         OnboardingScreen(
             state = state,
             searchResults = flowOf(PagingData.from(emptyList())),
-            onNextScreen = {},
-            onBack = {},
             onSkip = {},
             onSelectStock = { _, _, _, _ -> },
             onSearchQueryChange = {},
@@ -988,22 +810,15 @@ private fun OnboardingScreenPreview(state: OnboardingUiState) {
 @PreviewLightDark
 @Preview(name = "200%", fontScale = 2f)
 @Composable
-private fun OnboardingWelcomePreview() {
-    OnboardingScreenPreview(state = OnboardingUiState(currentScreen = 0))
-}
-
-@PreviewLightDark
-@Preview(name = "200%", fontScale = 2f)
-@Composable
-private fun OnboardingValuePropsPreview() {
-    OnboardingScreenPreview(state = OnboardingUiState(currentScreen = 1))
-}
-
-@PreviewLightDark
-@Preview(name = "200%", fontScale = 2f)
-@Composable
 private fun OnboardingPickStockPreview() {
-    OnboardingScreenPreview(state = OnboardingUiState(currentScreen = 2))
+    OnboardingScreenPreview(state = OnboardingUiState(suggestionsLoading = false))
+}
+
+@PreviewLightDark
+@Preview(name = "200%", fontScale = 2f)
+@Composable
+private fun OnboardingPickStockLoadingPreview() {
+    OnboardingScreenPreview(state = OnboardingUiState())
 }
 
 @PreviewLightDark
@@ -1011,7 +826,7 @@ private fun OnboardingPickStockPreview() {
 private fun OnboardingBriefLoadingPreview() {
     OnboardingScreenPreview(
         state = OnboardingUiState(
-            currentScreen = 3,
+            showBrief = true,
             selectedTicker = "TSLA",
             selectedCompanyName = "Tesla",
             briefView = BriefView.Loading
@@ -1025,7 +840,7 @@ private fun OnboardingBriefLoadingPreview() {
 private fun OnboardingBriefPreview() {
     OnboardingScreenPreview(
         state = OnboardingUiState(
-            currentScreen = 3,
+            showBrief = true,
             selectedTicker = "TSLA",
             selectedCompanyName = "Tesla",
             briefView = BriefView.Success(previewCompanyBrief)
@@ -1037,7 +852,7 @@ private fun OnboardingBriefPreview() {
 @Composable
 private fun OnboardingBriefErrorPreview() {
     OnboardingScreenPreview(
-        state = OnboardingUiState(currentScreen = 3, briefView = BriefView.Error("Something went wrong."))
+        state = OnboardingUiState(showBrief = true, briefView = BriefView.Error("Something went wrong."))
     )
 }
 
@@ -1045,6 +860,6 @@ private fun OnboardingBriefErrorPreview() {
 @Composable
 private fun OnboardingBriefLimitReachedPreview() {
     OnboardingScreenPreview(
-        state = OnboardingUiState(currentScreen = 3, selectedTicker = "TSLA", briefView = BriefView.LimitReached)
+        state = OnboardingUiState(showBrief = true, selectedTicker = "TSLA", briefView = BriefView.LimitReached)
     )
 }

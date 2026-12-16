@@ -57,9 +57,6 @@ interface AppPreferences {
     suspend fun setUserName(name: String)
     suspend fun clearUserName()
 
-    val hasCompletedOnboarding: Flow<Boolean?>
-    suspend fun setHasCompletedOnboarding(completed: Boolean)
-
     val hasCompletedPostAuthOnboarding: Flow<Boolean?>
     suspend fun setHasCompletedPostAuthOnboarding(completed: Boolean)
 

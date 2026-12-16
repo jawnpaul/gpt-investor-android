@@ -256,16 +256,6 @@ class DataStoreAppPreferences(private val dataStore: DataStore<Preferences>) : A
         }
     }
 
-    override val hasCompletedOnboarding: Flow<Boolean?> = dataStore.data.map { preferences ->
-        preferences[HAS_COMPLETED_ONBOARDING_KEY]
-    }
-
-    override suspend fun setHasCompletedOnboarding(completed: Boolean) {
-        dataStore.edit { preferences ->
-            preferences[HAS_COMPLETED_ONBOARDING_KEY] = completed
-        }
-    }
-
     override val hasCompletedPostAuthOnboarding: Flow<Boolean?> = dataStore.data.map { preferences ->
         preferences[HAS_COMPLETED_POST_AUTH_ONBOARDING_KEY]
     }

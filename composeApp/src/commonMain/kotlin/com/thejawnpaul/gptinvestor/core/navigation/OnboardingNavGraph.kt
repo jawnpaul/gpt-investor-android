@@ -23,16 +23,11 @@ fun NavGraphBuilder.onboardingNavGraph(navController: NavHostController) {
             viewModel.actions.onEach { action ->
                 when (action) {
                     OnboardingAction.NavigateToHome -> {
-                        navController.navigate(AuthenticationRoutes.LANDING) {
-                            popUpTo(0) { inclusive = true }
-                        }
+                        navController.navigateClearingBackStack(Screen.HomeTabScreen.route)
                     }
 
                     OnboardingAction.NavigateToSignUp -> {
-                        navController.navigate(AuthenticationRoutes.LANDING) {
-                            popUpTo(0) { inclusive = true }
-                        }
-                        navController.navigate(AuthenticationRoutes.SIGN_UP)
+                        navController.navigateClearingBackStack(AuthenticationRoutes.SIGN_UP)
                     }
                 }
             }.launchIn(scope)
@@ -40,8 +35,6 @@ fun NavGraphBuilder.onboardingNavGraph(navController: NavHostController) {
         OnboardingScreen(
             state = state.value,
             searchResults = viewModel.searchResults,
-            onNextScreen = viewModel::onNextScreen,
-            onBack = viewModel::onPreviousScreen,
             onSkip = viewModel::onSkip,
             onSelectStock = viewModel::onStockSelected,
             onSearchQueryChange = viewModel::onSearchQueryChanged,

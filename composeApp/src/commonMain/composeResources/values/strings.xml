@@ -142,12 +142,6 @@
         <item quantity="other">%1$d sources. Not financial advice.</item>
     </plurals>
     <string name="got_it">Got it</string>
-    <string name="onboarding_headline_value_prop">Feel confident about every stock decision</string>
-    <string name="onboarding_body_value_prop">GPT Investor turns complex financial data into plain English insights, so you always know what's going on with the stocks you care about.</string>
-    <string name="onboarding_cta_get_started">Get started</string>
-    <string name="onboarding_skip_for_now">Skip for now</string>
-    <string name="onboarding_headline_how_it_works">Ask about any stock. Get a clear breakdown in seconds.</string>
-    <string name="onboarding_cta_try_it_now">Try it now</string>
     <string name="onboarding_headline_stock_selection">Let's analyse your first stock</string>
     <string name="onboarding_subtext_stock_selection">Pick one you've heard of.</string>
     <string name="onboarding_search_placeholder">Or search for a stock…</string>
@@ -160,15 +154,6 @@
     <string name="onboarding_brief_error_message">Something went wrong loading your brief.</string>
     <string name="onboarding_brief_limit_message">You’ve used today’s free briefs. Sign up to keep reading.</string>
     <string name="onboarding_cta_go_to_app_short">Go to app</string>
-    <string name="onboarding_value_plain_english_title">Plain English</string>
-    <string name="onboarding_value_plain_english_body">No jargon, no confusion.</string>
-    <string name="onboarding_value_real_time_title">Real-time data</string>
-    <string name="onboarding_value_real_time_body">Always up to date.</string>
-    <string name="onboarding_value_follow_up_title">Follow-up questions</string>
-    <string name="onboarding_value_follow_up_body">Dig deeper anytime.</string>
-    <string name="onboarding_value_card_question">Is Tesla a good buy right now?</string>
-    <string name="onboarding_value_card_answer">Big upside in clean energy, but the share price already assumes a lot of growth. Here's what that means for you…</string>
-    <string name="onboarding_step_of">Step %1$d of %2$d</string>
     <string name="onboarding_loading_subtitle">Reading prices, news and key numbers</string>
     <string name="onboarding_brief_disclaimer">GPT Investor explains, it doesn't advise. Not financial advice.</string>
     <string name="clear_search">Clear search</string>

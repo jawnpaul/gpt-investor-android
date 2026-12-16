@@ -11,13 +11,15 @@ sealed interface BriefView {
 }
 
 data class OnboardingUiState(
-    val currentScreen: Int = 0,
+    val showBrief: Boolean = false,
     val selectedTicker: String? = null,
     val selectedCompanyName: String? = null,
     val selectedLogoUrl: String? = null,
     val briefView: BriefView = BriefView.Loading,
     val searchQuery: String = "",
-    val suggestedStocks: List<SuggestedStock> = defaultSuggestedStocks()
+    val suggestedStocks: List<SuggestedStock> = defaultSuggestedStocks(),
+    val suggestionsLoading: Boolean = true,
+    val finishing: Boolean = false
 ) {
     val briefTitle: String?
         get() = selectedTicker?.takeIf { briefView is BriefView.Loading || briefView is BriefView.Success }

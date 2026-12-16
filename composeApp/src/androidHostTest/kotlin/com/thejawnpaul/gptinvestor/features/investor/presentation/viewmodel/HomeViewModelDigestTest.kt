@@ -11,6 +11,7 @@ import com.thejawnpaul.gptinvestor.features.billing.domain.repository.IBillingRe
 import com.thejawnpaul.gptinvestor.features.digest.data.remote.model.DigestItemRemote
 import com.thejawnpaul.gptinvestor.features.digest.data.remote.model.DigestResponse
 import com.thejawnpaul.gptinvestor.features.digest.domain.DigestRepository
+import com.thejawnpaul.gptinvestor.features.digest.presentation.ui.DailyDigestStatus
 import com.thejawnpaul.gptinvestor.features.digest.presentation.ui.DigestDeckMove
 import com.thejawnpaul.gptinvestor.features.notification.domain.repository.IInboxRepository
 import com.thejawnpaul.gptinvestor.features.premium.domain.PREMIUM_SOURCE_WATCHLIST_FULL
@@ -143,6 +144,29 @@ class HomeViewModelDigestTest {
     }
 
     @Test
+    fun `should show the empty digest instead of an error when the session cannot open the digest`() =
+        runTest(testDispatcher) {
+            coEvery { digestRepository.getDailyDigest() } returns Result.failure(RuntimeException("unauthorized"))
+            coEvery { watchlistRepository.getWatchlist() } returns watchlist()
+            val vm = subscribedViewModel(capabilities = UserCapabilities(canOpenDigest = false))
+            advanceUntilIdle()
+
+            assertThat(vm.uiState.value.dailyDigestView.error).isFalse()
+            assertThat(vm.uiState.value.dailyDigestView.status).isEqualTo(DailyDigestStatus.EMPTY)
+        }
+
+    @Test
+    fun `should show the digest error when a session that can open the digest fails to load it`() =
+        runTest(testDispatcher) {
+            coEvery { digestRepository.getDailyDigest() } returns Result.failure(RuntimeException("offline"))
+            coEvery { watchlistRepository.getWatchlist() } returns watchlist()
+            val vm = subscribedViewModel()
+            advanceUntilIdle()
+
+            assertThat(vm.uiState.value.dailyDigestView.error).isTrue()
+        }
+
+    @Test
     fun `should open the premium sheet from add when the watchlist is full`() = runTest(testDispatcher) {
         coEvery { digestRepository.getDailyDigest() } returns Result.success(digest("AAPL"))
         coEvery { watchlistRepository.getWatchlist() } returns Either.Right(
@@ -251,7 +275,7 @@ class HomeViewModelDigestTest {
         verify(exactly = 0) { analyticsLogger.logEvent("digest-card-viewed", any()) }
     }
 
-    private fun TestScope.subscribedViewModel(): HomeViewModel {
+    private fun TestScope.subscribedViewModel(capabilities: UserCapabilities = UserCapabilities()): HomeViewModel {
         val vm = HomeViewModel(
             getTopPicksUseCase = mockk(relaxed = true),
             getTrendingCompaniesUseCase = mockk(relaxed = true),
@@ -274,7 +298,7 @@ class HomeViewModelDigestTest {
             inboxRepository = inboxRepository,
             refreshInbox = mockk(relaxed = true),
             reviewPromptTracker = mockk(relaxed = true),
-            capabilityProvider = mockk { every { capabilities } returns MutableStateFlow(UserCapabilities()) },
+            capabilityProvider = mockk { every { this@mockk.capabilities } returns MutableStateFlow(capabilities) },
             sessionKindProvider = mockk { every { sessionKind } returns flowOf(SessionKind.Registered) },
             lockedActionHandler = mockk(relaxed = true)
         )

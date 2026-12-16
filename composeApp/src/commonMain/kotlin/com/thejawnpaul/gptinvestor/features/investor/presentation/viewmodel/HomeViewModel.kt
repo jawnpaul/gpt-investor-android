@@ -764,7 +764,7 @@ class HomeViewModel(
         }
         digestJob?.cancel()
         digestJob = viewModelScope.launch {
-            val canBeAskedForReview = capabilityProvider.capabilities.first().canBeAskedForReview
+            val capabilities = capabilityProvider.capabilities.first()
             val watchlistResult = async { watchlistRepository.getWatchlist() }
             val result = digestRepository.getDailyDigest()
             ensureActive()
@@ -825,10 +825,14 @@ class HomeViewModel(
                 if (!quiet) {
                     _uiState.update { state ->
                         state.copy(
-                            dailyDigestView = state.dailyDigestView.copy(loading = false, error = true)
+                            dailyDigestView = if (capabilities.canOpenDigest) {
+                                state.dailyDigestView.copy(loading = false, error = true)
+                            } else {
+                                state.dailyDigestView.copy(loading = false, status = DailyDigestStatus.EMPTY)
+                            }
                         )
                     }
-                    if (canBeAskedForReview) reviewPromptTracker.onSetback()
+                    if (capabilities.canBeAskedForReview) reviewPromptTracker.onSetback()
                 }
             }
             val watchlist = watchlistResult.await()

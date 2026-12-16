@@ -19,7 +19,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
@@ -64,6 +66,8 @@ fun RowScope.GiBottomNavItem(
 ) {
     val color = if (selected) GiTheme.colors.violet else GiTheme.colors.muted
     val showLabel = !isLargeText()
+    val haptics = LocalHapticFeedback.current
+    val iconScale = rememberSettleScale(active = selected)
     Column(
         modifier = modifier
             .weight(1f)
@@ -73,7 +77,10 @@ fun RowScope.GiBottomNavItem(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
                 role = Role.Tab,
-                onClick = onClick
+                onClick = {
+                    if (!selected) haptics.performHapticFeedback(GiHaptics.Selection)
+                    onClick()
+                }
             ),
         verticalArrangement = Arrangement.spacedBy(GiSpace.x1, Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally
@@ -81,7 +88,12 @@ fun RowScope.GiBottomNavItem(
         Icon(
             imageVector = if (selected) selectedIcon else icon,
             contentDescription = if (showLabel) null else label,
-            modifier = Modifier.size(GiIconSize.lg),
+            modifier = Modifier
+                .size(GiIconSize.lg)
+                .graphicsLayer {
+                    scaleX = iconScale()
+                    scaleY = iconScale()
+                },
             tint = color
         )
         if (showLabel) {

@@ -43,7 +43,6 @@ import com.thejawnpaul.gptinvestor.theme.GiMotion
 import com.thejawnpaul.gptinvestor.theme.GiRadius
 import com.thejawnpaul.gptinvestor.theme.GiSpace
 import com.thejawnpaul.gptinvestor.theme.GiTheme
-import com.thejawnpaul.gptinvestor.theme.isReducedMotionEnabled
 
 enum class GiIconButtonVariant { Default, Ghost, Tonal }
 
@@ -99,9 +98,9 @@ fun GiIconToggleButton(
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val haptics = LocalHapticFeedback.current
-    val reducedMotion = isReducedMotionEnabled()
     val uncheckedColor = iconColor ?: defaultIconColor(variant)
     val checkedColor = GiTheme.colors.violet
+    val pop = rememberSettleScale(active = checked, from = 0.8f, overshoot = 1.15f)
     val fill = animateFloatAsState(
         targetValue = if (checked) 1f else 0f,
         animationSpec = tween(GiMotion.FAST, easing = GiEasing.emphasised),
@@ -143,25 +142,15 @@ fun GiIconToggleButton(
                 modifier = Modifier
                     .size(GiIconSize.md)
                     .graphicsLayer {
-                        val progress = fill.value
-                        alpha = progress
-                        val scale = if (checked &&
-                            !reducedMotion
-                        ) {
-                            SAVE_START_SCALE + (1f - SAVE_START_SCALE) * progress
-                        } else {
-                            1f
-                        }
-                        scaleX = scale
-                        scaleY = scale
+                        alpha = fill.value
+                        scaleX = pop()
+                        scaleY = pop()
                     },
                 tint = checkedColor
             )
         }
     }
 }
-
-private const val SAVE_START_SCALE = 0.9f
 
 @Composable
 private fun GiIconButtonLayout(

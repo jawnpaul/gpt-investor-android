@@ -5,9 +5,10 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.thejawnpaul.gptinvestor.Res
-import com.thejawnpaul.gptinvestor.close
 import com.thejawnpaul.gptinvestor.rate_limit_bottom_sheet_description
 import com.thejawnpaul.gptinvestor.rate_limit_bottom_sheet_title
+import com.thejawnpaul.gptinvestor.theme.Res as GiRes
+import com.thejawnpaul.gptinvestor.theme.close
 import com.thejawnpaul.gptinvestor.theme.components.GiBottomSheet
 import com.thejawnpaul.gptinvestor.theme.components.GiButton
 import com.thejawnpaul.gptinvestor.upgrade
@@ -19,7 +20,7 @@ fun RateLimitBottomSheet(onDismiss: () -> Unit, onUpgrade: () -> Unit, modifier:
     GiBottomSheet(
         onDismissRequest = onDismiss,
         title = stringResource(Res.string.rate_limit_bottom_sheet_title),
-        closeContentDescription = stringResource(Res.string.close),
+        closeContentDescription = stringResource(GiRes.string.close),
         modifier = modifier,
         subtitle = stringResource(Res.string.rate_limit_bottom_sheet_description)
     ) {

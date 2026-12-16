@@ -1,6 +1,7 @@
 @file:Suppress("UnstableApiUsage")
 
 pluginManagement {
+    includeBuild("build-logic")
     repositories {
         google {
             content {
@@ -31,3 +32,12 @@ include(":remote:remote")
 include(":remote:remotetest")
 include(":analytics")
 include(":core:design-system")
+include(":core:common")
+include(":core:preferences")
+include(":core:session")
+include(":core:navigation")
+include(":feature:notification:api")
+include(":feature:notification:impl")
+include(":feature:authentication:api")
+include(":feature:authentication:impl")
+include(":feature:guest:impl")

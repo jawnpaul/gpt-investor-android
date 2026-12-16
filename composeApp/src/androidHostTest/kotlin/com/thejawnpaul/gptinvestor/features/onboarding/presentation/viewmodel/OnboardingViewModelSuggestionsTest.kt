@@ -5,6 +5,7 @@ import com.thejawnpaul.gptinvestor.analytics.AnalyticsLogger
 import com.thejawnpaul.gptinvestor.core.functional.Either
 import com.thejawnpaul.gptinvestor.core.functional.Failure
 import com.thejawnpaul.gptinvestor.core.preferences.AppPreferences
+import com.thejawnpaul.gptinvestor.core.session.SessionKind
 import com.thejawnpaul.gptinvestor.features.authentication.domain.AuthenticationRepository
 import com.thejawnpaul.gptinvestor.features.company.data.repository.CompanyRepository
 import com.thejawnpaul.gptinvestor.features.company.domain.usecases.GetCompanyBriefUseCase
@@ -53,7 +54,7 @@ class OnboardingViewModelSuggestionsTest {
     fun setUp() {
         Dispatchers.setMain(testDispatcher)
         every { appPreferences.isUserLoggedIn } returns flowOf(false)
-        coEvery { authRepository.acquireGuestToken() } returns Result.success(Unit)
+        coEvery { authRepository.acquireTemporaryToken() } returns Result.success(Unit)
         coEvery { onboardingRepository.savePickedStock(any()) } returns Either.Right(Unit)
         coEvery { companyRepository.getCompanyLogos(any()) } returns Either.Right(emptyMap())
         every { getCompanyBriefUseCase(any(), any()) } returns Job()
@@ -68,6 +69,7 @@ class OnboardingViewModelSuggestionsTest {
         getCompanyBriefUseCase = getCompanyBriefUseCase,
         companyRepository = companyRepository,
         appPreferences = appPreferences,
+        sessionKindProvider = mockk { every { sessionKind } returns flowOf(SessionKind.Onboarding) },
         authRepository = authRepository,
         onboardingRepository = onboardingRepository,
         analyticsLogger = analyticsLogger
@@ -147,7 +149,7 @@ class OnboardingViewModelSuggestionsTest {
 
     @Test
     fun `should not ask for suggestions without a guest token`() = runTest(testDispatcher) {
-        coEvery { authRepository.acquireGuestToken() } returns Result.failure(Exception("no token"))
+        coEvery { authRepository.acquireTemporaryToken() } returns Result.failure(Exception("no token"))
         coEvery { onboardingRepository.fetchSuggestions() } returns Either.Right(nigeria)
         viewModel()
 

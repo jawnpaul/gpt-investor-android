@@ -23,7 +23,8 @@ data class HistoryConversationView(
     val selectedWaitlistOptions: List<String> = emptyList(),
     val showWaitListBottomSheet: Boolean = false,
     val showRateLimitBottomSheet: Boolean = false,
-    val isGuest: Boolean = false,
+    val showSignInBanner: Boolean = false,
+    val canGiveFeedback: Boolean = true,
     val offlineAnswerIds: Set<Long> = emptySet()
 ) {
     val enableSend = !loading && query.trim().isNotEmpty()

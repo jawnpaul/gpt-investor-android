@@ -4,6 +4,7 @@ import com.thejawnpaul.gptinvestor.analytics.AnalyticsLogger
 import com.thejawnpaul.gptinvestor.core.functional.getOrElse
 import com.thejawnpaul.gptinvestor.core.platform.StoreReviewRequester
 import com.thejawnpaul.gptinvestor.core.preferences.AppPreferences
+import com.thejawnpaul.gptinvestor.core.session.CapabilityProvider
 import com.thejawnpaul.gptinvestor.features.premium.domain.PremiumEventBus
 import com.thejawnpaul.gptinvestor.features.review.domain.ReviewPromptTracker
 import com.thejawnpaul.gptinvestor.features.review.domain.model.ReviewMoment
@@ -27,6 +28,7 @@ class ReviewPromptController(
     private val markShown: MarkReviewPromptShownUseCase,
     private val premiumEventBus: PremiumEventBus,
     private val preferences: AppPreferences,
+    private val capabilityProvider: CapabilityProvider,
     private val storeReviewRequester: StoreReviewRequester,
     @Provided private val analyticsLogger: AnalyticsLogger,
     @Provided private val scope: CoroutineScope
@@ -53,7 +55,7 @@ class ReviewPromptController(
         scope.launch {
             mutex.withLock {
                 if (hadSetback || askedThisSession) return@launch
-                if (preferences.isGuestLoggedIn.first() == true) return@launch
+                if (!capabilityProvider.capabilities.first().canBeAskedForReview) return@launch
                 if (preferences.isUserLoggedIn.first() != true) return@launch
                 val moments = getActiveMoments.run(GetActiveReviewMomentsUseCase.None()).first().getOrElse(emptySet())
                 if (moment.id !in moments || hadSetback) return@launch

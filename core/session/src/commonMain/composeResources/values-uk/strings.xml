@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rate_limit_try_again_shortly">Трохи повільніше. Спробуйте ще раз незабаром.</string>
+    <plurals name="rate_limit_try_again_minutes">
+        <item quantity="one">Трохи повільніше. Спробуйте ще раз через %1$d хвилину.</item>
+        <item quantity="few">Трохи повільніше. Спробуйте ще раз через %1$d хвилини.</item>
+        <item quantity="many">Трохи повільніше. Спробуйте ще раз через %1$d хвилин.</item>
+        <item quantity="other">Трохи повільніше. Спробуйте ще раз через %1$d хвилини.</item>
+    </plurals>
+    <plurals name="rate_limit_try_again_hours">
+        <item quantity="one">Трохи повільніше. Спробуйте ще раз через %1$d годину.</item>
+        <item quantity="few">Трохи повільніше. Спробуйте ще раз через %1$d години.</item>
+        <item quantity="many">Трохи повільніше. Спробуйте ще раз через %1$d годин.</item>
+        <item quantity="other">Трохи повільніше. Спробуйте ще раз через %1$d години.</item>
+    </plurals>
+</resources>

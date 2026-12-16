@@ -9,7 +9,12 @@ import com.thejawnpaul.gptinvestor.check_connection_try_again
 import com.thejawnpaul.gptinvestor.core.functional.Either
 import com.thejawnpaul.gptinvestor.core.functional.Failure
 import com.thejawnpaul.gptinvestor.core.preferences.AppPreferences
-import com.thejawnpaul.gptinvestor.core.session.GuestSessionNotifier
+import com.thejawnpaul.gptinvestor.core.session.CapabilityProvider
+import com.thejawnpaul.gptinvestor.core.session.LockedActionHandler
+import com.thejawnpaul.gptinvestor.core.session.SessionKind
+import com.thejawnpaul.gptinvestor.core.session.SessionKindProvider
+import com.thejawnpaul.gptinvestor.core.session.SessionLimitNotifier
+import com.thejawnpaul.gptinvestor.core.session.UserCapabilities
 import com.thejawnpaul.gptinvestor.features.company.domain.model.CompanyBrief
 import com.thejawnpaul.gptinvestor.features.company.domain.usecases.GetCompanyBriefUseCase
 import com.thejawnpaul.gptinvestor.features.company.domain.usecases.GetCompanyUseCase
@@ -25,6 +30,7 @@ import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -45,12 +51,20 @@ class CompanyViewModelBriefErrorTest {
     private val getCompanyBriefUseCase: GetCompanyBriefUseCase = mockk(relaxed = true)
     private val modelsRepository: ModelsRepository = mockk()
     private val appPreferences: AppPreferences = mockk(relaxed = true)
+    private val capabilityProvider: CapabilityProvider = mockk {
+        every { capabilities } returns
+            MutableStateFlow(UserCapabilities())
+    }
+    private val sessionKindProvider: SessionKindProvider = mockk {
+        every { sessionKind } returns
+            flowOf(SessionKind.Registered)
+    }
+    private val lockedActionHandler: LockedActionHandler = mockk(relaxed = true)
 
     @Before
     fun setUp() {
         Dispatchers.setMain(testDispatcher)
         coEvery { modelsRepository.getAvailableModels() } returns Result.success(emptyList())
-        every { appPreferences.isGuestLoggedIn } returns flowOf(false)
         every { appPreferences.hasBriefSpotlightSeen } returns flowOf(true)
     }
 
@@ -75,7 +89,10 @@ class CompanyViewModelBriefErrorTest {
             watchlistRepository = mockk<WatchlistRepository>(relaxed = true),
             premiumEventBus = PremiumEventBus(),
             analyticsLogger = mockk<AnalyticsLogger>(relaxed = true),
-            guestSessionNotifier = mockk<GuestSessionNotifier>(relaxed = true),
+            sessionLimitNotifier = mockk<SessionLimitNotifier>(relaxed = true),
+            capabilityProvider = capabilityProvider,
+            sessionKindProvider = sessionKindProvider,
+            lockedActionHandler = lockedActionHandler,
             alertsQuestionController = mockk<AlertsQuestionController>(relaxed = true),
             reviewPromptTracker = mockk<ReviewPromptTracker>(relaxed = true)
         )

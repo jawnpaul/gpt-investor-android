@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="back">واپس</string>
+    <string name="try_again">دوبارہ کوشش کریں</string>
+    <string name="notifications">اطلاعات</string>
+    <string name="undo">واپس کریں</string>
+    <string name="gpt_investor">GPT Investor</string>
+    <string name="login">لاگ اِن</string>
+    <string name="sign_up">Sign up</string>
+    <string name="close">بند کریں</string>
+    <string name="sign_in_banner_title">آپ مہمان کے طور پر براؤز کر رہے ہیں</string>
+    <string name="sign_in_to_save_stocks">اسٹاکس محفوظ کرنے اور کارکردگی کو ٹریک کرنے کے لیے سائن اِن کریں</string>
+    <string name="sign_in_action">سائن اِن</string>
+    <string name="continue_">جاری رکھیں</string>
+</resources>

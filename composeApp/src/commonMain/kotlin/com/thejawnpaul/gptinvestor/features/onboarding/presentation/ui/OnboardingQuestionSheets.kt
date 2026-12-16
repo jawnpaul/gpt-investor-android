@@ -22,8 +22,6 @@ import com.thejawnpaul.gptinvestor.Res
 import com.thejawnpaul.gptinvestor.alerts_ask_accept
 import com.thejawnpaul.gptinvestor.alerts_ask_body
 import com.thejawnpaul.gptinvestor.alerts_ask_title
-import com.thejawnpaul.gptinvestor.close
-import com.thejawnpaul.gptinvestor.continue_
 import com.thejawnpaul.gptinvestor.experience_hint_beginner
 import com.thejawnpaul.gptinvestor.experience_hint_experienced
 import com.thejawnpaul.gptinvestor.experience_hint_intermediate
@@ -35,6 +33,8 @@ import com.thejawnpaul.gptinvestor.post_auth_onboarding_experience_experienced
 import com.thejawnpaul.gptinvestor.post_auth_onboarding_experience_intermediate
 import com.thejawnpaul.gptinvestor.post_auth_onboarding_experience_label
 import com.thejawnpaul.gptinvestor.theme.GiSpace
+import com.thejawnpaul.gptinvestor.theme.Res as GiRes
+import com.thejawnpaul.gptinvestor.theme.close
 import com.thejawnpaul.gptinvestor.theme.components.GiBottomSheet
 import com.thejawnpaul.gptinvestor.theme.components.GiButton
 import com.thejawnpaul.gptinvestor.theme.components.GiButtonVariant
@@ -42,6 +42,7 @@ import com.thejawnpaul.gptinvestor.theme.components.GiChip
 import com.thejawnpaul.gptinvestor.theme.components.GiChipSize
 import com.thejawnpaul.gptinvestor.theme.components.GiHaptics
 import com.thejawnpaul.gptinvestor.theme.components.GiSheetSubtitle
+import com.thejawnpaul.gptinvestor.theme.continue_
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
@@ -74,7 +75,7 @@ fun ExperienceQuestionSheet(
     GiBottomSheet(
         onDismissRequest = onDismiss,
         title = stringResource(Res.string.post_auth_onboarding_experience_label),
-        closeContentDescription = stringResource(Res.string.close),
+        closeContentDescription = stringResource(GiRes.string.close),
         modifier = modifier,
         subtitle = stringResource(Res.string.onboarding_experience_sheet_body),
         subtitleStyle = GiSheetSubtitle.Below,
@@ -100,7 +101,7 @@ fun ExperienceQuestionSheet(
             verticalArrangement = Arrangement.spacedBy(GiSpace.x2)
         ) {
             GiButton(
-                text = stringResource(Res.string.continue_),
+                text = stringResource(GiRes.string.continue_),
                 onClick = {
                     haptics.performHapticFeedback(GiHaptics.Confirm)
                     hideThen(onContinue)
@@ -126,7 +127,7 @@ fun AlertsQuestionSheet(ticker: String, onAccept: () -> Unit, onDismiss: () -> U
     GiBottomSheet(
         onDismissRequest = onDismiss,
         title = stringResource(Res.string.alerts_ask_title, ticker),
-        closeContentDescription = stringResource(Res.string.close),
+        closeContentDescription = stringResource(GiRes.string.close),
         modifier = modifier,
         subtitle = stringResource(Res.string.alerts_ask_body),
         subtitleStyle = GiSheetSubtitle.Below,

@@ -57,7 +57,6 @@ import com.thejawnpaul.gptinvestor.Res
 import com.thejawnpaul.gptinvestor.add_to_watchlist
 import com.thejawnpaul.gptinvestor.ask_about_company
 import com.thejawnpaul.gptinvestor.ask_anything_about
-import com.thejawnpaul.gptinvestor.back
 import com.thejawnpaul.gptinvestor.brief_footer_sources
 import com.thejawnpaul.gptinvestor.company_context_title
 import com.thejawnpaul.gptinvestor.couldn_t_load_brief
@@ -85,7 +84,6 @@ import com.thejawnpaul.gptinvestor.features.conversation.presentation.ui.answerS
 import com.thejawnpaul.gptinvestor.features.conversation.presentation.ui.answerThreadItems
 import com.thejawnpaul.gptinvestor.features.conversation.presentation.ui.rememberAnswerThreadState
 import com.thejawnpaul.gptinvestor.features.conversation.presentation.ui.rememberThreadMessages
-import com.thejawnpaul.gptinvestor.features.guest.presentation.TopGuestLabel
 import com.thejawnpaul.gptinvestor.features.investor.presentation.ui.WaitlistBottomSheetContent
 import com.thejawnpaul.gptinvestor.features.investor.presentation.ui.component.tickerStock
 import com.thejawnpaul.gptinvestor.features.toppick.presentation.ui.PriceChartSection
@@ -102,6 +100,8 @@ import com.thejawnpaul.gptinvestor.theme.GPTInvestorTheme
 import com.thejawnpaul.gptinvestor.theme.GiMotion
 import com.thejawnpaul.gptinvestor.theme.GiSpace
 import com.thejawnpaul.gptinvestor.theme.GiTheme
+import com.thejawnpaul.gptinvestor.theme.Res as GiRes
+import com.thejawnpaul.gptinvestor.theme.back
 import com.thejawnpaul.gptinvestor.theme.components.GiAskComposer
 import com.thejawnpaul.gptinvestor.theme.components.GiComposerBar
 import com.thejawnpaul.gptinvestor.theme.components.GiComposerStop
@@ -110,6 +110,7 @@ import com.thejawnpaul.gptinvestor.theme.components.GiErrorState
 import com.thejawnpaul.gptinvestor.theme.components.GiIconButton
 import com.thejawnpaul.gptinvestor.theme.components.GiIconToggleButton
 import com.thejawnpaul.gptinvestor.theme.components.GiIcons
+import com.thejawnpaul.gptinvestor.theme.components.GiSignInBanner
 import com.thejawnpaul.gptinvestor.theme.components.GiStockSummary
 import com.thejawnpaul.gptinvestor.theme.components.GiStockSummarySize
 import com.thejawnpaul.gptinvestor.theme.components.GiToastHost
@@ -118,7 +119,7 @@ import com.thejawnpaul.gptinvestor.theme.components.GiTopBar
 import com.thejawnpaul.gptinvestor.theme.components.GiTopBarTitleStyle
 import com.thejawnpaul.gptinvestor.theme.components.rememberGiToastState
 import com.thejawnpaul.gptinvestor.theme.isReducedMotionEnabled
-import com.thejawnpaul.gptinvestor.try_again
+import com.thejawnpaul.gptinvestor.theme.try_again
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -172,7 +173,7 @@ fun CompanyDetailScreen(
                             null
                         },
                         onBack = { onAction(CompanyDetailAction.OnGoBack) },
-                        backContentDescription = stringResource(Res.string.back),
+                        backContentDescription = stringResource(GiRes.string.back),
                         scrolled = !showPinnedRow && listState.canScrollBackward,
                         titleStyle = if (askMode) GiTopBarTitleStyle.Centered else GiTopBarTitleStyle.Start
                     ) {
@@ -195,8 +196,8 @@ fun CompanyDetailScreen(
                             loading = state.watchlistPending
                         )
                     }
-                    if (state.isGuestSession) {
-                        TopGuestLabel(
+                    if (state.showSignInBanner) {
+                        GiSignInBanner(
                             onClick = { onEvent(CompanyDetailEvent.LoginClicked) },
                             modifier = Modifier.padding(
                                 start = GiSpace.gutter,
@@ -279,7 +280,7 @@ fun CompanyDetailScreen(
                         CompanyDisplay.Error -> GiErrorState(
                             title = stringResource(Res.string.couldn_t_load_brief),
                             body = stringResource(state.errorBody),
-                            actionText = stringResource(Res.string.try_again),
+                            actionText = stringResource(GiRes.string.try_again),
                             onAction = { onEvent(CompanyDetailEvent.RetryLoad) },
                             modifier = Modifier.windowInsetsPadding(WindowInsets.navigationBars)
                         )
@@ -439,7 +440,7 @@ private fun CompanyDetailBriefContent(
             strings = strings,
             thread = thread,
             listState = listState,
-            isGuest = state.isGuestSession,
+            canGiveFeedback = state.canGiveFeedback,
             offlineAnswerIds = state.offlineAnswerIds,
             onCompanyClick = { ticker ->
                 if (ticker.equals(brief.ticker, ignoreCase = true)) {

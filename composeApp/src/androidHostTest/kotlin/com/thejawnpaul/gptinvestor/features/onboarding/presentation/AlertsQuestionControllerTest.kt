@@ -6,6 +6,8 @@ import com.thejawnpaul.gptinvestor.core.functional.Either
 import com.thejawnpaul.gptinvestor.core.functional.Failure
 import com.thejawnpaul.gptinvestor.core.platform.NotificationPermissionController
 import com.thejawnpaul.gptinvestor.core.preferences.AppPreferences
+import com.thejawnpaul.gptinvestor.core.session.CapabilityProvider
+import com.thejawnpaul.gptinvestor.core.session.UserCapabilities
 import com.thejawnpaul.gptinvestor.features.notification.domain.NotificationRepository
 import com.thejawnpaul.gptinvestor.features.onboarding.domain.model.AskTrigger
 import com.thejawnpaul.gptinvestor.features.onboarding.domain.model.OnboardingQuestion
@@ -17,6 +19,7 @@ import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -33,11 +36,14 @@ class AlertsQuestionControllerTest {
     private val notificationRepository: NotificationRepository = mockk(relaxed = true)
     private val notificationPermissionController: NotificationPermissionController = mockk()
     private val analyticsLogger: AnalyticsLogger = mockk(relaxed = true)
+    private val capabilities = MutableStateFlow(UserCapabilities())
+    private val capabilityProvider: CapabilityProvider = mockk {
+        every { capabilities } returns this@AlertsQuestionControllerTest.capabilities
+    }
 
     @Before
     fun setUp() {
         every { preferences.notificationPermission } returns flowOf(null)
-        every { preferences.isGuestLoggedIn } returns flowOf(false)
         coEvery { notificationPermissionController.areNotificationsEnabled() } returns false
         every { markQuestionAsked(any(), any()) } returns mockk(relaxed = true)
     }
@@ -46,6 +52,7 @@ class AlertsQuestionControllerTest {
         getQuestionToAsk,
         markQuestionAsked,
         preferences,
+        capabilityProvider,
         notificationRepository,
         notificationPermissionController,
         analyticsLogger
@@ -92,15 +99,15 @@ class AlertsQuestionControllerTest {
     }
 
     @Test
-    fun `tells the question rules when the user is a guest`() = runTest {
-        every { preferences.isGuestLoggedIn } returns flowOf(true)
+    fun `tells the question rules when the session has no account`() = runTest {
+        capabilities.value = UserCapabilities(hasAccount = false)
         questionToAsk(Either.Left(Failure.NetworkConnection))
         val controller = controller()
 
         controller.onStockAdded("AAPL")
         advanceUntilIdle()
 
-        coVerify { getQuestionToAsk.run(GetQuestionToAskUseCase.Params(AskTrigger.WATCHLIST_ADD, isGuest = true)) }
+        coVerify { getQuestionToAsk.run(GetQuestionToAskUseCase.Params(AskTrigger.WATCHLIST_ADD, hasAccount = false)) }
     }
 
     @Test

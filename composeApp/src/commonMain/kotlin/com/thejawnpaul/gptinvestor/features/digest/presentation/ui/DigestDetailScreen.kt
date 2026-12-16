@@ -22,7 +22,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import com.thejawnpaul.gptinvestor.Res
-import com.thejawnpaul.gptinvestor.back
 import com.thejawnpaul.gptinvestor.check_connection_try_again
 import com.thejawnpaul.gptinvestor.couldn_t_load_your_digest
 import com.thejawnpaul.gptinvestor.digest_detail_empty_action
@@ -35,6 +34,8 @@ import com.thejawnpaul.gptinvestor.retry
 import com.thejawnpaul.gptinvestor.theme.GPTInvestorTheme
 import com.thejawnpaul.gptinvestor.theme.GiSpace
 import com.thejawnpaul.gptinvestor.theme.GiTheme
+import com.thejawnpaul.gptinvestor.theme.Res as GiRes
+import com.thejawnpaul.gptinvestor.theme.back
 import com.thejawnpaul.gptinvestor.theme.components.GiBanner
 import com.thejawnpaul.gptinvestor.theme.components.GiBannerTone
 import com.thejawnpaul.gptinvestor.theme.components.GiButton
@@ -67,7 +68,7 @@ fun DigestDetailScreen(
         GiTopBar(
             title = stringResource(if (digestView.isStale) Res.string.latest_digest else Res.string.today_s_digest),
             onBack = onBack,
-            backContentDescription = stringResource(Res.string.back),
+            backContentDescription = stringResource(GiRes.string.back),
             subtitle = digestView.briefDateLabel,
             scrolled = scrolled
         )

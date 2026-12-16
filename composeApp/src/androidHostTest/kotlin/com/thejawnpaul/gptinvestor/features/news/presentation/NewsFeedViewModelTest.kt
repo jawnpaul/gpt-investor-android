@@ -7,6 +7,8 @@ import app.cash.turbine.test
 import com.google.common.truth.Truth.assertThat
 import com.thejawnpaul.gptinvestor.analytics.AnalyticsLogger
 import com.thejawnpaul.gptinvestor.core.preferences.AppPreferences
+import com.thejawnpaul.gptinvestor.core.session.CapabilityProvider
+import com.thejawnpaul.gptinvestor.core.session.UserCapabilities
 import com.thejawnpaul.gptinvestor.features.news.domain.NewsRepository
 import com.thejawnpaul.gptinvestor.features.news.domain.model.NewsFeedMeta
 import com.thejawnpaul.gptinvestor.features.news.domain.model.NewsTopic
@@ -41,7 +43,11 @@ class NewsFeedViewModelTest {
     private val watchlistRepository: WatchlistRepository = mockk()
     private val watchlistChanges = MutableSharedFlow<Unit>()
     private val lastSeen = MutableStateFlow<Long?>(null)
-    private val guest = MutableStateFlow<Boolean?>(false)
+    private val capabilities = MutableStateFlow(UserCapabilities())
+    private val capabilityProvider: CapabilityProvider = mockk {
+        every { capabilities } returns
+            this@NewsFeedViewModelTest.capabilities
+    }
     private val energy = NewsTopic(id = "energy", label = "Energy")
     private val meta = NewsFeedMeta(topics = listOf(energy), latestPublishedAt = 500L, personalised = true)
 
@@ -52,7 +58,6 @@ class NewsFeedViewModelTest {
     fun setUp() {
         Dispatchers.setMain(testDispatcher)
         every { appPreferences.newsLastSeenAt } returns lastSeen
-        every { appPreferences.isGuestLoggedIn } returns guest
         every { watchlistRepository.changes } returns watchlistChanges
         every { repository.getFeedPaged(any(), any()) } answers {
             secondArg<(NewsFeedMeta) -> Unit>().invoke(meta)
@@ -66,7 +71,7 @@ class NewsFeedViewModelTest {
     }
 
     private fun viewModel(saved: SavedStateHandle = SavedStateHandle()) =
-        NewsFeedViewModel(saved, repository, appPreferences, watchlistRepository, analyticsLogger)
+        NewsFeedViewModel(saved, repository, appPreferences, capabilityProvider, watchlistRepository, analyticsLogger)
 
     @Test
     fun `should take topics and the new-stories time from the first page`() = runTest(testDispatcher) {
@@ -93,8 +98,8 @@ class NewsFeedViewModelTest {
     }
 
     @Test
-    fun `should hide for you from guests`() = runTest(testDispatcher) {
-        guest.value = true
+    fun `should hide for you without a personalized feed`() = runTest(testDispatcher) {
+        capabilities.value = UserCapabilities(hasPersonalizedFeed = false)
         val vm = viewModel()
         vm.state.test {
             vm.stories.first()
@@ -150,7 +155,7 @@ class NewsFeedViewModelTest {
     @Test
     fun `should log whether a story was opened from discover or the full feed`() = runTest(testDispatcher) {
         viewModel().handleEvent(NewsFeedEvent.OpenStory("s1"))
-        viewModel(SavedStateHandle(mapOf("guest" to false))).handleEvent(NewsFeedEvent.OpenStory("s2"))
+        viewModel(SavedStateHandle(mapOf("source" to "news_feed"))).handleEvent(NewsFeedEvent.OpenStory("s2"))
         advanceUntilIdle()
 
         val fromDiscover = mapOf("story_id" to "s1", "source" to "discover", "filter" to "all")

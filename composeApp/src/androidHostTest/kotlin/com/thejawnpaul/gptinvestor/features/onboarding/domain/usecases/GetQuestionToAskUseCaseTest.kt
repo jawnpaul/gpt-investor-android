@@ -32,8 +32,8 @@ class GetQuestionToAskUseCaseTest {
         coEvery { repository.getProgress() } returns Either.Right(OnboardingProgress(owner, answers, asked))
     }
 
-    private suspend fun ask(trigger: AskTrigger, isGuest: Boolean = false) =
-        useCase.run(GetQuestionToAskUseCase.Params(trigger, isGuest)).first()
+    private suspend fun ask(trigger: AskTrigger, hasAccount: Boolean = true) =
+        useCase.run(GetQuestionToAskUseCase.Params(trigger, hasAccount)).first()
 
     @Test
     fun `asks the question for the trigger when it hasn't been asked`() = runTest {
@@ -62,8 +62,10 @@ class GetQuestionToAskUseCaseTest {
     fun `guests are asked only the questions meant for guests`() = runTest {
         progress()
 
-        assertThat(ask(AskTrigger.HOME, isGuest = true)).isEqualTo(Either.Left(OnboardingQuestionFailure.NothingToAsk))
-        assertThat(ask(AskTrigger.DISCOVER, isGuest = true)).isEqualTo(Either.Right(OnboardingQuestion.GOAL))
+        assertThat(
+            ask(AskTrigger.HOME, hasAccount = false)
+        ).isEqualTo(Either.Left(OnboardingQuestionFailure.NothingToAsk))
+        assertThat(ask(AskTrigger.DISCOVER, hasAccount = false)).isEqualTo(Either.Right(OnboardingQuestion.GOAL))
     }
 
     @Test
@@ -77,7 +79,7 @@ class GetQuestionToAskUseCaseTest {
     @Test
     fun `someone new on the same phone gets their own question this session`() = runTest {
         progress(owner = "guest")
-        assertThat(ask(AskTrigger.DISCOVER, isGuest = true)).isEqualTo(Either.Right(OnboardingQuestion.GOAL))
+        assertThat(ask(AskTrigger.DISCOVER, hasAccount = false)).isEqualTo(Either.Right(OnboardingQuestion.GOAL))
 
         progress(owner = "user-1")
 

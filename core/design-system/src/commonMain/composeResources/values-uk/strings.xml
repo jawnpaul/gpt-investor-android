@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="back">Назад</string>
+    <string name="try_again">Повторити спробу</string>
+    <string name="notifications">Сповіщення</string>
+    <string name="undo">Скасувати</string>
+    <string name="gpt_investor">GPT Investor</string>
+    <string name="login">Увійти</string>
+    <string name="sign_up">Зареєструватися</string>
+    <string name="close">Закрити</string>
+    <string name="sign_in_banner_title">Ви переглядаєте як гість</string>
+    <string name="sign_in_to_save_stocks">Увійдіть, щоб зберігати акції та відстежувати їхню ефективність</string>
+    <string name="sign_in_action">Sign in</string>
+    <string name="continue_">Продовжити</string>
+</resources>

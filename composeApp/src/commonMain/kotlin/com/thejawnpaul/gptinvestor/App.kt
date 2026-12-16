@@ -20,29 +20,25 @@ import coil3.SingletonImageLoader
 import coil3.request.crossfade
 import com.thejawnpaul.gptinvestor.core.navigation.Screen
 import com.thejawnpaul.gptinvestor.core.navigation.SetUpNavGraph
-import com.thejawnpaul.gptinvestor.core.navigation.navigateClearingBackStack
 import com.thejawnpaul.gptinvestor.core.platform.ProvideAppNightMode
 import com.thejawnpaul.gptinvestor.core.preferences.AppPreferences
-import com.thejawnpaul.gptinvestor.core.session.GuestRateLimitNotifier
-import com.thejawnpaul.gptinvestor.core.session.GuestSessionEvent
-import com.thejawnpaul.gptinvestor.core.session.GuestSessionNotifier
-import com.thejawnpaul.gptinvestor.core.session.GuestSessionReason
-import com.thejawnpaul.gptinvestor.core.session.GuestSessionSource
-import com.thejawnpaul.gptinvestor.core.session.JwtExpiryChecker
+import com.thejawnpaul.gptinvestor.core.session.CapabilityProvider
+import com.thejawnpaul.gptinvestor.core.session.SessionKindProvider
+import com.thejawnpaul.gptinvestor.core.session.UserCapabilities
+import com.thejawnpaul.gptinvestor.core.session.hasSession
 import com.thejawnpaul.gptinvestor.features.attribution.domain.usecases.TrackInstallSourceUseCase
-import com.thejawnpaul.gptinvestor.features.authentication.presentation.GuestSessionExpiredSheet
-import com.thejawnpaul.gptinvestor.features.conversation.presentation.ui.GuestRateLimitBottomSheet
-import com.thejawnpaul.gptinvestor.features.guest.presentation.GuestScreen
+import com.thejawnpaul.gptinvestor.features.authentication.AuthenticationRoutes
+import com.thejawnpaul.gptinvestor.features.notification.NotificationRoutes
 import com.thejawnpaul.gptinvestor.features.notification.domain.TokenSyncManager
 import com.thejawnpaul.gptinvestor.features.review.domain.ReviewPromptTracker
 import com.thejawnpaul.gptinvestor.features.settings.data.remote.model.UpdateUserSettingsRequest
 import com.thejawnpaul.gptinvestor.features.settings.domain.SettingsRepository
 import com.thejawnpaul.gptinvestor.features.splash.AnimatedSplashScreen
-import com.thejawnpaul.gptinvestor.remote.TokenStorage
 import com.thejawnpaul.gptinvestor.theme.GPTInvestorTheme
 import com.thejawnpaul.gptinvestor.theme.GiMotion
 import io.ktor.http.decodeURLPart
 import kotlin.time.Clock
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.datetime.TimeZone
@@ -58,26 +54,23 @@ fun App(
 ) {
     val preferences: AppPreferences = koinInject()
     val tokenSyncManager: TokenSyncManager = koinInject()
-    val guestRateLimitNotifier: GuestRateLimitNotifier = koinInject()
-    val guestSessionNotifier: GuestSessionNotifier = koinInject()
-    val tokenStorage: TokenStorage = koinInject()
     val settingsRepository: SettingsRepository = koinInject()
     val trackInstallSource: TrackInstallSourceUseCase = koinInject()
     val reviewPromptTracker: ReviewPromptTracker = koinInject()
+    val sessionKindProvider: SessionKindProvider = koinInject()
+    val capabilityProvider: CapabilityProvider = koinInject()
 
     val themePreference by remember(preferences) {
         preferences.themePreference.map { it ?: "System" }
     }.collectAsState(initial = null)
     val isUserSignedIn by preferences.isUserLoggedIn.collectAsState(initial = false)
-    val isGuestSignedIn by preferences.isGuestLoggedIn.collectAsState(initial = false)
+    val hasSession by remember(sessionKindProvider) {
+        sessionKindProvider.sessionKind.map { it.hasSession }
+    }.collectAsState(initial = false)
     val hasCompletedOnboarding by preferences.hasCompletedOnboarding.collectAsState(initial = null)
 
     var showSplash by remember { mutableStateOf(true) }
     var isNavGraphReady by remember { mutableStateOf(false) }
-    var showGuestRateLimitSheet by remember { mutableStateOf(false) }
-    var showGuestSessionSheet by remember { mutableStateOf(false) }
-    var guestSessionReason by remember { mutableStateOf(GuestSessionReason.Expired) }
-    var pendingReturnTicker by remember { mutableStateOf<String?>(null) }
 
     val navController = rememberNavController()
 
@@ -104,67 +97,19 @@ fun App(
         }
     }
 
-    LaunchedEffect(Unit) {
-        guestRateLimitNotifier.signal.collect {
-            if (!showGuestRateLimitSheet && isGuestSignedIn == true) showGuestRateLimitSheet = true
-        }
-    }
-
-    LaunchedEffect(Unit) {
-        guestSessionNotifier.signal.collect { event ->
-            if (!showGuestSessionSheet && isGuestSignedIn == true) {
-                guestSessionReason = event.reason
-                pendingReturnTicker = event.ticker
-                showGuestSessionSheet = true
-            }
-        }
-    }
-
-    // Check guest token expiry at app start, once after splash
-    LaunchedEffect(showSplash) {
-        if (!showSplash) {
-            val isGuest = preferences.isGuestLoggedIn.first() == true
-            if (isGuest) {
-                val token = tokenStorage.getAccessToken()
-                if (token != null) {
-                    val nowSeconds = Clock.System.now().epochSeconds
-                    if (JwtExpiryChecker.isExpired(token, nowSeconds)) {
-                        guestSessionNotifier.notify(
-                            GuestSessionEvent(
-                                reason = GuestSessionReason.Expired,
-                                source = GuestSessionSource.Launch
-                            )
-                        )
-                    }
-                }
-            }
-        }
-    }
-
-    // After sign-in, return to context (company screen) if we have a pending ticker
-    LaunchedEffect(isUserSignedIn, isNavGraphReady) {
-        if (isNavGraphReady && isUserSignedIn == true) {
-            val ticker = pendingReturnTicker
-            if (ticker != null) {
-                pendingReturnTicker = null
-                navController.navigate(Screen.CompanyDetailScreen.createRoute(ticker))
-            }
-        }
-    }
-
-    LaunchedEffect(deepLinkRoute, isNavGraphReady, isUserSignedIn, isGuestSignedIn) {
-        if (deepLinkRoute != null &&
-            isNavGraphReady &&
-            (isUserSignedIn == true || isGuestSignedIn == true)
-        ) {
+    LaunchedEffect(deepLinkRoute, isNavGraphReady, hasSession) {
+        if (deepLinkRoute != null && isNavGraphReady && hasSession) {
             try {
-                val navigationRoute = getNavigationRouteFromDeepLink(deepLinkRoute, isGuest = isGuestSignedIn == true)
+                val navigationRoute = getNavigationRouteFromDeepLink(
+                    deepLinkRoute,
+                    capabilityProvider.capabilities.first()
+                )
                 if (navigationRoute.startsWith("inbox_message_screen/")) {
                     navController.navigate(route = Screen.HomeTabScreen.route) {
                         popUpTo(navController.graph.startDestinationId) { inclusive = false }
                         launchSingleTop = true
                     }
-                    navController.navigate(route = Screen.InboxScreen.route)
+                    navController.navigate(route = NotificationRoutes.INBOX)
                     navController.navigate(route = navigationRoute)
                 } else if (navigationRoute == Screen.DigestDetailScreen.route) {
                     // Digest detail reads its state from the Home tab's ViewModel, so Home must be on the stack.
@@ -199,7 +144,15 @@ fun App(
             else -> null
         }
     ) {
-        GPTInvestorTheme(userThemePreference = themePreference) {
+        val onAuthEntry by remember(navController) {
+            navController.currentBackStackEntryFlow
+                .map { it.destination.route in AuthenticationRoutes.entryRoutes }
+                .distinctUntilChanged()
+        }.collectAsState(initial = false)
+        GPTInvestorTheme(
+            userThemePreference = themePreference,
+            systemBarsDark = if (onAuthEntry) true else null
+        ) {
             AnimatedContent(
                 targetState = showSplash,
                 transitionSpec = {
@@ -217,35 +170,10 @@ fun App(
                 } else {
                     SetUpNavGraph(
                         navController = navController,
-                        isUserSignedIn = isUserSignedIn == true,
-                        isGuestSignedIn = isGuestSignedIn == true,
-                        hasCompletedOnboarding = hasCompletedOnboarding ?: false
+                        hasSession = hasSession,
+                        hasCompletedOnboarding = hasCompletedOnboarding ?: false,
+                        onAuthEntry = onAuthEntry
                     )
-
-                    if (showGuestRateLimitSheet) {
-                        GuestRateLimitBottomSheet(
-                            onDismiss = { showGuestRateLimitSheet = false },
-                            onSignIn = {
-                                showGuestRateLimitSheet = false
-                                navController.navigateClearingBackStack(Screen.SignUpScreen.route)
-                            }
-                        )
-                    }
-
-                    if (showGuestSessionSheet) {
-                        GuestSessionExpiredSheet(
-                            reason = guestSessionReason,
-                            onDismiss = { showGuestSessionSheet = false },
-                            onSignUp = {
-                                showGuestSessionSheet = false
-                                navController.navigateClearingBackStack(Screen.SignUpScreen.route)
-                            },
-                            onLogin = {
-                                showGuestSessionSheet = false
-                                navController.navigateClearingBackStack(Screen.LoginScreen.route)
-                            }
-                        )
-                    }
 
                     LaunchedEffect(Unit) {
                         isNavGraphReady = true
@@ -264,12 +192,12 @@ internal fun currentTimezoneSettings(): UpdateUserSettingsRequest {
     )
 }
 
-internal fun getNavigationRouteFromDeepLink(deepLink: String, isGuest: Boolean): String {
+internal fun getNavigationRouteFromDeepLink(deepLink: String, capabilities: UserCapabilities): String {
     if (deepLink.startsWith("https://")) {
-        val link = appLinkFromWebLink(deepLink) ?: return homeRoute(isGuest)
-        return routeFromAppLink(link, isGuest)
+        val link = appLinkFromWebLink(deepLink) ?: return Screen.HomeTabScreen.route
+        return routeFromAppLink(link, capabilities)
     }
-    return routeFromAppLink(deepLink, isGuest)
+    return routeFromAppLink(deepLink, capabilities)
 }
 
 internal fun appLinkFromWebLink(webLink: String): String? {
@@ -287,64 +215,46 @@ private val WEB_LINK_SCREENS = mapOf(
     "news" to "story_screen"
 )
 
-private fun routeFromAppLink(deepLink: String, isGuest: Boolean): String = when {
+private fun routeFromAppLink(deepLink: String, capabilities: UserCapabilities): String = when {
     deepLink.contains("tidbit_detail_screen") -> {
         val tidbitId = extractIdFromDeepLink(deepLink, screen = "tidbit_detail_screen")
-        when {
-            tidbitId == null && isGuest -> GuestScreen.GuestTidbitScreen.route
-            tidbitId == null -> Screen.TidbitScreen.route
-            isGuest -> GuestScreen.GuestTidbitDetail.createRoute(tidbitId)
-            else -> Screen.TidbitDetailScreen.createRoute(tidbitId = tidbitId)
-        }
+        if (tidbitId == null) Screen.TidbitScreen.route else Screen.TidbitDetailScreen.createRoute(tidbitId = tidbitId)
     }
 
     deepLink.contains("story_screen") -> {
         val storyId = extractIdFromDeepLink(deepLink, screen = "story_screen")
             ?.let { runCatching { it.decodeURLPart() }.getOrNull() }
-        when {
-            storyId == null -> homeRoute(isGuest)
-            isGuest -> GuestScreen.GuestStory.createRoute(storyId)
-            else -> Screen.StoryScreen.createRoute(storyId)
-        }
+        if (storyId == null) Screen.HomeTabScreen.route else Screen.StoryScreen.createRoute(storyId)
     }
 
-    deepLink.contains("news_feed_screen") -> Screen.NewsFeedScreen.createRoute(isGuest)
+    deepLink.contains("news_feed_screen") -> Screen.NewsFeedScreen.createRoute()
 
     deepLink.contains("company_detail_screen") -> {
         val ticker = extractIdFromDeepLink(deepLink, screen = "company_detail_screen")
-        when {
-            ticker == null -> homeRoute(isGuest)
-            isGuest -> GuestScreen.GuestCompanyDetail.createRoute(ticker)
-            else -> Screen.CompanyDetailScreen.createRoute(ticker)
-        }
+        if (ticker == null) Screen.HomeTabScreen.route else Screen.CompanyDetailScreen.createRoute(ticker)
     }
 
     deepLink.contains("digest_detail_screen") -> {
-        if (isGuest) homeRoute(isGuest = true) else Screen.DigestDetailScreen.route
+        if (capabilities.canOpenDigest) Screen.DigestDetailScreen.route else Screen.HomeTabScreen.route
     }
 
     deepLink.contains("inbox_message_screen") -> {
         val messageId = extractIdFromDeepLink(deepLink, screen = "inbox_message_screen")
         when {
-            isGuest -> homeRoute(isGuest = true)
-            messageId == null -> Screen.InboxScreen.route
-            else -> Screen.InboxMessageScreen.createRoute(messageId)
+            !capabilities.canUseNotifications -> Screen.HomeTabScreen.route
+            messageId == null -> NotificationRoutes.INBOX
+            else -> NotificationRoutes.inboxMessage(messageId)
         }
     }
 
     deepLink.contains("inbox_screen") -> {
-        if (isGuest) homeRoute(isGuest = true) else Screen.InboxScreen.route
+        if (capabilities.canUseNotifications) NotificationRoutes.INBOX else Screen.HomeTabScreen.route
     }
 
-    deepLink.contains("discover") -> {
-        if (isGuest) GuestScreen.GuestDiscoverTab.createRoute() else Screen.DiscoverTabScreen.route
-    }
+    deepLink.contains("discover") -> Screen.DiscoverTabScreen.route
 
-    else -> homeRoute(isGuest)
+    else -> Screen.HomeTabScreen.route
 }
-
-private fun homeRoute(isGuest: Boolean): String =
-    if (isGuest) GuestScreen.GuestHomeTab.route else Screen.HomeTabScreen.route
 
 // Deep links look like app://gpt-investor/<screen>/<id>.
 private fun extractIdFromDeepLink(deepLink: String, screen: String): String? {

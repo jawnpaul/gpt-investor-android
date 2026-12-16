@@ -41,7 +41,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import com.thejawnpaul.gptinvestor.Res
-import com.thejawnpaul.gptinvestor.back
 import com.thejawnpaul.gptinvestor.breakdown_back_to_discover
 import com.thejawnpaul.gptinvestor.breakdown_closing
 import com.thejawnpaul.gptinvestor.breakdown_coming_soon
@@ -67,6 +66,8 @@ import com.thejawnpaul.gptinvestor.theme.GiMotion
 import com.thejawnpaul.gptinvestor.theme.GiRadius
 import com.thejawnpaul.gptinvestor.theme.GiSpace
 import com.thejawnpaul.gptinvestor.theme.GiTheme
+import com.thejawnpaul.gptinvestor.theme.Res as GiRes
+import com.thejawnpaul.gptinvestor.theme.back
 import com.thejawnpaul.gptinvestor.theme.components.GiButton
 import com.thejawnpaul.gptinvestor.theme.components.GiDivider
 import com.thejawnpaul.gptinvestor.theme.components.GiEyebrow
@@ -92,7 +93,7 @@ fun BreakdownScreen(state: BreakdownUiState, onEvent: (BreakdownEvent) -> Unit, 
             GiTopBar(
                 title = stringResource(Res.string.discover_breakdown_title),
                 onBack = { onEvent(BreakdownEvent.GoBack) },
-                backContentDescription = stringResource(Res.string.back)
+                backContentDescription = stringResource(GiRes.string.back)
             )
         },
         bottomBar = {
@@ -212,7 +213,7 @@ private fun JoinBar(state: BreakdownUiState, onJoin: () -> Unit) {
             }
             GiButton(
                 text = stringResource(
-                    if (state.isGuest) Res.string.breakdown_sign_in_to_join else Res.string.join_the_waitlist
+                    if (!state.canJoinWaitlist) Res.string.breakdown_sign_in_to_join else Res.string.join_the_waitlist
                 ),
                 onClick = onJoin,
                 modifier = Modifier.fillMaxWidth(),

@@ -8,6 +8,8 @@ import com.thejawnpaul.gptinvestor.core.api.KtorResponse
 import com.thejawnpaul.gptinvestor.core.functional.Either
 import com.thejawnpaul.gptinvestor.core.functional.Failure
 import com.thejawnpaul.gptinvestor.core.preferences.AppPreferences
+import com.thejawnpaul.gptinvestor.core.session.SessionKind
+import com.thejawnpaul.gptinvestor.core.session.SessionKindProvider
 import com.thejawnpaul.gptinvestor.features.company.data.local.dao.CompanyDao
 import com.thejawnpaul.gptinvestor.features.company.data.repository.CompanyRepository
 import io.mockk.MockKAnnotations
@@ -36,18 +38,25 @@ class CompanyRepositoryRoutingTest {
     @MockK
     lateinit var appPreferences: AppPreferences
 
+    @MockK
+    lateinit var sessionKindProvider: SessionKindProvider
+
     private lateinit var repository: CompanyRepository
 
     @Before
     fun setUp() {
         MockKAnnotations.init(this)
         justRun { analyticsLogger.logEvent(any(), any()) }
-        repository = CompanyRepository(apiService, companyDao, analyticsLogger, appPreferences)
+        repository = CompanyRepository(apiService, companyDao, analyticsLogger, appPreferences, sessionKindProvider)
     }
 
     private fun stubGuest(isGuest: Boolean, isRegistered: Boolean = !isGuest) {
-        every { appPreferences.isGuestLoggedIn } returns flowOf(isGuest)
-        every { appPreferences.isUserLoggedIn } returns flowOf(isRegistered)
+        val kind = when {
+            isRegistered -> SessionKind.Registered
+            isGuest -> SessionKind.Guest
+            else -> SessionKind.Onboarding
+        }
+        every { sessionKindProvider.sessionKind } returns flowOf(kind)
     }
 
     private fun briefResponse(code: Int, errorBody: String?) =
@@ -59,7 +68,7 @@ class CompanyRepositoryRoutingTest {
         )
 
     @Test
-    fun `guest_session_expired code returns GuestSessionExpired failure`() = runTest {
+    fun `guest_session_expired code returns SessionExpired failure`() = runTest {
         stubGuest(isGuest = true)
         coEvery { apiService.getCompanyBrief("AAPL") } returns briefResponse(
             401,
@@ -69,13 +78,13 @@ class CompanyRepositoryRoutingTest {
         repository.getCompanyBrief("AAPL").test {
             val result = awaitItem()
             assertThat(result).isInstanceOf(Either.Left::class.java)
-            assertThat((result as Either.Left).a).isEqualTo(Failure.GuestSessionExpired)
+            assertThat((result as Either.Left).a).isEqualTo(Failure.SessionExpired)
             awaitComplete()
         }
     }
 
     @Test
-    fun `guest_limit_reached code returns GuestLimitReached failure`() = runTest {
+    fun `guest_limit_reached code returns SessionQuotaReached failure`() = runTest {
         stubGuest(isGuest = true)
         coEvery { apiService.getCompanyBrief("AAPL") } returns briefResponse(
             429,
@@ -84,7 +93,7 @@ class CompanyRepositoryRoutingTest {
 
         repository.getCompanyBrief("AAPL").test {
             val result = awaitItem()
-            assertThat((result as Either.Left).a).isEqualTo(Failure.GuestLimitReached)
+            assertThat((result as Either.Left).a).isEqualTo(Failure.SessionQuotaReached)
             awaitComplete()
         }
     }
@@ -161,13 +170,13 @@ class CompanyRepositoryRoutingTest {
     }
 
     @Test
-    fun `no-code 401 for guest returns GuestSessionExpired`() = runTest {
+    fun `no-code 401 for guest returns SessionExpired`() = runTest {
         stubGuest(isGuest = true)
         coEvery { apiService.getCompanyBrief("AAPL") } returns briefResponse(401, null)
 
         repository.getCompanyBrief("AAPL").test {
             val result = awaitItem()
-            assertThat((result as Either.Left).a).isEqualTo(Failure.GuestSessionExpired)
+            assertThat((result as Either.Left).a).isEqualTo(Failure.SessionExpired)
             awaitComplete()
         }
     }
@@ -185,7 +194,7 @@ class CompanyRepositoryRoutingTest {
     }
 
     @Test
-    fun `401 during onboarding returns GuestSessionExpired`() = runTest {
+    fun `401 during onboarding returns SessionExpired`() = runTest {
         stubGuest(isGuest = false, isRegistered = false)
         coEvery { apiService.getCompanyBrief("AAPL") } returns briefResponse(
             401,
@@ -194,7 +203,7 @@ class CompanyRepositoryRoutingTest {
 
         repository.getCompanyBrief("AAPL").test {
             val result = awaitItem()
-            assertThat((result as Either.Left).a).isEqualTo(Failure.GuestSessionExpired)
+            assertThat((result as Either.Left).a).isEqualTo(Failure.SessionExpired)
             awaitComplete()
         }
     }

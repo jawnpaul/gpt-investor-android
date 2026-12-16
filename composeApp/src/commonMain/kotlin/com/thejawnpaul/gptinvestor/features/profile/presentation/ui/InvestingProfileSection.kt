@@ -8,7 +8,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.thejawnpaul.gptinvestor.Res
-import com.thejawnpaul.gptinvestor.close
 import com.thejawnpaul.gptinvestor.features.onboarding.domain.model.InvestingExperience
 import com.thejawnpaul.gptinvestor.features.onboarding.presentation.ui.hintRes
 import com.thejawnpaul.gptinvestor.features.onboarding.presentation.ui.labelRes
@@ -22,6 +21,8 @@ import com.thejawnpaul.gptinvestor.profile_experience_footnote
 import com.thejawnpaul.gptinvestor.profile_investing_profile
 import com.thejawnpaul.gptinvestor.profile_not_set
 import com.thejawnpaul.gptinvestor.theme.GiSpace
+import com.thejawnpaul.gptinvestor.theme.Res as GiRes
+import com.thejawnpaul.gptinvestor.theme.close
 import com.thejawnpaul.gptinvestor.theme.components.GiBottomSheet
 import com.thejawnpaul.gptinvestor.theme.components.GiIcons
 import com.thejawnpaul.gptinvestor.theme.components.GiOptionCard
@@ -52,7 +53,7 @@ internal fun InvestingProfileSection(
         GiBottomSheet(
             onDismissRequest = { onEvent(ProfileEvent.DismissExperienceSheet) },
             title = stringResource(Res.string.post_auth_onboarding_experience_label),
-            closeContentDescription = stringResource(Res.string.close),
+            closeContentDescription = stringResource(GiRes.string.close),
             sheetState = sheetState
         ) {
             Column(

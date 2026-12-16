@@ -3,6 +3,8 @@ package com.thejawnpaul.gptinvestor.features.news.presentation
 import com.thejawnpaul.gptinvestor.analytics.AnalyticsLogger
 import com.thejawnpaul.gptinvestor.core.functional.onFailure
 import com.thejawnpaul.gptinvestor.core.functional.onSuccess
+import com.thejawnpaul.gptinvestor.core.session.LockedAction
+import com.thejawnpaul.gptinvestor.core.session.LockedActionHandler
 import com.thejawnpaul.gptinvestor.features.news.domain.model.StoryStock
 import com.thejawnpaul.gptinvestor.features.premium.domain.PREMIUM_SOURCE_WATCHLIST_FULL
 import com.thejawnpaul.gptinvestor.features.premium.domain.PremiumEventBus
@@ -36,7 +38,6 @@ sealed interface StockWatchEvent {
     data object AddFailed : StockWatchEvent
     data class RemoveFailed(val ticker: String) : StockWatchEvent
     data object UndoFailed : StockWatchEvent
-    data object SignInRequired : StockWatchEvent
 }
 
 class StockWatchController(
@@ -46,7 +47,8 @@ class StockWatchController(
     private val analyticsLogger: AnalyticsLogger,
     private val scope: CoroutineScope,
     private val source: String,
-    private val isGuest: () -> Boolean,
+    private val canUseWatchlist: () -> Boolean,
+    private val lockedActionHandler: LockedActionHandler,
     private val onEvent: suspend (StockWatchEvent) -> Unit
 ) {
     private val _state = MutableStateFlow(StockWatchState())
@@ -63,21 +65,21 @@ class StockWatchController(
     }
 
     fun toggle(ticker: String) {
-        if (guarded() || _state.value.isPending(ticker)) return
+        if (guarded(ticker) || _state.value.isPending(ticker)) return
         if (_state.value.isWatched(ticker)) remove(listOf(ticker), silent = false) else add(listOf(ticker), all = false)
     }
 
     fun addAll(stocks: List<StoryStock>) {
         val targets = _state.value.unwatched(stocks).filterNot { _state.value.isPending(it) }
-        if (guarded() || targets.isEmpty()) return
+        if (guarded(targets.firstOrNull().orEmpty()) || targets.isEmpty()) return
         add(targets, all = true)
     }
 
     fun undo(tickers: List<String>) = remove(tickers, silent = true)
 
-    private fun guarded(): Boolean {
-        if (!isGuest()) return false
-        emit(StockWatchEvent.SignInRequired)
+    private fun guarded(ticker: String): Boolean {
+        if (canUseWatchlist()) return false
+        lockedActionHandler.onLockedAction(LockedAction.AddToWatchlist(ticker, source))
         return true
     }
 

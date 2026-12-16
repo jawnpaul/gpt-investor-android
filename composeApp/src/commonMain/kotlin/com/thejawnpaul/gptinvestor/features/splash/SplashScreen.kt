@@ -34,7 +34,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import com.thejawnpaul.gptinvestor.Res
-import com.thejawnpaul.gptinvestor.gpt_investor
 import com.thejawnpaul.gptinvestor.offline_opening_saved
 import com.thejawnpaul.gptinvestor.splash_tagline
 import com.thejawnpaul.gptinvestor.theme.GPTInvestorTheme
@@ -43,9 +42,11 @@ import com.thejawnpaul.gptinvestor.theme.GiIconSize
 import com.thejawnpaul.gptinvestor.theme.GiMotion
 import com.thejawnpaul.gptinvestor.theme.GiSpace
 import com.thejawnpaul.gptinvestor.theme.GiTheme
+import com.thejawnpaul.gptinvestor.theme.Res as GiRes
 import com.thejawnpaul.gptinvestor.theme.components.GiIcons
 import com.thejawnpaul.gptinvestor.theme.components.GiText
 import com.thejawnpaul.gptinvestor.theme.components.GiTextStyle
+import com.thejawnpaul.gptinvestor.theme.gpt_investor
 import com.thejawnpaul.gptinvestor.theme.isReducedMotionEnabled
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
@@ -104,7 +105,7 @@ fun AnimatedSplashScreen(onSplashFinish: () -> Unit, modifier: Modifier = Modifi
             verticalArrangement = Arrangement.spacedBy(GiSpace.x1)
         ) {
             GiText(
-                text = stringResource(Res.string.gpt_investor),
+                text = stringResource(GiRes.string.gpt_investor),
                 style = GiTextStyle.ScreenTitle,
                 textAlign = TextAlign.Center
             )

@@ -1,6 +1,5 @@
 <resources>
     <string name="app_name">GPT Investor</string>
-    <string name="back">واپس</string>
     <string name="star">ستارہ</string>
     <string name="show_less">کم دکھائیں</string>
     <string name="show_more">مزید دکھائیں</string>
@@ -8,7 +7,6 @@
     <string name="open">کھولیں</string>
     <string name="high">زیادہ</string>
     <string name="low">کم</string>
-    <string name="close">بند کریں</string>
     <string name="volume">حجم</string>
     <string name="market_cap">مارکیٹ کیپ</string>
     <string name="latest_financials">تازہ ترین مالیاتی معلومات</string>
@@ -59,13 +57,8 @@
     <string name="settings">ترتیبات</string>
     <string name="digest_delivery_time">ڈائجسٹ کی ترسیل کا وقت</string>
     <string name="saved_picks">محفوظ کردہ انتخاب</string>
-    <string name="delete">حذف کریں</string>
     <string name="cancel">منسوخ کریں</string>
-    <string name="login">لاگ اِن</string>
-    <string name="email_address">ای میل ایڈریس</string>
-    <string name="password">پاس ورڈ</string>
     <string name="done">مکمل</string>
-    <string name="gpt_investor">GPT Investor</string>
     <string name="what_do_you_want_to_know">آپ کیا جاننا چاہتے ہیں؟</string>
     <string name="ask_me_a_question">مجھ سے سوال پوچھیں</string>
     <string name="type_something_like">مثلاً کچھ اس طرح لکھیں:</string>
@@ -80,9 +73,7 @@
     <string name="read_more">مزید پڑھیں</string>
     <string name="read_less">کم پڑھیں</string>
     <string name="sources">ذرائع</string>
-    <string name="sign_up">Sign up</string>
     <string name="default_notification_channel_id" translatable="false">fcm_default_channel</string>
-    <string name="continue_with_google">‏Google کے ساتھ جاری رکھیں</string>
     <string name="continue_with_email">ای میل کے ساتھ جاری رکھیں</string>
     <string name="ask_anything_learn_everything">کچھ بھی پوچھیں۔ \n سب کچھ سیکھیں۔</string>
     <string name="next">اگلا</string>
@@ -95,7 +86,6 @@
     <string name="join_our_waitlist">ہماری انتظار کی فہرست میں شامل ہوں</string>
     <string name="you_are_a_real_mvp">آپ واقعی کمال ہیں</string>
     <string name="thank_you_for_joining_our_waitlist">ہماری انتظار کی فہرست میں شامل ہونے کا شکریہ! \nہم آپ کو باخبر رکھیں گے۔</string>
-    <string name="continue_">جاری رکھیں</string>
     <string name="discover">دریافت کریں</string>
     <string name="search">تلاش کریں</string>
     <string name="financial_clarity_powered_by_ai">مالیاتی وضاحت \nAI کی مدد سے</string>
@@ -116,13 +106,6 @@
     <string name="rate_limit_bottom_sheet_description">بغیر کسی حد کے چیٹ جاری رکھنے کے لیے اپ گریڈ کریں۔</string>
     <string name="search_companies_in">%1$s میں کمپنیوں کو تلاش کریں</string>
     <string name="search_all_companies">تمام کمپنیوں کو تلاش کریں</string>
-    <string name="name">نام</string>
-    <string name="continue_as_guest">بطور مہمان جاری رکھیں</string>
-    <string name="guest_limit_reached_title">مہمان کی حد پوری ہو گئی</string>
-    <string name="guest_limit_reached_description">GPT Investor سے سوالات پوچھتے رہنے کے لیے سائن اپ کریں۔</string>
-    <string name="or">یا</string>
-    <string name="log_in_with_google">‏Google کے ساتھ لاگ اِن کریں</string>
-    <string name="sign_up_with_google">‏Google کے ساتھ سائن اپ کریں</string>
     <string name="you_re_in_guest_mode_click_here_to_sign_in">آپ مہمان موڈ میں ہیں، سائن اِن کرنے کے لیے یہاں کلک کریں</string>
     <string name="section_summary">خلاصہ</string>
     <string name="section_key_numbers">اہم اعداد</string>
@@ -181,43 +164,20 @@
     <string name="top_picks_today">آج کے بہترین انتخاب</string>
     <string name="couldn_t_load">لوڈ نہیں ہو سکا</string>
     <string name="live_prices_unavailable">لائیو قیمتیں فی الحال دستیاب نہیں ہیں</string>
-    <string name="you_re_browsing_as_a_guest">آپ مہمان کے طور پر براؤز کر رہے ہیں</string>
-    <string name="sign_in_to_save_stocks">اسٹاکس محفوظ کرنے اور کارکردگی کو ٹریک کرنے کے لیے سائن اِن کریں</string>
     <string name="good_morning">صبح بخیر</string>
     <string name="good_afternoon">دوپہر بخیر</string>
     <string name="good_evening">شام بخیر</string>
     <string name="search_a_stock_to_analyse">تجزیے کے لیے اسٹاک تلاش کریں</string>
-    <string name="sign_in_action">سائن اِن</string>
 
     <string name="post_auth_onboarding_experience_label">آپ اپنی سرمایہ کاری کے تجربے کو کیسے بیان کریں گے؟</string>
     <string name="post_auth_onboarding_experience_beginner">میں سرمایہ کاری میں نیا ہوں</string>
     <string name="post_auth_onboarding_experience_intermediate">کچھ تجربہ ہے</string>
     <string name="post_auth_onboarding_experience_experienced">تجربہ کار سرمایہ کار</string>
 
-    <string name="verify_email_title">اپنی ای میل چیک کریں</string>
-    <string name="verify_email_body">ہم نے %1$s پر تصدیقی لنک بھیج دیا ہے۔ سائن اپ مکمل کرنے کے لیے اسے کھولیں۔ نہیں مل رہا؟ اپنا اسپام فولڈر چیک کریں۔</string>
-    <string name="verify_email_open_app">ای میل ایپ کھولیں</string>
-    <string name="verify_email_resend">ای میل دوبارہ بھیجیں</string>
-    <string name="verify_email_resend_in">%1$s میں دوبارہ بھیجیں</string>
-    <string name="verify_email_rate_limited">بہت زیادہ درخواستیں۔ ٹائمر ختم ہونے پر دوبارہ کوشش کریں۔</string>
-    <string name="verify_email_go_to_login">لاگ اِن پر جائیں</string>
-    <string name="login_error_too_many_attempts">بہت زیادہ کوششیں۔ چند منٹ بعد دوبارہ کوشش کریں۔</string>
-    <string name="login_error_account_disabled">یہ اکاؤنٹ غیر فعال کر دیا گیا ہے۔</string>
-    <string name="login_reset_password">پاس ورڈ ری سیٹ کریں</string>
-    <string name="email_conflict_title">اکاؤنٹ پہلے سے موجود ہے</string>
-    <string name="email_conflict_body">اس ای میل ایڈریس کے ساتھ ایک اکاؤنٹ پہلے سے موجود ہے۔ اس کے بجائے لاگ اِن کرنے کی کوشش کریں۔</string>
     <string name="home">ہوم</string>
     <string name="profile">پروفائل</string>
 
 
-    <string name="guest_session_expired_title_expired">آپ کا مہمان سیشن ختم ہو گیا</string>
-    <string name="guest_session_expired_body_expired">مزید خلاصے پڑھنے اور اپنی تاریخ محفوظ کرنے کے لیے مفت سائن اپ کریں۔</string>
-    <string name="guest_session_expired_title_limit">آپ نے اپنے مفت مہمان خلاصے استعمال کر لیے</string>
-    <string name="guest_session_expired_body_limit">جاری رکھنے کے لیے مفت سائن اپ کریں۔</string>
-    <string name="guest_session_expired_title_questions">آپ نے اپنے مفت مہمان سوالات استعمال کر لیے</string>
-    <string name="guest_session_expired_body_questions">مزید سوالات پوچھنے کے لیے مفت سائن اپ کریں۔</string>
-    <string name="guest_session_expired_sign_up">سائن اپ</string>
-    <string name="guest_session_expired_have_account">میرا اکاؤنٹ ہے</string>
 
     <string name="morning_digest">صبح کا خلاصہ</string>
     <string name="you_re_not_tracking_any_companies_yet">چند کمپنیاں شامل کریں اور آپ کا پہلا خلاصہ ایک گھنٹے کے اندر آ جائے گا۔</string>
@@ -289,34 +249,6 @@
     <string name="watchlist_full_add_more">واچ لسٹ بھر گئی · مزید شامل کرنے کے لیے کوئی اسٹاک ہٹائیں یا Premium لیں</string>
     <string name="watchlist_slots_used">واچ لسٹ کی %2$d میں سے %1$d جگہیں استعمال ہو چکی ہیں</string>
     <string name="premium_ios_coming_soon">iOS پر ان-ایپ خریداری جلد آ رہی ہے</string>
-    <string name="auth_landing_tagline">کسی بھی اسٹاک پر آسان زبان میں بریف۔</string>
-    <string name="auth_legal">جاری رکھ کر آپ ہماری %1$s اور %2$s سے اتفاق کرتے ہیں۔</string>
-    <string name="terms">شرائط</string>
-    <string name="privacy_policy">رازداری کی پالیسی</string>
-    <string name="auth_have_account">پہلے سے اکاؤنٹ ہے؟ %1$s</string>
-    <string name="signup_name_placeholder">آپ کا نام</string>
-    <string name="email_placeholder">name@example.com</string>
-    <string name="signup_password_placeholder">کم از کم 8 حروف</string>
-    <string name="signup_error_name">اپنا نام درج کریں۔</string>
-    <string name="error_email_invalid">درست ای میل ایڈریس درج کریں، جیسے name@example.com۔</string>
-    <string name="signup_error_password_short">کم از کم 8 حروف استعمال کریں۔</string>
-    <string name="show_password">پاس ورڈ دکھائیں</string>
-    <string name="hide_password">پاس ورڈ چھپائیں</string>
-    <string name="login_password_placeholder">آپ کا پاس ورڈ</string>
-    <string name="login_error_password_empty">اپنا پاس ورڈ درج کریں۔</string>
-    <string name="login_error_invalid_credentials">یہ ای میل اور پاس ورڈ میل نہیں کھاتے۔ دوبارہ کوشش کریں یا %1$s۔</string>
-    <string name="login_reset_password_link">اپنا پاس ورڈ ری سیٹ کریں</string>
-    <string name="forgot_password">پاس ورڈ بھول گئے؟</string>
-    <string name="auth_no_account">کیا آپ کا اکاؤنٹ نہیں ہے؟ %1$s</string>
-    <string name="forgot_password_title">پاس ورڈ ری سیٹ کریں</string>
-    <string name="forgot_password_body">وہ ای میل درج کریں جس سے آپ لاگ ان کرتے ہیں، ہم آپ کو ری سیٹ لنک بھیج دیں گے۔</string>
-    <string name="forgot_password_send">ری سیٹ لنک بھیجیں</string>
-    <string name="forgot_password_sent_title">اپنا ان باکس دیکھیں</string>
-    <string name="forgot_password_sent_body">اگر %1$s کے لیے کوئی اکاؤنٹ موجود ہے تو ہم نے ری سیٹ لنک بھیج دیا ہے۔</string>
-    <string name="forgot_password_resend">ای میل دوبارہ بھیجیں</string>
-    <string name="forgot_password_resend_in">%1$d سیکنڈ میں دوبارہ بھیجیں</string>
-    <string name="forgot_password_back_to_login">لاگ ان پر واپس جائیں</string>
-    <string name="forgot_password_error_rate_limited">بہت زیادہ کوششیں۔ بعد میں دوبارہ کوشش کریں۔</string>
 
     <string name="got_it">ٹھیک ہے</string>
     <string name="brief_spotlight_title">مختصر رپورٹ میں نیا</string>
@@ -347,9 +279,7 @@
     <string name="splash_tagline">آپ کے پیسوں کے بارے میں واضح جوابات</string>
     <string name="onboarding_brief_error_message">آپ کا خلاصہ لوڈ کرتے وقت کچھ غلط ہو گیا۔</string>
     <string name="onboarding_brief_limit_message">آپ آج کے مفت خلاصے استعمال کر چکے ہیں۔ پڑھنا جاری رکھنے کے لیے سائن اپ کریں۔</string>
-    <string name="try_again">دوبارہ کوشش کریں</string>
     <string name="onboarding_cta_go_to_app_short">ایپ پر جائیں</string>
-    <string name="guest_session_started">مہمان سیشن شروع ہو گیا</string>
     <string name="digest_detail_empty_title">اس خلاصے میں ابھی کوئی اسٹاک نہیں</string>
     <string name="digest_detail_empty_body">اپنی واچ لسٹ میں کمپنیاں شامل کریں، وہ آپ کے اگلے خلاصے میں نظر آئیں گی۔</string>
     <string name="digest_detail_empty_action">ہوم پر واپس جائیں</string>
@@ -423,12 +353,11 @@
     <string name="watchlist_remove_title">%1$s ہٹائیں؟</string>
     <string name="watchlist_remove_body">%1$s آپ کی واچ لسٹ سے ہٹ جائے گا اور آپ کی اپ ڈیٹس میں نظر نہیں آئے گا۔ آپ اسے کسی بھی وقت دوبارہ شامل کر سکتے ہیں۔</string>
     <string name="watchlist_daily_summary_title">ہر اسٹاک کا روزانہ خلاصہ حاصل کریں</string>
-    <string name="watchlist_guest_body">اسٹاکس کو اپنی واچ لسٹ میں محفوظ کرنے اور ان کی کارکردگی پر نظر رکھنے کے لیے سائن ان کریں۔</string>
-    <string name="watchlist_sign_in_required">اسٹاکس محفوظ کرنے کے لیے سائن ان کریں۔</string>
+    <string name="watchlist_sign_up_body">اسٹاکس کو اپنی واچ لسٹ میں محفوظ کرنے اور ان کی کارکردگی پر نظر رکھنے کے لیے سائن ان کریں۔</string>
     <string name="create_an_account">اکاؤنٹ بنائیں</string>
     <string name="watchlist_popular">اس ہفتے مقبول</string>
     <string name="watchlist_watch_cd">%1$s کو واچ لسٹ میں شامل کریں</string>
-    <string name="profile_guest">مہمان</string>
+    <string name="profile_no_account">مہمان</string>
     <string name="profile_free_plan">مفت پلان</string>
     <string name="profile_premium_plan">Premium پلان</string>
     <string name="profile_upgrade_title">Premium پر اپ گریڈ کریں</string>
@@ -514,22 +443,12 @@
     <string name="see_todays_picks">آج کے انتخاب دیکھیں</string>
     <string name="top_picks_empty_title">آج ابھی کوئی انتخاب نہیں</string>
     <string name="top_picks_empty_body">آج کے انتخاب کے لیے بعد میں دوبارہ دیکھیں۔</string>
-    <string name="rate_limit_try_again_shortly">تھوڑا آہستہ چلیں۔ کچھ دیر میں دوبارہ کوشش کریں۔</string>
-    <plurals name="rate_limit_try_again_minutes">
-        <item quantity="one">تھوڑا آہستہ چلیں۔ %1$d منٹ میں دوبارہ کوشش کریں۔</item>
-        <item quantity="other">تھوڑا آہستہ چلیں۔ %1$d منٹ میں دوبارہ کوشش کریں۔</item>
-    </plurals>
-    <plurals name="rate_limit_try_again_hours">
-        <item quantity="one">تھوڑا آہستہ چلیں۔ %1$d گھنٹے میں دوبارہ کوشش کریں۔</item>
-        <item quantity="other">تھوڑا آہستہ چلیں۔ %1$d گھنٹے میں دوبارہ کوشش کریں۔</item>
-    </plurals>
     <string name="add_to_watchlist">واچ لسٹ میں شامل کریں</string>
     <string name="added_to_watchlist_success">واچ لسٹ میں شامل ہو گیا</string>
     <string name="added_to_watchlist_error">واچ لسٹ میں شامل نہیں ہو سکا</string>
     <string name="share_brief_text">‏GPTInvestor پر %1$s (%2$s) کی مختصر رپورٹ دیکھیں:\nhttps://gptinvestorapp.com/brief/%3$s</string>
     <string name="activity">سرگرمی</string>
     <string name="preferences">ترجیحات</string>
-    <string name="notifications">اطلاعات</string>
     <string name="appearance">ظاہری شکل</string>
     <string name="privacy">رازداری</string>
     <string name="watching">زیرِ نظر</string>
@@ -537,8 +456,6 @@
     <string name="light">لائٹ</string>
     <string name="dark">ڈارک</string>
     <string name="system">سسٹم</string>
-    <string name="log_in_with_apple">‏Apple کے ساتھ لاگ اِن کریں</string>
-    <string name="sign_up_with_apple">‏Apple کے ساتھ سائن اپ کریں</string>
     <string name="news_paste_link_title">کوئی خبر کہیں اور دیکھی؟</string>
     <string name="news_paste_link_body">اس کے اسٹاکس دیکھنے کے لیے لنک چیٹ میں پیسٹ کریں</string>
     <string name="news_filter_all">سب</string>
@@ -565,7 +482,6 @@
     <string name="news_sheet_ask">مزید سوال پوچھیں</string>
     <string name="news_price_unavailable">قیمت دستیاب نہیں</string>
     <string name="news_info_disclaimer">صرف معلومات کے لیے۔ یہ مالی مشورہ نہیں ہے۔ خود تحقیق کریں۔</string>
-    <string name="undo">واپس کریں</string>
     <string name="news_add_stocks">اسٹاکس شامل کریں</string>
     <string name="news_big_move">بڑی تبدیلی۔ دوسری خبریں بھی قیمتوں پر اثر ڈال سکتی ہیں۔</string>
     <string name="news_cold_start_title">اس فیڈ کو اپنا بنائیں</string>
@@ -645,60 +561,6 @@
     <string name="experience_hint_beginner">آسان زبان، کوئی اصطلاحات نہیں</string>
     <string name="experience_hint_intermediate">آسان زبان، اہم اصطلاحات کی وضاحت کے ساتھ</string>
     <string name="experience_hint_experienced">تناسب اور مارکیٹ کا پس منظر</string>
-    <plurals name="notifications_unread_badge">
-        <item quantity="one">اطلاعات، %1$d بغیر پڑھی</item>
-        <item quantity="other">اطلاعات، %1$d بغیر پڑھی</item>
-    </plurals>
-    <plurals name="inbox_unread_count">
-        <item quantity="one">%1$d بغیر پڑھی</item>
-        <item quantity="other">%1$d بغیر پڑھی</item>
-    </plurals>
-    <string name="inbox_mark_all_read">سب کو پڑھا ہوا نشان زد کریں</string>
-    <string name="inbox_group_new">نئی</string>
-    <string name="inbox_group_earlier">پہلے کی</string>
-    <string name="inbox_unread">بغیر پڑھی</string>
-    <string name="inbox_kind_update">اپ ڈیٹ</string>
-    <string name="inbox_kind_alert">الرٹ</string>
-    <string name="inbox_kind_message">پیغام</string>
-    <string name="inbox_delete_message">پیغام حذف کریں</string>
-    <string name="inbox_deleted">پیغام حذف ہو گیا</string>
-    <string name="inbox_delete_failed">پیغام حذف نہیں ہو سکا</string>
-    <string name="inbox_open">کھولیں</string>
-    <string name="inbox_from_team">GPT Investor ٹیم کی طرف سے</string>
-    <string name="inbox_empty_title">ابھی کوئی اطلاع نہیں</string>
-    <string name="inbox_empty_body">GPT Investor ٹیم کی اپ ڈیٹس اور پیغامات یہاں محفوظ رہیں گے تاکہ آپ بعد میں انہیں دیکھ سکیں۔</string>
-    <string name="inbox_error_title">اطلاعات لوڈ نہیں ہو سکیں</string>
-    <string name="inbox_error_body">اپنا کنکشن چیک کریں اور دوبارہ کوشش کریں۔</string>
-    <string name="inbox_message_gone_title">یہ پیغام اب موجود نہیں</string>
-    <string name="inbox_message_gone_body">ممکن ہے اسے حذف کر دیا گیا ہو، یا یہ 90 دن سے پرانا ہو۔</string>
-    <string name="inbox_time_now">ابھی</string>
-    <string name="inbox_time_minutes">%1$d منٹ</string>
-    <string name="inbox_time_hours">%1$d گھنٹے</string>
-    <string name="inbox_time_yesterday">کل</string>
-    <string name="inbox_time_date">%1$d %2$s</string>
-    <string-array name="inbox_weekdays">
-        <item>پیر</item>
-        <item>منگل</item>
-        <item>بدھ</item>
-        <item>جمعرات</item>
-        <item>جمعہ</item>
-        <item>ہفتہ</item>
-        <item>اتوار</item>
-    </string-array>
-    <string-array name="inbox_months">
-        <item>جنوری</item>
-        <item>فروری</item>
-        <item>مارچ</item>
-        <item>اپریل</item>
-        <item>مئی</item>
-        <item>جون</item>
-        <item>جولائی</item>
-        <item>اگست</item>
-        <item>ستمبر</item>
-        <item>اکتوبر</item>
-        <item>نومبر</item>
-        <item>دسمبر</item>
-    </string-array>
     <string name="ask_placeholder_understand">آپ کیا سمجھنا چاہتے ہیں؟</string>
     <string name="home_digest_label_morning">آپ کا صبح کا خلاصہ</string>
     <string name="home_digest_title">اپنے اسٹاکس کی تازہ خبر لیں</string>

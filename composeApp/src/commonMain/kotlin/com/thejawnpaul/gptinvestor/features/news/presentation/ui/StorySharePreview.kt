@@ -16,13 +16,14 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import com.thejawnpaul.gptinvestor.Res
-import com.thejawnpaul.gptinvestor.close
 import com.thejawnpaul.gptinvestor.features.news.presentation.SharePreviewUi
 import com.thejawnpaul.gptinvestor.news_share_preview_description
 import com.thejawnpaul.gptinvestor.news_share_title
 import com.thejawnpaul.gptinvestor.share
 import com.thejawnpaul.gptinvestor.theme.GiRadius
 import com.thejawnpaul.gptinvestor.theme.GiSpace
+import com.thejawnpaul.gptinvestor.theme.Res as GiRes
+import com.thejawnpaul.gptinvestor.theme.close
 import com.thejawnpaul.gptinvestor.theme.components.GiBottomSheet
 import com.thejawnpaul.gptinvestor.theme.components.GiButton
 import com.thejawnpaul.gptinvestor.theme.components.GiIcons
@@ -43,7 +44,7 @@ internal fun SharePreviewSheet(preview: SharePreviewUi, onShare: () -> Unit, onD
     GiBottomSheet(
         onDismissRequest = onDismiss,
         title = stringResource(Res.string.news_share_title),
-        closeContentDescription = stringResource(Res.string.close),
+        closeContentDescription = stringResource(GiRes.string.close),
         sheetState = sheetState
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(GiSpace.x4)) {

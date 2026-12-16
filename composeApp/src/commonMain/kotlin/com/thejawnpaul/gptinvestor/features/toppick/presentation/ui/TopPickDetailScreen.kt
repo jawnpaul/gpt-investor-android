@@ -52,9 +52,7 @@ import com.thejawnpaul.gptinvestor.Res
 import com.thejawnpaul.gptinvestor.add_to_watchlist
 import com.thejawnpaul.gptinvestor.added_to_watchlist_success
 import com.thejawnpaul.gptinvestor.ask_anything_about
-import com.thejawnpaul.gptinvestor.back
 import com.thejawnpaul.gptinvestor.check_connection_try_again
-import com.thejawnpaul.gptinvestor.close
 import com.thejawnpaul.gptinvestor.couldn_t_load_brief
 import com.thejawnpaul.gptinvestor.features.company.data.remote.model.CompanyDetailRemoteResponse
 import com.thejawnpaul.gptinvestor.features.company.domain.model.KeyNumber
@@ -63,7 +61,6 @@ import com.thejawnpaul.gptinvestor.features.company.presentation.ui.brief.briefC
 import com.thejawnpaul.gptinvestor.features.company.presentation.ui.brief.briefItemMotion
 import com.thejawnpaul.gptinvestor.features.company.presentation.ui.brief.companyBriefItems
 import com.thejawnpaul.gptinvestor.features.company.presentation.ui.brief.questionRes
-import com.thejawnpaul.gptinvestor.features.guest.presentation.TopGuestLabel
 import com.thejawnpaul.gptinvestor.features.tidbit.presentation.ui.ContentBookmarkFill
 import com.thejawnpaul.gptinvestor.features.toppick.presentation.TopPickAction
 import com.thejawnpaul.gptinvestor.features.toppick.presentation.TopPickEvent
@@ -81,6 +78,9 @@ import com.thejawnpaul.gptinvestor.theme.GiIconSize
 import com.thejawnpaul.gptinvestor.theme.GiRadius
 import com.thejawnpaul.gptinvestor.theme.GiSpace
 import com.thejawnpaul.gptinvestor.theme.GiTheme
+import com.thejawnpaul.gptinvestor.theme.Res as GiRes
+import com.thejawnpaul.gptinvestor.theme.back
+import com.thejawnpaul.gptinvestor.theme.close
 import com.thejawnpaul.gptinvestor.theme.components.GiAskComposer
 import com.thejawnpaul.gptinvestor.theme.components.GiBanner
 import com.thejawnpaul.gptinvestor.theme.components.GiBannerTone
@@ -101,6 +101,7 @@ import com.thejawnpaul.gptinvestor.theme.components.GiListGroup
 import com.thejawnpaul.gptinvestor.theme.components.GiLogoTile
 import com.thejawnpaul.gptinvestor.theme.components.GiPriceDisplay
 import com.thejawnpaul.gptinvestor.theme.components.GiSheetSubtitle
+import com.thejawnpaul.gptinvestor.theme.components.GiSignInBanner
 import com.thejawnpaul.gptinvestor.theme.components.GiSkeleton
 import com.thejawnpaul.gptinvestor.theme.components.GiText
 import com.thejawnpaul.gptinvestor.theme.components.GiTextStyle
@@ -108,6 +109,7 @@ import com.thejawnpaul.gptinvestor.theme.components.GiToastHost
 import com.thejawnpaul.gptinvestor.theme.components.GiToastState
 import com.thejawnpaul.gptinvestor.theme.components.GiTopBar
 import com.thejawnpaul.gptinvestor.theme.components.rememberGiToastState
+import com.thejawnpaul.gptinvestor.theme.try_again
 import com.thejawnpaul.gptinvestor.today
 import com.thejawnpaul.gptinvestor.top_pick_disclaimer
 import com.thejawnpaul.gptinvestor.top_pick_error_title
@@ -117,7 +119,6 @@ import com.thejawnpaul.gptinvestor.top_pick_save
 import com.thejawnpaul.gptinvestor.top_pick_score
 import com.thejawnpaul.gptinvestor.top_pick_share
 import com.thejawnpaul.gptinvestor.top_pick_sources_subtitle
-import com.thejawnpaul.gptinvestor.try_again
 import com.thejawnpaul.gptinvestor.yahoo_finance
 import org.jetbrains.compose.resources.stringResource
 
@@ -139,7 +140,7 @@ fun TopPickDetailScreen(
     val company = state.companyPresentation
     val brief = state.brief
     val isWatched = brief?.isWatched == true
-    val signedIn = state.isSignedIn
+    val showFullBrief = state.showFullBrief
     val companyName = brief?.name ?: company?.name ?: pick?.companyName.orEmpty()
     val watchedMessage = stringResource(Res.string.added_to_watchlist_success)
     var isLiked by remember { mutableStateOf(false) }
@@ -169,7 +170,7 @@ fun TopPickDetailScreen(
                     GiTopBar(
                         title = null,
                         onBack = { onAction(TopPickAction.OnGoBack) },
-                        backContentDescription = stringResource(Res.string.back),
+                        backContentDescription = stringResource(GiRes.string.back),
                         scrolled = listState.canScrollBackward
                     ) {
                         GiIconButton(
@@ -178,7 +179,7 @@ fun TopPickDetailScreen(
                             onClick = { onEvent(TopPickEvent.ShareTopPick) },
                             enabled = pick != null
                         )
-                        if (signedIn) {
+                        if (state.showWatchlistToggle) {
                             GiIconToggleButton(
                                 checked = isWatched,
                                 onCheckedChange = {
@@ -195,8 +196,8 @@ fun TopPickDetailScreen(
                             )
                         }
                     }
-                    if (state.isGuestSession) {
-                        TopGuestLabel(
+                    if (state.showSignInBanner) {
+                        GiSignInBanner(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .background(colors.bg)
@@ -207,7 +208,7 @@ fun TopPickDetailScreen(
                 }
             },
             bottomBar = {
-                if (signedIn && pick != null) {
+                if (state.showAskComposer && pick != null) {
                     GiComposerBar(
                         modifier = Modifier.windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets.ime)),
                         docked = false
@@ -250,7 +251,7 @@ fun TopPickDetailScreen(
                                 PickCard(
                                     pick = pick,
                                     isLiked = isLiked,
-                                    showActions = signedIn,
+                                    showActions = state.showPickActions,
                                     onLike = {
                                         onEvent(if (it) TopPickEvent.LikeTopPick else TopPickEvent.RemoveLikeTopPick)
                                         isLiked = it
@@ -271,7 +272,7 @@ fun TopPickDetailScreen(
                                 )
                             }
                             val history = company?.historicalData.orEmpty()
-                            if (signedIn && history.isNotEmpty()) {
+                            if (showFullBrief && history.isNotEmpty()) {
                                 item(key = "chart", contentType = "chart") {
                                     PriceChartSection(
                                         companyName = companyName,
@@ -283,11 +284,11 @@ fun TopPickDetailScreen(
                         }
                         val footer: @Composable ColumnScope.() -> Unit = {
                             PickFooter(
-                                company = if (signedIn) company else null,
+                                company = if (showFullBrief) company else null,
                                 onSources = { onEvent(TopPickEvent.ClickNewsSources(show = true)) }
                             )
                         }
-                        if (signedIn && brief != null) {
+                        if (showFullBrief && brief != null) {
                             companyBriefItems(
                                 brief = brief,
                                 onKeyNumberClick = { selectedKeyNumber = it },
@@ -299,14 +300,14 @@ fun TopPickDetailScreen(
                         } else {
                             item(key = "hero", contentType = "hero") { PickHeader(pick = pick, company = company) }
                             pickItems()
-                            if (signedIn && state.briefFailed) {
+                            if (showFullBrief && state.briefFailed) {
                                 item(key = "briefError", contentType = "state") {
                                     BriefLoadError(
                                         onRetry = { onEvent(TopPickEvent.RetryBrief) },
                                         modifier = briefItemMotion()
                                     )
                                 }
-                            } else if (signedIn) {
+                            } else if (showFullBrief) {
                                 item(key = "briefLoading", contentType = "state") {
                                     BriefSectionsSkeleton(modifier = briefItemMotion())
                                 }
@@ -322,7 +323,7 @@ fun TopPickDetailScreen(
                     else -> GiErrorState(
                         title = stringResource(Res.string.top_pick_error_title),
                         body = stringResource(Res.string.check_connection_try_again),
-                        actionText = stringResource(Res.string.try_again),
+                        actionText = stringResource(GiRes.string.try_again),
                         onAction = { onEvent(TopPickEvent.Retry) }
                     )
                 }
@@ -343,7 +344,7 @@ fun TopPickDetailScreen(
                 title = stringResource(Res.string.sources),
                 subtitle = stringResource(Res.string.top_pick_sources_subtitle),
                 subtitleStyle = GiSheetSubtitle.Caption,
-                closeContentDescription = stringResource(Res.string.close)
+                closeContentDescription = stringResource(GiRes.string.close)
             ) {
                 val yahooName = stringResource(Res.string.yahoo_finance)
                 SourceRows(

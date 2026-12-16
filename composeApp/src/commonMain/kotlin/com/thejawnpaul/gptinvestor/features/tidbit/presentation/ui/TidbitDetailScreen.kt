@@ -44,9 +44,7 @@ import com.mikepenz.markdown.m3.markdownColor
 import com.mikepenz.markdown.m3.markdownTypography
 import com.mikepenz.markdown.model.markdownPadding
 import com.thejawnpaul.gptinvestor.Res
-import com.thejawnpaul.gptinvestor.back
 import com.thejawnpaul.gptinvestor.check_connection_try_again
-import com.thejawnpaul.gptinvestor.features.guest.presentation.TopGuestLabel
 import com.thejawnpaul.gptinvestor.features.tidbit.presentation.model.TidbitPresentation
 import com.thejawnpaul.gptinvestor.features.tidbit.presentation.viewmodel.TidbitDetailEvent
 import com.thejawnpaul.gptinvestor.features.tidbit.presentation.viewmodel.TidbitDetailState
@@ -58,6 +56,8 @@ import com.thejawnpaul.gptinvestor.theme.GiEdge
 import com.thejawnpaul.gptinvestor.theme.GiRadius
 import com.thejawnpaul.gptinvestor.theme.GiSpace
 import com.thejawnpaul.gptinvestor.theme.GiTheme
+import com.thejawnpaul.gptinvestor.theme.Res as GiRes
+import com.thejawnpaul.gptinvestor.theme.back
 import com.thejawnpaul.gptinvestor.theme.components.GiButton
 import com.thejawnpaul.gptinvestor.theme.components.GiButtonSize
 import com.thejawnpaul.gptinvestor.theme.components.GiButtonVariant
@@ -66,12 +66,14 @@ import com.thejawnpaul.gptinvestor.theme.components.GiIconButton
 import com.thejawnpaul.gptinvestor.theme.components.GiIconToggleButton
 import com.thejawnpaul.gptinvestor.theme.components.GiIcons
 import com.thejawnpaul.gptinvestor.theme.components.GiReadingProgress
+import com.thejawnpaul.gptinvestor.theme.components.GiSignInBanner
 import com.thejawnpaul.gptinvestor.theme.components.GiSkeleton
 import com.thejawnpaul.gptinvestor.theme.components.GiText
 import com.thejawnpaul.gptinvestor.theme.components.GiTextStyle
 import com.thejawnpaul.gptinvestor.theme.components.GiToastHost
 import com.thejawnpaul.gptinvestor.theme.components.GiToastState
 import com.thejawnpaul.gptinvestor.theme.components.rememberGiToastState
+import com.thejawnpaul.gptinvestor.theme.try_again
 import com.thejawnpaul.gptinvestor.tidbit_error_title
 import com.thejawnpaul.gptinvestor.tidbit_loading
 import com.thejawnpaul.gptinvestor.tidbit_read_minutes
@@ -80,7 +82,6 @@ import com.thejawnpaul.gptinvestor.tidbit_save
 import com.thejawnpaul.gptinvestor.tidbit_share
 import com.thejawnpaul.gptinvestor.tidbit_short_summary_body
 import com.thejawnpaul.gptinvestor.tidbit_short_summary_title
-import com.thejawnpaul.gptinvestor.try_again
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -123,12 +124,12 @@ fun TidbitDetailScreen(
                 ) {
                     GiIconButton(
                         icon = GiIcons.caretLeft,
-                        contentDescription = stringResource(Res.string.back),
+                        contentDescription = stringResource(GiRes.string.back),
                         onClick = { onEvent(TidbitDetailEvent.GoBack) }
                     )
                 }
-                if (state.isGuestSession) {
-                    TopGuestLabel(
+                if (state.showSignInBanner) {
+                    GiSignInBanner(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(start = GiSpace.gutter, end = GiSpace.gutter, bottom = GiSpace.x2),
@@ -142,7 +143,7 @@ fun TidbitDetailScreen(
                 state.isLoading -> TidbitDetailSkeleton()
                 presentation != null -> TidbitArticle(
                     presentation = presentation,
-                    isGuest = state.isGuestSession,
+                    canGiveFeedback = state.canGiveFeedback,
                     isBookmarked = state.isBookmarked,
                     scrollState = scrollState,
                     onEvent = onEvent
@@ -150,7 +151,7 @@ fun TidbitDetailScreen(
                 else -> GiErrorState(
                     title = stringResource(Res.string.tidbit_error_title),
                     body = stringResource(Res.string.check_connection_try_again),
-                    actionText = stringResource(Res.string.try_again),
+                    actionText = stringResource(GiRes.string.try_again),
                     onAction = { onEvent(TidbitDetailEvent.Retry) }
                 )
             }
@@ -169,7 +170,7 @@ fun TidbitDetailScreen(
 @Composable
 private fun TidbitArticle(
     presentation: TidbitPresentation,
-    isGuest: Boolean,
+    canGiveFeedback: Boolean,
     isBookmarked: Boolean,
     scrollState: androidx.compose.foundation.ScrollState,
     onEvent: (TidbitDetailEvent) -> Unit
@@ -243,7 +244,7 @@ private fun TidbitArticle(
 
         val actions: @Composable () -> Unit = {
             Row(horizontalArrangement = Arrangement.spacedBy(GiSpace.x2)) {
-                if (!isGuest) {
+                if (canGiveFeedback) {
                     GiIconToggleButton(
                         checked = isLiked,
                         onCheckedChange = {

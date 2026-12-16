@@ -9,11 +9,18 @@ import com.thejawnpaul.gptinvestor.core.functional.Failure
 import com.thejawnpaul.gptinvestor.core.functional.onFailure
 import com.thejawnpaul.gptinvestor.core.functional.onSuccess
 import com.thejawnpaul.gptinvestor.core.preferences.AppPreferences
-import com.thejawnpaul.gptinvestor.core.session.GuestSessionEvent
-import com.thejawnpaul.gptinvestor.core.session.GuestSessionNotifier
-import com.thejawnpaul.gptinvestor.core.session.GuestSessionReason
-import com.thejawnpaul.gptinvestor.core.session.GuestSessionSource
+import com.thejawnpaul.gptinvestor.core.session.CapabilityProvider
+import com.thejawnpaul.gptinvestor.core.session.LockedAction
+import com.thejawnpaul.gptinvestor.core.session.LockedActionHandler
+import com.thejawnpaul.gptinvestor.core.session.SessionKind
+import com.thejawnpaul.gptinvestor.core.session.SessionKindProvider
+import com.thejawnpaul.gptinvestor.core.session.SessionLimitEvent
+import com.thejawnpaul.gptinvestor.core.session.SessionLimitNotifier
+import com.thejawnpaul.gptinvestor.core.session.SessionLimitReason
+import com.thejawnpaul.gptinvestor.core.session.SessionLimitSource
+import com.thejawnpaul.gptinvestor.core.session.UserCapabilities
 import com.thejawnpaul.gptinvestor.core.session.rateLimitRetryMessage
+import com.thejawnpaul.gptinvestor.core.session.userType
 import com.thejawnpaul.gptinvestor.features.company.domain.model.KeyNumberType
 import com.thejawnpaul.gptinvestor.features.company.domain.usecases.GetCompanyBriefUseCase
 import com.thejawnpaul.gptinvestor.features.company.domain.usecases.GetCompanyUseCase
@@ -69,7 +76,10 @@ class CompanyViewModel(
     private val watchlistRepository: WatchlistRepository,
     private val premiumEventBus: PremiumEventBus,
     @Provided private val analyticsLogger: AnalyticsLogger,
-    private val guestSessionNotifier: GuestSessionNotifier,
+    private val sessionLimitNotifier: SessionLimitNotifier,
+    private val capabilityProvider: CapabilityProvider,
+    private val sessionKindProvider: SessionKindProvider,
+    private val lockedActionHandler: LockedActionHandler,
     private val alertsQuestionController: AlertsQuestionController,
     private val reviewPromptTracker: ReviewPromptTracker
 ) : ViewModel() {
@@ -83,15 +93,19 @@ class CompanyViewModel(
     fun onAlertsQuestionEvent(event: AlertsQuestionEvent) = alertsQuestionController.handleEvent(event)
 
     private val _selectedCompany = MutableStateFlow(SingleCompanyView())
-    private val isGuestSession = MutableStateFlow(false)
+    private val capabilities = capabilityProvider.capabilities
+        .stateIn(viewModelScope, SharingStarted.Eagerly, UserCapabilities())
+    private val sessionKind = sessionKindProvider.sessionKind
+        .stateIn(viewModelScope, SharingStarted.Eagerly, SessionKind.Registered)
     val selectedCompany =
         combine(
             _selectedCompany,
-            appPreferences.isGuestLoggedIn,
+            capabilityProvider.capabilities,
             appPreferences.hasBriefSpotlightSeen
-        ) { company, isGuest, spotlightSeen ->
+        ) { company, capabilities, spotlightSeen ->
             company.copy(
-                isGuestSession = isGuest == true,
+                showSignInBanner = capabilities.showSignInBanner,
+                canGiveFeedback = capabilities.canGiveFeedback,
                 showSpotlight = spotlightSeen != true
             )
         }.stateIn(
@@ -123,11 +137,6 @@ class CompanyViewModel(
         get() = savedStateHandle.get<String>("ticker")
 
     init {
-        viewModelScope.launch {
-            appPreferences.isGuestLoggedIn.collect { isGuest ->
-                isGuestSession.value = isGuest == true
-            }
-        }
         _selectedCompany.update { it.copy(ticker = selectedCompanyTicker.orEmpty()) }
         getAvailableModels()
         getCompany()
@@ -156,22 +165,22 @@ class CompanyViewModel(
                         )
                     }
                     when (failure) {
-                        is Failure.GuestSessionExpired -> {
+                        is Failure.SessionExpired -> {
                             // UnauthorizedCallbackImpl already emitted the notifier for 401 path;
                             // emit here too to cover cases where the auth plugin did not intercept
-                            guestSessionNotifier.notify(
-                                GuestSessionEvent(
-                                    reason = GuestSessionReason.Expired,
-                                    source = GuestSessionSource.Request,
+                            sessionLimitNotifier.notify(
+                                SessionLimitEvent(
+                                    reason = SessionLimitReason.Expired,
+                                    source = SessionLimitSource.Request,
                                     ticker = ticker
                                 )
                             )
                         }
-                        is Failure.GuestLimitReached -> {
-                            guestSessionNotifier.notify(
-                                GuestSessionEvent(
-                                    reason = GuestSessionReason.Limit,
-                                    source = GuestSessionSource.Request,
+                        is Failure.SessionQuotaReached -> {
+                            sessionLimitNotifier.notify(
+                                SessionLimitEvent(
+                                    reason = SessionLimitReason.Limit,
+                                    source = SessionLimitSource.Request,
                                     ticker = ticker
                                 )
                             )
@@ -351,10 +360,10 @@ class CompanyViewModel(
 
     private fun handleCompanyInputResponseFailure(failure: Failure) {
         Logger.e(failure.toString())
-        if (failure is Failure.GuestLimitReached) {
+        if (failure is Failure.SessionQuotaReached) {
             withdrawAnswer()
-            guestSessionNotifier.notify(
-                GuestSessionEvent(reason = GuestSessionReason.QuestionLimit, source = GuestSessionSource.Request)
+            sessionLimitNotifier.notify(
+                SessionLimitEvent(reason = SessionLimitReason.QuestionLimit, source = SessionLimitSource.Request)
             )
             return
         }
@@ -363,21 +372,20 @@ class CompanyViewModel(
             state.pendingQuery == null && (last as? GenAiTextMessage)?.answerFailed == true
         }
         when (failure) {
-            is Failure.GuestSessionExpired -> {
-                guestSessionNotifier.notify(
-                    GuestSessionEvent(
-                        reason = GuestSessionReason.Expired,
-                        source = GuestSessionSource.Request
+            is Failure.SessionExpired -> {
+                sessionLimitNotifier.notify(
+                    SessionLimitEvent(
+                        reason = SessionLimitReason.Expired,
+                        source = SessionLimitSource.Request
                     )
                 )
             }
 
             is Failure.RateLimitExceeded -> {
-                val isGuest = isGuestSession.value
                 analyticsLogger.logEvent(
                     eventName = "rate-limit-hit",
                     params = mapOf(
-                        "user_type" to if (isGuest) "guest" else "authenticated",
+                        "user_type" to sessionKind.value.userType,
                         "upgrade" to failure.upgrade
                     )
                 )
@@ -529,7 +537,7 @@ class CompanyViewModel(
                     params = mapOf(
                         "ticker" to (_selectedCompany.value.brief?.ticker ?: ""),
                         "key_number_type" to event.keyNumberType.name,
-                        "user_type" to if (isGuestSession.value) "guest" else "authenticated"
+                        "user_type" to sessionKind.value.userType
                     )
                 )
             }
@@ -540,7 +548,7 @@ class CompanyViewModel(
                     params = mapOf(
                         "ticker" to (_selectedCompany.value.brief?.ticker ?: ""),
                         "key_number_type" to event.keyNumberType.name,
-                        "user_type" to if (isGuestSession.value) "guest" else "authenticated"
+                        "user_type" to sessionKind.value.userType
                     )
                 )
                 _selectedCompany.update { it.copy(inputQuery = event.question) }
@@ -563,11 +571,11 @@ class CompanyViewModel(
 
             CompanyDetailEvent.AddToWatchlist -> {
                 if (_selectedCompany.value.watchlistPending) return
-                if (isGuestSession.value) {
-                    processCompanyDetailAction(CompanyDetailAction.WatchlistSignInRequired)
+                val ticker = _selectedCompany.value.header.companyTicker.ifEmpty { selectedCompanyTicker.orEmpty() }
+                if (!capabilities.value.canUseWatchlist) {
+                    lockedActionHandler.onLockedAction(LockedAction.AddToWatchlist(ticker, source = "company"))
                     return
                 }
-                val ticker = _selectedCompany.value.header.companyTicker.ifEmpty { selectedCompanyTicker.orEmpty() }
                 _selectedCompany.update { it.copy(watchlistPending = true) }
                 viewModelScope.launch {
                     val result = watchlistRepository.addStockToWatchList(ticker)
@@ -650,10 +658,10 @@ class CompanyViewModel(
 
     private fun handleRateLimit(failure: Failure.RateLimitExceeded, source: String, ticker: String? = null) {
         when {
-            isGuestSession.value -> guestSessionNotifier.notify(
-                GuestSessionEvent(
-                    reason = GuestSessionReason.Limit,
-                    source = GuestSessionSource.Request,
+            !capabilities.value.canUpgradeToPremium -> sessionLimitNotifier.notify(
+                SessionLimitEvent(
+                    reason = SessionLimitReason.Limit,
+                    source = SessionLimitSource.Request,
                     ticker = ticker
                 )
             )
@@ -772,7 +780,6 @@ sealed interface CompanyDetailAction {
     data class OnShare(val name: String, val ticker: String, val id: String) : CompanyDetailAction
     data object WatchlistAdded : CompanyDetailAction
     data object WatchlistAddFailed : CompanyDetailAction
-    data object WatchlistSignInRequired : CompanyDetailAction
     data class WatchlistRemoved(val ticker: String) : CompanyDetailAction
     data class WatchlistRemoveFailed(val ticker: String) : CompanyDetailAction
     data class OnShareText(val text: String) : CompanyDetailAction

@@ -42,13 +42,12 @@ import com.thejawnpaul.gptinvestor.features.investor.presentation.ui.AppearanceM
 import com.thejawnpaul.gptinvestor.features.profile.presentation.state.ProfileUiState
 import com.thejawnpaul.gptinvestor.features.profile.presentation.viewmodel.ProfileEvent
 import com.thejawnpaul.gptinvestor.history
-import com.thejawnpaul.gptinvestor.notifications
 import com.thejawnpaul.gptinvestor.preferences
 import com.thejawnpaul.gptinvestor.privacy
 import com.thejawnpaul.gptinvestor.profile
 import com.thejawnpaul.gptinvestor.profile_app_version
 import com.thejawnpaul.gptinvestor.profile_free_plan
-import com.thejawnpaul.gptinvestor.profile_guest
+import com.thejawnpaul.gptinvestor.profile_no_account
 import com.thejawnpaul.gptinvestor.profile_premium_plan
 import com.thejawnpaul.gptinvestor.profile_questions
 import com.thejawnpaul.gptinvestor.profile_see_premium
@@ -61,8 +60,6 @@ import com.thejawnpaul.gptinvestor.saved_tidbits
 import com.thejawnpaul.gptinvestor.settings
 import com.thejawnpaul.gptinvestor.settings_off
 import com.thejawnpaul.gptinvestor.settings_on
-import com.thejawnpaul.gptinvestor.sign_in_action
-import com.thejawnpaul.gptinvestor.sign_in_to_save_stocks
 import com.thejawnpaul.gptinvestor.sign_out
 import com.thejawnpaul.gptinvestor.sign_out_body
 import com.thejawnpaul.gptinvestor.sign_out_title
@@ -72,6 +69,7 @@ import com.thejawnpaul.gptinvestor.theme.GiMotion
 import com.thejawnpaul.gptinvestor.theme.GiRadius
 import com.thejawnpaul.gptinvestor.theme.GiSpace
 import com.thejawnpaul.gptinvestor.theme.GiTheme
+import com.thejawnpaul.gptinvestor.theme.Res as GiRes
 import com.thejawnpaul.gptinvestor.theme.components.GiAvatar
 import com.thejawnpaul.gptinvestor.theme.components.GiAvatarSize
 import com.thejawnpaul.gptinvestor.theme.components.GiBeamStyle
@@ -86,6 +84,9 @@ import com.thejawnpaul.gptinvestor.theme.components.GiProTag
 import com.thejawnpaul.gptinvestor.theme.components.GiText
 import com.thejawnpaul.gptinvestor.theme.components.GiTextStyle
 import com.thejawnpaul.gptinvestor.theme.components.giBeam
+import com.thejawnpaul.gptinvestor.theme.notifications
+import com.thejawnpaul.gptinvestor.theme.sign_in_action
+import com.thejawnpaul.gptinvestor.theme.sign_in_to_save_stocks
 import com.thejawnpaul.gptinvestor.watching
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.pluralStringResource
@@ -112,8 +113,8 @@ fun ProfileScreen(state: ProfileUiState, onEvent: (ProfileEvent) -> Unit, modifi
                 .padding(start = GiSpace.gutter, end = GiSpace.gutter, top = GiSpace.x3, bottom = GiSpace.sectionGap),
             verticalArrangement = Arrangement.spacedBy(GiSpace.sectionGap)
         ) {
-            if (state.isGuestSession) {
-                GuestAccountCard(
+            if (!state.hasAccount) {
+                AccountPromptCard(
                     onSignIn = { onEvent(ProfileEvent.SignInClicked) },
                     onCreateAccount = { onEvent(ProfileEvent.CreateAccountClicked) }
                 )
@@ -129,7 +130,7 @@ fun ProfileScreen(state: ProfileUiState, onEvent: (ProfileEvent) -> Unit, modifi
 
             PreferencesSection(state = state, onEvent = onEvent)
 
-            if (!state.isGuestSession) {
+            if (state.hasAccount) {
                 AccountSection(title = stringResource(Res.string.settings)) {
                     AccountSettingsRow(
                         icon = GiIcons.gearSix,
@@ -202,7 +203,7 @@ private fun PreferencesSection(state: ProfileUiState, onEvent: (ProfileEvent) ->
     AccountSection(title = stringResource(Res.string.preferences)) {
         AccountSettingsRow(
             icon = GiIcons.bell,
-            label = stringResource(Res.string.notifications),
+            label = stringResource(GiRes.string.notifications),
             value = stringResource(
                 if (state.isNotificationsEnabled) Res.string.settings_on else Res.string.settings_off
             ),
@@ -350,7 +351,7 @@ private fun StatTile(label: String, count: Int, modifier: Modifier = Modifier, o
 }
 
 @Composable
-private fun GuestAccountCard(onSignIn: () -> Unit, onCreateAccount: () -> Unit) {
+private fun AccountPromptCard(onSignIn: () -> Unit, onCreateAccount: () -> Unit) {
     val colors = GiTheme.colors
     Column(
         modifier = Modifier
@@ -368,13 +369,13 @@ private fun GuestAccountCard(onSignIn: () -> Unit, onCreateAccount: () -> Unit) 
         ) {
             GiAvatar(initials = null, size = GiAvatarSize.Large)
             Column(modifier = Modifier.weight(1f)) {
-                GiText(text = stringResource(Res.string.profile_guest), style = GiTextStyle.SectionTitle)
-                GiText(text = stringResource(Res.string.sign_in_to_save_stocks), style = GiTextStyle.MetaRelaxed)
+                GiText(text = stringResource(Res.string.profile_no_account), style = GiTextStyle.SectionTitle)
+                GiText(text = stringResource(GiRes.string.sign_in_to_save_stocks), style = GiTextStyle.MetaRelaxed)
             }
         }
         Column(verticalArrangement = Arrangement.spacedBy(GiSpace.x1)) {
             GiButton(
-                text = stringResource(Res.string.sign_in_action),
+                text = stringResource(GiRes.string.sign_in_action),
                 onClick = onSignIn,
                 modifier = Modifier.fillMaxWidth(),
                 leadingIcon = GiIcons.signIn
@@ -428,8 +429,8 @@ private fun ProfileScreenSignOutPreview() {
 
 @PreviewLightDark
 @Composable
-private fun GuestProfileScreenPreview() {
+private fun NoAccountProfileScreenPreview() {
     GPTInvestorTheme {
-        ProfileScreen(state = ProfileUiState(isGuestSession = true), onEvent = {})
+        ProfileScreen(state = ProfileUiState(hasAccount = false, canUseNotifications = false), onEvent = {})
     }
 }

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="back">Zurück</string>
+    <string name="try_again">Erneut versuchen</string>
+    <string name="notifications">Benachrichtigungen</string>
+    <string name="undo">Rückgängig</string>
+    <string name="gpt_investor">GPT Investor</string>
+    <string name="login">Anmelden</string>
+    <string name="sign_up">Registrieren</string>
+    <string name="close">Schließen</string>
+    <string name="sign_in_banner_title">Sie durchsuchen die App als Gast</string>
+    <string name="sign_in_to_save_stocks">Melden Sie sich an, um Aktien zu speichern und die Performance zu verfolgen</string>
+    <string name="sign_in_action">Anmelden</string>
+    <string name="continue_">Weiter</string>
+</resources>

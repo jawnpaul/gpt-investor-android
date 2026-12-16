@@ -7,8 +7,9 @@ import androidx.paging.PagingData
 import androidx.paging.cachedIn
 import androidx.paging.map
 import com.thejawnpaul.gptinvestor.analytics.AnalyticsLogger
-import com.thejawnpaul.gptinvestor.core.preferences.AppPreferences
-import com.thejawnpaul.gptinvestor.core.session.GuestRateLimitNotifier
+import com.thejawnpaul.gptinvestor.core.session.CapabilityProvider
+import com.thejawnpaul.gptinvestor.core.session.LockedAction
+import com.thejawnpaul.gptinvestor.core.session.LockedActionHandler
 import com.thejawnpaul.gptinvestor.features.company.domain.model.SectorInput
 import com.thejawnpaul.gptinvestor.features.tidbit.domain.TidbitRepository
 import com.thejawnpaul.gptinvestor.features.tidbit.domain.model.Tidbit
@@ -32,8 +33,8 @@ import org.koin.core.annotation.Provided
 class TidbitViewModel(
     private val repository: TidbitRepository,
     private val savedStateHandle: SavedStateHandle,
-    private val appPreferences: AppPreferences,
-    private val guestRateLimitNotifier: GuestRateLimitNotifier,
+    private val capabilityProvider: CapabilityProvider,
+    private val lockedActionHandler: LockedActionHandler,
     @Provided private val analyticsLogger: AnalyticsLogger
 ) : ViewModel() {
 
@@ -58,22 +59,27 @@ class TidbitViewModel(
 
     init {
         getTidbit()
-        checkGuestStatus()
+        observeCapabilities()
     }
 
-    private fun checkGuestStatus() {
+    private fun observeCapabilities() {
         viewModelScope.launch {
-            appPreferences.isGuestLoggedIn.collect { isGuest ->
-                _tidbitDetailState.update { it.copy(isGuestSession = isGuest == true) }
+            capabilityProvider.capabilities.collect { capabilities ->
+                _tidbitDetailState.update {
+                    it.copy(
+                        showSignInBanner = capabilities.showSignInBanner,
+                        canGiveFeedback = capabilities.canGiveFeedback
+                    )
+                }
                 _tidbitMainScreenState.update { state ->
                     state.copy(
-                        isGuest = isGuest == true,
-                        options = if (isGuest == true) {
+                        canGiveFeedback = capabilities.canGiveFeedback,
+                        options = if (capabilities.canGiveFeedback) {
+                            state.options
+                        } else {
                             state.options.filter {
                                 !(it is SectorInput.CustomSector && it.sectorKey == "saved")
                             }
-                        } else {
-                            state.options
                         }
                     )
                 }
@@ -171,8 +177,8 @@ class TidbitViewModel(
             }
 
             is TidbitDetailEvent.OnClickBookmark -> {
-                if (_tidbitDetailState.value.isGuestSession) {
-                    guestRateLimitNotifier.notifyRateLimit()
+                if (!_tidbitDetailState.value.canGiveFeedback) {
+                    lockedActionHandler.onLockedAction(LockedAction.InteractWithTidbit)
                     return@handleDetailEvent
                 }
 
@@ -196,8 +202,8 @@ class TidbitViewModel(
             }
 
             is TidbitDetailEvent.OnClickLike -> {
-                if (_tidbitDetailState.value.isGuestSession) {
-                    guestRateLimitNotifier.notifyRateLimit()
+                if (!_tidbitDetailState.value.canGiveFeedback) {
+                    lockedActionHandler.onLockedAction(LockedAction.InteractWithTidbit)
                     return@handleDetailEvent
                 }
 
@@ -322,8 +328,8 @@ class TidbitViewModel(
             }
 
             is TidbitScreenEvent.OnTidbitLikeClick -> {
-                if (_tidbitMainScreenState.value.isGuest) {
-                    guestRateLimitNotifier.notifyRateLimit()
+                if (!_tidbitMainScreenState.value.canGiveFeedback) {
+                    lockedActionHandler.onLockedAction(LockedAction.InteractWithTidbit)
                     return@handleMainScreenEvent
                 }
 
@@ -339,8 +345,8 @@ class TidbitViewModel(
             }
 
             is TidbitScreenEvent.OnTidbitSaveClick -> {
-                if (_tidbitMainScreenState.value.isGuest) {
-                    guestRateLimitNotifier.notifyRateLimit()
+                if (!_tidbitMainScreenState.value.canGiveFeedback) {
+                    lockedActionHandler.onLockedAction(LockedAction.InteractWithTidbit)
                     return@handleMainScreenEvent
                 }
                 val action = if (event.newValue) "bookmark" else "remove_bookmark"
@@ -404,7 +410,8 @@ data class TidbitDetailState(
     val id: String = "",
     val isLoading: Boolean = false,
     val presentation: TidbitPresentation? = null,
-    val isGuestSession: Boolean = false,
+    val showSignInBanner: Boolean = false,
+    val canGiveFeedback: Boolean = true,
     val isBookmarked: Boolean = false
 )
 
@@ -427,7 +434,7 @@ data class TidbitScreenState(
     val selectedOption: SectorInput? = SectorInput.AllSector,
     val isLoading: Boolean = false,
     val tidbits: List<TidbitPresentation> = emptyList(),
-    val isGuest: Boolean = false
+    val canGiveFeedback: Boolean = true
 )
 
 sealed interface TidbitScreenEvent {

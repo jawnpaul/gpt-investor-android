@@ -1,6 +1,5 @@
 <resources>
     <string name="app_name">GPT Investor</string>
-    <string name="back">Назад</string>
     <string name="star">Зірка</string>
     <string name="show_less">Показати менше</string>
     <string name="show_more">Показати більше</string>
@@ -8,7 +7,6 @@
     <string name="open">Відкрити</string>
     <string name="high">Максимум</string>
     <string name="low">Мінімум</string>
-    <string name="close">Закрити</string>
     <string name="volume">Обсяг</string>
     <string name="market_cap">Ринкова капіталізація</string>
     <string name="latest_financials">Останні фінансові дані</string>
@@ -59,13 +57,8 @@
     <string name="settings">Налаштування</string>
     <string name="digest_delivery_time">Час доставки дайджесту</string>
     <string name="saved_picks">Збережені вибори</string>
-    <string name="delete">Видалити</string>
     <string name="cancel">Скасувати</string>
-    <string name="login">Увійти</string>
-    <string name="email_address">Електронна адреса</string>
-    <string name="password">Пароль</string>
     <string name="done">Готово</string>
-    <string name="gpt_investor">GPT Investor</string>
     <string name="what_do_you_want_to_know">Що ви хочете дізнатися?</string>
     <string name="ask_me_a_question">Поставте мені запитання</string>
     <string name="type_something_like">Введіть щось на кшталт:</string>
@@ -80,9 +73,7 @@
     <string name="read_more">Читати далі</string>
     <string name="read_less">Згорнути</string>
     <string name="sources">Джерела</string>
-    <string name="sign_up">Зареєструватися</string>
     <string name="default_notification_channel_id" translatable="false">fcm_default_channel</string>
-    <string name="continue_with_google">Продовжити з Google</string>
     <string name="continue_with_email">Продовжити з електронною поштою</string>
     <string name="ask_anything_learn_everything">Запитуйте що завгодно. \n Дізнавайтеся все.</string>
     <string name="next">Далі</string>
@@ -95,7 +86,6 @@
     <string name="join_our_waitlist">Приєднатися до нашого списку очікування</string>
     <string name="you_are_a_real_mvp">Ви справжній MVP</string>
     <string name="thank_you_for_joining_our_waitlist">Дякуємо, що приєдналися до нашого списку очікування! \nМи триматимемо вас у курсі подій.</string>
-    <string name="continue_">Продовжити</string>
     <string name="discover">Відкрити</string>
     <string name="search">Пошук</string>
     <string name="financial_clarity_powered_by_ai">Фінансова ясність \nна основі ШІ</string>
@@ -116,13 +106,6 @@
     <string name="rate_limit_bottom_sheet_description">Оновіть план, щоб спілкуватися без обмежень.</string>
     <string name="search_companies_in">Шукати компанії в %1$s</string>
     <string name="search_all_companies">Шукати всі компанії</string>
-    <string name="name">Назва</string>
-    <string name="continue_as_guest">Продовжити як гість</string>
-    <string name="guest_limit_reached_title">Ліміт для гостей вичерпано</string>
-    <string name="guest_limit_reached_description">Зареєструйтеся, щоб і далі ставити запитання GPT Investor.</string>
-    <string name="or">або</string>
-    <string name="log_in_with_google">Увійти через Google</string>
-    <string name="sign_up_with_google">Зареєструватися через Google</string>
     <string name="you_re_in_guest_mode_click_here_to_sign_in">Ви в режимі гостя, натисніть тут, щоб увійти</string>
     <string name="section_summary">Підсумок</string>
     <string name="section_key_numbers">Ключові цифри</string>
@@ -181,43 +164,20 @@
     <string name="top_picks_today">Найкращі вибори сьогодні</string>
     <string name="couldn_t_load">Не вдалося завантажити</string>
     <string name="live_prices_unavailable">Поточні ціни наразі недоступні</string>
-    <string name="you_re_browsing_as_a_guest">Ви переглядаєте як гість</string>
-    <string name="sign_in_to_save_stocks">Увійдіть, щоб зберігати акції та відстежувати їхню ефективність</string>
     <string name="good_morning">Доброго ранку</string>
     <string name="good_afternoon">Добрий день</string>
     <string name="good_evening">Добрий вечір</string>
     <string name="search_a_stock_to_analyse">Знайдіть акцію для аналізу</string>
-    <string name="sign_in_action">Sign in</string>
 
     <string name="post_auth_onboarding_experience_label">Як би ви описали свій досвід інвестування?</string>
     <string name="post_auth_onboarding_experience_beginner">Я новачок в інвестуванні</string>
     <string name="post_auth_onboarding_experience_intermediate">Маю певний досвід</string>
     <string name="post_auth_onboarding_experience_experienced">Досвідчений інвестор</string>
 
-    <string name="verify_email_title">Перевірте свою електронну пошту</string>
-    <string name="verify_email_body">Ми надіслали посилання для підтвердження на %1$s. Відкрийте його, щоб завершити реєстрацію. Не можете знайти? Перевірте папку «Спам».</string>
-    <string name="verify_email_open_app">Відкрити пошту</string>
-    <string name="verify_email_resend">Надіслати ще раз</string>
-    <string name="verify_email_resend_in">Надіслати ще раз через %1$s</string>
-    <string name="verify_email_rate_limited">Забагато запитів. Спробуйте знову, коли закінчиться таймер.</string>
-    <string name="verify_email_go_to_login">Перейти до входу</string>
-    <string name="login_error_too_many_attempts">Забагато спроб. Спробуйте за кілька хвилин.</string>
-    <string name="login_error_account_disabled">Цей обліковий запис вимкнено.</string>
-    <string name="login_reset_password">Скинути пароль</string>
-    <string name="email_conflict_title">Обліковий запис уже існує</string>
-    <string name="email_conflict_body">Обліковий запис із цією електронною адресою вже існує. Спробуйте натомість увійти.</string>
     <string name="home">Головна</string>
     <string name="profile">Профіль</string>
 
 
-    <string name="guest_session_expired_title_expired">Ваш гостьовий сеанс завершено</string>
-    <string name="guest_session_expired_body_expired">Зареєструйтеся безкоштовно, щоб продовжити читати огляди та зберігати історію.</string>
-    <string name="guest_session_expired_title_limit">Ви використали безкоштовні гостьові огляди</string>
-    <string name="guest_session_expired_body_limit">Зареєструйтеся безкоштовно, щоб продовжити.</string>
-    <string name="guest_session_expired_title_questions">Ви використали безкоштовні гостьові запитання</string>
-    <string name="guest_session_expired_body_questions">Зареєструйтеся безкоштовно, щоб і далі ставити запитання.</string>
-    <string name="guest_session_expired_sign_up">Зареєструватися</string>
-    <string name="guest_session_expired_have_account">У мене є обліковий запис</string>
 
     <string name="morning_digest">Ранковий дайджест</string>
     <string name="you_re_not_tracking_any_companies_yet">Додайте кілька компаній, і ваш перший огляд надійде протягом години.</string>
@@ -289,34 +249,6 @@
     <string name="watchlist_full_add_more">Список заповнено · Видаліть акцію або оформіть Premium, щоб додати більше</string>
     <string name="watchlist_slots_used">Використано %1$d з %2$d місць у списку спостереження</string>
     <string name="premium_ios_coming_soon">Покупки в застосунку незабаром з'являться на iOS</string>
-    <string name="auth_landing_tagline">Зрозумілі огляди будь-якої акції.</string>
-    <string name="auth_legal">Продовжуючи, ви погоджуєтеся з нашими %1$s і %2$s.</string>
-    <string name="terms">Умовами</string>
-    <string name="privacy_policy">Політикою конфіденційності</string>
-    <string name="auth_have_account">Вже маєте обліковий запис? %1$s</string>
-    <string name="signup_name_placeholder">Ваше ім’я</string>
-    <string name="email_placeholder">name@example.com</string>
-    <string name="signup_password_placeholder">Щонайменше 8 символів</string>
-    <string name="signup_error_name">Введіть своє ім’я.</string>
-    <string name="error_email_invalid">Введіть дійсну електронну адресу, наприклад name@example.com.</string>
-    <string name="signup_error_password_short">Використайте щонайменше 8 символів.</string>
-    <string name="show_password">Показати пароль</string>
-    <string name="hide_password">Приховати пароль</string>
-    <string name="login_password_placeholder">Ваш пароль</string>
-    <string name="login_error_password_empty">Введіть пароль.</string>
-    <string name="login_error_invalid_credentials">Ця електронна адреса та пароль не збігаються. Спробуйте ще раз або %1$s.</string>
-    <string name="login_reset_password_link">скиньте пароль</string>
-    <string name="forgot_password">Забули пароль?</string>
-    <string name="auth_no_account">Немає облікового запису? %1$s</string>
-    <string name="forgot_password_title">Скидання пароля</string>
-    <string name="forgot_password_body">Введіть електронну адресу, з якою ви входите, і ми надішлемо посилання для скидання.</string>
-    <string name="forgot_password_send">Надіслати посилання</string>
-    <string name="forgot_password_sent_title">Перевірте пошту</string>
-    <string name="forgot_password_sent_body">Якщо обліковий запис для %1$s існує, ми надіслали посилання для скидання.</string>
-    <string name="forgot_password_resend">Надіслати ще раз</string>
-    <string name="forgot_password_resend_in">Надіслати ще раз через %1$d с</string>
-    <string name="forgot_password_back_to_login">Повернутися до входу</string>
-    <string name="forgot_password_error_rate_limited">Забагато спроб. Спробуйте пізніше.</string>
 
     <string name="got_it">Зрозуміло</string>
     <string name="brief_spotlight_title">Нове в огляді</string>
@@ -349,9 +281,7 @@
     <string name="splash_tagline">Чіткі відповіді про ваші гроші</string>
     <string name="onboarding_brief_error_message">Не вдалося завантажити ваш огляд.</string>
     <string name="onboarding_brief_limit_message">Ви використали сьогоднішні безкоштовні огляди. Зареєструйтеся, щоб читати далі.</string>
-    <string name="try_again">Повторити спробу</string>
     <string name="onboarding_cta_go_to_app_short">До застосунку</string>
-    <string name="guest_session_started">Гостьовий сеанс розпочато</string>
     <string name="digest_detail_empty_title">У цьому дайджесті ще немає акцій</string>
     <string name="digest_detail_empty_body">Додайте компанії до списку спостереження, і вони з’являться у вашому наступному дайджесті.</string>
     <string name="digest_detail_empty_action">Назад на головну</string>
@@ -433,12 +363,11 @@
     <string name="watchlist_remove_title">Видалити %1$s?</string>
     <string name="watchlist_remove_body">%1$s зникне зі списку спостереження й більше не з’являтиметься в оновленнях. Ви можете додати її знову будь-коли.</string>
     <string name="watchlist_daily_summary_title">Щоденний підсумок для кожної акції</string>
-    <string name="watchlist_guest_body">Увійдіть, щоб зберігати акції у списку спостереження та стежити за їхньою динамікою.</string>
-    <string name="watchlist_sign_in_required">Увійдіть, щоб зберігати акції.</string>
+    <string name="watchlist_sign_up_body">Увійдіть, щоб зберігати акції у списку спостереження та стежити за їхньою динамікою.</string>
     <string name="create_an_account">Створити обліковий запис</string>
     <string name="watchlist_popular">Популярне цього тижня</string>
     <string name="watchlist_watch_cd">Стежити за %1$s</string>
-    <string name="profile_guest">Гість</string>
+    <string name="profile_no_account">Гість</string>
     <string name="profile_free_plan">Безкоштовний план</string>
     <string name="profile_premium_plan">План Premium</string>
     <string name="profile_upgrade_title">Перейти на Premium</string>
@@ -524,26 +453,12 @@
     <string name="see_todays_picks">Переглянути сьогоднішні вибори</string>
     <string name="top_picks_empty_title">Сьогодні ще немає виборів</string>
     <string name="top_picks_empty_body">Загляньте пізніше по сьогоднішні вибори.</string>
-    <string name="rate_limit_try_again_shortly">Трохи повільніше. Спробуйте ще раз незабаром.</string>
-    <plurals name="rate_limit_try_again_minutes">
-        <item quantity="one">Трохи повільніше. Спробуйте ще раз через %1$d хвилину.</item>
-        <item quantity="few">Трохи повільніше. Спробуйте ще раз через %1$d хвилини.</item>
-        <item quantity="many">Трохи повільніше. Спробуйте ще раз через %1$d хвилин.</item>
-        <item quantity="other">Трохи повільніше. Спробуйте ще раз через %1$d хвилини.</item>
-    </plurals>
-    <plurals name="rate_limit_try_again_hours">
-        <item quantity="one">Трохи повільніше. Спробуйте ще раз через %1$d годину.</item>
-        <item quantity="few">Трохи повільніше. Спробуйте ще раз через %1$d години.</item>
-        <item quantity="many">Трохи повільніше. Спробуйте ще раз через %1$d годин.</item>
-        <item quantity="other">Трохи повільніше. Спробуйте ще раз через %1$d години.</item>
-    </plurals>
     <string name="add_to_watchlist">Додати до списку спостереження</string>
     <string name="added_to_watchlist_success">Додано до списку</string>
     <string name="added_to_watchlist_error">Не вдалося додати</string>
     <string name="share_brief_text">Перегляньте огляд %1$s (%2$s) у GPTInvestor:\nhttps://gptinvestorapp.com/brief/%3$s</string>
     <string name="activity">Активність</string>
     <string name="preferences">Параметри</string>
-    <string name="notifications">Сповіщення</string>
     <string name="appearance">Вигляд</string>
     <string name="privacy">Конфіденційність</string>
     <string name="watching">Відстежуються</string>
@@ -551,8 +466,6 @@
     <string name="light">Світлий</string>
     <string name="dark">Темний</string>
     <string name="system">Системний</string>
-    <string name="log_in_with_apple">Увійти з Apple</string>
-    <string name="sign_up_with_apple">Зареєструватися з Apple</string>
     <string name="news_paste_link_title">Бачили новину деінде?</string>
     <string name="news_paste_link_body">Вставте посилання в чат, щоб побачити пов’язані акції</string>
     <string name="news_filter_all">Усі</string>
@@ -579,7 +492,6 @@
     <string name="news_sheet_ask">Поставити додаткове запитання</string>
     <string name="news_price_unavailable">Ціна недоступна</string>
     <string name="news_info_disclaimer">Лише для інформації. Це не фінансова порада. Проводьте власне дослідження.</string>
-    <string name="undo">Скасувати</string>
     <string name="news_add_stocks">Додати акції</string>
     <string name="news_big_move">Значна зміна. Інші новини також можуть впливати на ціни.</string>
     <string name="news_cold_start_title">Налаштуйте цю стрічку під себе</string>
@@ -669,64 +581,6 @@
     <string name="experience_hint_beginner">Простою мовою, без жаргону</string>
     <string name="experience_hint_intermediate">Простою мовою з поясненням ключових термінів</string>
     <string name="experience_hint_experienced">Показники та ринковий контекст</string>
-    <plurals name="notifications_unread_badge">
-        <item quantity="one">Сповіщення, %1$d непрочитане</item>
-        <item quantity="few">Сповіщення, %1$d непрочитані</item>
-        <item quantity="many">Сповіщення, %1$d непрочитаних</item>
-        <item quantity="other">Сповіщення, %1$d непрочитаного</item>
-    </plurals>
-    <plurals name="inbox_unread_count">
-        <item quantity="one">%1$d непрочитане</item>
-        <item quantity="few">%1$d непрочитані</item>
-        <item quantity="many">%1$d непрочитаних</item>
-        <item quantity="other">%1$d непрочитаного</item>
-    </plurals>
-    <string name="inbox_mark_all_read">Позначити все як прочитане</string>
-    <string name="inbox_group_new">Нові</string>
-    <string name="inbox_group_earlier">Раніше</string>
-    <string name="inbox_unread">Непрочитане</string>
-    <string name="inbox_kind_update">Новина</string>
-    <string name="inbox_kind_alert">Сповіщення</string>
-    <string name="inbox_kind_message">Повідомлення</string>
-    <string name="inbox_delete_message">Видалити повідомлення</string>
-    <string name="inbox_deleted">Повідомлення видалено</string>
-    <string name="inbox_delete_failed">Не вдалося видалити повідомлення</string>
-    <string name="inbox_open">Відкрити</string>
-    <string name="inbox_from_team">Від команди GPT Investor</string>
-    <string name="inbox_empty_title">Сповіщень поки немає</string>
-    <string name="inbox_empty_body">Новини й повідомлення від команди GPT Investor зберігатимуться тут, щоб ви могли до них повернутися.</string>
-    <string name="inbox_error_title">Не вдалося завантажити сповіщення</string>
-    <string name="inbox_error_body">Перевірте з’єднання та повторіть спробу.</string>
-    <string name="inbox_message_gone_title">Цього повідомлення більше немає</string>
-    <string name="inbox_message_gone_body">Можливо, його видалено або воно старше за 90 днів.</string>
-    <string name="inbox_time_now">Щойно</string>
-    <string name="inbox_time_minutes">%1$d хв</string>
-    <string name="inbox_time_hours">%1$d год</string>
-    <string name="inbox_time_yesterday">Учора</string>
-    <string name="inbox_time_date">%1$d %2$s</string>
-    <string-array name="inbox_weekdays">
-        <item>пн</item>
-        <item>вт</item>
-        <item>ср</item>
-        <item>чт</item>
-        <item>пт</item>
-        <item>сб</item>
-        <item>нд</item>
-    </string-array>
-    <string-array name="inbox_months">
-        <item>січ.</item>
-        <item>лют.</item>
-        <item>бер.</item>
-        <item>квіт.</item>
-        <item>трав.</item>
-        <item>черв.</item>
-        <item>лип.</item>
-        <item>серп.</item>
-        <item>вер.</item>
-        <item>жовт.</item>
-        <item>лист.</item>
-        <item>груд.</item>
-    </string-array>
     <string name="ask_placeholder_understand">Що ви хочете зрозуміти?</string>
     <string name="home_digest_label_morning">Ваш ранковий дайджест</string>
     <string name="home_digest_title">Що нового з вашими акціями</string>

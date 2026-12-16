@@ -28,17 +28,17 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import com.thejawnpaul.gptinvestor.Res
 import com.thejawnpaul.gptinvestor.ask_me_anything_about_markets
-import com.thejawnpaul.gptinvestor.back
 import com.thejawnpaul.gptinvestor.features.conversation.domain.model.AvailableModel
 import com.thejawnpaul.gptinvestor.features.conversation.domain.model.DefaultConversation
 import com.thejawnpaul.gptinvestor.features.conversation.domain.model.DefaultModel
 import com.thejawnpaul.gptinvestor.features.conversation.domain.model.DefaultPrompt
-import com.thejawnpaul.gptinvestor.features.guest.presentation.TopGuestLabel
 import com.thejawnpaul.gptinvestor.send
 import com.thejawnpaul.gptinvestor.theme.GPTInvestorTheme
 import com.thejawnpaul.gptinvestor.theme.GiIconSize
 import com.thejawnpaul.gptinvestor.theme.GiSpace
 import com.thejawnpaul.gptinvestor.theme.GiTheme
+import com.thejawnpaul.gptinvestor.theme.Res as GiRes
+import com.thejawnpaul.gptinvestor.theme.back
 import com.thejawnpaul.gptinvestor.theme.components.GiAskComposer
 import com.thejawnpaul.gptinvestor.theme.components.GiComposerBar
 import com.thejawnpaul.gptinvestor.theme.components.GiDivider
@@ -49,6 +49,7 @@ import com.thejawnpaul.gptinvestor.theme.components.GiIconTileTone
 import com.thejawnpaul.gptinvestor.theme.components.GiIcons
 import com.thejawnpaul.gptinvestor.theme.components.GiListGroup
 import com.thejawnpaul.gptinvestor.theme.components.GiListRow
+import com.thejawnpaul.gptinvestor.theme.components.GiSignInBanner
 import com.thejawnpaul.gptinvestor.theme.components.GiText
 import com.thejawnpaul.gptinvestor.theme.components.GiTextStyle
 import com.thejawnpaul.gptinvestor.theme.components.GiToastHost
@@ -65,7 +66,7 @@ private const val COMPOSER_LARGE_TEXT_LINES = 3
 @Composable
 fun DefaultConversationScreen(
     conversation: DefaultConversation,
-    isGuest: Boolean,
+    showSignInBanner: Boolean,
     onPromptClick: (prompt: DefaultPrompt) -> Unit,
     onNavigateUp: () -> Unit,
     inputQuery: String,
@@ -91,11 +92,11 @@ fun DefaultConversationScreen(
             GiTopBar(
                 title = null,
                 onBack = onNavigateUp,
-                backContentDescription = stringResource(Res.string.back),
-                scrolled = !isGuest
+                backContentDescription = stringResource(GiRes.string.back),
+                scrolled = !showSignInBanner
             )
-            if (isGuest) {
-                TopGuestLabel(
+            if (showSignInBanner) {
+                GiSignInBanner(
                     onClick = onSignInClick,
                     modifier = Modifier
                         .padding(horizontal = GiSpace.gutter)
@@ -201,7 +202,7 @@ private fun DefaultConversationScreenPreview() {
                     DefaultPrompt(title = "Explain P/E ratio", query = "Explain P/E ratio")
                 )
             ),
-            isGuest = true,
+            showSignInBanner = true,
             onPromptClick = {},
             onNavigateUp = {},
             inputQuery = "",

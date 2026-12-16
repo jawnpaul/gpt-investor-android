@@ -14,7 +14,8 @@ data class ProfileUiState(
     val savedTidbitsCount: Int = 0,
     val showSignOutConfirmation: Boolean = false,
     val isPremiumUser: Boolean = false,
-    val isGuestSession: Boolean = false,
+    val hasAccount: Boolean = true,
+    val canUseNotifications: Boolean = true,
     val isNotificationsEnabled: Boolean = false,
     val requestNotificationPermission: Boolean = false,
     val currentTheme: StringResource = Res.string.system,
@@ -25,5 +26,5 @@ data class ProfileUiState(
 ) {
     val savedPicksCountString: String = savedPicksCount.toString()
     val savedTidbitsCountString: String = savedTidbitsCount.toString()
-    val canTurnOnNotifications: Boolean get() = !isNotificationsEnabled && !isGuestSession
+    val canTurnOnNotifications: Boolean get() = !isNotificationsEnabled && canUseNotifications
 }

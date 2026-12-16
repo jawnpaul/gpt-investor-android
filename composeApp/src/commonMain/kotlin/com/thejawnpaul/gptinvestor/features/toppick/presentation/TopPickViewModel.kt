@@ -8,8 +8,9 @@ import com.thejawnpaul.gptinvestor.analytics.AnalyticsLogger
 import com.thejawnpaul.gptinvestor.core.functional.Failure
 import com.thejawnpaul.gptinvestor.core.functional.onFailure
 import com.thejawnpaul.gptinvestor.core.functional.onSuccess
-import com.thejawnpaul.gptinvestor.core.preferences.AppPreferences
-import com.thejawnpaul.gptinvestor.core.session.GuestRateLimitNotifier
+import com.thejawnpaul.gptinvestor.core.session.CapabilityProvider
+import com.thejawnpaul.gptinvestor.core.session.RateLimitNotifier
+import com.thejawnpaul.gptinvestor.core.session.UserCapabilities
 import com.thejawnpaul.gptinvestor.features.authentication.domain.AuthenticationRepository
 import com.thejawnpaul.gptinvestor.features.company.domain.usecases.GetCompanyBriefUseCase
 import com.thejawnpaul.gptinvestor.features.company.domain.usecases.GetCompanyUseCase
@@ -52,8 +53,8 @@ class TopPickViewModel(
     private val removeTopPickFromSavedUseCase: RemoveTopPickFromSavedUseCase,
     private val shareTopPickUseCase: ShareTopPickUseCase,
     private val getCompanyUseCase: GetCompanyUseCase,
-    private val appPreferences: AppPreferences,
-    private val guestRateLimitNotifier: GuestRateLimitNotifier,
+    private val capabilityProvider: CapabilityProvider,
+    private val rateLimitNotifier: RateLimitNotifier,
     private val getCompanyBriefUseCase: GetCompanyBriefUseCase,
     private val watchlistRepository: WatchlistRepository,
     private val premiumEventBus: PremiumEventBus,
@@ -73,12 +74,18 @@ class TopPickViewModel(
     private val topPickId: String?
         get() = savedStateHandle.get<String>("topPickId")
 
-    private val isGuestSession = MutableStateFlow(false)
+    private val capabilities = capabilityProvider.capabilities
+        .stateIn(viewModelScope, SharingStarted.Eagerly, UserCapabilities())
 
     private val _topPickView = MutableStateFlow(TopPickDetailView())
     val topPickView =
-        combine(_topPickView, appPreferences.isGuestLoggedIn) { state, isGuestLoggedIn ->
-            state.copy(isGuestSession = isGuestLoggedIn == true)
+        combine(_topPickView, capabilityProvider.capabilities) { state, capabilities ->
+            state.copy(
+                showSignInBanner = capabilities.showSignInBanner,
+                canViewFullBrief = capabilities.canViewFullBrief,
+                canUseWatchlist = capabilities.canUseWatchlist,
+                canGiveFeedback = capabilities.canGiveFeedback
+            )
         }.stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5_000),
@@ -95,11 +102,6 @@ class TopPickViewModel(
         viewModelScope.launch {
             authenticationRepository.getAuthState().collect { isSignedIn ->
                 _topPickView.update { it.copy(isLoggedIn = isSignedIn) }
-            }
-        }
-        viewModelScope.launch {
-            appPreferences.isGuestLoggedIn.collect { isGuest ->
-                isGuestSession.value = isGuest == true
             }
         }
         getSavedTopPicks()
@@ -125,8 +127,8 @@ class TopPickViewModel(
 
     private fun handleGetTopPickFailure(failure: Failure) {
         _topPickView.update { it.copy(loading = false) }
-        if (failure is Failure.RateLimitExceeded && isGuestSession.value) {
-            guestRateLimitNotifier.notifyRateLimit()
+        if (failure is Failure.RateLimitExceeded && !capabilities.value.canUpgradeToPremium) {
+            rateLimitNotifier.notifyRateLimit()
         }
         Logger.e(failure.toString())
     }
@@ -154,7 +156,7 @@ class TopPickViewModel(
         }
         getCompanyFinancials(ticker = topPick.ticker)
         viewModelScope.launch {
-            if (appPreferences.isGuestLoggedIn.first() != true) getBrief(ticker = topPick.ticker)
+            if (capabilityProvider.capabilities.first().canViewFullBrief) getBrief(ticker = topPick.ticker)
         }
         Logger.e(topPick.toString())
     }

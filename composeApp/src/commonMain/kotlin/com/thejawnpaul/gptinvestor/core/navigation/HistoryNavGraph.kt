@@ -10,6 +10,7 @@ import androidx.navigation.NavType
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import com.thejawnpaul.gptinvestor.core.platform.PlatformActions
+import com.thejawnpaul.gptinvestor.features.authentication.AuthenticationRoutes
 import com.thejawnpaul.gptinvestor.features.history.presentation.ui.HistoryDetailScreen
 import com.thejawnpaul.gptinvestor.features.history.presentation.ui.HistoryScreen
 import com.thejawnpaul.gptinvestor.features.history.presentation.viewmodel.HistoryDetailAction
@@ -81,7 +82,7 @@ fun NavGraphBuilder.historyNavGraph(navController: NavHostController, platformAc
                     }
 
                     HistoryDetailAction.OnGoToLogin -> {
-                        navController.navigateClearingBackStack(Screen.LoginScreen.route)
+                        navController.navigateClearingBackStack(AuthenticationRoutes.LOGIN)
                     }
 
                     is HistoryDetailAction.OnShare -> {

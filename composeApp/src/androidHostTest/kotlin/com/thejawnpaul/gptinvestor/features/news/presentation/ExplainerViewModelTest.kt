@@ -5,7 +5,9 @@ import app.cash.turbine.test
 import com.google.common.truth.Truth.assertThat
 import com.thejawnpaul.gptinvestor.analytics.AnalyticsLogger
 import com.thejawnpaul.gptinvestor.core.functional.Either
-import com.thejawnpaul.gptinvestor.core.preferences.AppPreferences
+import com.thejawnpaul.gptinvestor.core.session.CapabilityProvider
+import com.thejawnpaul.gptinvestor.core.session.LockedActionHandler
+import com.thejawnpaul.gptinvestor.core.session.UserCapabilities
 import com.thejawnpaul.gptinvestor.features.news.domain.NewsRepository
 import com.thejawnpaul.gptinvestor.features.news.domain.model.Explainer
 import com.thejawnpaul.gptinvestor.features.onboarding.presentation.AlertsQuestionController
@@ -39,14 +41,17 @@ class ExplainerViewModelTest {
 
     private val testDispatcher = StandardTestDispatcher()
     private val repository: NewsRepository = mockk()
-    private val appPreferences: AppPreferences = mockk(relaxed = true)
+    private val capabilityProvider: CapabilityProvider = mockk {
+        every { capabilities } returns
+            MutableStateFlow(UserCapabilities())
+    }
+    private val lockedActionHandler: LockedActionHandler = mockk(relaxed = true)
     private val watchlistRepository: WatchlistRepository = mockk()
     private val watchlistChanges = MutableSharedFlow<Unit>()
 
     @Before
     fun setUp() {
         Dispatchers.setMain(testDispatcher)
-        every { appPreferences.isGuestLoggedIn } returns MutableStateFlow(false)
         every { watchlistRepository.changes } returns watchlistChanges
     }
 
@@ -58,7 +63,8 @@ class ExplainerViewModelTest {
     private fun TestScope.viewModel() = ExplainerViewModel(
         newsRepository = repository,
         tidbitRepository = mockk<TidbitRepository>(relaxed = true),
-        appPreferences = appPreferences,
+        capabilityProvider = capabilityProvider,
+        lockedActionHandler = lockedActionHandler,
         addStocks = AddStocksToWatchlistUseCase(testDispatcher, this, watchlistRepository),
         removeStocks = RemoveStocksFromWatchlistUseCase(testDispatcher, this, watchlistRepository),
         premiumEventBus = mockk<PremiumEventBus>(relaxed = true),

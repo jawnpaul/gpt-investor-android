@@ -27,7 +27,6 @@ import com.thejawnpaul.gptinvestor.Res
 import com.thejawnpaul.gptinvestor.core.platform.ApplyTabBarAppearance
 import com.thejawnpaul.gptinvestor.core.platform.isIos
 import com.thejawnpaul.gptinvestor.discover
-import com.thejawnpaul.gptinvestor.features.guest.presentation.GuestScreen
 import com.thejawnpaul.gptinvestor.home
 import com.thejawnpaul.gptinvestor.profile
 import com.thejawnpaul.gptinvestor.theme.GiMotion
@@ -45,7 +44,6 @@ private data class BottomNavItem(
     val icon: ImageVector,
     val selectedIcon: ImageVector,
     val route: String,
-    val guestRoute: String,
     val matchingRoutes: Set<String>
 )
 
@@ -55,32 +53,28 @@ private val bottomNavItems = listOf(
         icon = GiIcons.house,
         selectedIcon = GiIcons.houseFill,
         route = Screen.HomeTabScreen.route,
-        guestRoute = GuestScreen.GuestHomeTab.route,
-        matchingRoutes = setOf(Screen.HomeTabScreen.route, GuestScreen.GuestHomeTab.route)
+        matchingRoutes = setOf(Screen.HomeTabScreen.route)
     ),
     BottomNavItem(
         label = Res.string.discover,
         icon = GiIcons.compass,
         selectedIcon = GiIcons.compassFill,
         route = Screen.DiscoverTabScreen.route,
-        guestRoute = GuestScreen.GuestDiscoverTab.createRoute(),
-        matchingRoutes = setOf(Screen.DiscoverTabScreen.route, GuestScreen.GuestDiscoverTab.route)
+        matchingRoutes = setOf(Screen.DiscoverTabScreen.route)
     ),
     BottomNavItem(
         label = Res.string.watchlist_title,
         icon = GiIcons.star,
         selectedIcon = GiIcons.starFill,
         route = Screen.WatchlistTabScreen.route,
-        guestRoute = GuestScreen.GuestWatchlistTab.route,
-        matchingRoutes = setOf(Screen.WatchlistTabScreen.route, GuestScreen.GuestWatchlistTab.route)
+        matchingRoutes = setOf(Screen.WatchlistTabScreen.route)
     ),
     BottomNavItem(
         label = Res.string.profile,
         icon = GiIcons.user,
         selectedIcon = GiIcons.userFill,
         route = Screen.ProfileTabScreen.route,
-        guestRoute = GuestScreen.GuestProfileTab.route,
-        matchingRoutes = setOf(Screen.ProfileTabScreen.route, GuestScreen.GuestProfileTab.route)
+        matchingRoutes = setOf(Screen.ProfileTabScreen.route)
     )
 )
 
@@ -92,7 +86,10 @@ internal fun NavController.navigateToTab(route: String, homeRoute: String) {
     }
 }
 
-fun isBottomTabRoute(route: String?) = bottomNavItems.any { route in it.matchingRoutes }
+fun isBottomTabRoute(route: String?): Boolean {
+    val path = route?.substringBefore('?') ?: return false
+    return bottomNavItems.any { item -> item.matchingRoutes.any { it.substringBefore('?') == path } }
+}
 
 @OptIn(ExperimentalCalfUiApi::class)
 @Composable
@@ -100,8 +97,8 @@ fun BottomNavBar(navController: NavController, modifier: Modifier = Modifier) {
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
     val routeIndex = bottomNavItems.indexOfFirst { currentRoute in it.matchingRoutes }
-    var lastTab by remember { mutableStateOf(NavTab(index = routeIndex, isGuest = currentRoute.isGuestRoute())) }
-    val shownTab = if (routeIndex >= 0) NavTab(index = routeIndex, isGuest = currentRoute.isGuestRoute()) else lastTab
+    var lastTab by remember { mutableStateOf(routeIndex) }
+    val shownTab = if (routeIndex >= 0) routeIndex else lastTab
     SideEffect { lastTab = shownTab }
 
     val reducedMotion = isReducedMotionEnabled()
@@ -121,19 +118,16 @@ fun BottomNavBar(navController: NavController, modifier: Modifier = Modifier) {
                 slideOutVertically(GiMotion.smooth()) { it }
         }
     ) {
-        BottomNavBarContent(navController = navController, tab = shownTab)
+        BottomNavBarContent(navController = navController, selectedIndex = shownTab)
     }
 }
 
 @Composable
-private fun BottomNavBarContent(navController: NavController, tab: NavTab, modifier: Modifier = Modifier) {
-    val isGuest = tab.isGuest
+private fun BottomNavBarContent(navController: NavController, selectedIndex: Int, modifier: Modifier = Modifier) {
     val labels = bottomNavItems.map { stringResource(it.label) }
-    val selectedIndex = tab.index
 
     val navigateTo: (BottomNavItem) -> Unit = { item ->
-        val homeRoute = if (isGuest) GuestScreen.GuestHomeTab.route else Screen.HomeTabScreen.route
-        navController.navigateToTab(if (isGuest) item.guestRoute else item.route, homeRoute)
+        navController.navigateToTab(item.route, Screen.HomeTabScreen.route)
     }
 
     if (isIos) {
@@ -168,7 +162,3 @@ private fun BottomNavBarContent(navController: NavController, tab: NavTab, modif
         }
     }
 }
-
-private data class NavTab(val index: Int, val isGuest: Boolean)
-
-private fun String?.isGuestRoute(): Boolean = this?.startsWith("guest_") == true

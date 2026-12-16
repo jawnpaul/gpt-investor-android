@@ -2,7 +2,10 @@ package com.thejawnpaul.gptinvestor.features.discover
 
 import androidx.lifecycle.SavedStateHandle
 import com.thejawnpaul.gptinvestor.analytics.AnalyticsLogger
-import com.thejawnpaul.gptinvestor.core.preferences.AppPreferences
+import com.thejawnpaul.gptinvestor.core.session.CapabilityProvider
+import com.thejawnpaul.gptinvestor.core.session.SessionKind
+import com.thejawnpaul.gptinvestor.core.session.SessionKindProvider
+import com.thejawnpaul.gptinvestor.core.session.UserCapabilities
 import com.thejawnpaul.gptinvestor.features.company.data.repository.CompanyRepository
 import com.thejawnpaul.gptinvestor.features.onboarding.domain.repository.IOnboardingQuestionRepository
 import com.thejawnpaul.gptinvestor.features.toppick.domain.usecases.GetTopPicksUseCase
@@ -11,6 +14,7 @@ import io.mockk.mockk
 import io.mockk.verify
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -26,13 +30,17 @@ class DiscoverViewModelAnalyticsTest {
 
     private val testDispatcher = StandardTestDispatcher()
     private val analyticsLogger: AnalyticsLogger = mockk(relaxed = true)
-    private val appPreferences: AppPreferences = mockk(relaxed = true)
+    private val capabilityProvider: CapabilityProvider = mockk {
+        every { capabilities } returns MutableStateFlow(UserCapabilities())
+    }
+    private val sessionKindProvider: SessionKindProvider = mockk {
+        every { sessionKind } returns flowOf(SessionKind.Registered)
+    }
     private val onboardingQuestionRepository: IOnboardingQuestionRepository = mockk(relaxed = true)
 
     @Before
     fun setUp() {
         Dispatchers.setMain(testDispatcher)
-        every { appPreferences.isGuestLoggedIn } returns flowOf(false)
         every { onboardingQuestionRepository.getQuestionState(any()) } returns flowOf(null)
     }
 
@@ -44,7 +52,8 @@ class DiscoverViewModelAnalyticsTest {
     private fun viewModel() = DiscoverViewModel(
         companyRepository = mockk<CompanyRepository>(relaxed = true),
         getTopPicksUseCase = mockk<GetTopPicksUseCase>(relaxed = true),
-        appPreferences = appPreferences,
+        capabilityProvider = capabilityProvider,
+        sessionKindProvider = sessionKindProvider,
         savedStateHandle = SavedStateHandle(),
         onboardingQuestionRepository = onboardingQuestionRepository,
         getQuestionToAsk = mockk(relaxed = true),

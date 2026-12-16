@@ -82,7 +82,6 @@ import com.thejawnpaul.gptinvestor.in_your_brief
 import com.thejawnpaul.gptinvestor.joins_your_next_brief
 import com.thejawnpaul.gptinvestor.retry
 import com.thejawnpaul.gptinvestor.search_stocks
-import com.thejawnpaul.gptinvestor.sign_in_action
 import com.thejawnpaul.gptinvestor.summary_with_premium
 import com.thejawnpaul.gptinvestor.theme.GPTInvestorTheme
 import com.thejawnpaul.gptinvestor.theme.GiEasing
@@ -92,6 +91,7 @@ import com.thejawnpaul.gptinvestor.theme.GiMotion
 import com.thejawnpaul.gptinvestor.theme.GiRadius
 import com.thejawnpaul.gptinvestor.theme.GiSpace
 import com.thejawnpaul.gptinvestor.theme.GiTheme
+import com.thejawnpaul.gptinvestor.theme.Res as GiRes
 import com.thejawnpaul.gptinvestor.theme.components.GiBanner
 import com.thejawnpaul.gptinvestor.theme.components.GiBannerTone
 import com.thejawnpaul.gptinvestor.theme.components.GiButton
@@ -110,8 +110,10 @@ import com.thejawnpaul.gptinvestor.theme.components.GiStockRow
 import com.thejawnpaul.gptinvestor.theme.components.GiText
 import com.thejawnpaul.gptinvestor.theme.components.GiTextStyle
 import com.thejawnpaul.gptinvestor.theme.isReducedMotionEnabled
+import com.thejawnpaul.gptinvestor.theme.sign_in_action
+import com.thejawnpaul.gptinvestor.theme.sign_in_banner_title
+import com.thejawnpaul.gptinvestor.theme.try_again
 import com.thejawnpaul.gptinvestor.today
-import com.thejawnpaul.gptinvestor.try_again
 import com.thejawnpaul.gptinvestor.upgrade
 import com.thejawnpaul.gptinvestor.watch
 import com.thejawnpaul.gptinvestor.watchlist_daily_summary_body
@@ -119,18 +121,17 @@ import com.thejawnpaul.gptinvestor.watchlist_daily_summary_title
 import com.thejawnpaul.gptinvestor.watchlist_empty_description
 import com.thejawnpaul.gptinvestor.watchlist_error_network
 import com.thejawnpaul.gptinvestor.watchlist_error_server
-import com.thejawnpaul.gptinvestor.watchlist_guest_body
 import com.thejawnpaul.gptinvestor.watchlist_loading
 import com.thejawnpaul.gptinvestor.watchlist_offline_body
 import com.thejawnpaul.gptinvestor.watchlist_offline_title
 import com.thejawnpaul.gptinvestor.watchlist_popular
 import com.thejawnpaul.gptinvestor.watchlist_prices_as_of
 import com.thejawnpaul.gptinvestor.watchlist_remove_cd
+import com.thejawnpaul.gptinvestor.watchlist_sign_up_body
 import com.thejawnpaul.gptinvestor.watchlist_stocks_count
 import com.thejawnpaul.gptinvestor.watchlist_title
 import com.thejawnpaul.gptinvestor.watchlist_up_count
 import com.thejawnpaul.gptinvestor.watchlist_watch_cd
-import com.thejawnpaul.gptinvestor.you_re_browsing_as_a_guest
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import org.jetbrains.compose.resources.pluralStringResource
@@ -170,7 +171,7 @@ fun WatchlistScreen(state: WatchlistUiState, onEvent: (WatchlistEvent) -> Unit, 
         val onSearch = { onEvent(WatchlistEvent.OnSearchClick) }
         when (target) {
             WatchlistScreenState.Loading -> WatchlistLoading(onSearch = onSearch)
-            WatchlistScreenState.SignUpRequired -> WatchlistGuest(
+            WatchlistScreenState.SignUpRequired -> WatchlistSignUpPrompt(
                 onSearch = onSearch,
                 onSignIn = { onEvent(WatchlistEvent.OnSignInClick) },
                 onCreateAccount = { onEvent(WatchlistEvent.OnCreateAccountClick) }
@@ -186,7 +187,7 @@ fun WatchlistScreen(state: WatchlistUiState, onEvent: (WatchlistEvent) -> Unit, 
                             Res.string.watchlist_error_server
                         }
                     ),
-                    actionText = stringResource(Res.string.try_again),
+                    actionText = stringResource(GiRes.string.try_again),
                     onAction = { onEvent(WatchlistEvent.RetryWatchlist) },
                     modifier = Modifier.weight(1f)
                 )
@@ -597,12 +598,12 @@ private fun WatchlistLoading(onSearch: () -> Unit) {
     }
 }
 
-private val GUEST_ART_WIDTH = 160.dp
-private val GUEST_ART_HEIGHT = 140.dp
-private val GUEST_BODY_MAX = 300.dp
+private val PROMPT_ART_WIDTH = 160.dp
+private val PROMPT_ART_HEIGHT = 140.dp
+private val PROMPT_BODY_MAX = 300.dp
 
 @Composable
-private fun WatchlistGuest(onSearch: () -> Unit, onSignIn: () -> Unit, onCreateAccount: () -> Unit) {
+private fun WatchlistSignUpPrompt(onSearch: () -> Unit, onSignIn: () -> Unit, onCreateAccount: () -> Unit) {
     val colors = GiTheme.colors
     Column(modifier = Modifier.fillMaxSize()) {
         WatchlistHeader(onSearch = onSearch)
@@ -617,7 +618,7 @@ private fun WatchlistGuest(onSearch: () -> Unit, onSignIn: () -> Unit, onCreateA
         ) {
             Box(
                 modifier = Modifier
-                    .size(width = GUEST_ART_WIDTH, height = GUEST_ART_HEIGHT)
+                    .size(width = PROMPT_ART_WIDTH, height = PROMPT_ART_HEIGHT)
                     .clip(GiRadius.md)
                     .background(colors.violetSoft),
                 contentAlignment = Alignment.Center
@@ -630,14 +631,14 @@ private fun WatchlistGuest(onSearch: () -> Unit, onSignIn: () -> Unit, onCreateA
                 )
             }
             GiText(
-                text = stringResource(Res.string.you_re_browsing_as_a_guest),
+                text = stringResource(GiRes.string.sign_in_banner_title),
                 modifier = Modifier.padding(top = GiSpace.x2).semantics { heading() },
                 style = GiTextStyle.PageTitle,
                 textAlign = TextAlign.Center
             )
             GiText(
-                text = stringResource(Res.string.watchlist_guest_body),
-                modifier = Modifier.widthIn(max = GUEST_BODY_MAX),
+                text = stringResource(Res.string.watchlist_sign_up_body),
+                modifier = Modifier.widthIn(max = PROMPT_BODY_MAX),
                 style = GiTextStyle.Body,
                 textAlign = TextAlign.Center
             )
@@ -646,7 +647,7 @@ private fun WatchlistGuest(onSearch: () -> Unit, onSignIn: () -> Unit, onCreateA
                 verticalArrangement = Arrangement.spacedBy(GiSpace.x1)
             ) {
                 GiButton(
-                    text = stringResource(Res.string.sign_in_action),
+                    text = stringResource(GiRes.string.sign_in_action),
                     onClick = onSignIn,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -773,7 +774,7 @@ private fun WatchlistLoadingPreview() {
 
 @PreviewLightDark
 @Composable
-private fun WatchlistGuestPreview() {
+private fun WatchlistSignUpPromptPreview() {
     GPTInvestorTheme {
         WatchlistScreen(state = WatchlistUiState(requiresSignUp = true), onEvent = {})
     }

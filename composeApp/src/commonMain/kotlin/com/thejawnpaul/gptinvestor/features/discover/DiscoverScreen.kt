@@ -23,6 +23,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
@@ -56,7 +57,6 @@ import com.thejawnpaul.gptinvestor.discover_breakdown_title
 import com.thejawnpaul.gptinvestor.discover_news
 import com.thejawnpaul.gptinvestor.discover_picks_error_title
 import com.thejawnpaul.gptinvestor.discover_search_stocks
-import com.thejawnpaul.gptinvestor.features.guest.presentation.TopGuestLabel
 import com.thejawnpaul.gptinvestor.features.news.presentation.NewsFeedContent
 import com.thejawnpaul.gptinvestor.features.news.presentation.NewsFeedEvent
 import com.thejawnpaul.gptinvestor.features.news.presentation.NewsFeedState
@@ -86,6 +86,7 @@ import com.thejawnpaul.gptinvestor.theme.GiMotion
 import com.thejawnpaul.gptinvestor.theme.GiRadius
 import com.thejawnpaul.gptinvestor.theme.GiSpace
 import com.thejawnpaul.gptinvestor.theme.GiTheme
+import com.thejawnpaul.gptinvestor.theme.Res as GiRes
 import com.thejawnpaul.gptinvestor.theme.components.GiButton
 import com.thejawnpaul.gptinvestor.theme.components.GiButtonSize
 import com.thejawnpaul.gptinvestor.theme.components.GiButtonVariant
@@ -94,18 +95,18 @@ import com.thejawnpaul.gptinvestor.theme.components.GiIcons
 import com.thejawnpaul.gptinvestor.theme.components.GiLargeTopBar
 import com.thejawnpaul.gptinvestor.theme.components.GiListGroup
 import com.thejawnpaul.gptinvestor.theme.components.GiSectionHeader
+import com.thejawnpaul.gptinvestor.theme.components.GiSignInBanner
 import com.thejawnpaul.gptinvestor.theme.components.GiText
 import com.thejawnpaul.gptinvestor.theme.components.GiTextStyle
 import com.thejawnpaul.gptinvestor.theme.isReducedMotionEnabled
 import com.thejawnpaul.gptinvestor.theme.rememberGiStateFade
+import com.thejawnpaul.gptinvestor.theme.try_again
 import com.thejawnpaul.gptinvestor.top_picks_today
-import com.thejawnpaul.gptinvestor.try_again
 import kotlinx.coroutines.flow.flowOf
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun DiscoverScreen(
-    isGuestSession: Boolean,
     picksState: DiscoveryScreenState,
     onPicksEvent: (DiscoveryEvent) -> Unit,
     newsState: NewsFeedState,
@@ -116,6 +117,12 @@ fun DiscoverScreen(
 ) {
     val reducedMotion = isReducedMotionEnabled()
     val gutter = Modifier.padding(horizontal = GiSpace.gutter)
+    val listState = rememberLazyListState()
+    remember(picksState.showSignInBanner) {
+        if (listState.firstVisibleItemIndex == 0 && listState.firstVisibleItemScrollOffset == 0) {
+            listState.requestScrollToItem(0)
+        }
+    }
     Scaffold(
         modifier = modifier,
         containerColor = GiTheme.colors.bg,
@@ -124,12 +131,13 @@ fun DiscoverScreen(
     ) { innerPadding ->
         LazyColumn(
             modifier = Modifier.padding(innerPadding).fillMaxSize(),
+            state = listState,
             contentPadding = PaddingValues(top = GiSpace.x2, bottom = GiSpace.sectionGap),
             verticalArrangement = Arrangement.spacedBy(GiSpace.sectionGap)
         ) {
-            if (isGuestSession) {
-                item(key = "guest") {
-                    TopGuestLabel(onClick = { onPicksEvent(DiscoveryEvent.GoToLogin) }, modifier = gutter)
+            if (picksState.showSignInBanner) {
+                item(key = "sign_in_banner") {
+                    GiSignInBanner(onClick = { onPicksEvent(DiscoveryEvent.GoToLogin) }, modifier = gutter)
                 }
             }
             item(key = "search") {
@@ -227,7 +235,7 @@ private fun TodaysNewsSection(
                             style = GiTextStyle.BodySmall
                         )
                         GiButton(
-                            text = stringResource(Res.string.try_again),
+                            text = stringResource(GiRes.string.try_again),
                             onClick = stories::refresh,
                             size = GiButtonSize.Small,
                             variant = GiButtonVariant.Text
@@ -499,7 +507,6 @@ private val previewPicks = listOf(
 private fun DiscoverPreview(state: DiscoveryScreenState) {
     GPTInvestorTheme {
         DiscoverScreen(
-            isGuestSession = state.isGuestSession,
             picksState = state,
             onPicksEvent = {},
             newsState = NewsFeedState(),
@@ -519,8 +526,8 @@ private fun DiscoverScreenLoadedPreview() {
 
 @PreviewLightDark
 @Composable
-private fun DiscoverScreenGuestErrorPreview() {
+private fun DiscoverScreenSignInErrorPreview() {
     DiscoverPreview(
-        DiscoveryScreenState(isGuestSession = true, topPicksView = TopPicksView(error = "Something went wrong"))
+        DiscoveryScreenState(showSignInBanner = true, topPicksView = TopPicksView(error = "Something went wrong"))
     )
 }

@@ -2,99 +2,86 @@ package com.thejawnpaul.gptinvestor
 
 import com.google.common.truth.Truth.assertThat
 import com.thejawnpaul.gptinvestor.core.navigation.Screen
-import com.thejawnpaul.gptinvestor.features.guest.presentation.GuestScreen
+import com.thejawnpaul.gptinvestor.core.session.UserCapabilities
+import com.thejawnpaul.gptinvestor.features.notification.NotificationRoutes
 import org.junit.Test
 
 class DeepLinkRoutingTest {
 
+    private val noAccount = UserCapabilities(canOpenDigest = false, canUseNotifications = false)
+
+    private fun route(link: String, capabilities: UserCapabilities = UserCapabilities()) =
+        getNavigationRouteFromDeepLink(link, capabilities)
+
     @Test
     fun `price alert link opens company detail for the ticker`() {
-        val route = getNavigationRouteFromDeepLink("app://gpt-investor/company_detail_screen/AAPL", isGuest = false)
-
-        assertThat(route).isEqualTo(Screen.CompanyDetailScreen.createRoute("AAPL"))
+        assertThat(route("app://gpt-investor/company_detail_screen/AAPL"))
+            .isEqualTo(Screen.CompanyDetailScreen.createRoute("AAPL"))
     }
 
     @Test
-    fun `price alert link opens guest company detail for guests`() {
-        val route = getNavigationRouteFromDeepLink("app://gpt-investor/company_detail_screen/AAPL", isGuest = true)
-
-        assertThat(route).isEqualTo(GuestScreen.GuestCompanyDetail.createRoute("AAPL"))
+    fun `company link opens the same company detail without an account`() {
+        assertThat(route("app://gpt-investor/company_detail_screen/AAPL", noAccount))
+            .isEqualTo(Screen.CompanyDetailScreen.createRoute("AAPL"))
     }
 
     @Test
     fun `company link without a ticker falls back to home`() {
-        val route = getNavigationRouteFromDeepLink("app://gpt-investor/company_detail_screen/", isGuest = false)
-
-        assertThat(route).isEqualTo(Screen.HomeTabScreen.route)
+        assertThat(route("app://gpt-investor/company_detail_screen/")).isEqualTo(Screen.HomeTabScreen.route)
     }
 
     @Test
     fun `digest link opens digest detail`() {
-        val route = getNavigationRouteFromDeepLink("digest_detail_screen", isGuest = false)
-
-        assertThat(route).isEqualTo(Screen.DigestDetailScreen.route)
+        assertThat(route("digest_detail_screen")).isEqualTo(Screen.DigestDetailScreen.route)
     }
 
     @Test
-    fun `digest link sends guests home`() {
-        val route = getNavigationRouteFromDeepLink("digest_detail_screen", isGuest = true)
-
-        assertThat(route).isEqualTo(GuestScreen.GuestHomeTab.route)
+    fun `digest link goes home when the session cannot open the digest`() {
+        assertThat(route("digest_detail_screen", noAccount)).isEqualTo(Screen.HomeTabScreen.route)
     }
 
     @Test
     fun `tidbit link still opens tidbit detail`() {
-        val route = getNavigationRouteFromDeepLink("app://gpt-investor/tidbit_detail_screen/42", isGuest = false)
-
-        assertThat(route).isEqualTo(Screen.TidbitDetailScreen.createRoute(tidbitId = "42"))
+        assertThat(route("app://gpt-investor/tidbit_detail_screen/42"))
+            .isEqualTo(Screen.TidbitDetailScreen.createRoute(tidbitId = "42"))
     }
 
     @Test
     fun `inbox push opens its message`() {
-        val route = getNavigationRouteFromDeepLink("app://gpt-investor/inbox_message_screen/abc123", isGuest = false)
-
-        assertThat(route).isEqualTo(Screen.InboxMessageScreen.createRoute("abc123"))
+        assertThat(route("app://gpt-investor/inbox_message_screen/abc123"))
+            .isEqualTo(NotificationRoutes.inboxMessage("abc123"))
     }
 
     @Test
     fun `inbox link without an id opens the inbox`() {
-        val route = getNavigationRouteFromDeepLink("app://gpt-investor/inbox_message_screen/", isGuest = false)
-
-        assertThat(route).isEqualTo(Screen.InboxScreen.route)
+        assertThat(route("app://gpt-investor/inbox_message_screen/")).isEqualTo(NotificationRoutes.INBOX)
     }
 
     @Test
-    fun `inbox links send guests home`() {
-        assertThat(getNavigationRouteFromDeepLink("app://gpt-investor/inbox_message_screen/abc123", isGuest = true))
-            .isEqualTo(GuestScreen.GuestHomeTab.route)
-        assertThat(getNavigationRouteFromDeepLink("app://gpt-investor/inbox_screen", isGuest = true))
-            .isEqualTo(GuestScreen.GuestHomeTab.route)
+    fun `inbox links go home when the session has no notifications`() {
+        assertThat(route("app://gpt-investor/inbox_message_screen/abc123", noAccount))
+            .isEqualTo(Screen.HomeTabScreen.route)
+        assertThat(route("app://gpt-investor/inbox_screen", noAccount)).isEqualTo(Screen.HomeTabScreen.route)
     }
 
     @Test
     fun `shared brief link opens company detail`() {
-        assertThat(getNavigationRouteFromDeepLink("https://gptinvestorapp.com/brief/AAPL", isGuest = false))
+        assertThat(route("https://gptinvestorapp.com/brief/AAPL"))
             .isEqualTo(Screen.CompanyDetailScreen.createRoute("AAPL"))
-        assertThat(
-            getNavigationRouteFromDeepLink("https://www.gptinvestorapp.com/brief/AAPL?utm_source=x", isGuest = true)
-        )
-            .isEqualTo(GuestScreen.GuestCompanyDetail.createRoute("AAPL"))
+        assertThat(route("https://www.gptinvestorapp.com/brief/AAPL?utm_source=x", noAccount))
+            .isEqualTo(Screen.CompanyDetailScreen.createRoute("AAPL"))
     }
 
     @Test
     fun `shared news link opens the story with its id decoded`() {
-        assertThat(getNavigationRouteFromDeepLink("https://gptinvestorapp.com/news/abc%20123", isGuest = false))
+        assertThat(route("https://gptinvestorapp.com/news/abc%20123"))
             .isEqualTo(Screen.StoryScreen.createRoute("abc 123"))
-        assertThat(getNavigationRouteFromDeepLink("https://gptinvestorapp.com/news/abc/", isGuest = true))
-            .isEqualTo(GuestScreen.GuestStory.createRoute("abc"))
+        assertThat(route("https://gptinvestorapp.com/news/abc/")).isEqualTo(Screen.StoryScreen.createRoute("abc"))
     }
 
     @Test
-    fun `shared tidbit link opens tidbit detail for members and guests`() {
-        assertThat(getNavigationRouteFromDeepLink("https://gptinvestorapp.com/tidbit/42", isGuest = false))
-            .isEqualTo(Screen.TidbitDetailScreen.createRoute("42"))
-        assertThat(getNavigationRouteFromDeepLink("https://gptinvestorapp.com/tidbit/42", isGuest = true))
-            .isEqualTo(GuestScreen.GuestTidbitDetail.createRoute("42"))
+    fun `shared tidbit link opens tidbit detail`() {
+        assertThat(route("https://gptinvestorapp.com/tidbit/42")).isEqualTo(Screen.TidbitDetailScreen.createRoute("42"))
     }
 
     @Test
@@ -103,25 +90,19 @@ class DeepLinkRoutingTest {
         assertThat(appLinkFromWebLink("https://gptinvestorapp.com/privacy")).isNull()
         assertThat(appLinkFromWebLink("https://example.com/brief/AAPL")).isNull()
         assertThat(appLinkFromWebLink("http://gptinvestorapp.com/brief/AAPL")).isNull()
-        assertThat(getNavigationRouteFromDeepLink("https://gptinvestorapp.com/single-pick/7", isGuest = false))
-            .isEqualTo(Screen.HomeTabScreen.route)
+        assertThat(route("https://gptinvestorapp.com/single-pick/7")).isEqualTo(Screen.HomeTabScreen.route)
     }
 
     @Test
     fun `malformed or unknown site links fall back to home`() {
-        assertThat(getNavigationRouteFromDeepLink("https://gptinvestorapp.com/news/50%off", isGuest = false))
-            .isEqualTo(Screen.HomeTabScreen.route)
-        assertThat(getNavigationRouteFromDeepLink("https://gptinvestorapp.com/news/markets/discover", isGuest = false))
-            .isEqualTo(Screen.HomeTabScreen.route)
-        assertThat(getNavigationRouteFromDeepLink("https://gptinvestorapp.com/brief/AAPL/x", isGuest = true))
-            .isEqualTo(GuestScreen.GuestHomeTab.route)
+        assertThat(route("https://gptinvestorapp.com/news/50%off")).isEqualTo(Screen.HomeTabScreen.route)
+        assertThat(route("https://gptinvestorapp.com/news/markets/discover")).isEqualTo(Screen.HomeTabScreen.route)
+        assertThat(route("https://gptinvestorapp.com/brief/AAPL/x")).isEqualTo(Screen.HomeTabScreen.route)
     }
 
     @Test
     fun `news feed link opens the full feed`() {
-        assertThat(getNavigationRouteFromDeepLink("app://gpt-investor/news_feed_screen", isGuest = false))
-            .isEqualTo(Screen.NewsFeedScreen.createRoute(isGuest = false))
-        assertThat(getNavigationRouteFromDeepLink("app://gpt-investor/news_feed_screen", isGuest = true))
-            .isEqualTo(Screen.NewsFeedScreen.createRoute(isGuest = true))
+        assertThat(route("app://gpt-investor/news_feed_screen")).isEqualTo(Screen.NewsFeedScreen.createRoute())
+        assertThat(Screen.NewsFeedScreen.createRoute()).isEqualTo("news_feed_screen")
     }
 }

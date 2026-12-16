@@ -91,32 +91,19 @@ sealed class Screen(val route: String, val isTopLevel: Boolean) {
     data object TidbitScreen : Screen("tidbit_screen", false)
     data object SavedTidbitScreen : Screen("saved_tidbits_screen", false)
 
-    data object DefaultAuthenticationScreen : Screen("default_authentication_screen", false)
-    data object SignUpScreen : Screen("sign_up_screen", false)
-    data object LoginScreen : Screen("login_screen", false) {
-        const val ROUTE_PATTERN = "login_screen?email={email}"
-        fun createRoute(email: String) = "login_screen?email=${email.encodeURLParameter()}"
-    }
-    data object ForgotPasswordScreen : Screen("forgot_password_screen?email={email}", false) {
-        fun createRoute(email: String) = "forgot_password_screen?email=${email.encodeURLParameter()}"
-    }
     data object OnboardingScreen : Screen("onboarding_screen", false)
     data object SearchScreen : Screen("search_screen", false)
     data object AllTrendingScreen : Screen("all_trending_screen", false)
     data object DigestDetailScreen : Screen("digest_detail_screen", false)
-    data object NewsFeedScreen : Screen("news_feed_screen?guest={guest}&filter={filter}&topic={topic}", false) {
-        fun createRoute(isGuest: Boolean, filter: NewsFilter = NewsFilter.All): String {
+    data object NewsFeedScreen : Screen("news_feed_screen?filter={filter}&topic={topic}", false) {
+        fun createRoute(filter: NewsFilter = NewsFilter.All): String {
             val topic = (filter as? NewsFilter.Topic)?.topic?.label
-            return buildString {
-                append("news_feed_screen?guest=$isGuest")
-                if (filter != NewsFilter.All) append("&filter=${filter.id.encodeURLParameter()}")
-                if (topic != null) append("&topic=${topic.encodeURLParameter()}")
+            val params = buildList {
+                if (filter != NewsFilter.All) add("filter=${filter.id.encodeURLParameter()}")
+                if (topic != null) add("topic=${topic.encodeURLParameter()}")
             }
+            return if (params.isEmpty()) "news_feed_screen" else "news_feed_screen?${params.joinToString("&")}"
         }
     }
     data object BreakdownScreen : Screen("breakdown_screen", false)
-    data object InboxScreen : Screen("inbox_screen", false)
-    data object InboxMessageScreen : Screen("inbox_message_screen/{messageId}", false) {
-        fun createRoute(messageId: String) = "inbox_message_screen/$messageId"
-    }
 }

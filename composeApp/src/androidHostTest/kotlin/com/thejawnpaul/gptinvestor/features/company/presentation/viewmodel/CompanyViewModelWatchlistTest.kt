@@ -1,13 +1,18 @@
 package com.thejawnpaul.gptinvestor.features.company.presentation.viewmodel
 
 import androidx.lifecycle.SavedStateHandle
-import app.cash.turbine.test
 import com.google.common.truth.Truth.assertThat
 import com.thejawnpaul.gptinvestor.analytics.AnalyticsLogger
 import com.thejawnpaul.gptinvestor.core.functional.Either
 import com.thejawnpaul.gptinvestor.core.functional.Failure
 import com.thejawnpaul.gptinvestor.core.preferences.AppPreferences
-import com.thejawnpaul.gptinvestor.core.session.GuestSessionNotifier
+import com.thejawnpaul.gptinvestor.core.session.CapabilityProvider
+import com.thejawnpaul.gptinvestor.core.session.LockedAction
+import com.thejawnpaul.gptinvestor.core.session.LockedActionHandler
+import com.thejawnpaul.gptinvestor.core.session.SessionKind
+import com.thejawnpaul.gptinvestor.core.session.SessionKindProvider
+import com.thejawnpaul.gptinvestor.core.session.SessionLimitNotifier
+import com.thejawnpaul.gptinvestor.core.session.UserCapabilities
 import com.thejawnpaul.gptinvestor.features.company.domain.usecases.GetCompanyBriefUseCase
 import com.thejawnpaul.gptinvestor.features.company.domain.usecases.GetCompanyUseCase
 import com.thejawnpaul.gptinvestor.features.conversation.domain.repository.ModelsRepository
@@ -21,9 +26,11 @@ import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.verify
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -43,12 +50,21 @@ class CompanyViewModelWatchlistTest {
     private val watchlistRepository: WatchlistRepository = mockk()
     private val modelsRepository: ModelsRepository = mockk()
     private val appPreferences: AppPreferences = mockk(relaxed = true)
+    private val capabilities = MutableStateFlow(UserCapabilities())
+    private val capabilityProvider: CapabilityProvider = mockk {
+        every { capabilities } returns
+            this@CompanyViewModelWatchlistTest.capabilities
+    }
+    private val sessionKindProvider: SessionKindProvider = mockk {
+        every { sessionKind } returns
+            flowOf(SessionKind.Registered)
+    }
+    private val lockedActionHandler: LockedActionHandler = mockk(relaxed = true)
 
     @Before
     fun setUp() {
         Dispatchers.setMain(testDispatcher)
         coEvery { modelsRepository.getAvailableModels() } returns Result.success(emptyList())
-        every { appPreferences.isGuestLoggedIn } returns flowOf(false)
         every { appPreferences.hasBriefSpotlightSeen } returns flowOf(true)
     }
 
@@ -75,7 +91,10 @@ class CompanyViewModelWatchlistTest {
         watchlistRepository = watchlistRepository,
         premiumEventBus = PremiumEventBus(),
         analyticsLogger = mockk<AnalyticsLogger>(relaxed = true),
-        guestSessionNotifier = mockk<GuestSessionNotifier>(relaxed = true),
+        sessionLimitNotifier = mockk<SessionLimitNotifier>(relaxed = true),
+        capabilityProvider = capabilityProvider,
+        sessionKindProvider = sessionKindProvider,
+        lockedActionHandler = lockedActionHandler,
         alertsQuestionController = mockk<AlertsQuestionController>(relaxed = true),
         reviewPromptTracker = mockk<ReviewPromptTracker>(relaxed = true)
     )
@@ -110,14 +129,14 @@ class CompanyViewModelWatchlistTest {
     }
 
     @Test
-    fun `a guest tap asks to sign in and sends no request`() = runTest(testDispatcher) {
-        every { appPreferences.isGuestLoggedIn } returns flowOf(true)
+    fun `a tap without watchlist access reports a locked action and sends no request`() = runTest(testDispatcher) {
+        capabilities.value = UserCapabilities(canUseWatchlist = false)
         val vm = subscribedViewModel()
 
-        vm.companyDetailAction.test {
-            vm.handleCompanyDetailEvent(CompanyDetailEvent.AddToWatchlist)
-            assertThat(awaitItem()).isEqualTo(CompanyDetailAction.WatchlistSignInRequired)
-        }
+        vm.handleCompanyDetailEvent(CompanyDetailEvent.AddToWatchlist)
+        advanceUntilIdle()
+
+        verify { lockedActionHandler.onLockedAction(LockedAction.AddToWatchlist("AAPL", "company")) }
         coVerify(exactly = 0) { watchlistRepository.addStockToWatchList(any()) }
     }
 

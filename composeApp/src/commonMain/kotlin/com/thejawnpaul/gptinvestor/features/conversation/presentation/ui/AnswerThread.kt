@@ -44,7 +44,6 @@ import com.thejawnpaul.gptinvestor.features.conversation.domain.model.GenAiMessa
 import com.thejawnpaul.gptinvestor.features.conversation.domain.model.GenAiTextMessage
 import com.thejawnpaul.gptinvestor.features.conversation.domain.model.answerFailed
 import com.thejawnpaul.gptinvestor.features.investor.presentation.ui.component.tickerStock
-import com.thejawnpaul.gptinvestor.gpt_investor
 import com.thejawnpaul.gptinvestor.helpful
 import com.thejawnpaul.gptinvestor.inaccurate
 import com.thejawnpaul.gptinvestor.not_actionable
@@ -56,6 +55,7 @@ import com.thejawnpaul.gptinvestor.show_less
 import com.thejawnpaul.gptinvestor.show_more
 import com.thejawnpaul.gptinvestor.theme.GiMotion
 import com.thejawnpaul.gptinvestor.theme.GiSpace
+import com.thejawnpaul.gptinvestor.theme.Res as GiRes
 import com.thejawnpaul.gptinvestor.theme.components.GiAnswerActionLabels
 import com.thejawnpaul.gptinvestor.theme.components.GiAnswerActions
 import com.thejawnpaul.gptinvestor.theme.components.GiAnswerError
@@ -68,9 +68,10 @@ import com.thejawnpaul.gptinvestor.theme.components.GiListGroup
 import com.thejawnpaul.gptinvestor.theme.components.GiStockRow
 import com.thejawnpaul.gptinvestor.theme.components.GiThinkingIndicator
 import com.thejawnpaul.gptinvestor.theme.components.GiUserMessage
+import com.thejawnpaul.gptinvestor.theme.gpt_investor
 import com.thejawnpaul.gptinvestor.theme.isReducedMotionEnabled
+import com.thejawnpaul.gptinvestor.theme.try_again
 import com.thejawnpaul.gptinvestor.too_complex
-import com.thejawnpaul.gptinvestor.try_again
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
 
@@ -141,7 +142,7 @@ data class AnswerStrings(
 
 @Composable
 fun answerStrings(): AnswerStrings = AnswerStrings(
-    name = stringResource(Res.string.gpt_investor),
+    name = stringResource(GiRes.string.gpt_investor),
     disclaimer = stringResource(Res.string.not_financial_advice),
     showMore = stringResource(Res.string.show_more),
     showLess = stringResource(Res.string.show_less),
@@ -161,7 +162,7 @@ fun answerStrings(): AnswerStrings = AnswerStrings(
     answerErrorBody = stringResource(Res.string.answer_error_body),
     offlineTitle = stringResource(Res.string.answer_offline_title),
     offlineBody = stringResource(Res.string.answer_offline_body),
-    tryAgain = stringResource(Res.string.try_again)
+    tryAgain = stringResource(GiRes.string.try_again)
 )
 
 @Stable
@@ -212,7 +213,7 @@ fun LazyListScope.answerThreadItems(
     strings: AnswerStrings,
     thread: AnswerThreadState,
     listState: LazyListState,
-    isGuest: Boolean,
+    canGiveFeedback: Boolean,
     offlineAnswerIds: Set<Long>,
     onCompanyClick: (String) -> Unit,
     onCopy: (String) -> Unit,
@@ -251,7 +252,7 @@ fun LazyListScope.answerThreadItems(
                         thread.settlingCollapse = instant
                         thread.expanded[message.id] = !expandedNow
                     },
-                    isGuest = isGuest,
+                    canGiveFeedback = canGiveFeedback,
                     offline = message.id in offlineAnswerIds,
                     showReasons = thread.showReasonsFor == message.id,
                     onCopy = onCopy,
@@ -288,7 +289,7 @@ private fun ThreadAnswer(
     collapsed: Boolean,
     animateCollapse: Boolean,
     onToggleCollapse: () -> Unit,
-    isGuest: Boolean,
+    canGiveFeedback: Boolean,
     offline: Boolean,
     showReasons: Boolean,
     onCopy: (String) -> Unit,
@@ -324,18 +325,18 @@ private fun ThreadAnswer(
                             -1 -> GiFeedback.NotHelpful
                             else -> GiFeedback.None
                         },
-                        onHelpful = if (isGuest) {
-                            null
-                        } else {
+                        onHelpful = if (canGiveFeedback) {
                             { onFeedback(message.id, 1, null) }
-                        },
-                        onNotHelpful = if (isGuest) {
-                            null
                         } else {
+                            null
+                        },
+                        onNotHelpful = if (canGiveFeedback) {
                             {
                                 onFeedback(message.id, -1, null)
                                 onNotHelpful()
                             }
+                        } else {
+                            null
                         }
                     )
                 }

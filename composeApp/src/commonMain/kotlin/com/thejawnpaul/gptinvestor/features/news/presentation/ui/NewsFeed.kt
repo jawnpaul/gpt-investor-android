@@ -93,6 +93,7 @@ import com.thejawnpaul.gptinvestor.theme.GiMotion
 import com.thejawnpaul.gptinvestor.theme.GiRadius
 import com.thejawnpaul.gptinvestor.theme.GiSpace
 import com.thejawnpaul.gptinvestor.theme.GiTheme
+import com.thejawnpaul.gptinvestor.theme.Res as GiRes
 import com.thejawnpaul.gptinvestor.theme.components.GiButton
 import com.thejawnpaul.gptinvestor.theme.components.GiButtonSize
 import com.thejawnpaul.gptinvestor.theme.components.GiButtonVariant
@@ -109,7 +110,7 @@ import com.thejawnpaul.gptinvestor.theme.components.GiSpinner
 import com.thejawnpaul.gptinvestor.theme.components.GiText
 import com.thejawnpaul.gptinvestor.theme.components.GiTextStyle
 import com.thejawnpaul.gptinvestor.theme.isReducedMotionEnabled
-import com.thejawnpaul.gptinvestor.try_again
+import com.thejawnpaul.gptinvestor.theme.try_again
 import org.jetbrains.compose.resources.stringResource
 
 private val StoryThumbSize = 72.dp
@@ -155,7 +156,7 @@ fun NewsTab(
                 GiErrorState(
                     title = stringResource(Res.string.news_error_title),
                     body = stringResource(Res.string.check_connection_try_again),
-                    actionText = stringResource(Res.string.try_again),
+                    actionText = stringResource(GiRes.string.try_again),
                     onAction = stories::retry,
                     modifier = newsItemMotion(reducedMotion).padding(top = GiSpace.x6)
                 )
@@ -166,7 +167,7 @@ fun NewsTab(
                     icon = GiIcons.newspaper,
                     title = stringResource(Res.string.news_empty_title),
                     body = stringResource(Res.string.news_empty_body),
-                    actionText = stringResource(Res.string.try_again),
+                    actionText = stringResource(GiRes.string.try_again),
                     onAction = stories::refresh,
                     modifier = newsItemMotion(reducedMotion).padding(top = GiSpace.x6)
                 )
@@ -272,7 +273,7 @@ private fun LazyListScope.appendFooter(stories: LazyPagingItems<StoryCardUi>) {
                     modifier = Modifier.weight(1f)
                 )
                 GiButton(
-                    text = stringResource(Res.string.try_again),
+                    text = stringResource(GiRes.string.try_again),
                     onClick = stories::retry,
                     size = GiButtonSize.Medium,
                     variant = GiButtonVariant.Text

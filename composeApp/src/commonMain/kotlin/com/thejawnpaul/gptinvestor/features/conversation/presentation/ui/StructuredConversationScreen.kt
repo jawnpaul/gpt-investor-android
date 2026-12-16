@@ -38,12 +38,10 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import com.thejawnpaul.gptinvestor.Res
 import com.thejawnpaul.gptinvestor.ask_a_follow_up
-import com.thejawnpaul.gptinvestor.back
 import com.thejawnpaul.gptinvestor.features.conversation.data.remote.SuggestionRemote
 import com.thejawnpaul.gptinvestor.features.conversation.domain.model.GenAiMessage
 import com.thejawnpaul.gptinvestor.features.conversation.domain.model.GenAiTextMessage
 import com.thejawnpaul.gptinvestor.features.conversation.domain.model.StructuredConversation
-import com.thejawnpaul.gptinvestor.features.guest.presentation.TopGuestLabel
 import com.thejawnpaul.gptinvestor.history
 import com.thejawnpaul.gptinvestor.send
 import com.thejawnpaul.gptinvestor.stop_answering
@@ -51,6 +49,8 @@ import com.thejawnpaul.gptinvestor.theme.GPTInvestorTheme
 import com.thejawnpaul.gptinvestor.theme.GiMotion
 import com.thejawnpaul.gptinvestor.theme.GiSpace
 import com.thejawnpaul.gptinvestor.theme.GiTheme
+import com.thejawnpaul.gptinvestor.theme.Res as GiRes
+import com.thejawnpaul.gptinvestor.theme.back
 import com.thejawnpaul.gptinvestor.theme.components.GiAskComposer
 import com.thejawnpaul.gptinvestor.theme.components.GiChip
 import com.thejawnpaul.gptinvestor.theme.components.GiChipStyle
@@ -58,6 +58,7 @@ import com.thejawnpaul.gptinvestor.theme.components.GiComposerBar
 import com.thejawnpaul.gptinvestor.theme.components.GiComposerStop
 import com.thejawnpaul.gptinvestor.theme.components.GiIconButton
 import com.thejawnpaul.gptinvestor.theme.components.GiIcons
+import com.thejawnpaul.gptinvestor.theme.components.GiSignInBanner
 import com.thejawnpaul.gptinvestor.theme.components.GiToastHost
 import com.thejawnpaul.gptinvestor.theme.components.GiToastState
 import com.thejawnpaul.gptinvestor.theme.components.GiTopBar
@@ -75,7 +76,8 @@ fun StructuredConversationScreen(
     isAnswering: Boolean,
     inputQuery: String,
     suggestions: List<SuggestionRemote>,
-    isGuest: Boolean,
+    showSignInBanner: Boolean,
+    canGiveFeedback: Boolean,
     onNavigateUp: () -> Unit,
     onOpenHistory: () -> Unit,
     onInputQueryChange: (String) -> Unit,
@@ -120,7 +122,7 @@ fun StructuredConversationScreen(
                 GiTopBar(
                     title = title,
                     onBack = onNavigateUp,
-                    backContentDescription = stringResource(Res.string.back),
+                    backContentDescription = stringResource(GiRes.string.back),
                     scrolled = true
                 ) {
                     GiIconButton(
@@ -129,8 +131,8 @@ fun StructuredConversationScreen(
                         onClick = onOpenHistory
                     )
                 }
-                if (isGuest) {
-                    TopGuestLabel(
+                if (showSignInBanner) {
+                    GiSignInBanner(
                         onClick = onSignInClick,
                         modifier = Modifier.padding(
                             start = GiSpace.gutter,
@@ -199,7 +201,7 @@ fun StructuredConversationScreen(
                 strings = strings,
                 thread = thread,
                 listState = listState,
-                isGuest = isGuest,
+                canGiveFeedback = canGiveFeedback,
                 offlineAnswerIds = offlineAnswerIds,
                 onCompanyClick = onOpenCompany,
                 onCopy = onCopy,
@@ -308,7 +310,8 @@ private fun StructuredConversationScreenPreview() {
             isAnswering = true,
             inputQuery = "",
             suggestions = emptyList(),
-            isGuest = false,
+            showSignInBanner = false,
+            canGiveFeedback = true,
             onNavigateUp = {},
             onOpenHistory = {},
             onInputQueryChange = {},
@@ -340,7 +343,8 @@ private fun StructuredConversationScreenIdlePreview() {
                 SuggestionRemote(label = "Compare NVDA and AMD", query = "Compare NVDA and AMD"),
                 SuggestionRemote(label = "Is Apple overvalued?", query = "Is Apple overvalued?")
             ),
-            isGuest = false,
+            showSignInBanner = false,
+            canGiveFeedback = true,
             onNavigateUp = {},
             onOpenHistory = {},
             onInputQueryChange = {},

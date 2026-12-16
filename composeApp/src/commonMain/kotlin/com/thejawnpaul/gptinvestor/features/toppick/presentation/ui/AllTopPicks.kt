@@ -21,7 +21,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import com.thejawnpaul.gptinvestor.Res
-import com.thejawnpaul.gptinvestor.back
 import com.thejawnpaul.gptinvestor.check_connection_try_again
 import com.thejawnpaul.gptinvestor.discover_picks_error_title
 import com.thejawnpaul.gptinvestor.features.discover.DiscoverSectionError
@@ -33,6 +32,8 @@ import com.thejawnpaul.gptinvestor.features.toppick.presentation.state.TopPicksV
 import com.thejawnpaul.gptinvestor.theme.GPTInvestorTheme
 import com.thejawnpaul.gptinvestor.theme.GiSpace
 import com.thejawnpaul.gptinvestor.theme.GiTheme
+import com.thejawnpaul.gptinvestor.theme.Res as GiRes
+import com.thejawnpaul.gptinvestor.theme.back
 import com.thejawnpaul.gptinvestor.theme.components.GiIcons
 import com.thejawnpaul.gptinvestor.theme.components.GiTopBar
 import com.thejawnpaul.gptinvestor.theme.isReducedMotionEnabled
@@ -114,7 +115,7 @@ internal fun TopPickListScaffold(
                 title = title,
                 subtitle = subtitle,
                 onBack = onGoBack,
-                backContentDescription = stringResource(Res.string.back)
+                backContentDescription = stringResource(GiRes.string.back)
             )
         }
     ) { innerPadding ->

@@ -11,7 +11,8 @@ import androidx.core.view.WindowCompat
 internal actual fun SetPlatformColors(
     statusBarColor: Color,
     navigationBarColor: Color,
-    useDarkTheme: Boolean
+    useDarkTheme: Boolean,
+    darkSystemBars: Boolean
 ) {
     val view = LocalView.current
     SideEffect {
@@ -22,7 +23,7 @@ internal actual fun SetPlatformColors(
         window.navigationBarColor = android.graphics.Color.TRANSPARENT
 
         val windowInsetsController = WindowCompat.getInsetsController(window, view)
-        windowInsetsController.isAppearanceLightStatusBars = !useDarkTheme
-        windowInsetsController.isAppearanceLightNavigationBars = !useDarkTheme
+        windowInsetsController.isAppearanceLightStatusBars = !darkSystemBars
+        windowInsetsController.isAppearanceLightNavigationBars = !darkSystemBars
     }
 }

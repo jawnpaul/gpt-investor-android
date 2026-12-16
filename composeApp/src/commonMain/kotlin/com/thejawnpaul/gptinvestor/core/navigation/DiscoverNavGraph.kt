@@ -10,6 +10,7 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
 import androidx.paging.compose.collectAsLazyPagingItems
+import com.thejawnpaul.gptinvestor.features.authentication.AuthenticationRoutes
 import com.thejawnpaul.gptinvestor.features.breakdown.presentation.ui.BreakdownScreen
 import com.thejawnpaul.gptinvestor.features.breakdown.presentation.viewmodel.BreakdownAction
 import com.thejawnpaul.gptinvestor.features.breakdown.presentation.viewmodel.BreakdownViewModel
@@ -51,7 +52,7 @@ fun NavGraphBuilder.discoverNavGraph(navController: NavHostController) {
                     }
 
                     DiscoveryAction.OnGoToLogin -> {
-                        navController.navigateClearingBackStack(Screen.LoginScreen.route)
+                        navController.navigateClearingBackStack(AuthenticationRoutes.LOGIN)
                     }
 
                     DiscoveryAction.OnGoToSearch -> {
@@ -75,7 +76,6 @@ fun NavGraphBuilder.discoverNavGraph(navController: NavHostController) {
 
         DiscoverTabsDestination(
             navController = navController,
-            isGuest = false,
             picksState = state.value,
             onPicksEvent = viewModel::handleEvent
         )
@@ -90,7 +90,7 @@ private fun BreakdownDestination(navController: NavHostController) {
         viewModel.actions.collect { action ->
             when (action) {
                 BreakdownAction.GoBack -> navController.navigateUp()
-                BreakdownAction.GoToLogin -> navController.navigateClearingBackStack(Screen.LoginScreen.route)
+                BreakdownAction.GoToLogin -> navController.navigateClearingBackStack(AuthenticationRoutes.LOGIN)
             }
         }
     }
@@ -100,7 +100,6 @@ private fun BreakdownDestination(navController: NavHostController) {
 @Composable
 internal fun DiscoverTabsDestination(
     navController: NavHostController,
-    isGuest: Boolean,
     picksState: DiscoveryScreenState,
     onPicksEvent: (DiscoveryEvent) -> Unit
 ) {
@@ -109,17 +108,16 @@ internal fun DiscoverTabsDestination(
     val stories = newsViewModel.stories.collectAsLazyPagingItems()
 
     LaunchedEffect(Unit) {
-        newsViewModel.actions.collect { handleNewsFeedAction(it, navController, isGuest) }
+        newsViewModel.actions.collect { handleNewsFeedAction(it, navController) }
     }
     LaunchedEffect(newsState.latestPublishedAt) { newsViewModel.handleEvent(NewsFeedEvent.MarkSeen) }
 
     DiscoverScreen(
-        isGuestSession = isGuest,
         picksState = picksState,
         onPicksEvent = onPicksEvent,
         newsState = newsState,
         stories = stories,
         onNewsEvent = newsViewModel::handleEvent,
-        onSeeAllNews = { navController.navigate(Screen.NewsFeedScreen.createRoute(isGuest, newsState.filter)) }
+        onSeeAllNews = { navController.navigate(Screen.NewsFeedScreen.createRoute(newsState.filter)) }
     )
 }

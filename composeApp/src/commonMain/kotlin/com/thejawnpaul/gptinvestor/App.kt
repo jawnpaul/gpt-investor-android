@@ -67,7 +67,6 @@ fun App(
     val hasSession by remember(sessionKindProvider) {
         sessionKindProvider.sessionKind.map { it.hasSession }
     }.collectAsState(initial = false)
-    val hasCompletedOnboarding by preferences.hasCompletedOnboarding.collectAsState(initial = null)
 
     var showSplash by remember { mutableStateOf(true) }
     var isNavGraphReady by remember { mutableStateOf(false) }
@@ -171,7 +170,6 @@ fun App(
                     SetUpNavGraph(
                         navController = navController,
                         hasSession = hasSession,
-                        hasCompletedOnboarding = hasCompletedOnboarding ?: false,
                         onAuthEntry = onAuthEntry
                     )
 

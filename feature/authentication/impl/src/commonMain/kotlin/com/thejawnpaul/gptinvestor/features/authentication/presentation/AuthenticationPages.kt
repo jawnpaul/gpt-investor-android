@@ -36,6 +36,10 @@ internal class AuthenticationPages(@Provided private val exit: AuthenticationExi
                 navArgument(LOGIN_EMAIL_ARG) {
                     type = NavType.StringType
                     defaultValue = ""
+                },
+                navArgument(LOGIN_SIGN_UP_ARG) {
+                    type = NavType.BoolType
+                    defaultValue = false
                 }
             )
         ) { LoginPage(exit) },
@@ -93,6 +97,11 @@ private fun PageScope.LoginPage(exit: AuthenticationExit) {
                     exit.onSignedIn(navigator)
                 }
 
+                LoginUiAction.OnGoToStockPick -> {
+                    autofillManager?.commit()
+                    exit.onSignedUp(navigator)
+                }
+
                 is LoginUiAction.OnGoToForgotPassword -> {
                     navigator.navigate(AuthenticationRoutes.forgotPassword(action.email))
                 }
@@ -144,9 +153,11 @@ private fun PageScope.SignUpPage(exit: AuthenticationExit, email: Boolean) {
 
                 SignUpUiAction.OnGoToHome -> exit.onSignedIn(navigator)
 
-                SignUpUiAction.OnGoToLogin -> navigator.replaceSignUpWithLogin(email = "")
+                SignUpUiAction.OnGoToStockPick -> exit.onSignedUp(navigator)
 
-                is SignUpUiAction.OnContinueToLogin -> navigator.replaceSignUpWithLogin(action.email)
+                SignUpUiAction.OnGoToLogin -> navigator.replaceSignUpWithLogin(email = "", signUp = false)
+
+                is SignUpUiAction.OnContinueToLogin -> navigator.replaceSignUpWithLogin(action.email, action.signUp)
 
                 SignUpUiAction.OnGuestSessionStarted -> {
                     showMessage(getString(Res.string.guest_session_started))
@@ -176,9 +187,9 @@ private fun PageScope.SignUpPage(exit: AuthenticationExit, email: Boolean) {
     }
 }
 
-private fun Navigator.replaceSignUpWithLogin(email: String) {
+private fun Navigator.replaceSignUpWithLogin(email: String, signUp: Boolean) {
     navigate(
-        route = AuthenticationRoutes.login(email),
+        route = AuthenticationRoutes.login(email, signUp),
         options = NavigateOptions(popUpToRoute = AuthenticationRoutes.SIGN_UP, inclusive = true)
     )
 }

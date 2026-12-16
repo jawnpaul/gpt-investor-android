@@ -583,4 +583,8 @@
         <item quantity="other">Verbundene Aktien</item>
     </plurals>
     <string name="app_loading">Wird geladen</string>
+    <plurals name="home_digest_title_count">
+        <item quantity="one">Ihre Aktie, erklärt</item>
+        <item quantity="other">Ihre %1$d Aktien, erklärt</item>
+    </plurals>
 </resources>

@@ -13,7 +13,7 @@ sealed interface DigestCardUi {
     data object Error : DigestCardUi
     data object Empty : DigestCardUi
     data class Pending(val nextTime: String?, val isPremium: Boolean, val canNotify: Boolean) : DigestCardUi
-    data class Ready(val isStale: Boolean) : DigestCardUi
+    data class Ready(val isStale: Boolean, val stockCount: Int) : DigestCardUi
 }
 
 data class LockedStocksUi(val summary: String?)
@@ -73,7 +73,7 @@ private fun DailyDigestView.toDigestCardUi(notificationsOn: Boolean): DigestCard
         isPremium = isPremium,
         canNotify = !notificationsOn
     )
-    else -> DigestCardUi.Ready(isStale = isStale)
+    else -> DigestCardUi.Ready(isStale = isStale, stockCount = stocks.size + lockedStocksCount)
 }
 
 private fun DailyDigestView.toHomeStocksUi(): HomeStocksUi = when {

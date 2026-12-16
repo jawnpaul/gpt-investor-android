@@ -461,13 +461,6 @@ private fun SuggestedStockTile(
     logoModifier: Modifier = Modifier
 ) {
     val haptics = LocalHapticFeedback.current
-    val logo = tickerStock(
-        ticker = stock.ticker,
-        title = stock.name,
-        subtitle = stock.ticker,
-        percent = null,
-        imageUrl = stock.logoUrl.ifBlank { null }
-    )
     GiCard(
         modifier = modifier,
         onClick = {
@@ -482,10 +475,9 @@ private fun SuggestedStockTile(
             verticalArrangement = Arrangement.spacedBy(GiSpace.x2)
         ) {
             GiLogoTile(
-                initials = logo.initials,
-                brandColor = logo.brandColor,
+                initials = stock.initials,
                 modifier = logoModifier,
-                imageUrl = logo.imageUrl
+                imageUrl = stock.logoUrl.ifBlank { null }
             )
             GiText(
                 text = stock.displayTicker,

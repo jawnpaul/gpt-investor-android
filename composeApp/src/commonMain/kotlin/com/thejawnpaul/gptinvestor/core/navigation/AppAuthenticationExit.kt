@@ -9,7 +9,11 @@ class AppAuthenticationExit : AuthenticationExit {
         navigator.navigate(Screen.HomeTabScreen.route, NavigateOptions(clearBackStack = true))
     }
 
+    override fun onSignedUp(navigator: Navigator) {
+        navigator.navigate(Screen.OnboardingScreen.route, NavigateOptions(clearBackStack = true))
+    }
+
     override fun onGuestSessionStarted(navigator: Navigator) {
-        navigator.navigate(Screen.HomeTabScreen.route, NavigateOptions(clearBackStack = true))
+        navigator.navigate(Screen.OnboardingScreen.route, NavigateOptions(clearBackStack = true))
     }
 }

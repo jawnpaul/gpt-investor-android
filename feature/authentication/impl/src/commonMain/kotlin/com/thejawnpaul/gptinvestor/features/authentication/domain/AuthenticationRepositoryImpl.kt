@@ -16,14 +16,11 @@ import com.thejawnpaul.gptinvestor.features.authentication.data.remote.User
 import com.thejawnpaul.gptinvestor.features.authentication.data.remote.extractApiErrorMessage
 import com.thejawnpaul.gptinvestor.features.notification.domain.TokenSyncManager
 import com.thejawnpaul.gptinvestor.remote.BearerTokenManager
-import com.thejawnpaul.gptinvestor.remote.GuestTokenRequest
 import com.thejawnpaul.gptinvestor.remote.TokenStorage
 import dev.gitlive.firebase.Firebase
 import dev.gitlive.firebase.auth.AuthCredential
 import dev.gitlive.firebase.auth.FirebaseAuth
 import dev.gitlive.firebase.auth.auth
-import dev.gitlive.firebase.installations.installations
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
@@ -33,7 +30,6 @@ import org.koin.core.annotation.Singleton
 private const val EVENT_LOG_IN = "log-in"
 private const val EVENT_SIGN_UP = "sign-up"
 private const val EVENT_LOG_OUT = "log-out"
-private const val EVENT_GUEST_LOGIN_FAILED = "guest-login-failed"
 private const val EVENT_DELETE_ACCOUNT = "delete-account"
 private const val EVENT_LOG_IN_FAILED = "log-in-failed"
 
@@ -253,34 +249,6 @@ internal class AuthenticationRepositoryImpl(
     ).onSuccess {
         trackAuthEvent(isSignUp = true, method = METHOD_APPLE)
     }.onFailure { logFirebaseLoginFailed(it, METHOD_APPLE) }
-
-    override suspend fun acquireTemporaryToken(): Result<Unit> = try {
-        val id = Firebase.installations.getId()
-        val response = apiService.guestLogin(request = GuestTokenRequest(uniqueId = id))
-        if (response.isSuccessful) {
-            response.body?.let { loginResponse ->
-                tokenStorage.saveAccessToken(loginResponse.accessToken ?: "")
-                bearerTokenManager.clearCache()
-                Result.success(Unit)
-            } ?: Result.failure(Exception("Empty response"))
-        } else {
-            analyticsLogger.logEvent(
-                eventName = EVENT_GUEST_LOGIN_FAILED,
-                params = mapOf(
-                    "error_type" to response.code,
-                    "error_code" to (parseApiError(response.errorBody).code ?: "none")
-                )
-            )
-            Result.failure(Exception(extractApiErrorMessage(response.errorBody, "Failed to acquire token")))
-        }
-    } catch (e: Exception) {
-        if (e is CancellationException) throw e
-        analyticsLogger.logEvent(
-            eventName = EVENT_GUEST_LOGIN_FAILED,
-            params = mapOf("error_type" to e.message.toString(), "error_code" to "none")
-        )
-        Result.failure(e)
-    }
 
     private fun logFirebaseLoginFailed(failure: Throwable, method: String) {
         when (failure) {

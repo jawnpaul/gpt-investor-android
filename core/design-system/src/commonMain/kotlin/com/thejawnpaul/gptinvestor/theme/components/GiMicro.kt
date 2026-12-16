@@ -21,7 +21,10 @@ fun rememberSettleScale(active: Boolean, from: Float = 0.9f, overshoot: Float = 
     LaunchedEffect(active) {
         val play = active && !settledFor && !reducedMotion
         settledFor = active
-        if (!play) return@LaunchedEffect
+        if (!play) {
+            scale.snapTo(1f)
+            return@LaunchedEffect
+        }
         scale.snapTo(from)
         if (overshoot > 1f) {
             scale.animateTo(

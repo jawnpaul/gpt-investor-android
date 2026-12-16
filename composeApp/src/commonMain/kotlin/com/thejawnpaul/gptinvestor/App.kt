@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -92,7 +93,7 @@ fun App(
     val currentOnDeepLinkConsume by rememberUpdatedState(onDeepLinkConsume)
     val currentOnReady by rememberUpdatedState(onReady)
 
-    LaunchedEffect(hasSession) {
+    SideEffect {
         if (opensOnHome == null && hasSession != null) opensOnHome = hasSession
     }
 
@@ -219,9 +220,9 @@ fun App(
                                 Modifier
                             } else {
                                 Modifier.animateEnterExit(
-                                    exit = fadeOut(tween(GiMotion.FAST, easing = GiEasing.standard)) +
+                                    exit = fadeOut(tween(GiMotion.FAST, easing = GiEasing.emphasised)) +
                                         scaleOut(
-                                            tween(GiMotion.FAST, easing = GiEasing.standard),
+                                            tween(GiMotion.FAST, easing = GiEasing.emphasised),
                                             targetScale = START_SCREEN_EXIT_SCALE
                                         )
                                 )

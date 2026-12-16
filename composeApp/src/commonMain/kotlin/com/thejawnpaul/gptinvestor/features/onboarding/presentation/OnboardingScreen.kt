@@ -76,6 +76,7 @@ import com.thejawnpaul.gptinvestor.features.company.presentation.ui.brief.compan
 import com.thejawnpaul.gptinvestor.features.company.presentation.ui.brief.previewCompanyBrief
 import com.thejawnpaul.gptinvestor.features.investor.presentation.ui.component.tickerStock
 import com.thejawnpaul.gptinvestor.features.onboarding.domain.model.SuggestedStock
+import com.thejawnpaul.gptinvestor.features.onboarding.domain.model.companyInitials
 import com.thejawnpaul.gptinvestor.features.onboarding.presentation.state.BriefView
 import com.thejawnpaul.gptinvestor.features.onboarding.presentation.state.OnboardingUiState
 import com.thejawnpaul.gptinvestor.onboarding_brief_disclaimer
@@ -365,7 +366,7 @@ private fun SearchResultRow(
         subtitle = company.ticker,
         leading = {
             GiLogoTile(
-                initials = logo.initials,
+                initials = companyInitials(name = company.name, ticker = company.ticker),
                 brandColor = logo.brandColor,
                 modifier = logoModifier,
                 imageUrl = logo.imageUrl
@@ -461,13 +462,6 @@ private fun SuggestedStockTile(
     logoModifier: Modifier = Modifier
 ) {
     val haptics = LocalHapticFeedback.current
-    val logo = tickerStock(
-        ticker = stock.ticker,
-        title = stock.name,
-        subtitle = stock.ticker,
-        percent = null,
-        imageUrl = stock.logoUrl.ifBlank { null }
-    )
     GiCard(
         modifier = modifier,
         onClick = {
@@ -482,10 +476,9 @@ private fun SuggestedStockTile(
             verticalArrangement = Arrangement.spacedBy(GiSpace.x2)
         ) {
             GiLogoTile(
-                initials = logo.initials,
-                brandColor = logo.brandColor,
+                initials = stock.initials,
                 modifier = logoModifier,
-                imageUrl = logo.imageUrl
+                imageUrl = stock.logoUrl.ifBlank { null }
             )
             GiText(
                 text = stock.displayTicker,
@@ -616,7 +609,7 @@ private fun BriefLoading(
                         subtitle = ticker,
                         percent = null,
                         imageUrl = state.selectedLogoUrl
-                    ),
+                    ).copy(initials = companyInitials(name = companyName, ticker = ticker)),
                     size = GiStockSummarySize.Header,
                     logoModifier = sharedLogoModifier(
                         pickLogoKey(ticker),

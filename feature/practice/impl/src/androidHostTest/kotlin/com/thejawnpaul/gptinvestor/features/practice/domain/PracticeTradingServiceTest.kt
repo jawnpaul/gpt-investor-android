@@ -1,0 +1,52 @@
+package com.thejawnpaul.gptinvestor.features.practice.domain
+
+import com.google.common.truth.Truth.assertThat
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.OrderRequest
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.OrderStatus
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeAccess
+import com.thejawnpaul.gptinvestor.features.practice.presentation.FakePracticeRepository.Companion.account
+import com.thejawnpaul.gptinvestor.features.practice.presentation.FakePracticeRepository.Companion.holding
+import com.thejawnpaul.gptinvestor.features.practice.presentation.FakePracticeRepository.Companion.order
+import com.thejawnpaul.gptinvestor.features.practice.presentation.FakePracticeRepository.Companion.usMarket
+import com.thejawnpaul.gptinvestor.features.practice.presentation.FakePracticeRepository.Companion.usd
+import org.junit.Test
+
+class PracticeTradingServiceTest {
+
+    private val on = PracticeAccess(isOn = true, markets = listOf(usMarket))
+
+    @Test
+    fun `should allow trading a stock whose market the server lists`() {
+        val stock = practiceStock("JNJ", "US", on, account())
+
+        assertThat(stock.canTrade).isTrue()
+        assertThat(stock.hasPracticed).isFalse()
+    }
+
+    @Test
+    fun `should not allow trading when practice is off, the market is missing or the account isn't loaded`() {
+        assertThat(practiceStock("JNJ", "US", PracticeAccess.Off, account())).isEqualTo(PracticeStock.None)
+        assertThat(practiceStock("DANGCEM", "NG", on, account())).isEqualTo(PracticeStock.None)
+        assertThat(practiceStock("JNJ", "US", on, null)).isEqualTo(PracticeStock.None)
+    }
+
+    @Test
+    fun `should show the holding and a waiting buy for the stock`() {
+        val queued = order(OrderRequest.Buy("JNJ", 50_000), OrderStatus.Queued)
+        val account = account(holdings = listOf(holding("jnj", "2.5"))).copy(openOrders = listOf(queued))
+
+        val stock = practiceStock("JNJ", "US", on, account)
+
+        assertThat(stock.holding).isEqualTo(HeldShares("2.5", 11.1))
+        assertThat(stock.waitingOrder).isEqualTo(WaitingOrder.Buy(usd(50_000), queued.fillsAt))
+        assertThat(stock.hasPracticed).isTrue()
+    }
+
+    @Test
+    fun `should count holdings in other stocks as having practised`() {
+        val stock = practiceStock("JNJ", "US", on, account(holdings = listOf(holding("AAPL", "1"))))
+
+        assertThat(stock.holding).isNull()
+        assertThat(stock.hasPracticed).isTrue()
+    }
+}

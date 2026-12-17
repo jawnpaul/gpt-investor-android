@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="practice_side_buy">Купити</string>
+    <string name="practice_side_sell">Продати</string>
+    <string name="practice_buy_title">Купити %1$s</string>
+    <string name="practice_trade_title">Торгувати %1$s</string>
+    <string name="practice_amount">Сума</string>
+    <string name="practice_shares">Акції</string>
+    <string name="practice_available">Доступно: %1$s</string>
+    <string name="practice_about_shares">Близько %1$s акцій за %2$s</string>
+    <string name="practice_about_shares_when">Близько %1$s акцій · купівля %2$s</string>
+    <string name="practice_about_value">Близько %1$s за %2$s</string>
+    <string name="practice_about_value_when">Близько %1$s · продаж %2$s</string>
+    <string name="practice_per_share">%1$s за акцію</string>
+    <string name="practice_over_limit">Це більше, ніж у вас є.</string>
+    <string name="practice_minimum">Мінімум — %1$s</string>
+    <string name="practice_minimum_unknown">Це менше за мінімум.</string>
+    <string name="practice_invalid">Перевірте суму і спробуйте ще раз.</string>
+    <string name="practice_unavailable">Зараз цією акцією торгувати не можна.</string>
+    <string name="practice_market_closed">Ринок закритий. Відкриється %1$s.</string>
+    <string name="practice_enter_amount">Введіть суму</string>
+    <string name="practice_enter_shares">Введіть кількість акцій</string>
+    <string name="practice_buy_amount">Купити %2$s на %1$s</string>
+    <string name="practice_buy_amount_when">Купити %2$s на %1$s %3$s</string>
+    <string name="practice_sell_shares">Продати %1$s %2$s</string>
+    <string name="practice_sell_shares_when">Продати %1$s %2$s %3$s</string>
+    <string name="practice_max">Макс.</string>
+    <string name="practice_not_real">Навчальні гроші, не справжні.</string>
+    <string name="practice_failed_buy">Не вдалося. Нічого не куплено.</string>
+    <string name="practice_failed_sell">Не вдалося. Нічого не продано.</string>
+    <string name="practice_offline">Ви офлайн. Підключіться, щоб торгувати.</string>
+    <string name="practice_bought">Куплено %1$s %2$s</string>
+    <string name="practice_sold">Продано %1$s %2$s за %3$s</string>
+    <string name="practice_buys_when">Купівля %1$s</string>
+    <string name="practice_sells_when">Продаж %1$s</string>
+    <string name="practice_order_placed">Заявку створено</string>
+</resources>

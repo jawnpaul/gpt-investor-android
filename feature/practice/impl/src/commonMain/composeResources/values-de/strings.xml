@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="practice_side_buy">Kaufen</string>
+    <string name="practice_side_sell">Verkaufen</string>
+    <string name="practice_buy_title">%1$s kaufen</string>
+    <string name="practice_trade_title">%1$s handeln</string>
+    <string name="practice_amount">Betrag</string>
+    <string name="practice_shares">Aktien</string>
+    <string name="practice_available">%1$s verfügbar</string>
+    <string name="practice_about_shares">Etwa %1$s Aktien zu %2$s</string>
+    <string name="practice_about_shares_when">Etwa %1$s Aktien · Kauf %2$s</string>
+    <string name="practice_about_value">Etwa %1$s zu %2$s</string>
+    <string name="practice_about_value_when">Etwa %1$s · Verkauf %2$s</string>
+    <string name="practice_per_share">%1$s pro Aktie</string>
+    <string name="practice_over_limit">Das ist mehr, als du hast.</string>
+    <string name="practice_minimum">Das Minimum ist %1$s</string>
+    <string name="practice_minimum_unknown">Das liegt unter dem Minimum.</string>
+    <string name="practice_invalid">Prüfe den Betrag und versuch es noch einmal.</string>
+    <string name="practice_unavailable">Diese Aktie kannst du gerade nicht handeln.</string>
+    <string name="practice_market_closed">Markt geschlossen. Öffnet %1$s.</string>
+    <string name="practice_enter_amount">Betrag eingeben</string>
+    <string name="practice_enter_shares">Aktien eingeben</string>
+    <string name="practice_buy_amount">%1$s %2$s kaufen</string>
+    <string name="practice_buy_amount_when">%1$s %2$s kaufen, %3$s</string>
+    <string name="practice_sell_shares">%1$s %2$s verkaufen</string>
+    <string name="practice_sell_shares_when">%1$s %2$s verkaufen, %3$s</string>
+    <string name="practice_max">Max</string>
+    <string name="practice_not_real">Übungsgeld, kein echtes Geld.</string>
+    <string name="practice_failed_buy">Hat nicht geklappt. Nichts wurde gekauft.</string>
+    <string name="practice_failed_sell">Hat nicht geklappt. Nichts wurde verkauft.</string>
+    <string name="practice_offline">Du bist offline. Verbinde dich, um zu handeln.</string>
+    <string name="practice_bought">%1$s %2$s gekauft</string>
+    <string name="practice_sold">%1$s %2$s für %3$s verkauft</string>
+    <string name="practice_buys_when">Kauf %1$s</string>
+    <string name="practice_sells_when">Verkauf %1$s</string>
+    <string name="practice_order_placed">Auftrag erteilt</string>
+</resources>

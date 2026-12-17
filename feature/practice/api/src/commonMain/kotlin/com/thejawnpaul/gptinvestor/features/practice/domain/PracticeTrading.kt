@@ -1,0 +1,37 @@
+package com.thejawnpaul.gptinvestor.features.practice.domain
+
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.Money
+import kotlin.time.Instant
+import kotlinx.coroutines.flow.Flow
+
+interface PracticeTrading {
+
+    fun stock(ticker: String, market: String): Flow<PracticeStock>
+
+    suspend fun refresh()
+
+    fun openTrade(request: TradeRequest)
+}
+
+data class TradeRequest(val ticker: String, val market: String, val source: String)
+
+data class PracticeStock(
+    val canTrade: Boolean,
+    val holding: HeldShares?,
+    val waitingOrder: WaitingOrder?,
+    val hasPracticed: Boolean
+) {
+    companion object {
+        val None = PracticeStock(canTrade = false, holding = null, waitingOrder = null, hasPracticed = false)
+    }
+}
+
+data class HeldShares(val shares: String, val gainPct: Double)
+
+sealed interface WaitingOrder {
+    val fillsAt: Instant?
+
+    data class Buy(val amount: Money, override val fillsAt: Instant?) : WaitingOrder
+
+    data class Sell(val shares: String, override val fillsAt: Instant?) : WaitingOrder
+}

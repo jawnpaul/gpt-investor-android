@@ -19,10 +19,10 @@ data class PracticeStock(
     val canTrade: Boolean,
     val holding: HeldShares?,
     val waitingOrder: WaitingOrder?,
-    val hasPracticed: Boolean
+    val isNewPractiser: Boolean
 ) {
     companion object {
-        val None = PracticeStock(canTrade = false, holding = null, waitingOrder = null, hasPracticed = false)
+        val None = PracticeStock(canTrade = false, holding = null, waitingOrder = null, isNewPractiser = false)
     }
 }
 

@@ -44,9 +44,10 @@ internal fun practiceStock(
     access: PracticeAccess,
     account: PracticeAccount?
 ): PracticeStock {
-    if (account == null || !access.isOn || access.markets.none { it.market.equals(market, ignoreCase = true) }) {
+    if (!access.isOn || access.markets.none { it.market.equals(market, ignoreCase = true) }) {
         return PracticeStock.None
     }
+    if (account == null) return PracticeStock.None.copy(canTrade = true)
     val holding = account.holdings.firstOrNull { it.ticker.equals(ticker, ignoreCase = true) }
     val waiting = account.openOrders.firstOrNull {
         it.ticker.equals(ticker, ignoreCase = true) && it.status == OrderStatus.Queued
@@ -60,6 +61,6 @@ internal fun practiceStock(
                 OrderSide.Sell -> order.sharesRequested?.let { WaitingOrder.Sell(it, order.fillsAt) }
             }
         },
-        hasPracticed = account.holdings.isNotEmpty() || account.openOrders.isNotEmpty()
+        isNewPractiser = account.holdings.isEmpty() && account.openOrders.isEmpty()
     )
 }

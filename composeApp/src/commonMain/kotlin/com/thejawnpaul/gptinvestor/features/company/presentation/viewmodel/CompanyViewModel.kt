@@ -130,7 +130,7 @@ class CompanyViewModel(
                 showSpotlight = spotlightSeen != true,
                 practice = practice,
                 showTradeSpotlight = practice.canTrade &&
-                    !practice.hasPracticed &&
+                    practice.isNewPractiser &&
                     spotlightSeen == true &&
                     tradeSpotlightSeen != true
             )
@@ -667,13 +667,13 @@ class CompanyViewModel(
             CompanyDetailEvent.TradePractice -> {
                 val request = _selectedCompany.value.tradeRequest() ?: return
                 val params = practiceSourceParams(request.source) + ("ticker" to request.ticker)
+                viewModelScope.launch { appPreferences.setHasTradeSpotlightSeen(true) }
                 if (!capabilities.value.canTradePractice) {
                     analyticsLogger.logEvent(EVENT_PRACTICE_SIGNUP_PROMPTED, params)
                     lockedActionHandler.onLockedAction(LockedAction.TradePractice(request.ticker, request.source))
                     return
                 }
                 analyticsLogger.logEvent(EVENT_PRACTICE_ENTRY_TAPPED, params)
-                viewModelScope.launch { appPreferences.setHasTradeSpotlightSeen(true) }
                 practiceTrading.openTrade(request)
             }
 

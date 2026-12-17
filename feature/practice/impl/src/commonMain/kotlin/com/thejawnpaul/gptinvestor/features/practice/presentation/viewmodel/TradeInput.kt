@@ -49,4 +49,18 @@ internal fun String.toShareCount(): String? {
 internal fun Long.toInput(): String =
     if (this % 100 == 0L) (this / 100).toString() else "${this / 100}.${(this % 100).toString().padStart(2, '0')}"
 
+internal fun String.toMicroShares(): Long? {
+    val whole = substringBefore('.').ifEmpty { "0" }
+    val fraction = substringAfter('.', "").padEnd(SHARE_PLACES, '0').take(SHARE_PLACES)
+    return "$whole$fraction".toLongOrNull()
+}
+
+internal fun Long.toShareString(): String {
+    val whole = this / MICROS_PER_SHARE
+    val fraction = (this % MICROS_PER_SHARE).toString().padStart(SHARE_PLACES, '0').trimEnd('0')
+    return if (fraction.isEmpty()) whole.toString() else "$whole.$fraction"
+}
+
 private const val MAX_INPUT_LENGTH = 12
+private const val SHARE_PLACES = 6
+private const val MICROS_PER_SHARE = 1_000_000L

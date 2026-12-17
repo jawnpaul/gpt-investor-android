@@ -86,4 +86,6 @@ sealed interface TradeOutcome {
     data class Sold(val shares: String, val ticker: String, val total: Money) : TradeOutcome
 
     data class Queued(val side: TradeSide, val fillsAt: Instant?) : TradeOutcome
+
+    data object Placed : TradeOutcome
 }

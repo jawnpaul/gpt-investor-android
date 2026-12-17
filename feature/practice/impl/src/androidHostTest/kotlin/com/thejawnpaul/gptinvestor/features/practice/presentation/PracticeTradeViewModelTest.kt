@@ -16,6 +16,7 @@ import com.thejawnpaul.gptinvestor.features.practice.presentation.FakePracticeRe
 import com.thejawnpaul.gptinvestor.features.practice.presentation.FakePracticeRepository.Companion.order
 import com.thejawnpaul.gptinvestor.features.practice.presentation.FakePracticeRepository.Companion.preview
 import com.thejawnpaul.gptinvestor.features.practice.presentation.FakePracticeRepository.Companion.usd
+import com.thejawnpaul.gptinvestor.features.practice.presentation.state.TradeAvailable
 import com.thejawnpaul.gptinvestor.features.practice.presentation.state.TradeButtonLabel
 import com.thejawnpaul.gptinvestor.features.practice.presentation.state.TradeHint
 import com.thejawnpaul.gptinvestor.features.practice.presentation.state.TradeNotice
@@ -195,7 +196,15 @@ class PracticeTradeViewModelTest {
         verify {
             analyticsLogger.logEvent(
                 EVENT_PRACTICE_ORDER_PLACED,
-                mapOf("ticker" to "JNJ", "side" to "buy", "status" to "filled", "source" to "company")
+                mapOf(
+                    "ticker" to "JNJ",
+                    "market" to "US",
+                    "side" to "buy",
+                    "status" to "filled",
+                    "source" to "company",
+                    "first_trade" to true,
+                    "amount_usd" to 500.0
+                )
             )
         }
     }
@@ -263,7 +272,7 @@ class PracticeTradeViewModelTest {
         verify {
             analyticsLogger.logEvent(
                 EVENT_PRACTICE_TRADE_FAILED,
-                mapOf("ticker" to "JNJ", "side" to "buy", "reason" to "server_error")
+                mapOf("ticker" to "JNJ", "market" to "US", "side" to "buy", "reason" to "server_error")
             )
         }
     }
@@ -312,5 +321,71 @@ class PracticeTradeViewModelTest {
         type(vm, "100")
 
         assertThat(vm.sheet.quickAmounts.filter { it.selected }.map { it.amount }).containsExactly(Money(10_000, "USD"))
+    }
+
+    @Test
+    fun `should use a new key after the server returns the order as failed`() = runTest(testDispatcher) {
+        repository.placeResult = { Either.Right(PlacedOrder(order(it, OrderStatus.Failed), null)) }
+        val vm = openSheet()
+        type(vm, "500")
+
+        vm.handleEvent(PracticeTradeEvent.Submit)
+        advanceUntilIdle()
+        assertThat(vm.sheet.notice).isEqualTo(TradeNotice.Failed)
+        vm.handleEvent(PracticeTradeEvent.Submit)
+        advanceUntilIdle()
+
+        assertThat(repository.placed[0].key).isNotEqualTo(repository.placed[1].key)
+    }
+
+    @Test
+    fun `should report an accepted order whose details can't be read as placed`() = runTest(testDispatcher) {
+        repository.placeResult = { Either.Left(Failure.DataError) }
+        val vm = openSheet()
+        type(vm, "500")
+
+        vm.actions.test {
+            vm.handleEvent(PracticeTradeEvent.Submit)
+            advanceUntilIdle()
+
+            assertThat(awaitItem()).isEqualTo(PracticeTradeAction.Done(TradeOutcome.Placed))
+        }
+    }
+
+    @Test
+    fun `should report a filled order without fill details as placed`() = runTest(testDispatcher) {
+        repository.placeResult = { Either.Right(PlacedOrder(order(it, OrderStatus.Filled), null)) }
+        val vm = openSheet()
+        type(vm, "500")
+
+        vm.actions.test {
+            vm.handleEvent(PracticeTradeEvent.Submit)
+            advanceUntilIdle()
+
+            assertThat(awaitItem()).isEqualTo(PracticeTradeAction.Done(TradeOutcome.Placed))
+        }
+    }
+
+    @Test
+    fun `should leave out shares set aside for queued sells`() = runTest(testDispatcher) {
+        val held = holding("JNJ", "10").copy(heldShares = "4")
+        repository.account.value = account(holdings = listOf(held))
+        val vm = openSheet()
+
+        assertThat(vm.sheet.available).isEqualTo(TradeAvailable.Shares("6"))
+        type(vm, "6")
+        assertThat(repository.previews).containsExactly(OrderRequest.Sell("JNJ", "6"))
+    }
+
+    @Test
+    fun `should keep the preview when the account changes while it loads`() = runTest(testDispatcher) {
+        repository.account.value = account(holdings = listOf(holding("JNJ", "2.5")))
+        val vm = openSheet()
+
+        vm.handleEvent(PracticeTradeEvent.InputChanged("2.5"))
+        repository.account.value = account(holdings = listOf(holding("JNJ", "3")))
+        advanceUntilIdle()
+
+        assertThat(vm.sheet.canSubmit).isTrue()
     }
 }

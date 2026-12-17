@@ -141,7 +141,7 @@ class CompanyViewModelPracticeTest {
 
     @Test
     fun `should not show the trade spotlight to people who already practise`() = runTest(testDispatcher) {
-        stock.value = tradable.copy(holding = HeldShares("2", 1.5), hasPracticed = true)
+        stock.value = tradable.copy(holding = HeldShares("2", 1.5), isNewPractiser = false)
         val vm = subscribedViewModel()
 
         assertThat(vm.selectedCompany.value.showTradeSpotlight).isFalse()
@@ -180,13 +180,14 @@ class CompanyViewModelPracticeTest {
 
         verify { lockedActionHandler.onLockedAction(LockedAction.TradePractice("JNJ", "company")) }
         verify(exactly = 0) { practiceTrading.openTrade(any()) }
+        coVerify { appPreferences.setHasTradeSpotlightSeen(true) }
         verify {
             analyticsLogger.logEvent(EVENT_PRACTICE_SIGNUP_PROMPTED, mapOf("source" to "company", "ticker" to "JNJ"))
         }
     }
 
     private companion object {
-        val tradable = PracticeStock(canTrade = true, holding = null, waitingOrder = null, hasPracticed = false)
+        val tradable = PracticeStock(canTrade = true, holding = null, waitingOrder = null, isNewPractiser = true)
         val brief = CompanyBrief(
             id = "1",
             ticker = "JNJ",

@@ -76,4 +76,5 @@ private suspend fun outcomeMessage(outcome: TradeOutcome): String = when (outcom
             fillTimeString(it)
         )
     } ?: getString(Res.string.practice_order_placed)
+    TradeOutcome.Placed -> getString(Res.string.practice_order_placed)
 }

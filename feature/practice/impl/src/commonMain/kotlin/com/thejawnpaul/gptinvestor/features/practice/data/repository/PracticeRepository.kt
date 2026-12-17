@@ -85,15 +85,11 @@ internal class PracticeRepository(private val apiService: PracticeApiService, pr
         emit(write { apiService.cancelOrder(id) })
     }
 
-    override suspend fun getTrades(side: OrderSide?, cursor: String?, limit: Int): Either<Failure, TradesPage> =
-        call({ apiService.getTrades(side?.key, cursor, limit) }) { it.toDomain() }
+    override suspend fun getTrades(side: OrderSide?, cursor: String?): Either<Failure, TradesPage> =
+        call({ apiService.getTrades(side?.key, cursor) }) { it.toDomain() }
 
-    override suspend fun getLeaderboard(
-        period: LeaderboardPeriod,
-        page: Int,
-        pageSize: Int
-    ): Either<Failure, LeaderboardPage> =
-        call({ apiService.getLeaderboard(period.key, page, pageSize) }) { it.toDomain() }
+    override suspend fun getLeaderboard(period: LeaderboardPeriod, page: Int): Either<Failure, LeaderboardPage> =
+        call({ apiService.getLeaderboard(period.key, page) }) { it.toDomain() }
 
     override suspend fun getStanding(period: LeaderboardPeriod): Flow<Either<Failure, LeaderboardStanding>> = flow {
         emit(call({ apiService.getStanding(period.key) }) { it.toDomain() })

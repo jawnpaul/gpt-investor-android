@@ -34,18 +34,16 @@ internal class PracticeApiService(@Provided private val client: HttpClient) {
     suspend fun cancelOrder(id: String): KtorResponse<OrderResponse> =
         client.delete("v1/practice/orders/$id").toKtorResponse()
 
-    suspend fun getTrades(side: String?, cursor: String?, limit: Int): KtorResponse<TradesResponse> =
+    suspend fun getTrades(side: String?, cursor: String?): KtorResponse<TradesResponse> =
         client.get("v1/practice/trades") {
-            parameter("limit", limit)
             side?.let { parameter("side", it) }
             cursor?.let { parameter("cursor", it) }
         }.toKtorResponse()
 
-    suspend fun getLeaderboard(period: String, page: Int, pageSize: Int): KtorResponse<LeaderboardResponse> =
+    suspend fun getLeaderboard(period: String, page: Int): KtorResponse<LeaderboardResponse> =
         client.get("v1/practice/leaderboard") {
             parameter("period", period)
             parameter("page", page)
-            parameter("page_size", pageSize)
         }.toKtorResponse()
 
     suspend fun getStanding(period: String): KtorResponse<StandingResponse> = client.get("v1/practice/leaderboard/me") {

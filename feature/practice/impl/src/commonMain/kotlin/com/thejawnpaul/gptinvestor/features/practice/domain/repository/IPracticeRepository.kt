@@ -30,9 +30,9 @@ interface IPracticeRepository : PracticeAvailability {
 
     suspend fun cancelOrder(id: String): Flow<Either<Failure, PlacedOrder>>
 
-    suspend fun getTrades(side: OrderSide?, cursor: String?, limit: Int): Either<Failure, TradesPage>
+    suspend fun getTrades(side: OrderSide?, cursor: String?): Either<Failure, TradesPage>
 
-    suspend fun getLeaderboard(period: LeaderboardPeriod, page: Int, pageSize: Int): Either<Failure, LeaderboardPage>
+    suspend fun getLeaderboard(period: LeaderboardPeriod, page: Int): Either<Failure, LeaderboardPage>
 
     suspend fun getStanding(period: LeaderboardPeriod): Flow<Either<Failure, LeaderboardStanding>>
 

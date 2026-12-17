@@ -107,6 +107,7 @@ import com.thejawnpaul.gptinvestor.theme.components.GiIconButtonVariant
 import com.thejawnpaul.gptinvestor.theme.components.GiIcons
 import com.thejawnpaul.gptinvestor.theme.components.GiListGroup
 import com.thejawnpaul.gptinvestor.theme.components.GiSectionHeader
+import com.thejawnpaul.gptinvestor.theme.components.GiSegmentedControl
 import com.thejawnpaul.gptinvestor.theme.components.GiSkeleton
 import com.thejawnpaul.gptinvestor.theme.components.GiStockRow
 import com.thejawnpaul.gptinvestor.theme.components.GiText
@@ -133,13 +134,15 @@ import com.thejawnpaul.gptinvestor.watchlist_sign_up_body
 import com.thejawnpaul.gptinvestor.watchlist_stocks_count
 import com.thejawnpaul.gptinvestor.watchlist_title
 import com.thejawnpaul.gptinvestor.watchlist_up_count
+import com.thejawnpaul.gptinvestor.watchlist_view_practice
+import com.thejawnpaul.gptinvestor.watchlist_view_watching
 import com.thejawnpaul.gptinvestor.watchlist_watch_cd
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
-private enum class WatchlistScreenState { Loading, SignUpRequired, Error, Empty, Content }
+private enum class WatchlistScreenState { Loading, SignUpRequired, Error, Empty, Content, Practice }
 
 private const val LARGE_TEXT_FONT_SCALE = 1.5f
 private const val SKELETON_ROWS = 6
@@ -147,9 +150,15 @@ private const val SKELETON_ROWS = 6
 private val ListSheetShape = GiRadius.md.copy(bottomStart = ZeroCornerSize, bottomEnd = ZeroCornerSize)
 
 @Composable
-fun WatchlistScreen(state: WatchlistUiState, onEvent: (WatchlistEvent) -> Unit, modifier: Modifier = Modifier) {
+fun WatchlistScreen(
+    state: WatchlistUiState,
+    onEvent: (WatchlistEvent) -> Unit,
+    modifier: Modifier = Modifier,
+    practicePortfolio: @Composable (Modifier) -> Unit = {}
+) {
     val screenState = when {
         state.requiresSignUp -> WatchlistScreenState.SignUpRequired
+        state.isPracticeView -> WatchlistScreenState.Practice
         state.isLoading &&
             state.watchlistItems.isEmpty() &&
             state.popularStocks.isEmpty() -> WatchlistScreenState.Loading
@@ -158,6 +167,11 @@ fun WatchlistScreen(state: WatchlistUiState, onEvent: (WatchlistEvent) -> Unit, 
         else -> WatchlistScreenState.Content
     }
     var pendingRemoval by remember { mutableStateOf<WatchlistItem?>(null) }
+    val viewSwitch: (@Composable () -> Unit)? = if (state.showPracticeSwitch) {
+        { WatchlistViewSwitch(isPractice = state.isPracticeView, onSelect = { onEvent(it) }) }
+    } else {
+        null
+    }
 
     AnimatedContent(
         targetState = screenState,
@@ -172,14 +186,14 @@ fun WatchlistScreen(state: WatchlistUiState, onEvent: (WatchlistEvent) -> Unit, 
     ) { target ->
         val onSearch = { onEvent(WatchlistEvent.OnSearchClick) }
         when (target) {
-            WatchlistScreenState.Loading -> WatchlistLoading(onSearch = onSearch)
+            WatchlistScreenState.Loading -> WatchlistLoading(onSearch = onSearch, viewSwitch = viewSwitch)
             WatchlistScreenState.SignUpRequired -> WatchlistSignUpPrompt(
                 onSearch = onSearch,
                 onSignIn = { onEvent(WatchlistEvent.OnSignInClick) },
                 onCreateAccount = { onEvent(WatchlistEvent.OnCreateAccountClick) }
             )
             WatchlistScreenState.Error -> Column(modifier = Modifier.fillMaxSize()) {
-                WatchlistHeader(onSearch = onSearch)
+                WatchlistHeader(onSearch = onSearch, viewSwitch = viewSwitch)
                 GiErrorState(
                     title = stringResource(Res.string.couldn_t_load_your_watchlist),
                     body = stringResource(
@@ -194,12 +208,17 @@ fun WatchlistScreen(state: WatchlistUiState, onEvent: (WatchlistEvent) -> Unit, 
                     modifier = Modifier.weight(1f)
                 )
             }
-            WatchlistScreenState.Empty -> WatchlistEmpty(state = state, onEvent = onEvent)
+            WatchlistScreenState.Empty -> WatchlistEmpty(state = state, onEvent = onEvent, viewSwitch = viewSwitch)
             WatchlistScreenState.Content -> WatchlistContent(
                 state = state,
                 onEvent = onEvent,
-                onRemove = { pendingRemoval = it }
+                onRemove = { pendingRemoval = it },
+                viewSwitch = viewSwitch
             )
+            WatchlistScreenState.Practice -> Column(modifier = Modifier.fillMaxSize()) {
+                WatchlistHeader(onSearch = onSearch, viewSwitch = viewSwitch)
+                practicePortfolio(Modifier.weight(1f))
+            }
         }
     }
 
@@ -220,12 +239,37 @@ fun WatchlistScreen(state: WatchlistUiState, onEvent: (WatchlistEvent) -> Unit, 
 private fun WatchlistHeader(
     onSearch: () -> Unit,
     modifier: Modifier = Modifier,
+    viewSwitch: (@Composable () -> Unit)? = null,
     subtitle: (@Composable () -> Unit)? = null
 ) {
+    Column(modifier = modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.statusBars)) {
+        WatchlistTitleRow(onSearch = onSearch, subtitle = subtitle)
+        if (viewSwitch != null) {
+            Box(modifier = Modifier.padding(start = GiSpace.gutter, end = GiSpace.gutter, bottom = GiSpace.x4)) {
+                viewSwitch()
+            }
+        }
+    }
+}
+
+@Composable
+private fun WatchlistViewSwitch(isPractice: Boolean, onSelect: (WatchlistEvent) -> Unit) {
+    GiSegmentedControl(
+        options = listOf(
+            stringResource(Res.string.watchlist_view_watching),
+            stringResource(Res.string.watchlist_view_practice)
+        ),
+        selectedIndex = if (isPractice) 1 else 0,
+        onSelect = { onSelect(WatchlistEvent.SelectPractice(practice = it == 1)) },
+        modifier = Modifier.fillMaxWidth()
+    )
+}
+
+@Composable
+private fun WatchlistTitleRow(onSearch: () -> Unit, subtitle: (@Composable () -> Unit)?) {
     Row(
-        modifier = modifier
+        modifier = Modifier
             .fillMaxWidth()
-            .windowInsetsPadding(WindowInsets.statusBars)
             .padding(
                 start = GiSpace.gutter,
                 end = GiSpace.gutter,
@@ -315,13 +359,14 @@ private fun Modifier.topEdge(color: Color): Modifier = drawWithCache {
 private fun WatchlistContent(
     state: WatchlistUiState,
     onEvent: (WatchlistEvent) -> Unit,
-    onRemove: (WatchlistItem) -> Unit
+    onRemove: (WatchlistItem) -> Unit,
+    viewSwitch: (@Composable () -> Unit)?
 ) {
     val colors = GiTheme.colors
     val offline = state.error == WatchlistLoadError.NETWORK
     val lockedCount = state.watchlistItems.count { it.briefStatus == WatchlistBriefStatus.LOCKED }
     val header = @Composable {
-        WatchlistHeader(onSearch = { onEvent(WatchlistEvent.OnSearchClick) }) {
+        WatchlistHeader(onSearch = { onEvent(WatchlistEvent.OnSearchClick) }, viewSwitch = viewSwitch) {
             WatchlistSubtitle(items = state.watchlistItems, offline = offline, pricesUpdatedAt = state.pricesUpdatedAt)
         }
         if (offline) {
@@ -561,10 +606,10 @@ private val SKEL_LINE_SMALL = 10.dp
 private val SKEL_TILE = 40.dp
 
 @Composable
-private fun WatchlistLoading(onSearch: () -> Unit) {
+private fun WatchlistLoading(onSearch: () -> Unit, viewSwitch: (@Composable () -> Unit)?) {
     val loadingLabel = stringResource(Res.string.watchlist_loading)
     Column(modifier = Modifier.fillMaxSize()) {
-        WatchlistHeader(onSearch = onSearch) {
+        WatchlistHeader(onSearch = onSearch, viewSwitch = viewSwitch) {
             Box(modifier = Modifier.padding(vertical = GiSpace.x1)) {
                 GiSkeleton(modifier = Modifier.size(width = SKEL_HEADER, height = SKEL_LINE))
             }
@@ -667,9 +712,13 @@ private fun WatchlistSignUpPrompt(onSearch: () -> Unit, onSignIn: () -> Unit, on
 }
 
 @Composable
-private fun WatchlistEmpty(state: WatchlistUiState, onEvent: (WatchlistEvent) -> Unit) {
+private fun WatchlistEmpty(
+    state: WatchlistUiState,
+    onEvent: (WatchlistEvent) -> Unit,
+    viewSwitch: (@Composable () -> Unit)?
+) {
     Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-        WatchlistHeader(onSearch = { onEvent(WatchlistEvent.OnSearchClick) })
+        WatchlistHeader(onSearch = { onEvent(WatchlistEvent.OnSearchClick) }, viewSwitch = viewSwitch)
         Column(
             modifier = Modifier
                 .fillMaxWidth()

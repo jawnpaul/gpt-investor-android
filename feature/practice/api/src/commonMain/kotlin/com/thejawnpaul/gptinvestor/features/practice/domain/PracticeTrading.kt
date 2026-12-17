@@ -13,7 +13,15 @@ interface PracticeTrading {
     fun openTrade(request: TradeRequest)
 
     val results: Flow<TradeMessage>
+
+    val portfolio: Flow<PortfolioSummary?>
+
+    val portfolioRequests: Flow<String>
+
+    fun openPortfolio(source: String)
 }
+
+data class PortfolioSummary(val total: Money, val returnPct: Double, val waitingOrder: WaitingOrder?)
 
 data class TradeMessage(val text: String, val isQueued: Boolean)
 

@@ -26,6 +26,7 @@ import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeAccoun
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeFailure
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeOrder
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeSuggestion
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.StockSearchSection
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.TradesPage
 import com.thejawnpaul.gptinvestor.features.practice.domain.repository.IPracticeRepository
 import kotlin.coroutines.cancellation.CancellationException
@@ -98,6 +99,9 @@ internal class PracticeRepository(private val apiService: PracticeApiService, pr
     override suspend fun getSuggestions(): Flow<Either<Failure, List<PracticeSuggestion>>> = flow {
         emit(call({ apiService.getSuggestions() }) { it.toDomain() })
     }
+
+    override suspend fun search(query: String): Either<Failure, List<StockSearchSection>> =
+        call({ apiService.search(query) }) { it.toDomain() }
 
     private suspend fun loadAccount(): Either<Failure, PracticeAccount> {
         val userId = preferences.userId.first()

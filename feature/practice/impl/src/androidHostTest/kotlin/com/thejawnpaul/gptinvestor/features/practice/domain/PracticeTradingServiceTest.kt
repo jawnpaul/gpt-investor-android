@@ -71,4 +71,45 @@ class PracticeTradingServiceTest {
         assertThat(service.results.first()).isEqualTo(message)
         assertThat(withTimeoutOrNull(100) { service.results.first() }).isNull()
     }
+
+    @Test
+    fun `should sum up the portfolio for Home with the first waiting order`() {
+        val queued = order(OrderRequest.Buy("JNJ", 50_000), OrderStatus.Queued)
+        val filled = order(OrderRequest.Buy("AAPL", 10_000), OrderStatus.Filled)
+
+        val summary = portfolioSummary(account(cash = 950_000, openOrders = listOf(filled, queued)))
+
+        assertThat(summary).isEqualTo(
+            PortfolioSummary(
+                total = usd(950_000),
+                returnPct = 0.0,
+                waitingOrder = WaitingOrder.Buy(usd(50_000), queued.fillsAt)
+            )
+        )
+    }
+
+    @Test
+    fun `should give Home no portfolio when practice is off or there is no account`() = runTest {
+        val repository = FakePracticeRepository()
+        val service = PracticeTradingService(repository)
+        assertThat(service.portfolio.first()).isNotNull()
+
+        repository.access.value = PracticeAccess.Off
+        assertThat(service.portfolio.first()).isNull()
+
+        repository.access.value = on
+        repository.account.value = null
+        assertThat(service.portfolio.first()).isNull()
+    }
+
+    @Test
+    fun `should keep the latest open-portfolio request until the Watchlist collects it`() = runTest {
+        val service = PracticeTradingService(FakePracticeRepository())
+
+        service.openPortfolio("company")
+        service.openPortfolio("home_card")
+
+        assertThat(service.portfolioRequests.first()).isEqualTo("home_card")
+        assertThat(withTimeoutOrNull(100) { service.portfolioRequests.first() }).isNull()
+    }
 }

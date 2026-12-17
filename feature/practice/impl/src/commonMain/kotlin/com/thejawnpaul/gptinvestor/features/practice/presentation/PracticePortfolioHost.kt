@@ -1,0 +1,73 @@
+package com.thejawnpaul.gptinvestor.features.practice.presentation
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalHapticFeedback
+import com.thejawnpaul.gptinvestor.features.practice.presentation.ui.PracticeCancelSheet
+import com.thejawnpaul.gptinvestor.features.practice.presentation.ui.PracticePortfolioScreen
+import com.thejawnpaul.gptinvestor.features.practice.presentation.viewmodel.PracticePortfolioAction
+import com.thejawnpaul.gptinvestor.features.practice.presentation.viewmodel.PracticePortfolioEvent
+import com.thejawnpaul.gptinvestor.features.practice.presentation.viewmodel.PracticePortfolioViewModel
+import com.thejawnpaul.gptinvestor.practice.Res
+import com.thejawnpaul.gptinvestor.practice.practice_cancel_failed
+import com.thejawnpaul.gptinvestor.practice.practice_cancel_too_late
+import com.thejawnpaul.gptinvestor.practice.practice_cancelled
+import com.thejawnpaul.gptinvestor.theme.components.GiHaptics
+import org.jetbrains.compose.resources.getString
+import org.koin.compose.viewmodel.koinViewModel
+import org.koin.core.annotation.Single
+
+@Single(binds = [PracticePortfolio::class])
+internal class PracticePortfolioHost : PracticePortfolio {
+
+    @Composable
+    override fun Content(
+        onOpenCompany: (ticker: String) -> Unit,
+        onFindStock: () -> Unit,
+        onMessage: (String) -> Unit,
+        modifier: Modifier
+    ) {
+        val viewModel = koinViewModel<PracticePortfolioViewModel>()
+        val state by viewModel.state.collectAsState()
+        val haptics = LocalHapticFeedback.current
+        val showMessage by rememberUpdatedState(onMessage)
+
+        LaunchedEffect(viewModel) { viewModel.handleEvent(PracticePortfolioEvent.Refresh) }
+
+        LaunchedEffect(viewModel) {
+            viewModel.actions.collect { action ->
+                when (action) {
+                    PracticePortfolioAction.Cancelled -> {
+                        haptics.performHapticFeedback(GiHaptics.Confirm)
+                        showMessage(getString(Res.string.practice_cancelled))
+                    }
+                    PracticePortfolioAction.AlreadyFilled -> showMessage(getString(Res.string.practice_cancel_too_late))
+                    PracticePortfolioAction.CancelFailed -> {
+                        haptics.performHapticFeedback(GiHaptics.Reject)
+                        showMessage(getString(Res.string.practice_cancel_failed))
+                    }
+                }
+            }
+        }
+
+        PracticePortfolioScreen(
+            state = state,
+            onEvent = viewModel::handleEvent,
+            onOpenCompany = onOpenCompany,
+            onFindStock = onFindStock,
+            modifier = modifier
+        )
+
+        state.cancelSheet?.let { sheet ->
+            PracticeCancelSheet(
+                sheet = sheet,
+                onConfirm = { viewModel.handleEvent(PracticePortfolioEvent.ConfirmCancel) },
+                onDismiss = { viewModel.handleEvent(PracticePortfolioEvent.DismissCancel) }
+            )
+        }
+    }
+}

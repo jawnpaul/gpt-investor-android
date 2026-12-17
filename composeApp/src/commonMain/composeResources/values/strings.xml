@@ -590,4 +590,6 @@
         <item quantity="one">Your stock, explained</item>
         <item quantity="other">Your %1$d stocks, explained</item>
     </plurals>
+    <string name="watchlist_view_watching">Watching</string>
+    <string name="watchlist_view_practice">Practice</string>
 </resources>

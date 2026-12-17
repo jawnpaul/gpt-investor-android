@@ -90,6 +90,12 @@ fun NavGraphBuilder.companyNavGraph(navController: NavHostController, platformAc
                         navController.navigate(Screen.CompanyDetailScreen.createRoute(action.ticker))
                     }
 
+                    CompanyDetailAction.OnOpenPracticePortfolio -> {
+                        if (!navController.popBackStack(Screen.WatchlistTabScreen.route, inclusive = false)) {
+                            navController.navigateToTab(Screen.WatchlistTabScreen.route, Screen.HomeTabScreen.route)
+                        }
+                    }
+
                     CompanyDetailAction.OnGoToLogin -> {
                         navController.navigateClearingBackStack(AuthenticationRoutes.LOGIN)
                     }

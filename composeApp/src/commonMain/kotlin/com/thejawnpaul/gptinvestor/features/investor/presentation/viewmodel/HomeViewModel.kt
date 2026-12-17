@@ -64,6 +64,9 @@ import com.thejawnpaul.gptinvestor.features.onboarding.presentation.AlertsQuesti
 import com.thejawnpaul.gptinvestor.features.onboarding.presentation.EVENT_QUESTION_ANSWERED
 import com.thejawnpaul.gptinvestor.features.onboarding.presentation.EVENT_QUESTION_DISMISSED
 import com.thejawnpaul.gptinvestor.features.onboarding.presentation.EVENT_QUESTION_SHOWN
+import com.thejawnpaul.gptinvestor.features.practice.PORTFOLIO_SOURCE_HOME
+import com.thejawnpaul.gptinvestor.features.practice.domain.PortfolioSummary
+import com.thejawnpaul.gptinvestor.features.practice.domain.PracticeTrading
 import com.thejawnpaul.gptinvestor.features.premium.domain.PREMIUM_SOURCE_WATCHLIST_FULL
 import com.thejawnpaul.gptinvestor.features.premium.domain.PremiumEventBus
 import com.thejawnpaul.gptinvestor.features.review.domain.ReviewPromptTracker
@@ -125,7 +128,8 @@ class HomeViewModel(
     private val reviewPromptTracker: ReviewPromptTracker,
     private val capabilityProvider: CapabilityProvider,
     private val sessionKindProvider: SessionKindProvider,
-    private val lockedActionHandler: LockedActionHandler
+    private val lockedActionHandler: LockedActionHandler,
+    private val practiceTrading: PracticeTrading
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(
@@ -172,6 +176,8 @@ class HomeViewModel(
         state.copy(digest = digest)
     }.combine(digestDeck) { state, deck ->
         state.copy(digestDeck = deck)
+    }.combine(practiceTrading.portfolio) { state, portfolio ->
+        state.copy(practicePortfolio = portfolio)
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000),
@@ -201,6 +207,7 @@ class HomeViewModel(
         getDailyDigest()
         getTopStory()
         syncOnboarding()
+        viewModelScope.launch { practiceTrading.refresh() }
 
         viewModelScope.launch {
             billingRepository.purchaseVerified.collect { getDailyDigest() }
@@ -642,6 +649,11 @@ class HomeViewModel(
 
                 HomeEvent.RetryDailyDigest -> getDailyDigest()
 
+                HomeEvent.OpenPracticePortfolio -> {
+                    practiceTrading.openPortfolio(PORTFOLIO_SOURCE_HOME)
+                    _actions.emit(HomeAction.NavigateToPracticePortfolio)
+                }
+
                 HomeEvent.OpenTopStory -> _uiState.value.topStory?.let { story ->
                     analyticsLogger.logEvent(
                         eventName = "story-opened",
@@ -922,6 +934,7 @@ private fun computeTimePeriod(): TimePeriod {
 }
 
 data class HomeUiState(
+    val practicePortfolio: PortfolioSummary? = null,
     val trendingCompaniesView: TrendingCompaniesView = TrendingCompaniesView(),
     val topPicksView: TopPicksView = TopPicksView(),
     val currentUser: User? = null,
@@ -1004,6 +1017,7 @@ sealed interface HomeEvent {
     data class DigestCardViewed(val ticker: String, val move: DigestDeckMove) : HomeEvent
     data class ClickHomeStock(val ticker: String) : HomeEvent
     data object OpenTopStory : HomeEvent
+    data object OpenPracticePortfolio : HomeEvent
     data class SelectExperience(val experience: InvestingExperience) : HomeEvent
     data object ConfirmExperience : HomeEvent
     data object DismissExperienceQuestion : HomeEvent
@@ -1021,4 +1035,5 @@ sealed interface HomeAction {
     data object NavigateToProfile : HomeAction
     data class NavigateToNewsStory(val id: String) : HomeAction
     data object NavigateToNotifications : HomeAction
+    data object NavigateToPracticePortfolio : HomeAction
 }

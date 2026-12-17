@@ -47,6 +47,7 @@ import com.thejawnpaul.gptinvestor.features.onboarding.presentation.AlertsQuesti
 import com.thejawnpaul.gptinvestor.features.onboarding.presentation.AlertsQuestionEvent
 import com.thejawnpaul.gptinvestor.features.practice.EVENT_PRACTICE_ENTRY_TAPPED
 import com.thejawnpaul.gptinvestor.features.practice.EVENT_PRACTICE_SIGNUP_PROMPTED
+import com.thejawnpaul.gptinvestor.features.practice.PORTFOLIO_SOURCE_COMPANY
 import com.thejawnpaul.gptinvestor.features.practice.domain.PracticeStock
 import com.thejawnpaul.gptinvestor.features.practice.domain.PracticeTrading
 import com.thejawnpaul.gptinvestor.features.practice.domain.TradeRequest
@@ -677,6 +678,11 @@ class CompanyViewModel(
                 practiceTrading.openTrade(request)
             }
 
+            CompanyDetailEvent.OpenPracticePortfolio -> {
+                practiceTrading.openPortfolio(PORTFOLIO_SOURCE_COMPANY)
+                processCompanyDetailAction(CompanyDetailAction.OnOpenPracticePortfolio)
+            }
+
             CompanyDetailEvent.DismissTradeSpotlight -> {
                 viewModelScope.launch { appPreferences.setHasTradeSpotlightSeen(true) }
             }
@@ -812,6 +818,7 @@ sealed interface CompanyDetailEvent {
     data object RemoveFromWatchlist : CompanyDetailEvent
     data object DismissSpotlight : CompanyDetailEvent
     data object TradePractice : CompanyDetailEvent
+    data object OpenPracticePortfolio : CompanyDetailEvent
     data object DismissTradeSpotlight : CompanyDetailEvent
     data object StopAnswering : CompanyDetailEvent
     data class ShareAnswer(val text: String) : CompanyDetailEvent
@@ -830,6 +837,7 @@ sealed interface CompanyDetailAction {
     data class WatchlistRemoveFailed(val ticker: String) : CompanyDetailAction
     data class OnShareText(val text: String) : CompanyDetailAction
     data class OnOpenCompany(val ticker: String) : CompanyDetailAction
+    data object OnOpenPracticePortfolio : CompanyDetailAction
 }
 
 private const val PRACTICE_SOURCE = "company"

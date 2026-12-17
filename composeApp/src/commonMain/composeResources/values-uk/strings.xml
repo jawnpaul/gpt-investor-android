@@ -613,4 +613,6 @@
         <item quantity="many">Ваші %1$d акцій: пояснення</item>
         <item quantity="other">Ваші %1$d акції: пояснення</item>
     </plurals>
+    <string name="watchlist_view_watching">Відстежую</string>
+    <string name="watchlist_view_practice">Практика</string>
 </resources>

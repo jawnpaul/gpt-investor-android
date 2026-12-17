@@ -56,6 +56,7 @@ import com.thejawnpaul.gptinvestor.features.news.presentation.StoryCardUi
 import com.thejawnpaul.gptinvestor.features.news.presentation.ui.HomeTopStoryRow
 import com.thejawnpaul.gptinvestor.features.notification.presentation.ui.NotificationBell
 import com.thejawnpaul.gptinvestor.features.onboarding.presentation.ui.ExperienceQuestionSheet
+import com.thejawnpaul.gptinvestor.features.practice.presentation.PracticePortfolioCard
 import com.thejawnpaul.gptinvestor.features.tidbit.presentation.state.HomeTidbitView
 import com.thejawnpaul.gptinvestor.features.toppick.presentation.model.TopPickPresentation
 import com.thejawnpaul.gptinvestor.features.toppick.presentation.state.TopPicksView
@@ -210,6 +211,18 @@ private fun HomeScreenContent(
                     onRetry = { onEvent(HomeEvent.RetryDailyDigest) },
                     modifier = gutter
                 )
+
+                state.practicePortfolio?.let { portfolio ->
+                    PracticePortfolioCard(
+                        total = portfolio.total,
+                        returnPct = portfolio.returnPct,
+                        waitingOrder = portfolio.waitingOrder,
+                        onClick = { onEvent(HomeEvent.OpenPracticePortfolio) },
+                        modifier = gutter.then(
+                            if (isReducedMotionEnabled()) Modifier else Modifier.giAnimatePlacement()
+                        )
+                    )
+                }
 
                 HomeStocksSection(
                     stocks = state.digest.stocks,

@@ -13,6 +13,7 @@ import com.thejawnpaul.gptinvestor.features.practice.domain.model.OrderSide
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.PlacedOrder
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeAccount
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeSuggestion
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.StockSearchSection
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.TradesPage
 import kotlinx.coroutines.flow.Flow
 
@@ -37,4 +38,6 @@ interface IPracticeRepository : PracticeAvailability {
     suspend fun getStanding(period: LeaderboardPeriod): Flow<Either<Failure, LeaderboardStanding>>
 
     suspend fun getSuggestions(): Flow<Either<Failure, List<PracticeSuggestion>>>
+
+    suspend fun search(query: String): Either<Failure, List<StockSearchSection>>
 }

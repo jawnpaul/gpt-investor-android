@@ -57,6 +57,8 @@ data class PracticeOrder(
     val id: String,
     val ticker: String,
     val market: String,
+    val name: String,
+    val logoUrl: String?,
     val side: OrderSide,
     val status: OrderStatus,
     val amount: Money?,
@@ -158,3 +160,20 @@ data class PracticeSuggestion(
     val changePct: Double,
     val reason: SuggestionReason
 )
+
+data class PracticeStockQuote(
+    val ticker: String,
+    val name: String,
+    val market: String,
+    val logoUrl: String?,
+    val price: Money,
+    val changePct: Double
+)
+
+enum class SearchSectionKind {
+    Watchlist,
+    MostPractised,
+    Results
+}
+
+data class StockSearchSection(val kind: SearchSectionKind, val stocks: List<PracticeStockQuote>)

@@ -18,7 +18,10 @@ import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeAccess
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeAccount
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeMarket
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeOrder
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeStockQuote
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeSuggestion
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.SearchSectionKind
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.StockSearchSection
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.SuggestionReason
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.TradesPage
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.Valuation
@@ -109,6 +112,8 @@ internal fun OrderRemote.toDomain(): PracticeOrder? {
         id = id,
         ticker = ticker,
         market = market,
+        name = name?.takeIf { it.isNotBlank() } ?: ticker,
+        logoUrl = logoUrl,
         side = side,
         status = status,
         amount = amount?.toDomain(),
@@ -231,4 +236,24 @@ internal fun OrderRequest.toBody(): JsonObject = buildJsonObject {
             put("shares", shares)
         }
     }
+}
+
+internal fun SearchResponse.toDomain(): List<StockSearchSection> = sections.mapNotNull { section ->
+    val kind = when (section.id) {
+        "watchlist" -> SearchSectionKind.Watchlist
+        "most_practised" -> SearchSectionKind.MostPractised
+        "results" -> SearchSectionKind.Results
+        else -> return@mapNotNull null
+    }
+    val stocks = section.items.filter { it.market in KNOWN_MARKETS }.map { remote ->
+        PracticeStockQuote(
+            ticker = remote.ticker,
+            name = remote.name,
+            market = remote.market,
+            logoUrl = remote.logoUrl,
+            price = remote.price.toDomain(),
+            changePct = remote.changePct
+        )
+    }
+    stocks.takeIf { it.isNotEmpty() }?.let { StockSearchSection(kind, it) }
 }

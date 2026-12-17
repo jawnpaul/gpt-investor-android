@@ -300,7 +300,8 @@ class HomeViewModelDigestTest {
             reviewPromptTracker = mockk(relaxed = true),
             capabilityProvider = mockk { every { this@mockk.capabilities } returns MutableStateFlow(capabilities) },
             sessionKindProvider = mockk { every { sessionKind } returns flowOf(SessionKind.Registered) },
-            lockedActionHandler = mockk(relaxed = true)
+            lockedActionHandler = mockk(relaxed = true),
+            practiceTrading = mockk(relaxed = true) { every { portfolio } returns flowOf(null) }
         )
         backgroundScope.launch { vm.uiState.collect { } }
         return vm

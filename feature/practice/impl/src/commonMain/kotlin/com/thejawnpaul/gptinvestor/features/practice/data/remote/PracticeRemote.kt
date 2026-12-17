@@ -89,6 +89,8 @@ internal data class OrderRemote(
     val id: String,
     val ticker: String,
     val market: String,
+    val name: String? = null,
+    @SerialName("logo_url") val logoUrl: String? = null,
     val side: String,
     val status: String,
     val amount: MoneyRemote? = null,
@@ -199,6 +201,22 @@ internal data class SuggestionRemote(
     val price: MoneyRemote,
     @SerialName("change_pct") val changePct: Double,
     val reason: String
+)
+
+@Serializable
+internal data class SearchResponse(val sections: List<SearchSectionRemote> = emptyList())
+
+@Serializable
+internal data class SearchSectionRemote(val id: String, val items: List<SearchItemRemote> = emptyList())
+
+@Serializable
+internal data class SearchItemRemote(
+    val ticker: String,
+    val name: String,
+    val market: String,
+    @SerialName("logo_url") val logoUrl: String? = null,
+    val price: MoneyRemote,
+    @SerialName("change_pct") val changePct: Double
 )
 
 @Serializable

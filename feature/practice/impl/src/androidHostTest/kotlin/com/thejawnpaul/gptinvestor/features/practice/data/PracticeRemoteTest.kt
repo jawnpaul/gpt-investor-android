@@ -1,0 +1,204 @@
+package com.thejawnpaul.gptinvestor.features.practice.data
+
+import com.google.common.truth.Truth.assertThat
+import com.thejawnpaul.gptinvestor.features.practice.data.remote.AccountResponse
+import com.thejawnpaul.gptinvestor.features.practice.data.remote.MarketsResponse
+import com.thejawnpaul.gptinvestor.features.practice.data.remote.OrderResponse
+import com.thejawnpaul.gptinvestor.features.practice.data.remote.PreviewResponse
+import com.thejawnpaul.gptinvestor.features.practice.data.remote.StandingResponse
+import com.thejawnpaul.gptinvestor.features.practice.data.remote.SuggestionsResponse
+import com.thejawnpaul.gptinvestor.features.practice.data.remote.TradesResponse
+import com.thejawnpaul.gptinvestor.features.practice.data.remote.toBody
+import com.thejawnpaul.gptinvestor.features.practice.data.remote.toDomain
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.Money
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.OrderRequest
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.OrderSide
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.OrderStatus
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeMarketState
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.SuggestionReason
+import kotlin.time.Instant
+import kotlinx.serialization.json.Json
+import org.junit.Test
+
+class PracticeRemoteTest {
+    private val json = Json {
+        ignoreUnknownKeys = true
+        isLenient = true
+    }
+
+    @Test
+    fun `should skip unknown markets and states`() {
+        val markets = json.decodeFromString<MarketsResponse>(
+            """
+            {"markets": [
+              {"market": "US", "state": "beta", "currency": "USD", "fractional_shares": true,
+               "is_open": false, "next_open": 1797517800, "minimum_buy": {"amount": 100, "currency": "USD"}},
+              {"market": "NG", "state": "sleeping", "currency": "NGN", "fractional_shares": false,
+               "is_open": false, "next_open": 1797498000, "minimum_buy": {"amount": 100, "currency": "USD"}},
+              {"market": "GH", "state": "on", "currency": "GHS",
+               "minimum_buy": {"amount": 100, "currency": "USD"}}
+            ]}
+            """.trimIndent()
+        ).toDomain()
+
+        assertThat(markets.map { it.market }).containsExactly("US")
+        assertThat(markets.single().state).isEqualTo(PracticeMarketState.Beta)
+        assertThat(markets.single().nextOpen).isEqualTo(Instant.fromEpochSeconds(1797517800))
+        assertThat(markets.single().minimumBuy).isEqualTo(Money(100, "USD"))
+    }
+
+    @Test
+    fun `should read an NGX preview with its rate and local total`() {
+        val preview = json.decodeFromString<PreviewResponse>(
+            """
+            {"preview": {"ticker": "ZENITHBANK.NG", "market": "NG", "side": "buy", "shares": 658,
+              "price": {"amount": 10352, "currency": "NGN"},
+              "rate": {"naira_per_dollar": "1363.35", "source": "Yahoo", "as_of": 1797458400},
+              "total": {"amount": 4997, "currency": "USD"}, "total_local": {"amount": 6811616, "currency": "NGN"},
+              "left_over": {"amount": 3, "currency": "USD"},
+              "queued": true, "estimate": true, "fills_at": 1797519600, "cancellable_until": 1797498000}}
+            """.trimIndent()
+        ).preview.toDomain()!!
+
+        assertThat(preview.shares).isEqualTo("658")
+        assertThat(preview.rate?.nairaPerDollar).isEqualTo("1363.35")
+        assertThat(preview.totalLocal).isEqualTo(Money(6811616, "NGN"))
+        assertThat(preview.leftOver).isEqualTo(Money(3, "USD"))
+        assertThat(preview.queued).isTrue()
+    }
+
+    @Test
+    fun `should keep US fractional shares as written`() {
+        val preview = json.decodeFromString<PreviewResponse>(
+            """
+            {"preview": {"ticker": "AAPL", "market": "US", "side": "buy", "shares": 0.076553,
+              "price": {"amount": 32657, "currency": "USD"}, "rate": null,
+              "total": {"amount": 2500, "currency": "USD"}, "total_local": null,
+              "left_over": {"amount": 0, "currency": "USD"},
+              "queued": true, "estimate": true, "fills_at": 1797517920, "cancellable_until": 1797517800}}
+            """.trimIndent()
+        ).preview.toDomain()!!
+
+        assertThat(preview.shares).isEqualTo("0.076553")
+        assertThat(preview.rate).isNull()
+        assertThat(preview.totalLocal).isNull()
+    }
+
+    @Test
+    fun `should read the account and skip open orders with an unknown status`() {
+        val account = json.decodeFromString<AccountResponse>(
+            """
+            {"account": {
+              "currency": "USD", "opened_at": 1797442918,
+              "starting_cash": {"amount": 1000000, "currency": "USD"},
+              "cash": {"amount": 982500, "currency": "USD"},
+              "held_cash": {"amount": 7500, "currency": "USD"},
+              "valuation": {"total": {"amount": 1000042, "currency": "USD"},
+                            "gain": {"amount": 42, "currency": "USD"},
+                            "return_pct": 0.0, "rate": null, "as_of": 1797461419},
+              "holdings": [
+                {"ticker": "AAPL", "name": "Apple Inc.", "market": "US", "logo_url": null,
+                 "shares": 0.307512, "held_shares": 0.0,
+                 "price": {"amount": 32657, "currency": "USD"}, "price_as_of": 1797461419,
+                 "value": {"amount": 10042, "currency": "USD"}, "value_local": null,
+                 "cost": {"amount": 10000, "currency": "USD"}, "cost_local": null,
+                 "gain": {"amount": 42, "currency": "USD"}, "gain_pct": 0.42}
+              ],
+              "open_orders": [
+                {"id": "a", "ticker": "ZENITHBANK.NG", "market": "NG", "side": "buy", "status": "queued",
+                 "amount": {"amount": 5000, "currency": "USD"}, "shares_requested": null,
+                 "created_at": 1797461419, "fills_at": 1797519600, "cancellable_until": 1797498000,
+                 "fill": null, "failure": null},
+                {"id": "b", "ticker": "AAPL", "market": "US", "side": "buy", "status": "pending_review",
+                 "amount": {"amount": 2500, "currency": "USD"}}
+              ]
+            }}
+            """.trimIndent()
+        ).account.toDomain()
+
+        assertThat(account.heldCash).isEqualTo(Money(7500, "USD"))
+        assertThat(account.holdings.single().shares).isEqualTo("0.307512")
+        assertThat(account.holdings.single().gainPct).isEqualTo(0.42)
+        assertThat(account.openOrders.map { it.id }).containsExactly("a")
+        assertThat(account.openOrders.single().status).isEqualTo(OrderStatus.Queued)
+    }
+
+    @Test
+    fun `should read a sell order with shares sent as a string`() {
+        val order = json.decodeFromString<OrderResponse>(
+            """
+            {"order": {"id": "s", "ticker": "AAPL", "market": "US", "side": "sell", "status": "filled",
+              "amount": null, "shares_requested": "0.1", "created_at": 1797442919,
+              "fills_at": null, "cancellable_until": null, "failure": null,
+              "fill": {"filled_at": 1797442919, "shares": 0.1,
+                       "price": {"amount": 32519, "currency": "USD"}, "rate": null,
+                       "total": {"amount": 3251, "currency": "USD"}, "total_local": null,
+                       "left_over": null, "gain": {"amount": 12, "currency": "USD"}, "gain_local": null}}}
+            """.trimIndent()
+        ).order.toDomain()!!
+
+        assertThat(order.side).isEqualTo(OrderSide.Sell)
+        assertThat(order.sharesRequested).isEqualTo("0.1")
+        assertThat(order.fill?.gain).isEqualTo(Money(12, "USD"))
+    }
+
+    @Test
+    fun `should read a trades page and its cursor`() {
+        val page = json.decodeFromString<TradesResponse>(
+            """
+            {"trades": [
+              {"id": "t", "ticker": "AAPL", "market": "US", "side": "buy", "status": "filled",
+               "amount": {"amount": 10000, "currency": "USD"}, "shares_requested": null,
+               "created_at": 1797442919, "fills_at": null, "cancellable_until": null, "failure": null,
+               "fill": {"filled_at": 1797442919, "shares": 0.307512,
+                        "price": {"amount": 32519, "currency": "USD"}, "rate": null,
+                        "total": {"amount": 10000, "currency": "USD"}, "total_local": null,
+                        "left_over": {"amount": 0, "currency": "USD"}, "gain": null, "gain_local": null}}
+            ],
+             "next_cursor": "abc"}
+            """.trimIndent()
+        ).toDomain()
+
+        assertThat(page.trades.single().fill?.shares).isEqualTo("0.307512")
+        assertThat(page.nextCursor).isEqualTo("abc")
+    }
+
+    @Test
+    fun `should treat a standing without a rank as unranked`() {
+        val standing = json.decodeFromString<StandingResponse>(
+            """{"period": "week", "players": 3, "as_of": 1797461419, "ranked": false, "rank": null,
+               "investor_number": 7048, "return_pct": null, "country_code": null, "country_flag": null}"""
+        ).toDomain()!!
+
+        assertThat(standing.ranked).isFalse()
+        assertThat(standing.returnPct).isNull()
+    }
+
+    @Test
+    fun `should skip suggestions with an unknown reason`() {
+        val suggestions = json.decodeFromString<SuggestionsResponse>(
+            """
+            {"stocks": [
+              {"ticker": "AAPL", "name": "Apple Inc.", "market": "US", "logo_url": "https://x",
+               "price": {"amount": 32657, "currency": "USD"}, "change_pct": 1.24, "reason": "watchlist"},
+              {"ticker": "ZENITHBANK.NG", "name": "Zenith Bank", "market": "NG", "logo_url": null,
+               "price": {"amount": 10352, "currency": "NGN"}, "change_pct": -0.5, "reason": "suggested"},
+              {"ticker": "MSFT", "name": "Microsoft", "market": "US",
+               "price": {"amount": 40000, "currency": "USD"}, "change_pct": 0.1, "reason": "trending"}
+            ]}
+            """.trimIndent()
+        ).toDomain()
+
+        assertThat(suggestions.map { it.ticker }).containsExactly("AAPL", "ZENITHBANK.NG").inOrder()
+        assertThat(suggestions.map { it.reason })
+            .containsExactly(SuggestionReason.Watchlist, SuggestionReason.Suggested).inOrder()
+    }
+
+    @Test
+    fun `should send a buy as an amount and a sell as shares`() {
+        assertThat(OrderRequest.Buy("AAPL", 2500).toBody().toString())
+            .isEqualTo("""{"ticker":"AAPL","side":"buy","amount":2500}""")
+        assertThat(OrderRequest.Sell("AAPL", "0.1").toBody().toString())
+            .isEqualTo("""{"ticker":"AAPL","side":"sell","shares":"0.1"}""")
+    }
+}

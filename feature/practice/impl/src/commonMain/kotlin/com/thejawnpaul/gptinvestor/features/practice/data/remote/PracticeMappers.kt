@@ -1,0 +1,239 @@
+package com.thejawnpaul.gptinvestor.features.practice.data.remote
+
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.ExchangeRate
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.ExchangeRates
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.Holding
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.LeaderboardEntry
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.LeaderboardPage
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.LeaderboardPeriod
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.LeaderboardStanding
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.Money
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.OrderFailure
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.OrderFill
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.OrderPreview
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.OrderRequest
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.OrderSide
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.OrderStatus
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeAccount
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeMarket
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeMarketState
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeOrder
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeSuggestion
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.SuggestionReason
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.TradesPage
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.Valuation
+import kotlin.time.Instant
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
+
+private val KNOWN_MARKETS = setOf("US", "NG")
+
+private fun Long.toInstant(): Instant = Instant.fromEpochSeconds(this)
+
+internal fun MoneyRemote.toDomain() = Money(amount = amount, currency = currency)
+
+internal fun RateRemote.toDomain() = ExchangeRate(nairaPerDollar = nairaPerDollar, asOf = asOf?.toInstant())
+
+internal fun RatesResponse.toDomain() = ExchangeRates(buy = buy.toDomain(), sell = sell.toDomain())
+
+internal fun MarketsResponse.toDomain(): List<PracticeMarket> = markets.mapNotNull { remote ->
+    val state = when (remote.state) {
+        "beta" -> PracticeMarketState.Beta
+        "on" -> PracticeMarketState.On
+        "paused" -> PracticeMarketState.Paused
+        else -> null
+    }
+    if (state == null || remote.market !in KNOWN_MARKETS) return@mapNotNull null
+    PracticeMarket(
+        market = remote.market,
+        state = state,
+        currency = remote.currency,
+        fractionalShares = remote.fractionalShares,
+        isOpen = remote.isOpen,
+        nextOpen = remote.nextOpen?.toInstant(),
+        minimumBuy = remote.minimumBuy.toDomain()
+    )
+}
+
+internal fun AccountRemote.toDomain() = PracticeAccount(
+    openedAt = openedAt?.toInstant(),
+    startingCash = startingCash.toDomain(),
+    cash = cash.toDomain(),
+    heldCash = heldCash.toDomain(),
+    valuation = Valuation(
+        total = valuation.total.toDomain(),
+        gain = valuation.gain.toDomain(),
+        returnPct = valuation.returnPct,
+        rate = valuation.rate?.toDomain(),
+        asOf = valuation.asOf?.toInstant()
+    ),
+    holdings = holdings.map { it.toDomain() },
+    openOrders = openOrders.mapNotNull { it.toDomain() }
+)
+
+private fun HoldingRemote.toDomain() = Holding(
+    ticker = ticker,
+    name = name,
+    market = market,
+    logoUrl = logoUrl,
+    shares = shares,
+    heldShares = heldShares,
+    price = price.toDomain(),
+    priceAsOf = priceAsOf?.toInstant(),
+    value = value.toDomain(),
+    valueLocal = valueLocal?.toDomain(),
+    cost = cost.toDomain(),
+    costLocal = costLocal?.toDomain(),
+    gain = gain.toDomain(),
+    gainPct = gainPct
+)
+
+private fun String.toSide(): OrderSide? = when (this) {
+    "buy" -> OrderSide.Buy
+    "sell" -> OrderSide.Sell
+    else -> null
+}
+
+internal val OrderSide.key: String
+    get() = when (this) {
+        OrderSide.Buy -> "buy"
+        OrderSide.Sell -> "sell"
+    }
+
+internal fun OrderRemote.toDomain(): PracticeOrder? {
+    val side = side.toSide() ?: return null
+    val status = when (status) {
+        "filled" -> OrderStatus.Filled
+        "queued" -> OrderStatus.Queued
+        "cancelled" -> OrderStatus.Cancelled
+        "failed" -> OrderStatus.Failed
+        else -> return null
+    }
+    return PracticeOrder(
+        id = id,
+        ticker = ticker,
+        market = market,
+        side = side,
+        status = status,
+        amount = amount?.toDomain(),
+        sharesRequested = sharesRequested,
+        createdAt = createdAt?.toInstant(),
+        fillsAt = fillsAt?.toInstant(),
+        cancellableUntil = cancellableUntil?.toInstant(),
+        fill = fill?.toDomain(),
+        failure = failure?.let {
+            OrderFailure(
+                code = it.code,
+                message = it.message,
+                minimum = it.minimum?.toDomain(),
+                sharePrice = it.sharePrice?.toDomain()
+            )
+        }
+    )
+}
+
+private fun FillRemote.toDomain() = OrderFill(
+    filledAt = filledAt?.toInstant(),
+    shares = shares,
+    price = price.toDomain(),
+    rate = rate?.toDomain(),
+    total = total.toDomain(),
+    totalLocal = totalLocal?.toDomain(),
+    leftOver = leftOver?.toDomain(),
+    gain = gain?.toDomain(),
+    gainLocal = gainLocal?.toDomain()
+)
+
+internal fun PreviewRemote.toDomain(): OrderPreview? {
+    val side = side.toSide() ?: return null
+    return OrderPreview(
+        ticker = ticker,
+        market = market,
+        side = side,
+        shares = shares,
+        price = price.toDomain(),
+        rate = rate?.toDomain(),
+        total = total.toDomain(),
+        totalLocal = totalLocal?.toDomain(),
+        leftOver = leftOver?.toDomain(),
+        queued = queued,
+        estimate = estimate,
+        fillsAt = fillsAt?.toInstant(),
+        cancellableUntil = cancellableUntil?.toInstant()
+    )
+}
+
+internal fun TradesResponse.toDomain() = TradesPage(
+    trades = trades.mapNotNull { it.toDomain() },
+    nextCursor = nextCursor
+)
+
+private fun String.toPeriod(): LeaderboardPeriod? = LeaderboardPeriod.entries.firstOrNull { it.key == this }
+
+internal fun LeaderboardResponse.toDomain(): LeaderboardPage? {
+    val period = period.toPeriod() ?: return null
+    return LeaderboardPage(
+        period = period,
+        players = players,
+        asOf = asOf?.toInstant(),
+        page = page,
+        hasMore = hasMore,
+        entries = entries.map {
+            LeaderboardEntry(
+                rank = it.rank,
+                investorNumber = it.investorNumber,
+                returnPct = it.returnPct,
+                countryCode = it.countryCode,
+                countryFlag = it.countryFlag
+            )
+        }
+    )
+}
+
+internal fun StandingResponse.toDomain(): LeaderboardStanding? {
+    val period = period.toPeriod() ?: return null
+    return LeaderboardStanding(
+        period = period,
+        players = players,
+        asOf = asOf?.toInstant(),
+        ranked = ranked && rank != null,
+        rank = rank,
+        investorNumber = investorNumber,
+        returnPct = returnPct,
+        countryCode = countryCode,
+        countryFlag = countryFlag
+    )
+}
+
+internal fun SuggestionsResponse.toDomain(): List<PracticeSuggestion> = stocks.mapNotNull { remote ->
+    val reason = when (remote.reason) {
+        "watchlist" -> SuggestionReason.Watchlist
+        "suggested" -> SuggestionReason.Suggested
+        else -> null
+    }
+    if (reason == null || remote.market !in KNOWN_MARKETS) return@mapNotNull null
+    PracticeSuggestion(
+        ticker = remote.ticker,
+        name = remote.name,
+        market = remote.market,
+        logoUrl = remote.logoUrl,
+        price = remote.price.toDomain(),
+        changePct = remote.changePct,
+        reason = reason
+    )
+}
+
+internal fun OrderRequest.toBody(): JsonObject = buildJsonObject {
+    put("ticker", ticker)
+    when (this@toBody) {
+        is OrderRequest.Buy -> {
+            put("side", OrderSide.Buy.key)
+            put("amount", amount)
+        }
+        is OrderRequest.Sell -> {
+            put("side", OrderSide.Sell.key)
+            put("shares", shares)
+        }
+    }
+}

@@ -1,0 +1,213 @@
+package com.thejawnpaul.gptinvestor.features.practice.data.remote
+
+import kotlinx.serialization.KSerializer
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.descriptors.PrimitiveKind
+import kotlinx.serialization.descriptors.PrimitiveSerialDescriptor
+import kotlinx.serialization.descriptors.SerialDescriptor
+import kotlinx.serialization.encoding.Decoder
+import kotlinx.serialization.encoding.Encoder
+import kotlinx.serialization.json.JsonDecoder
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.jsonPrimitive
+
+internal object DecimalStringSerializer : KSerializer<String> {
+    override val descriptor: SerialDescriptor = PrimitiveSerialDescriptor("DecimalString", PrimitiveKind.STRING)
+
+    override fun deserialize(decoder: Decoder): String =
+        (decoder as? JsonDecoder)?.decodeJsonElement()?.jsonPrimitive?.content ?: decoder.decodeString()
+
+    override fun serialize(encoder: Encoder, value: String) = encoder.encodeString(value)
+}
+
+@Serializable
+internal data class MoneyRemote(val amount: Long, val currency: String)
+
+@Serializable
+internal data class RateRemote(
+    @SerialName("naira_per_dollar") val nairaPerDollar: String,
+    @SerialName("as_of") val asOf: Long? = null
+)
+
+@Serializable
+internal data class MarketsResponse(val markets: List<MarketRemote> = emptyList())
+
+@Serializable
+internal data class MarketRemote(
+    val market: String,
+    val state: String,
+    val currency: String,
+    @SerialName("fractional_shares") val fractionalShares: Boolean = false,
+    @SerialName("is_open") val isOpen: Boolean = false,
+    @SerialName("next_open") val nextOpen: Long? = null,
+    @SerialName("minimum_buy") val minimumBuy: MoneyRemote
+)
+
+@Serializable
+internal data class AccountResponse(val account: AccountRemote)
+
+@Serializable
+internal data class AccountRemote(
+    @SerialName("opened_at") val openedAt: Long? = null,
+    @SerialName("starting_cash") val startingCash: MoneyRemote,
+    val cash: MoneyRemote,
+    @SerialName("held_cash") val heldCash: MoneyRemote,
+    val valuation: ValuationRemote,
+    val holdings: List<HoldingRemote> = emptyList(),
+    @SerialName("open_orders") val openOrders: List<OrderRemote> = emptyList()
+)
+
+@Serializable
+internal data class ValuationRemote(
+    val total: MoneyRemote,
+    val gain: MoneyRemote,
+    @SerialName("return_pct") val returnPct: Double = 0.0,
+    val rate: RateRemote? = null,
+    @SerialName("as_of") val asOf: Long? = null
+)
+
+@Serializable
+internal data class HoldingRemote(
+    val ticker: String,
+    val name: String,
+    val market: String,
+    @SerialName("logo_url") val logoUrl: String? = null,
+    @Serializable(with = DecimalStringSerializer::class) val shares: String,
+    @Serializable(with = DecimalStringSerializer::class) @SerialName("held_shares") val heldShares: String = "0",
+    val price: MoneyRemote,
+    @SerialName("price_as_of") val priceAsOf: Long? = null,
+    val value: MoneyRemote,
+    @SerialName("value_local") val valueLocal: MoneyRemote? = null,
+    val cost: MoneyRemote,
+    @SerialName("cost_local") val costLocal: MoneyRemote? = null,
+    val gain: MoneyRemote,
+    @SerialName("gain_pct") val gainPct: Double = 0.0
+)
+
+@Serializable
+internal data class OrderRemote(
+    val id: String,
+    val ticker: String,
+    val market: String,
+    val side: String,
+    val status: String,
+    val amount: MoneyRemote? = null,
+    @Serializable(with = DecimalStringSerializer::class)
+    @SerialName("shares_requested")
+    val sharesRequested: String? = null,
+    @SerialName("created_at") val createdAt: Long? = null,
+    @SerialName("fills_at") val fillsAt: Long? = null,
+    @SerialName("cancellable_until") val cancellableUntil: Long? = null,
+    val fill: FillRemote? = null,
+    val failure: FailureRemote? = null
+)
+
+@Serializable
+internal data class FillRemote(
+    @SerialName("filled_at") val filledAt: Long? = null,
+    @Serializable(with = DecimalStringSerializer::class) val shares: String,
+    val price: MoneyRemote,
+    val rate: RateRemote? = null,
+    val total: MoneyRemote,
+    @SerialName("total_local") val totalLocal: MoneyRemote? = null,
+    @SerialName("left_over") val leftOver: MoneyRemote? = null,
+    val gain: MoneyRemote? = null,
+    @SerialName("gain_local") val gainLocal: MoneyRemote? = null
+)
+
+@Serializable
+internal data class FailureRemote(
+    val code: String,
+    val message: String? = null,
+    val minimum: MoneyRemote? = null,
+    @SerialName("share_price") val sharePrice: MoneyRemote? = null
+)
+
+@Serializable
+internal data class RatesResponse(val buy: RateRemote, val sell: RateRemote)
+
+@Serializable
+internal data class PreviewResponse(val preview: PreviewRemote)
+
+@Serializable
+internal data class PreviewRemote(
+    val ticker: String,
+    val market: String,
+    val side: String,
+    @Serializable(with = DecimalStringSerializer::class) val shares: String,
+    val price: MoneyRemote,
+    val rate: RateRemote? = null,
+    val total: MoneyRemote,
+    @SerialName("total_local") val totalLocal: MoneyRemote? = null,
+    @SerialName("left_over") val leftOver: MoneyRemote? = null,
+    val queued: Boolean = false,
+    val estimate: Boolean = false,
+    @SerialName("fills_at") val fillsAt: Long? = null,
+    @SerialName("cancellable_until") val cancellableUntil: Long? = null
+)
+
+@Serializable
+internal data class OrderResponse(val order: OrderRemote, val account: AccountRemote? = null)
+
+@Serializable
+internal data class TradesResponse(
+    val trades: List<OrderRemote> = emptyList(),
+    @SerialName("next_cursor") val nextCursor: String? = null
+)
+
+@Serializable
+internal data class LeaderboardResponse(
+    val period: String,
+    val players: Int = 0,
+    @SerialName("as_of") val asOf: Long? = null,
+    val page: Int = 1,
+    @SerialName("has_more") val hasMore: Boolean = false,
+    val entries: List<LeaderboardEntryRemote> = emptyList()
+)
+
+@Serializable
+internal data class LeaderboardEntryRemote(
+    val rank: Int,
+    @SerialName("investor_number") val investorNumber: Long,
+    @SerialName("return_pct") val returnPct: Double,
+    @SerialName("country_code") val countryCode: String? = null,
+    @SerialName("country_flag") val countryFlag: String? = null
+)
+
+@Serializable
+internal data class StandingResponse(
+    val period: String,
+    val players: Int = 0,
+    @SerialName("as_of") val asOf: Long? = null,
+    val ranked: Boolean = false,
+    val rank: Int? = null,
+    @SerialName("investor_number") val investorNumber: Long? = null,
+    @SerialName("return_pct") val returnPct: Double? = null,
+    @SerialName("country_code") val countryCode: String? = null,
+    @SerialName("country_flag") val countryFlag: String? = null
+)
+
+@Serializable
+internal data class SuggestionsResponse(val stocks: List<SuggestionRemote> = emptyList())
+
+@Serializable
+internal data class SuggestionRemote(
+    val ticker: String,
+    val name: String,
+    val market: String,
+    @SerialName("logo_url") val logoUrl: String? = null,
+    val price: MoneyRemote,
+    @SerialName("change_pct") val changePct: Double,
+    val reason: String
+)
+
+@Serializable
+internal data class PracticeErrorRemote(
+    val error: String? = null,
+    val message: String? = null,
+    val minimum: MoneyRemote? = null,
+    @SerialName("share_price") val sharePrice: MoneyRemote? = null,
+    val available: JsonElement? = null,
+    val order: OrderRemote? = null
+)

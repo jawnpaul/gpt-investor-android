@@ -14,7 +14,6 @@ import com.thejawnpaul.gptinvestor.features.practice.domain.model.Money
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.OrderRequest
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.OrderSide
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.OrderStatus
-import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeMarketState
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.SuggestionReason
 import kotlin.time.Instant
 import kotlinx.serialization.json.Json
@@ -27,14 +26,12 @@ class PracticeRemoteTest {
     }
 
     @Test
-    fun `should skip unknown markets and states`() {
+    fun `should skip unknown markets`() {
         val markets = json.decodeFromString<MarketsResponse>(
             """
             {"markets": [
               {"market": "US", "state": "beta", "currency": "USD", "fractional_shares": true,
                "is_open": false, "next_open": 1797517800, "minimum_buy": {"amount": 100, "currency": "USD"}},
-              {"market": "NG", "state": "sleeping", "currency": "NGN", "fractional_shares": false,
-               "is_open": false, "next_open": 1797498000, "minimum_buy": {"amount": 100, "currency": "USD"}},
               {"market": "GH", "state": "on", "currency": "GHS",
                "minimum_buy": {"amount": 100, "currency": "USD"}}
             ]}
@@ -42,7 +39,6 @@ class PracticeRemoteTest {
         ).toDomain()
 
         assertThat(markets.map { it.market }).containsExactly("US")
-        assertThat(markets.single().state).isEqualTo(PracticeMarketState.Beta)
         assertThat(markets.single().nextOpen).isEqualTo(Instant.fromEpochSeconds(1797517800))
         assertThat(markets.single().minimumBuy).isEqualTo(Money(100, "USD"))
     }

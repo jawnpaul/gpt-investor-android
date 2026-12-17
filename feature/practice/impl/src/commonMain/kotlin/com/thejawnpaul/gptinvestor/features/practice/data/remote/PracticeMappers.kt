@@ -16,7 +16,6 @@ import com.thejawnpaul.gptinvestor.features.practice.domain.model.OrderSide
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.OrderStatus
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeAccount
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeMarket
-import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeMarketState
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeOrder
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeSuggestion
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.SuggestionReason
@@ -37,17 +36,11 @@ internal fun RateRemote.toDomain() = ExchangeRate(nairaPerDollar = nairaPerDolla
 
 internal fun RatesResponse.toDomain() = ExchangeRates(buy = buy.toDomain(), sell = sell.toDomain())
 
-internal fun MarketsResponse.toDomain(): List<PracticeMarket> = markets.mapNotNull { remote ->
-    val state = when (remote.state) {
-        "beta" -> PracticeMarketState.Beta
-        "on" -> PracticeMarketState.On
-        "paused" -> PracticeMarketState.Paused
-        else -> null
-    }
-    if (state == null || remote.market !in KNOWN_MARKETS) return@mapNotNull null
+internal fun MarketsResponse.toDomain(): List<PracticeMarket> = markets.filter {
+    it.market in KNOWN_MARKETS
+}.map { remote ->
     PracticeMarket(
         market = remote.market,
-        state = state,
         currency = remote.currency,
         fractionalShares = remote.fractionalShares,
         isOpen = remote.isOpen,

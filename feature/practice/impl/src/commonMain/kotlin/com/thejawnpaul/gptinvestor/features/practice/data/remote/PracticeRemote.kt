@@ -36,7 +36,6 @@ internal data class MarketsResponse(val markets: List<MarketRemote> = emptyList(
 @Serializable
 internal data class MarketRemote(
     val market: String,
-    val state: String,
     val currency: String,
     @SerialName("fractional_shares") val fractionalShares: Boolean = false,
     @SerialName("is_open") val isOpen: Boolean = false,

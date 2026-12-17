@@ -52,9 +52,8 @@ internal class PracticeApiService(@Provided private val client: HttpClient) {
         parameter("period", period)
     }.toKtorResponse()
 
-    suspend fun getSuggestions(limit: Int): KtorResponse<SuggestionsResponse> = client.get("v1/practice/suggestions") {
-        parameter("limit", limit)
-    }.toKtorResponse()
+    suspend fun getSuggestions(): KtorResponse<SuggestionsResponse> =
+        client.get("v1/practice/suggestions").toKtorResponse()
 
     private companion object {
         const val IDEMPOTENCY_KEY = "Idempotency-Key"

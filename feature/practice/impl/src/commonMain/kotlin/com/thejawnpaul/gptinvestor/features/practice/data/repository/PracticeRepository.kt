@@ -94,8 +94,8 @@ internal class PracticeRepository(private val apiService: PracticeApiService, pr
         emit(call({ apiService.getStanding(period.key) }) { it.toDomain() })
     }
 
-    override suspend fun getSuggestions(limit: Int): Flow<Either<Failure, List<PracticeSuggestion>>> = flow {
-        emit(call({ apiService.getSuggestions(limit) }) { it.toDomain() })
+    override suspend fun getSuggestions(): Flow<Either<Failure, List<PracticeSuggestion>>> = flow {
+        emit(call({ apiService.getSuggestions() }) { it.toDomain() })
     }
 
     private suspend fun loadAccount(): Either<Failure, PracticeAccount> {

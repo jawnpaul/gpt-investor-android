@@ -36,5 +36,5 @@ interface IPracticeRepository : PracticeAvailability {
 
     suspend fun getStanding(period: LeaderboardPeriod): Flow<Either<Failure, LeaderboardStanding>>
 
-    suspend fun getSuggestions(limit: Int): Flow<Either<Failure, List<PracticeSuggestion>>>
+    suspend fun getSuggestions(): Flow<Either<Failure, List<PracticeSuggestion>>>
 }

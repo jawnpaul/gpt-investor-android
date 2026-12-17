@@ -239,6 +239,8 @@
     <string name="brief_spotlight_title">Нове в огляді</string>
     <string name="brief_spotlight_share_desc">Поділіться цим оглядом з будь-ким</string>
     <string name="brief_spotlight_watchlist_desc">Збережіть цю компанію у своєму списку спостереження</string>
+    <string name="trade_spotlight_title">Спробуйте навчальну торгівлю</string>
+    <string name="trade_spotlight_desc">Купіть цю акцію за навчальні гроші. Справжні гроші не витрачаються.</string>
     <string name="share_brief">Поділитися оглядом</string>
     <string name="ask_about_this">Запитати про це</string>
     <string name="not_financial_advice">Не є фінансовою порадою.</string>

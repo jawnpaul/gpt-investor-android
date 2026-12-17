@@ -15,3 +15,7 @@ kotlin {
         }
     }
 }
+
+compose.resources {
+    packageOfResClass = "com.thejawnpaul.gptinvestor.practice"
+}

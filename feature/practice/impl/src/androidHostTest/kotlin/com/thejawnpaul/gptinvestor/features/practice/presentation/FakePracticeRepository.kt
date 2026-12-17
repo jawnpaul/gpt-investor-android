@@ -1,0 +1,160 @@
+package com.thejawnpaul.gptinvestor.features.practice.presentation
+
+import com.thejawnpaul.gptinvestor.core.functional.Either
+import com.thejawnpaul.gptinvestor.core.functional.Failure
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.ExchangeRates
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.Holding
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.LeaderboardPage
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.LeaderboardPeriod
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.LeaderboardStanding
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.Money
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.OrderFill
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.OrderPreview
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.OrderRequest
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.OrderSide
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.OrderStatus
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.PlacedOrder
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeAccess
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeAccount
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeMarket
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeOrder
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeSuggestion
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.TradesPage
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.Valuation
+import com.thejawnpaul.gptinvestor.features.practice.domain.repository.IPracticeRepository
+import kotlin.time.Instant
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flowOf
+
+internal class FakePracticeRepository : IPracticeRepository {
+    override val access = MutableStateFlow(PracticeAccess(isOn = true, markets = listOf(usMarket)))
+    override val account = MutableStateFlow<PracticeAccount?>(account())
+
+    val previews = mutableListOf<OrderRequest>()
+    val placed = mutableListOf<Placement>()
+    var previewResult: (OrderRequest) -> Either<Failure, OrderPreview> = { Either.Right(Companion.preview(it)) }
+    var placeResult: (OrderRequest) -> Either<Failure, PlacedOrder> = { Either.Right(filled(it)) }
+
+    override suspend fun refreshAccess(): Flow<Either<Failure, PracticeAccess>> = flowOf(Either.Right(access.value))
+
+    override suspend fun refreshAccount(): Flow<Either<Failure, PracticeAccount>> =
+        flowOf(account.value?.let { Either.Right(it) } ?: Either.Left(Failure.ServerError))
+
+    override suspend fun getRates(): Flow<Either<Failure, ExchangeRates>> = flowOf(Either.Left(Failure.ServerError))
+
+    override suspend fun preview(request: OrderRequest): Flow<Either<Failure, OrderPreview>> {
+        previews += request
+        return flowOf(previewResult(request))
+    }
+
+    override suspend fun placeOrder(request: OrderRequest, idempotencyKey: String): Flow<Either<Failure, PlacedOrder>> {
+        placed += Placement(request, idempotencyKey)
+        return flowOf(placeResult(request))
+    }
+
+    override suspend fun cancelOrder(id: String): Flow<Either<Failure, PlacedOrder>> =
+        flowOf(Either.Left(Failure.ServerError))
+
+    override suspend fun getTrades(side: OrderSide?, cursor: String?): Either<Failure, TradesPage> =
+        Either.Left(Failure.ServerError)
+
+    override suspend fun getLeaderboard(period: LeaderboardPeriod, page: Int): Either<Failure, LeaderboardPage> =
+        Either.Left(Failure.ServerError)
+
+    override suspend fun getStanding(period: LeaderboardPeriod): Flow<Either<Failure, LeaderboardStanding>> =
+        flowOf(Either.Left(Failure.ServerError))
+
+    override suspend fun getSuggestions(): Flow<Either<Failure, List<PracticeSuggestion>>> =
+        flowOf(Either.Left(Failure.ServerError))
+
+    data class Placement(val request: OrderRequest, val key: String)
+
+    companion object {
+        val usMarket = PracticeMarket(
+            market = "US",
+            currency = "USD",
+            fractionalShares = true,
+            isOpen = true,
+            nextOpen = null,
+            minimumBuy = usd(100)
+        )
+
+        fun usd(amount: Long) = Money(amount, "USD")
+
+        fun holding(ticker: String, shares: String) = Holding(
+            ticker = ticker,
+            name = ticker,
+            market = "US",
+            logoUrl = null,
+            shares = shares,
+            heldShares = "0",
+            price = usd(25_000),
+            priceAsOf = null,
+            value = usd(50_000),
+            valueLocal = null,
+            cost = usd(45_000),
+            costLocal = null,
+            gain = usd(5_000),
+            gainPct = 11.1
+        )
+
+        fun account(cash: Long = 1_000_000, holdings: List<Holding> = emptyList()) = PracticeAccount(
+            openedAt = null,
+            startingCash = usd(1_000_000),
+            cash = usd(cash),
+            heldCash = usd(0),
+            valuation = Valuation(total = usd(cash), gain = usd(0), returnPct = 0.0, rate = null, asOf = null),
+            holdings = holdings,
+            openOrders = emptyList()
+        )
+
+        fun preview(request: OrderRequest, queued: Boolean = false) = OrderPreview(
+            ticker = request.ticker,
+            market = "US",
+            side = if (request is OrderRequest.Buy) OrderSide.Buy else OrderSide.Sell,
+            shares = "1.99",
+            price = usd(25_120),
+            rate = null,
+            total = usd(50_000),
+            totalLocal = null,
+            leftOver = null,
+            queued = queued,
+            estimate = queued,
+            fillsAt = if (queued) Instant.fromEpochSeconds(1_800_000_000) else null,
+            cancellableUntil = null
+        )
+
+        fun filled(request: OrderRequest) = PlacedOrder(
+            order = order(request, OrderStatus.Filled).copy(
+                fill = OrderFill(
+                    filledAt = null,
+                    shares = "1.990445",
+                    price = usd(25_120),
+                    rate = null,
+                    total = usd(50_000),
+                    totalLocal = null,
+                    leftOver = null,
+                    gain = null,
+                    gainLocal = null
+                )
+            ),
+            account = null
+        )
+
+        fun order(request: OrderRequest, status: OrderStatus) = PracticeOrder(
+            id = "o1",
+            ticker = request.ticker,
+            market = "US",
+            side = if (request is OrderRequest.Buy) OrderSide.Buy else OrderSide.Sell,
+            status = status,
+            amount = (request as? OrderRequest.Buy)?.let { usd(it.amount) },
+            sharesRequested = (request as? OrderRequest.Sell)?.shares,
+            createdAt = null,
+            fillsAt = if (status == OrderStatus.Queued) Instant.fromEpochSeconds(1_800_000_000) else null,
+            cancellableUntil = null,
+            fill = null,
+            failure = null
+        )
+    }
+}

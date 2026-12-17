@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="practice_buy">Buy</string>
+    <string name="practice_trade">Trade</string>
+    <string name="practice_you_hold">You hold %1$s shares</string>
+    <string name="practice_buy_waiting">%1$s order waiting</string>
+    <string name="practice_sell_waiting">Selling %1$s shares</string>
+    <string name="practice_buys_at">Buys %1$s</string>
+    <string name="practice_sells_at">Sells %1$s</string>
+    <string name="practice_when_today">today at %1$s</string>
+    <string name="practice_when_tomorrow">tomorrow at %1$s</string>
+    <string name="practice_when_day">%1$s at %2$s</string>
+</resources>

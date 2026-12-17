@@ -9,6 +9,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.unit.dp
 import com.thejawnpaul.gptinvestor.theme.GiEasing
 import com.thejawnpaul.gptinvestor.theme.GiMotion
 import com.thejawnpaul.gptinvestor.theme.isReducedMotionEnabled
@@ -42,3 +47,30 @@ fun rememberSettleScale(active: Boolean, from: Float = 0.9f, overshoot: Float = 
     }
     return { if (active && !settledFor && !reducedMotion) from else scale.value }
 }
+
+@Composable
+fun Modifier.giReject(active: Boolean): Modifier {
+    val reducedMotion = isReducedMotionEnabled()
+    val haptics = LocalHapticFeedback.current
+    val offset = remember { Animatable(0f) }
+    val distance = with(LocalDensity.current) { SHAKE_DISTANCE.toPx() }
+    LaunchedEffect(active) {
+        if (!active) return@LaunchedEffect
+        haptics.performHapticFeedback(GiHaptics.Reject)
+        if (reducedMotion) return@LaunchedEffect
+        offset.animateTo(
+            0f,
+            keyframes {
+                durationMillis = GiMotion.SLOW - 50
+                0f at 0
+                -distance at 50
+                distance at 110
+                -distance / 2 at 170
+                0f at durationMillis
+            }
+        )
+    }
+    return graphicsLayer { translationX = offset.value }
+}
+
+private val SHAKE_DISTANCE = 6.dp

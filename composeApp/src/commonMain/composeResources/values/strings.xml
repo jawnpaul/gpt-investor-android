@@ -127,6 +127,8 @@
     <string name="brief_spotlight_title">New in Brief</string>
     <string name="brief_spotlight_share_desc">Share this brief with anyone</string>
     <string name="brief_spotlight_watchlist_desc">Save this company to your watchlist</string>
+    <string name="trade_spotlight_title">Try practice trading</string>
+    <string name="trade_spotlight_desc">Buy this stock with practice money. Nothing real is spent.</string>
     <string name="share_brief">Share brief</string>
     <string name="ask_about_this">Ask about this</string>
     <string name="not_financial_advice">Not financial advice.</string>

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="practice_side_buy">خریدیں</string>
+    <string name="practice_side_sell">بیچیں</string>
+    <string name="practice_buy_title">%1$s خریدیں</string>
+    <string name="practice_trade_title">%1$s ٹریڈ کریں</string>
+    <string name="practice_amount">رقم</string>
+    <string name="practice_shares">شیئرز</string>
+    <string name="practice_available">%1$s دستیاب</string>
+    <string name="practice_about_shares">تقریباً %1$s شیئرز، %2$s فی شیئر</string>
+    <string name="practice_about_shares_when">تقریباً %1$s شیئرز · خریداری %2$s</string>
+    <string name="practice_about_value">تقریباً %1$s، %2$s فی شیئر</string>
+    <string name="practice_about_value_when">تقریباً %1$s · فروخت %2$s</string>
+    <string name="practice_per_share">%1$s فی شیئر</string>
+    <string name="practice_over_limit">یہ آپ کے پاس موجود سے زیادہ ہے۔</string>
+    <string name="practice_minimum">کم از کم %1$s ہے</string>
+    <string name="practice_minimum_unknown">یہ کم از کم حد سے کم ہے۔</string>
+    <string name="practice_invalid">رقم چیک کریں اور دوبارہ کوشش کریں۔</string>
+    <string name="practice_unavailable">اس وقت یہ اسٹاک ٹریڈ نہیں ہو سکتا۔</string>
+    <string name="practice_market_closed">مارکیٹ بند ہے۔ %1$s کھلے گی۔</string>
+    <string name="practice_enter_amount">رقم درج کریں</string>
+    <string name="practice_enter_shares">شیئرز درج کریں</string>
+    <string name="practice_buy_amount">%1$s کے %2$s خریدیں</string>
+    <string name="practice_buy_amount_when">%1$s کے %2$s خریدیں، %3$s</string>
+    <string name="practice_sell_shares">%1$s %2$s بیچیں</string>
+    <string name="practice_sell_shares_when">%1$s %2$s بیچیں، %3$s</string>
+    <string name="practice_max">زیادہ سے زیادہ</string>
+    <string name="practice_not_real">مشق کی رقم، اصلی نہیں۔</string>
+    <string name="practice_failed_buy">مکمل نہیں ہوا۔ کچھ نہیں خریدا گیا۔</string>
+    <string name="practice_failed_sell">مکمل نہیں ہوا۔ کچھ نہیں بیچا گیا۔</string>
+    <string name="practice_offline">آپ آف لائن ہیں۔ ٹریڈ کے لیے کنیکٹ کریں۔</string>
+    <string name="practice_bought">مشقی خریداری: %1$s %2$s</string>
+    <string name="practice_sold">مشقی فروخت: %1$s %2$s، %3$s میں</string>
+    <string name="practice_buys_when">مشقی خریداری %1$s ہوگی</string>
+    <string name="practice_sells_when">مشقی فروخت %1$s ہوگی</string>
+    <string name="practice_order_placed">مشقی آرڈر دے دیا گیا</string>
+</resources>

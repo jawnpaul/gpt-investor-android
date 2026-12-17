@@ -22,6 +22,8 @@ import com.thejawnpaul.gptinvestor.features.conversation.domain.repository.Model
 import com.thejawnpaul.gptinvestor.features.conversation.domain.usecases.GetInputPromptUseCase
 import com.thejawnpaul.gptinvestor.features.feedback.FeedbackRepository
 import com.thejawnpaul.gptinvestor.features.onboarding.presentation.AlertsQuestionController
+import com.thejawnpaul.gptinvestor.features.practice.domain.PracticeStock
+import com.thejawnpaul.gptinvestor.features.practice.domain.PracticeTrading
 import com.thejawnpaul.gptinvestor.features.premium.domain.PremiumEventBus
 import com.thejawnpaul.gptinvestor.features.review.domain.ReviewPromptTracker
 import com.thejawnpaul.gptinvestor.features.watchlist.domain.WatchlistRepository
@@ -51,6 +53,9 @@ class CompanyViewModelBriefErrorTest {
     private val getCompanyBriefUseCase: GetCompanyBriefUseCase = mockk(relaxed = true)
     private val modelsRepository: ModelsRepository = mockk()
     private val appPreferences: AppPreferences = mockk(relaxed = true)
+    private val practiceTrading: PracticeTrading = mockk(relaxed = true) {
+        every { stock(any(), any()) } returns flowOf(PracticeStock.None)
+    }
     private val capabilityProvider: CapabilityProvider = mockk {
         every { capabilities } returns
             MutableStateFlow(UserCapabilities())
@@ -66,6 +71,7 @@ class CompanyViewModelBriefErrorTest {
         Dispatchers.setMain(testDispatcher)
         coEvery { modelsRepository.getAvailableModels() } returns Result.success(emptyList())
         every { appPreferences.hasBriefSpotlightSeen } returns flowOf(true)
+        every { appPreferences.hasTradeSpotlightSeen } returns flowOf(true)
     }
 
     @After
@@ -94,7 +100,8 @@ class CompanyViewModelBriefErrorTest {
             sessionKindProvider = sessionKindProvider,
             lockedActionHandler = lockedActionHandler,
             alertsQuestionController = mockk<AlertsQuestionController>(relaxed = true),
-            reviewPromptTracker = mockk<ReviewPromptTracker>(relaxed = true)
+            reviewPromptTracker = mockk<ReviewPromptTracker>(relaxed = true),
+            practiceTrading = practiceTrading
         )
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.selectedCompany.collect { } }
         advanceUntilIdle()

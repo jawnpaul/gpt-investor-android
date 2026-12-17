@@ -239,6 +239,8 @@
     <string name="brief_spotlight_title">مختصر رپورٹ میں نیا</string>
     <string name="brief_spotlight_share_desc">یہ مختصر رپورٹ کسی کے ساتھ بھی شیئر کریں</string>
     <string name="brief_spotlight_watchlist_desc">اس کمپنی کو اپنی واچ لسٹ میں محفوظ کریں</string>
+    <string name="trade_spotlight_title">مشقی ٹریڈنگ آزمائیں</string>
+    <string name="trade_spotlight_desc">یہ اسٹاک مشق کی رقم سے خریدیں۔ کوئی اصلی رقم خرچ نہیں ہوتی۔</string>
     <string name="share_brief">مختصر رپورٹ شیئر کریں</string>
     <string name="ask_about_this">اس کے بارے میں پوچھیں</string>
     <string name="not_financial_advice">مالی مشورہ نہیں۔</string>

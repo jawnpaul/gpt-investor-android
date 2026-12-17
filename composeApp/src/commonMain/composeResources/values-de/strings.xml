@@ -239,6 +239,8 @@
     <string name="brief_spotlight_title">Neu in der Kurzanalyse</string>
     <string name="brief_spotlight_share_desc">Teile diese Kurzanalyse mit anderen</string>
     <string name="brief_spotlight_watchlist_desc">Speichere dieses Unternehmen auf deiner Watchlist</string>
+    <string name="trade_spotlight_title">Probier Übungshandel aus</string>
+    <string name="trade_spotlight_desc">Kauf diese Aktie mit Übungsgeld. Echtes Geld wird nicht ausgegeben.</string>
     <string name="share_brief">Kurzanalyse teilen</string>
     <string name="ask_about_this">Dazu fragen</string>
     <string name="not_financial_advice">Keine Finanzberatung.</string>

@@ -29,9 +29,9 @@
     <string name="practice_failed_buy">مکمل نہیں ہوا۔ کچھ نہیں خریدا گیا۔</string>
     <string name="practice_failed_sell">مکمل نہیں ہوا۔ کچھ نہیں بیچا گیا۔</string>
     <string name="practice_offline">آپ آف لائن ہیں۔ ٹریڈ کے لیے کنیکٹ کریں۔</string>
-    <string name="practice_bought">%1$s %2$s خریدے</string>
-    <string name="practice_sold">%1$s %2$s، %3$s میں بیچے</string>
-    <string name="practice_buys_when">خریداری %1$s</string>
-    <string name="practice_sells_when">فروخت %1$s</string>
-    <string name="practice_order_placed">آرڈر دے دیا گیا</string>
+    <string name="practice_bought">مشقی خریداری: %1$s %2$s</string>
+    <string name="practice_sold">مشقی فروخت: %1$s %2$s، %3$s میں</string>
+    <string name="practice_buys_when">مشقی خریداری %1$s ہوگی</string>
+    <string name="practice_sells_when">مشقی فروخت %1$s ہوگی</string>
+    <string name="practice_order_placed">مشقی آرڈر دے دیا گیا</string>
 </resources>

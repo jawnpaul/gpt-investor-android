@@ -29,9 +29,9 @@
     <string name="practice_failed_buy">Hat nicht geklappt. Nichts wurde gekauft.</string>
     <string name="practice_failed_sell">Hat nicht geklappt. Nichts wurde verkauft.</string>
     <string name="practice_offline">Du bist offline. Verbinde dich, um zu handeln.</string>
-    <string name="practice_bought">%1$s %2$s gekauft</string>
-    <string name="practice_sold">%1$s %2$s für %3$s verkauft</string>
-    <string name="practice_buys_when">Kauf %1$s</string>
-    <string name="practice_sells_when">Verkauf %1$s</string>
-    <string name="practice_order_placed">Auftrag erteilt</string>
+    <string name="practice_bought">Übungskauf: %1$s %2$s</string>
+    <string name="practice_sold">Übungsverkauf: %1$s %2$s für %3$s</string>
+    <string name="practice_buys_when">Übungskauf wird %1$s ausgeführt</string>
+    <string name="practice_sells_when">Übungsverkauf wird %1$s ausgeführt</string>
+    <string name="practice_order_placed">Übungsauftrag erteilt</string>
 </resources>

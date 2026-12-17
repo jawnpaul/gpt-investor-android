@@ -11,7 +11,11 @@ interface PracticeTrading {
     suspend fun refresh()
 
     fun openTrade(request: TradeRequest)
+
+    val results: Flow<TradeMessage>
 }
+
+data class TradeMessage(val text: String, val isQueued: Boolean)
 
 data class TradeRequest(val ticker: String, val market: String, val source: String)
 

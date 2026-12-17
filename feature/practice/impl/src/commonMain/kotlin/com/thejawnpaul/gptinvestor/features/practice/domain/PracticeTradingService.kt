@@ -6,6 +6,7 @@ import com.thejawnpaul.gptinvestor.features.practice.domain.model.OrderStatus
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeAccess
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeAccount
 import com.thejawnpaul.gptinvestor.features.practice.domain.repository.IPracticeRepository
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -13,6 +14,7 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.receiveAsFlow
 import org.koin.core.annotation.Singleton
 
 @Singleton(binds = [PracticeTrading::class, PracticeTradingService::class])
@@ -20,6 +22,8 @@ internal class PracticeTradingService(private val repository: IPracticeRepositor
 
     private val _requests = MutableSharedFlow<TradeRequest>(extraBufferCapacity = 1)
     val requests: SharedFlow<TradeRequest> = _requests.asSharedFlow()
+    private val _results = Channel<TradeMessage>(Channel.BUFFERED)
+    override val results: Flow<TradeMessage> = _results.receiveAsFlow()
 
     override fun stock(ticker: String, market: String): Flow<PracticeStock> =
         combine(repository.access, repository.account) { access, account ->
@@ -35,6 +39,10 @@ internal class PracticeTradingService(private val repository: IPracticeRepositor
 
     override fun openTrade(request: TradeRequest) {
         _requests.tryEmit(request)
+    }
+
+    fun report(message: TradeMessage) {
+        _results.trySend(message)
     }
 }
 

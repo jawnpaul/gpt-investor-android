@@ -7,6 +7,7 @@ import androidx.compose.runtime.getValue
 import com.thejawnpaul.gptinvestor.core.navigation.AppOverlay
 import com.thejawnpaul.gptinvestor.core.navigation.PageScope
 import com.thejawnpaul.gptinvestor.features.practice.domain.PracticeTradingService
+import com.thejawnpaul.gptinvestor.features.practice.domain.TradeMessage
 import com.thejawnpaul.gptinvestor.features.practice.presentation.state.TradeOutcome
 import com.thejawnpaul.gptinvestor.features.practice.presentation.state.TradeSide
 import com.thejawnpaul.gptinvestor.features.practice.presentation.ui.PracticeTradeSheet
@@ -19,7 +20,6 @@ import com.thejawnpaul.gptinvestor.practice.practice_buys_when
 import com.thejawnpaul.gptinvestor.practice.practice_order_placed
 import com.thejawnpaul.gptinvestor.practice.practice_sells_when
 import com.thejawnpaul.gptinvestor.practice.practice_sold
-import com.thejawnpaul.gptinvestor.theme.components.GiIcons
 import org.jetbrains.compose.resources.getString
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.annotation.Single
@@ -39,13 +39,12 @@ internal class PracticeTradeHost(private val trading: PracticeTradingService) : 
         LaunchedEffect(viewModel) {
             viewModel.actions.collect { action ->
                 when (action) {
-                    is PracticeTradeAction.Done -> {
-                        val outcome = action.outcome
-                        showMessage(
-                            outcomeMessage(outcome),
-                            if (outcome is TradeOutcome.Queued) GiIcons.clock else GiIcons.checkCircle
+                    is PracticeTradeAction.Done -> trading.report(
+                        TradeMessage(
+                            text = outcomeMessage(action.outcome),
+                            isQueued = action.outcome is TradeOutcome.Queued
                         )
-                    }
+                    )
                 }
             }
         }

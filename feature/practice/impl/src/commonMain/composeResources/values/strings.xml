@@ -29,9 +29,9 @@
     <string name="practice_failed_buy">Didn’t go through. Nothing was bought.</string>
     <string name="practice_failed_sell">Didn’t go through. Nothing was sold.</string>
     <string name="practice_offline">You’re offline. Connect to trade.</string>
-    <string name="practice_bought">Bought %1$s %2$s</string>
-    <string name="practice_sold">Sold %1$s %2$s for %3$s</string>
-    <string name="practice_buys_when">Buys %1$s</string>
-    <string name="practice_sells_when">Sells %1$s</string>
-    <string name="practice_order_placed">Order placed</string>
+    <string name="practice_bought">Practice buy: %1$s %2$s</string>
+    <string name="practice_sold">Practice sale: %1$s %2$s for %3$s</string>
+    <string name="practice_buys_when">Practice buy fills %1$s</string>
+    <string name="practice_sells_when">Practice sale fills %1$s</string>
+    <string name="practice_order_placed">Practice order placed</string>
 </resources>

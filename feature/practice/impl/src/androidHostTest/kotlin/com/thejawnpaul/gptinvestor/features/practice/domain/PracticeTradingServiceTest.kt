@@ -4,11 +4,15 @@ import com.google.common.truth.Truth.assertThat
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.OrderRequest
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.OrderStatus
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeAccess
+import com.thejawnpaul.gptinvestor.features.practice.presentation.FakePracticeRepository
 import com.thejawnpaul.gptinvestor.features.practice.presentation.FakePracticeRepository.Companion.account
 import com.thejawnpaul.gptinvestor.features.practice.presentation.FakePracticeRepository.Companion.holding
 import com.thejawnpaul.gptinvestor.features.practice.presentation.FakePracticeRepository.Companion.order
 import com.thejawnpaul.gptinvestor.features.practice.presentation.FakePracticeRepository.Companion.usMarket
 import com.thejawnpaul.gptinvestor.features.practice.presentation.FakePracticeRepository.Companion.usd
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withTimeoutOrNull
 import org.junit.Test
 
 class PracticeTradingServiceTest {
@@ -55,5 +59,16 @@ class PracticeTradingServiceTest {
 
         assertThat(stock.holding).isNull()
         assertThat(stock.isNewPractiser).isFalse()
+    }
+
+    @Test
+    fun `should hold a trade result until a screen collects it, and deliver it once`() = runTest {
+        val service = PracticeTradingService(FakePracticeRepository())
+        val message = TradeMessage("Practice buy: 0.15 AAPL", isQueued = false)
+
+        service.report(message)
+
+        assertThat(service.results.first()).isEqualTo(message)
+        assertThat(withTimeoutOrNull(100) { service.results.first() }).isNull()
     }
 }

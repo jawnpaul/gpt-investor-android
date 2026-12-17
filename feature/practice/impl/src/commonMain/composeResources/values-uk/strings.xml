@@ -29,9 +29,9 @@
     <string name="practice_failed_buy">Не вдалося. Нічого не куплено.</string>
     <string name="practice_failed_sell">Не вдалося. Нічого не продано.</string>
     <string name="practice_offline">Ви офлайн. Підключіться, щоб торгувати.</string>
-    <string name="practice_bought">Куплено %1$s %2$s</string>
-    <string name="practice_sold">Продано %1$s %2$s за %3$s</string>
-    <string name="practice_buys_when">Купівля %1$s</string>
-    <string name="practice_sells_when">Продаж %1$s</string>
-    <string name="practice_order_placed">Заявку створено</string>
+    <string name="practice_bought">Навчальна купівля: %1$s %2$s</string>
+    <string name="practice_sold">Навчальний продаж: %1$s %2$s за %3$s</string>
+    <string name="practice_buys_when">Навчальна купівля відбудеться %1$s</string>
+    <string name="practice_sells_when">Навчальний продаж відбудеться %1$s</string>
+    <string name="practice_order_placed">Навчальну заявку створено</string>
 </resources>

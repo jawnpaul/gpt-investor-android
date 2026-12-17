@@ -289,7 +289,7 @@ class PracticeTradeViewModelTest {
     }
 
     @Test
-    fun `should clear the amount when switching sides`() = runTest(testDispatcher) {
+    fun `should keep what was typed on each side when switching sides`() = runTest(testDispatcher) {
         repository.account.value = account(holdings = listOf(holding("JNJ", "2")))
         val vm = openSheet()
         type(vm, "1")
@@ -300,6 +300,19 @@ class PracticeTradeViewModelTest {
         assertThat(vm.sheet.side).isEqualTo(TradeSide.Buy)
         assertThat(vm.sheet.input).isEmpty()
         assertThat(vm.sheet.hint).isEqualTo(TradeHint.PerShare(usd(25_000)))
+
+        type(vm, "50")
+        vm.handleEvent(PracticeTradeEvent.SelectSide(TradeSide.Sell))
+        advanceUntilIdle()
+
+        assertThat(vm.sheet.input).isEqualTo("1")
+        assertThat(repository.previews.last()).isEqualTo(OrderRequest.Sell("JNJ", "1"))
+
+        vm.handleEvent(PracticeTradeEvent.SelectSide(TradeSide.Buy))
+        advanceUntilIdle()
+
+        assertThat(vm.sheet.input).isEqualTo("50")
+        assertThat(repository.previews.last()).isEqualTo(OrderRequest.Buy("JNJ", 5_000))
     }
 
     @Test

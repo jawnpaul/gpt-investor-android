@@ -96,7 +96,9 @@ internal class PracticeTradeViewModel(
                 draft.value = null
                 previewOrder.value = null
             }
-            is PracticeTradeEvent.SelectSide -> edit { it.copy(side = event.side, input = "") }
+            is PracticeTradeEvent.SelectSide -> edit { d ->
+                if (d.side == event.side) d else d.copy(side = event.side, input = d.otherInput, otherInput = d.input)
+            }
             is PracticeTradeEvent.InputChanged -> edit { d ->
                 d.copy(input = cleanNumberInput(event.value, d.maxDecimals()))
             }
@@ -295,6 +297,7 @@ internal data class Draft(
     val side: TradeSide,
     val key: String,
     val input: String = "",
+    val otherInput: String = "",
     val previewing: OrderRequest? = null,
     val check: Check = Check.Idle,
     val notice: TradeNotice = TradeNotice.None,

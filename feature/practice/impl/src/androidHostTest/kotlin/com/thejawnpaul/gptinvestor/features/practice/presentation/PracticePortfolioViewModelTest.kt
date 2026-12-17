@@ -191,4 +191,24 @@ class PracticePortfolioViewModelTest {
         }
         assertThat(vm.portfolio.waitingOrders).hasSize(1)
     }
+
+    @Test
+    fun `should load stocks to practise with once the last waiting order is cancelled`() = runTest(testDispatcher) {
+        repository.account.value = account(openOrders = listOf(waitingBuy))
+        repository.suggestionsResult = Either.Right(
+            listOf(PracticeSuggestion("NVDA", "Nvidia", "US", null, usd(17_698), 1.68, SuggestionReason.Watchlist))
+        )
+        repository.cancelResult = {
+            repository.account.value = account()
+            Either.Right(PlacedOrder(order = waitingBuy.copy(status = OrderStatus.Cancelled), account = account()))
+        }
+        val vm = openPortfolio()
+
+        vm.handleEvent(PracticePortfolioEvent.OpenWaitingOrder(waitingBuy.id))
+        vm.handleEvent(PracticePortfolioEvent.ConfirmCancel)
+        advanceUntilIdle()
+
+        val empty = vm.state.value.content as PortfolioContent.Empty
+        assertThat(empty.suggestions.map { it.ticker }).containsExactly("NVDA")
+    }
 }

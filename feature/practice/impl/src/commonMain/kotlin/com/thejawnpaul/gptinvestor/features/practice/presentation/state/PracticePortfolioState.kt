@@ -63,6 +63,8 @@ sealed interface FindStockContent {
 
     data object Error : FindStockContent
 
+    data object Prompt : FindStockContent
+
     data class NoResults(val query: String) : FindStockContent
 
     data class Sections(val sections: List<FindStockSectionUi>) : FindStockContent

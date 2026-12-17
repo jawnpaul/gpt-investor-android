@@ -93,10 +93,10 @@ internal class PracticeFindStockViewModel(
             _state.update { it.copy(content = FindStockContent.Loading) }
         }
         val content = when (val result = repository.search(query)) {
-            is Either.Right -> if (result.b.isEmpty() && query.isNotEmpty()) {
-                FindStockContent.NoResults(query)
-            } else {
-                FindStockContent.Sections(result.b.map { it.toUi() })
+            is Either.Right -> when {
+                result.b.isNotEmpty() -> FindStockContent.Sections(result.b.map { it.toUi() })
+                query.isEmpty() -> FindStockContent.Prompt
+                else -> FindStockContent.NoResults(query)
             }
             is Either.Left -> _state.value.content.takeIf {
                 result.a is PracticeFailure.Busy && it is FindStockContent.Sections

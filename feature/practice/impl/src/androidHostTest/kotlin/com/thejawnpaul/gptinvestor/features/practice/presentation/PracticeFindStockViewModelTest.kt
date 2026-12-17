@@ -156,4 +156,13 @@ class PracticeFindStockViewModelTest {
         price = usd(10_000),
         changePct = 1.0
     )
+
+    @Test
+    fun `should ask for a search when there is nothing to suggest`() = runTest(testDispatcher) {
+        repository.searchResult = { Either.Right(emptyList()) }
+
+        val vm = open()
+
+        assertThat(vm.state.value.content).isEqualTo(FindStockContent.Prompt)
+    }
 }

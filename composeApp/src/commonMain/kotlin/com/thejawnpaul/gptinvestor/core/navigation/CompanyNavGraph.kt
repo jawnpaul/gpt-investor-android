@@ -92,7 +92,7 @@ fun NavGraphBuilder.companyNavGraph(navController: NavHostController, platformAc
 
                     CompanyDetailAction.OnOpenPracticePortfolio -> {
                         if (!navController.popBackStack(Screen.WatchlistTabScreen.route, inclusive = false)) {
-                            navController.navigateToTab(Screen.WatchlistTabScreen.route, Screen.HomeTabScreen.route)
+                            navController.navigateToTabRoot(Screen.WatchlistTabScreen.route, Screen.HomeTabScreen.route)
                         }
                     }
 

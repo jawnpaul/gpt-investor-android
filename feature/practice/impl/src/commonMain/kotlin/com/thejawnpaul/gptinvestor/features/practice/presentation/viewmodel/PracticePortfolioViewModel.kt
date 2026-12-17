@@ -27,7 +27,10 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -64,7 +67,16 @@ internal class PracticePortfolioViewModel(
     private val suggestions = MutableStateFlow<List<PracticeSuggestion>>(emptyList())
     private val cancel = MutableStateFlow<CancelDraft?>(null)
     private var refreshJob: Job? = null
+    private var cancelJob: Job? = null
     private var suggestionsLoaded = false
+
+    init {
+        viewModelScope.launch {
+            repository.account.map { it?.isEmpty() == true }.distinctUntilChanged().filter { it }.collect {
+                if (!suggestionsLoaded) loadSuggestions()
+            }
+        }
+    }
 
     val state: StateFlow<PracticePortfolioUiState> =
         combine(repository.account, load, suggestions, cancel) { account, load, suggestions, cancel ->
@@ -93,7 +105,7 @@ internal class PracticePortfolioViewModel(
                 refresh()
             }
             is PracticePortfolioEvent.OpenWaitingOrder -> cancel.value = CancelDraft(event.id, isCancelling = false)
-            PracticePortfolioEvent.DismissCancel -> if (cancel.value?.isCancelling != true) cancel.value = null
+            PracticePortfolioEvent.DismissCancel -> cancel.value = null
             PracticePortfolioEvent.ConfirmCancel -> confirmCancel()
         }
     }
@@ -103,8 +115,6 @@ internal class PracticePortfolioViewModel(
         refreshJob = viewModelScope.launch {
             val result = repository.refreshAccount().first()
             load.value = if (result is Either.Right) Load.Loaded else Load.Failed
-            val account = (result as? Either.Right)?.b ?: repository.account.first()
-            if (account != null && account.isEmpty() && !suggestionsLoaded) loadSuggestions()
         }
     }
 
@@ -118,9 +128,9 @@ internal class PracticePortfolioViewModel(
 
     private fun confirmCancel() {
         val draft = cancel.value ?: return
-        if (draft.isCancelling) return
+        if (cancelJob?.isActive == true) return
         cancel.value = draft.copy(isCancelling = true)
-        viewModelScope.launch {
+        cancelJob = viewModelScope.launch {
             val order = repository.account.first()?.openOrders?.firstOrNull { it.id == draft.id }
             val result = repository.cancelOrder(draft.id).first()
             cancel.update { null }

@@ -59,6 +59,7 @@
     <string name="practice_your_watchlist">Your watchlist</string>
     <string name="practice_most_practised">Most practised this week</string>
     <string name="practice_results">Results</string>
+    <string name="practice_search_prompt_title">Search for a stock</string>
     <string name="practice_no_results_title">No stocks match “%1$s”</string>
     <string name="practice_no_results_body">Try a company name or ticker.</string>
     <string name="practice_search_error_title">Couldn’t load stocks</string>

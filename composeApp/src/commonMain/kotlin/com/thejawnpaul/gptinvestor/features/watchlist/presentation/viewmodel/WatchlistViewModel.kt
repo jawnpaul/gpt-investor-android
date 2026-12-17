@@ -29,6 +29,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.onStart
@@ -51,7 +52,7 @@ class WatchlistViewModel(
     billingRepository: IBillingRepository,
     @Provided private val analyticsLogger: AnalyticsLogger,
     private val alertsQuestionController: AlertsQuestionController,
-    practiceAvailability: PracticeAvailability,
+    private val practiceAvailability: PracticeAvailability,
     private val practiceTrading: PracticeTrading
 ) : ViewModel() {
 
@@ -91,7 +92,9 @@ class WatchlistViewModel(
         analyticsLogger.logEvent("watchlist-screen-viewed", emptyMap())
         viewModelScope.launch { practiceTrading.refresh() }
         viewModelScope.launch {
-            practiceTrading.portfolioRequests.collect { source -> showPractice(source) }
+            practiceTrading.portfolioRequests.collect { source ->
+                if (practiceAvailability.access.first().isOn && !_uiState.value.requiresSignUp) showPractice(source)
+            }
         }
     }
 

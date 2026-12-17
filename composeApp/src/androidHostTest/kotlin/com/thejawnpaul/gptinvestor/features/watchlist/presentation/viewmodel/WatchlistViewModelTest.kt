@@ -303,4 +303,18 @@ class WatchlistViewModelTest {
         verify { analyticsLogger.logEvent("practice-portfolio-viewed", mapOf("source" to "watchlist_switch")) }
         verify { analyticsLogger.logEvent("practice-portfolio-viewed", mapOf("source" to "home_card")) }
     }
+
+    @Test
+    fun `should ignore a portfolio request when practice is off`() = runTest(testDispatcher) {
+        coEvery { watchlistRepository.getWatchlist() } returns loaded("AAPL")
+        val vm = subscribedViewModel()
+
+        portfolioRequests.tryEmit("home_card")
+        advanceUntilIdle()
+        practiceAccess.value = PracticeAccess(isOn = true, markets = emptyList())
+        advanceUntilIdle()
+
+        assertThat(vm.uiState.value.isPracticeView).isFalse()
+        verify(exactly = 0) { analyticsLogger.logEvent("practice-portfolio-viewed", any()) }
+    }
 }

@@ -59,6 +59,7 @@
     <string name="practice_your_watchlist">Deine Watchlist</string>
     <string name="practice_most_practised">Diese Woche am meisten geübt</string>
     <string name="practice_results">Ergebnisse</string>
+    <string name="practice_search_prompt_title">Suche eine Aktie</string>
     <string name="practice_no_results_title">Keine Aktien passen zu „%1$s“</string>
     <string name="practice_no_results_body">Versuche einen Firmennamen oder ein Kürzel.</string>
     <string name="practice_search_error_title">Aktien konnten nicht geladen werden</string>

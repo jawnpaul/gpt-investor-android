@@ -78,7 +78,7 @@ fun NavGraphBuilder.investorNavGraph(navController: NavHostController) {
                     }
 
                     HomeAction.NavigateToPracticePortfolio -> {
-                        navController.navigateToTab(Screen.WatchlistTabScreen.route, Screen.HomeTabScreen.route)
+                        navController.navigateToTabRoot(Screen.WatchlistTabScreen.route, Screen.HomeTabScreen.route)
                     }
                 }
             }.launchIn(this)

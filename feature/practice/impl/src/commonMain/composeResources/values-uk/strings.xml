@@ -59,6 +59,7 @@
     <string name="practice_your_watchlist">Ваш список спостереження</string>
     <string name="practice_most_practised">Найпопулярніші для практики цього тижня</string>
     <string name="practice_results">Результати</string>
+    <string name="practice_search_prompt_title">Знайдіть акцію</string>
     <string name="practice_no_results_title">Немає акцій за запитом «%1$s»</string>
     <string name="practice_no_results_body">Спробуйте назву компанії або тікер.</string>
     <string name="practice_search_error_title">Не вдалося завантажити акції</string>

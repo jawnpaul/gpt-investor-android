@@ -34,6 +34,7 @@ import com.thejawnpaul.gptinvestor.practice.practice_results
 import com.thejawnpaul.gptinvestor.practice.practice_search_error_body
 import com.thejawnpaul.gptinvestor.practice.practice_search_error_title
 import com.thejawnpaul.gptinvestor.practice.practice_search_placeholder
+import com.thejawnpaul.gptinvestor.practice.practice_search_prompt_title
 import com.thejawnpaul.gptinvestor.practice.practice_your_watchlist
 import com.thejawnpaul.gptinvestor.theme.GiEasing
 import com.thejawnpaul.gptinvestor.theme.GiMotion
@@ -101,6 +102,12 @@ internal fun PracticeFindStockScreen(
                     body = stringResource(Res.string.practice_search_error_body),
                     actionText = stringResource(GiRes.string.try_again),
                     onAction = { onEvent(PracticeFindStockEvent.Retry) }
+                )
+                FindStockContent.Prompt -> GiEmptyState(
+                    icon = GiIcons.magnifyingGlass,
+                    title = stringResource(Res.string.practice_search_prompt_title),
+                    body = stringResource(Res.string.practice_no_results_body),
+                    modifier = Modifier.padding(horizontal = GiSpace.gutter, vertical = GiSpace.x10)
                 )
                 is FindStockContent.NoResults -> GiEmptyState(
                     icon = GiIcons.magnifyingGlass,

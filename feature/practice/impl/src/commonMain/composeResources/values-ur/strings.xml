@@ -59,6 +59,7 @@
     <string name="practice_your_watchlist">آپ کی واچ لسٹ</string>
     <string name="practice_most_practised">اس ہفتے سب سے زیادہ مشق</string>
     <string name="practice_results">نتائج</string>
+    <string name="practice_search_prompt_title">کوئی اسٹاک تلاش کریں</string>
     <string name="practice_no_results_title">“%1$s” سے کوئی اسٹاک نہیں ملا</string>
     <string name="practice_no_results_body">کمپنی کا نام یا ٹکر آزمائیں۔</string>
     <string name="practice_search_error_title">اسٹاکس لوڈ نہیں ہو سکے</string>

@@ -31,7 +31,7 @@ internal data class RateRemote(
 )
 
 @Serializable
-internal data class MarketsResponse(val markets: List<MarketRemote> = emptyList())
+internal data class MarketsResponse(val practice: Boolean = false, val markets: List<MarketRemote> = emptyList())
 
 @Serializable
 internal data class MarketRemote(

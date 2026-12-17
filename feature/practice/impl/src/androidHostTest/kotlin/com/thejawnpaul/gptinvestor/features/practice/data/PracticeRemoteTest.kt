@@ -27,9 +27,9 @@ class PracticeRemoteTest {
 
     @Test
     fun `should skip unknown markets`() {
-        val markets = json.decodeFromString<MarketsResponse>(
+        val access = json.decodeFromString<MarketsResponse>(
             """
-            {"markets": [
+            {"practice": true, "markets": [
               {"market": "US", "state": "beta", "currency": "USD", "fractional_shares": true,
                "is_open": false, "next_open": 1797517800, "minimum_buy": {"amount": 100, "currency": "USD"}},
               {"market": "GH", "state": "on", "currency": "GHS",
@@ -38,9 +38,25 @@ class PracticeRemoteTest {
             """.trimIndent()
         ).toDomain()
 
-        assertThat(markets.map { it.market }).containsExactly("US")
-        assertThat(markets.single().nextOpen).isEqualTo(Instant.fromEpochSeconds(1797517800))
-        assertThat(markets.single().minimumBuy).isEqualTo(Money(100, "USD"))
+        assertThat(access.isOn).isTrue()
+        assertThat(access.markets.map { it.market }).containsExactly("US")
+        assertThat(access.markets.single().nextOpen).isEqualTo(Instant.fromEpochSeconds(1797517800))
+        assertThat(access.markets.single().minimumBuy).isEqualTo(Money(100, "USD"))
+    }
+
+    @Test
+    fun `should keep practice on with no tradable markets when every market is paused`() {
+        val access = json.decodeFromString<MarketsResponse>("""{"practice": true, "markets": []}""").toDomain()
+
+        assertThat(access.isOn).isTrue()
+        assertThat(access.markets).isEmpty()
+    }
+
+    @Test
+    fun `should treat a missing practice flag as off`() {
+        val access = json.decodeFromString<MarketsResponse>("""{"markets": []}""").toDomain()
+
+        assertThat(access.isOn).isFalse()
     }
 
     @Test

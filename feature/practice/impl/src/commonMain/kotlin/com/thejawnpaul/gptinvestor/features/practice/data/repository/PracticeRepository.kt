@@ -21,9 +21,9 @@ import com.thejawnpaul.gptinvestor.features.practice.domain.model.OrderPreview
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.OrderRequest
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.OrderSide
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.PlacedOrder
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeAccess
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeAccount
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeFailure
-import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeMarket
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeOrder
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeSuggestion
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.TradesPage
@@ -45,22 +45,22 @@ import org.koin.core.annotation.Singleton
 internal class PracticeRepository(private val apiService: PracticeApiService, private val preferences: AppPreferences) :
     IPracticeRepository {
 
-    private val loadedMarkets = MutableStateFlow<ForUser<List<PracticeMarket>>?>(null)
+    private val loadedAccess = MutableStateFlow<ForUser<PracticeAccess>?>(null)
     private val loadedAccount = MutableStateFlow<ForUser<PracticeAccount>?>(null)
     private val writes = MutableStateFlow(0)
 
-    override val markets: Flow<List<PracticeMarket>> = combine(loadedMarkets, preferences.userId) { loaded, userId ->
-        loaded?.takeIf { it.userId == userId }?.value.orEmpty()
+    override val access: Flow<PracticeAccess> = combine(loadedAccess, preferences.userId) { loaded, userId ->
+        loaded?.takeIf { it.userId == userId }?.value ?: PracticeAccess.Off
     }
 
     override val account: Flow<PracticeAccount?> = combine(loadedAccount, preferences.userId) { loaded, userId ->
         loaded?.takeIf { it.userId == userId }?.value
     }
 
-    override suspend fun refreshMarkets(): Flow<Either<Failure, List<PracticeMarket>>> = flow {
+    override suspend fun refreshAccess(): Flow<Either<Failure, PracticeAccess>> = flow {
         val userId = preferences.userId.first()
         val result = call({ apiService.getMarkets() }) { it.toDomain() }
-        if (result is Either.Right) loadedMarkets.value = ForUser(userId, result.b)
+        if (result is Either.Right) loadedAccess.value = ForUser(userId, result.b)
         emit(result)
     }
 

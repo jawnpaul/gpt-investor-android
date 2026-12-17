@@ -14,6 +14,7 @@ import com.thejawnpaul.gptinvestor.features.practice.domain.model.OrderPreview
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.OrderRequest
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.OrderSide
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.OrderStatus
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeAccess
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeAccount
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeMarket
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeOrder
@@ -36,18 +37,19 @@ internal fun RateRemote.toDomain() = ExchangeRate(nairaPerDollar = nairaPerDolla
 
 internal fun RatesResponse.toDomain() = ExchangeRates(buy = buy.toDomain(), sell = sell.toDomain())
 
-internal fun MarketsResponse.toDomain(): List<PracticeMarket> = markets.filter {
-    it.market in KNOWN_MARKETS
-}.map { remote ->
-    PracticeMarket(
-        market = remote.market,
-        currency = remote.currency,
-        fractionalShares = remote.fractionalShares,
-        isOpen = remote.isOpen,
-        nextOpen = remote.nextOpen?.toInstant(),
-        minimumBuy = remote.minimumBuy.toDomain()
-    )
-}
+internal fun MarketsResponse.toDomain() = PracticeAccess(
+    isOn = practice,
+    markets = markets.filter { it.market in KNOWN_MARKETS }.map { remote ->
+        PracticeMarket(
+            market = remote.market,
+            currency = remote.currency,
+            fractionalShares = remote.fractionalShares,
+            isOpen = remote.isOpen,
+            nextOpen = remote.nextOpen?.toInstant(),
+            minimumBuy = remote.minimumBuy.toDomain()
+        )
+    }
+)
 
 internal fun AccountRemote.toDomain() = PracticeAccount(
     openedAt = openedAt?.toInstant(),

@@ -16,6 +16,7 @@ import com.thejawnpaul.gptinvestor.features.practice.data.repository.PracticeRep
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.Money
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.OrderRequest
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.PlacedOrder
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeAccess
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeFailure
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -162,8 +163,8 @@ class PracticeRepositoryTest {
     }
 
     @Test
-    fun `should hide practice markets until they load`() = runTest {
-        assertThat(repository.markets.first()).isEmpty()
+    fun `should keep practice off until it loads`() = runTest {
+        assertThat(repository.access.first()).isEqualTo(PracticeAccess.Off)
     }
 
     @Test

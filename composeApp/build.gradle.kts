@@ -77,6 +77,8 @@ kotlin {
         api(project(":feature:authentication:api"))
         implementation(project(":feature:authentication:impl"))
         implementation(project(":feature:guest:impl"))
+        api(project(":feature:practice:api"))
+        implementation(project(":feature:practice:impl"))
         implementation(project(":core:design-system"))
 
         implementation(libs.compose.components.resources)

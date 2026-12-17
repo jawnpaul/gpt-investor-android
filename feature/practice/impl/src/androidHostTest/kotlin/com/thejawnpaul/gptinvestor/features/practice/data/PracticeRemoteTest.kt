@@ -223,14 +223,14 @@ class PracticeRemoteTest {
             """
             {"sections": [
              {"id": "watchlist", "items": [
-              {"ticker": "AAPL", "name": "Apple", "market": "US",
+              {"ticker": "AAPL", "name": "Apple Inc.", "market": "US",
                "logo_url": "https://res.cloudinary.com/dniu5wkig/image/upload/v1758070567/AAPL.png",
                "price": {"amount": 32873, "currency": "USD"}, "change_pct": 0.66}]},
              {"id": "most_practised", "items": [
-              {"ticker": "TSLA", "name": "Tesla", "market": "US",
+              {"ticker": "TSLA", "name": "Tesla, Inc.", "market": "US",
                "logo_url": "https://res.cloudinary.com/dniu5wkig/image/upload/v1758070669/TSLA.png",
                "price": {"amount": 37603, "currency": "USD"}, "change_pct": 3.43},
-              {"ticker": "MTNN.NG", "name": "MTN Nigeria", "market": "NG",
+              {"ticker": "MTNN.NG", "name": "MTN NIGERIA COMMUNICATIONS PLC", "market": "NG",
                "logo_url": "https://cdn.jsdelivr.net/gh/ngnmarket/ngx-logos/dist/png/MTNN.png",
                "price": {"amount": 74381, "currency": "NGN"}, "change_pct": -1.06}]}
             ]}
@@ -242,7 +242,7 @@ class PracticeRemoteTest {
         assertThat(sections[0].stocks.single()).isEqualTo(
             PracticeStockQuote(
                 ticker = "AAPL",
-                name = "Apple",
+                name = "Apple Inc.",
                 market = "US",
                 logoUrl = "https://res.cloudinary.com/dniu5wkig/image/upload/v1758070567/AAPL.png",
                 price = Money(32873, "USD"),

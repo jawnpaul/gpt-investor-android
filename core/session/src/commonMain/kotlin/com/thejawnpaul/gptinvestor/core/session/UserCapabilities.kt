@@ -14,7 +14,8 @@ data class UserCapabilities(
     val hasAccount: Boolean = true,
     val canBeAskedForReview: Boolean = true,
     val canUpgradeToPremium: Boolean = true,
-    val canBeAskedAlertsQuestion: Boolean = true
+    val canBeAskedAlertsQuestion: Boolean = true,
+    val canTradePractice: Boolean = true
 )
 
 interface CapabilityProvider {

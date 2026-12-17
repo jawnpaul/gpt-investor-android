@@ -24,7 +24,8 @@ internal val GuestCapabilities = UserCapabilities(
     hasAccount = false,
     canBeAskedForReview = false,
     canUpgradeToPremium = false,
-    canBeAskedAlertsQuestion = false
+    canBeAskedAlertsQuestion = false,
+    canTradePractice = false
 )
 
 @Singleton(binds = [SessionKindProvider::class])

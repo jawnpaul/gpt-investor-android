@@ -1,7 +1,6 @@
 package com.thejawnpaul.gptinvestor.features.practice.presentation.ui
 
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.Crossfade
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.SizeTransform
@@ -53,9 +52,13 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.OffsetMapping
 import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.input.TransformedText
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextAlign
 import com.thejawnpaul.gptinvestor.features.practice.presentation.currencySymbol
@@ -69,6 +72,9 @@ import com.thejawnpaul.gptinvestor.features.practice.presentation.state.TradeHin
 import com.thejawnpaul.gptinvestor.features.practice.presentation.state.TradeNotice
 import com.thejawnpaul.gptinvestor.features.practice.presentation.state.TradeSheetUi
 import com.thejawnpaul.gptinvestor.features.practice.presentation.state.TradeSide
+import com.thejawnpaul.gptinvestor.features.practice.presentation.viewmodel.groupedInput
+import com.thejawnpaul.gptinvestor.features.practice.presentation.viewmodel.groupedOffset
+import com.thejawnpaul.gptinvestor.features.practice.presentation.viewmodel.rawOffset
 import com.thejawnpaul.gptinvestor.practice.Res
 import com.thejawnpaul.gptinvestor.practice.practice_about_shares
 import com.thejawnpaul.gptinvestor.practice.practice_about_shares_when
@@ -354,6 +360,7 @@ private fun AmountField(
             textStyle = textStyle,
             cursorBrush = SolidColor(colors.violet),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+            visualTransformation = GroupedNumber,
             modifier = Modifier
                 .fillMaxWidth()
                 .focusRequester(focus)
@@ -421,9 +428,11 @@ private fun TradeButton(text: String, enabled: Boolean, loading: Boolean, placed
             .then(if (look != ButtonLook.Label) Modifier.semantics { contentDescription = text } else Modifier),
         contentAlignment = Alignment.Center
     ) {
-        Crossfade(
+        val fade = tween<Float>(if (isReducedMotionEnabled()) 0 else GiMotion.FAST)
+        AnimatedContent(
             targetState = look,
-            animationSpec = tween(if (isReducedMotionEnabled()) 0 else GiMotion.FAST),
+            transitionSpec = { fadeIn(fade) togetherWith fadeOut(fade) using null },
+            contentAlignment = Alignment.Center,
             label = "trade-button"
         ) { shown ->
             when (shown) {
@@ -456,3 +465,17 @@ private fun TradeButton(text: String, enabled: Boolean, loading: Boolean, placed
 }
 
 private const val TICK_FROM_SCALE = 0.6f
+
+private object GroupedNumber : VisualTransformation {
+    override fun filter(text: AnnotatedString): TransformedText {
+        val raw = text.text
+        return TransformedText(
+            AnnotatedString(groupedInput(raw)),
+            object : OffsetMapping {
+                override fun originalToTransformed(offset: Int): Int = groupedOffset(raw, offset)
+
+                override fun transformedToOriginal(offset: Int): Int = rawOffset(raw, offset)
+            }
+        )
+    }
+}

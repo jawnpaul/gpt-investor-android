@@ -61,6 +61,21 @@ internal fun Long.toShareString(): String {
     return if (fraction.isEmpty()) whole.toString() else "$whole.$fraction"
 }
 
+internal fun groupedInput(raw: String): String {
+    val whole = raw.substringBefore('.')
+    val grouped = whole.reversed().chunked(GROUP_SIZE).joinToString(",").reversed()
+    return if ('.' in raw) "$grouped.${raw.substringAfter('.')}" else grouped
+}
+
+internal fun groupedOffset(raw: String, offset: Int): Int {
+    val whole = raw.substringBefore('.').length
+    val commas = (1 until whole).count { (whole - it) % GROUP_SIZE == 0 && it <= offset }
+    return offset + commas
+}
+
+internal fun rawOffset(raw: String, offset: Int): Int = (raw.length downTo 0).first { groupedOffset(raw, it) <= offset }
+
+private const val GROUP_SIZE = 3
 private const val MAX_INPUT_LENGTH = 12
 private const val SHARE_PLACES = 6
 private const val MICROS_PER_SHARE = 1_000_000L

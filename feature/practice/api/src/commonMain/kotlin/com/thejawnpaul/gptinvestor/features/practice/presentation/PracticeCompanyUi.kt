@@ -1,5 +1,13 @@
 package com.thejawnpaul.gptinvestor.features.practice.presentation
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -21,6 +29,7 @@ import com.thejawnpaul.gptinvestor.practice.api.practice_sells_at
 import com.thejawnpaul.gptinvestor.practice.api.practice_trade
 import com.thejawnpaul.gptinvestor.practice.api.practice_you_hold
 import com.thejawnpaul.gptinvestor.theme.GiControlHeight
+import com.thejawnpaul.gptinvestor.theme.GiMotion
 import com.thejawnpaul.gptinvestor.theme.GiSpace
 import com.thejawnpaul.gptinvestor.theme.GiTheme
 import com.thejawnpaul.gptinvestor.theme.components.GiButton
@@ -31,18 +40,35 @@ import com.thejawnpaul.gptinvestor.theme.components.GiIcons
 import com.thejawnpaul.gptinvestor.theme.components.GiListGroup
 import com.thejawnpaul.gptinvestor.theme.components.GiText
 import com.thejawnpaul.gptinvestor.theme.components.GiTextStyle
+import com.thejawnpaul.gptinvestor.theme.isReducedMotionEnabled
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun PracticeTradePill(holds: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    GiButton(
-        text = stringResource(if (holds) Res.string.practice_trade else Res.string.practice_buy),
-        onClick = onClick,
+    val reducedMotion = isReducedMotionEnabled()
+    AnimatedContent(
+        targetState = holds,
         modifier = modifier,
-        size = GiButtonSize.Medium,
-        variant = GiButtonVariant.Secondary,
-        leadingIcon = if (holds) GiIcons.arrowsDownUp else GiIcons.chartLineUp
-    )
+        transitionSpec = {
+            if (reducedMotion) {
+                EnterTransition.None togetherWith ExitTransition.None using null
+            } else {
+                fadeIn(tween(GiMotion.BASE, delayMillis = GiMotion.FAST)) togetherWith
+                    fadeOut(tween(GiMotion.FAST)) using
+                    SizeTransform(clip = false) { _, _ -> GiMotion.smooth() }
+            }
+        },
+        contentAlignment = Alignment.CenterEnd,
+        label = "practice-pill"
+    ) { held ->
+        GiButton(
+            text = stringResource(if (held) Res.string.practice_trade else Res.string.practice_buy),
+            onClick = onClick,
+            size = GiButtonSize.Medium,
+            variant = GiButtonVariant.Secondary,
+            leadingIcon = if (held) GiIcons.arrowsDownUp else GiIcons.chartLineUp
+        )
+    }
 }
 
 @Composable

@@ -5,6 +5,7 @@ import com.thejawnpaul.gptinvestor.core.functional.Either
 import com.thejawnpaul.gptinvestor.core.functional.Failure
 import com.thejawnpaul.gptinvestor.core.preferences.AppPreferences
 import com.thejawnpaul.gptinvestor.features.practice.data.remote.MoneyRemote
+import com.thejawnpaul.gptinvestor.features.practice.data.remote.OrderRemote
 import com.thejawnpaul.gptinvestor.features.practice.data.remote.OrderResponse
 import com.thejawnpaul.gptinvestor.features.practice.data.remote.PracticeApiService
 import com.thejawnpaul.gptinvestor.features.practice.data.remote.PracticeErrorRemote
@@ -23,6 +24,7 @@ import com.thejawnpaul.gptinvestor.features.practice.domain.model.PlacedOrder
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeAccount
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeFailure
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeMarket
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeOrder
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeSuggestion
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.TradesPage
 import com.thejawnpaul.gptinvestor.features.practice.domain.repository.IPracticeRepository
@@ -32,6 +34,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.update
+import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -43,6 +47,7 @@ internal class PracticeRepository(private val apiService: PracticeApiService, pr
 
     private val loadedMarkets = MutableStateFlow<ForUser<List<PracticeMarket>>?>(null)
     private val loadedAccount = MutableStateFlow<ForUser<PracticeAccount>?>(null)
+    private val writes = MutableStateFlow(0)
 
     override val markets: Flow<List<PracticeMarket>> = combine(loadedMarkets, preferences.userId) { loaded, userId ->
         loaded?.takeIf { it.userId == userId }?.value.orEmpty()
@@ -100,8 +105,9 @@ internal class PracticeRepository(private val apiService: PracticeApiService, pr
 
     private suspend fun loadAccount(): Either<Failure, PracticeAccount> {
         val userId = preferences.userId.first()
+        val writesBefore = writes.value
         val result = call({ apiService.getAccount() }) { it.account.toDomain() }
-        if (result is Either.Right) loadedAccount.value = ForUser(userId, result.b)
+        if (result is Either.Right && writes.value == writesBefore) loadedAccount.value = ForUser(userId, result.b)
         return result
     }
 
@@ -109,16 +115,14 @@ internal class PracticeRepository(private val apiService: PracticeApiService, pr
         val userId = preferences.userId.first()
         val first = sendWrite(send)
         val result = if (first is WriteResult.Busy) sendWrite(send) else first
+        if (result is WriteResult.Accepted) writes.update { it + 1 }
+        val account = (result as? WriteResult.Accepted)?.let { accepted ->
+            accepted.account?.also { loadedAccount.value = ForUser(userId, it) }
+                ?: (loadAccount() as? Either.Right)?.b
+        }
         return when (result) {
-            is WriteResult.Done -> {
-                val account = result.placed.account
-                if (account != null) {
-                    loadedAccount.value = ForUser(userId, account)
-                } else {
-                    loadAccount()
-                }
-                Either.Right(result.placed.copy(account = account ?: loadedAccount.value?.value))
-            }
+            is WriteResult.Accepted -> result.order?.let { Either.Right(PlacedOrder(order = it, account = account)) }
+                ?: Either.Left(Failure.DataError)
             is WriteResult.Failed -> Either.Left(result.failure)
             WriteResult.Busy -> Either.Left(PracticeFailure.Busy)
         }
@@ -127,26 +131,20 @@ internal class PracticeRepository(private val apiService: PracticeApiService, pr
     private suspend fun sendWrite(send: suspend () -> KtorResponse<OrderResponse>): WriteResult = try {
         val response = send()
         val body = response.body
-        val order = body?.order?.toDomain()
-        when {
-            response.isSuccessful && order != null ->
-                WriteResult.Done(PlacedOrder(order = order, account = body.account?.toDomain()))
-            response.isSuccessful -> WriteResult.Failed(Failure.DataError)
-            else -> {
-                val error = parseError(response.errorBody)
-                val duplicate = error?.order?.toDomain()
-                when {
-                    error?.error == DUPLICATE_ORDER && duplicate != null ->
-                        WriteResult.Done(PlacedOrder(order = duplicate, account = null))
-                    error?.error == BUSY -> WriteResult.Busy
-                    else -> WriteResult.Failed(error.toFailure())
-                }
+        if (response.isSuccessful) {
+            WriteResult.Accepted(order = body?.order?.toDomain(), account = body?.account?.toDomain())
+        } else {
+            val error = parseError(response.errorBody)
+            when (error?.error) {
+                DUPLICATE_ORDER -> WriteResult.Accepted(order = error.order(), account = null)
+                BUSY -> WriteResult.Busy
+                else -> WriteResult.Failed(error.toFailure())
             }
         }
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {
-        WriteResult.Failed(Failure.NetworkConnection)
+        WriteResult.Failed(e.toFailure())
     }
 
     private suspend fun <R, T : Any> call(request: suspend () -> KtorResponse<R>, map: (R) -> T?): Either<Failure, T> =
@@ -161,11 +159,22 @@ internal class PracticeRepository(private val apiService: PracticeApiService, pr
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            Either.Left(Failure.NetworkConnection)
+            Either.Left(e.toFailure())
+        }
+
+    private fun Throwable.toFailure(): Failure =
+        if (generateSequence(this) { it.cause }.any { it is SerializationException }) {
+            Failure.DataError
+        } else {
+            Failure.NetworkConnection
         }
 
     private fun parseError(body: String?): PracticeErrorRemote? = body?.takeIf { it.isNotBlank() }?.let {
         runCatching { errorJson.decodeFromString<PracticeErrorRemote>(it) }.getOrNull()
+    }
+
+    private fun PracticeErrorRemote.order(): PracticeOrder? = order?.let {
+        runCatching { errorJson.decodeFromJsonElement(OrderRemote.serializer(), it).toDomain() }.getOrNull()
     }
 
     private fun PracticeErrorRemote?.toFailure(): Failure = when (this?.error) {
@@ -184,7 +193,7 @@ internal class PracticeRepository(private val apiService: PracticeApiService, pr
         "price_unavailable" -> PracticeFailure.PriceUnavailable
         "rate_unavailable" -> PracticeFailure.RateUnavailable
         "practice_paused" -> PracticeFailure.Paused
-        "order_not_cancellable" -> PracticeFailure.NotCancellable(order?.toDomain())
+        "order_not_cancellable" -> PracticeFailure.NotCancellable(order())
         "not_found" -> PracticeFailure.NotFound
         BUSY -> PracticeFailure.Busy
         else -> Failure.ServerError
@@ -193,7 +202,7 @@ internal class PracticeRepository(private val apiService: PracticeApiService, pr
     private data class ForUser<T>(val userId: String?, val value: T)
 
     private sealed interface WriteResult {
-        data class Done(val placed: PlacedOrder) : WriteResult
+        data class Accepted(val order: PracticeOrder?, val account: PracticeAccount?) : WriteResult
 
         data class Failed(val failure: Failure) : WriteResult
 

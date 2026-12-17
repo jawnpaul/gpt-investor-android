@@ -22,9 +22,13 @@ import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import java.io.IOException
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.SerializationException
 import org.junit.Test
 
 class PracticeRepositoryTest {
@@ -160,5 +164,68 @@ class PracticeRepositoryTest {
     @Test
     fun `should hide practice markets until they load`() = runTest {
         assertThat(repository.markets.first()).isEmpty()
+    }
+
+    @Test
+    fun `should not return a cached account when the reload after a duplicate fails`() = runTest {
+        coEvery { api.getAccount() } returns ok(AccountResponse(account(1_000_000)))
+        repository.refreshAccount().first()
+        userId.value = "user-2"
+        coEvery { api.placeOrder(any(), "k") } returns error(
+            409,
+            """{"error": "duplicate_order", "message": "Already placed.",
+               "order": {"id": "o1", "ticker": "AAPL", "market": "US", "side": "buy", "status": "queued"}}"""
+        )
+        coEvery { api.getAccount() } throws IOException()
+
+        val placed = (repository.placeOrder(buy, "k").first() as Either.Right<PlacedOrder>).b
+
+        assertThat(placed.account).isNull()
+    }
+
+    @Test
+    fun `should keep the account from an accepted order it can't read`() = runTest {
+        coEvery { api.placeOrder(any(), "k") } returns ok(
+            OrderResponse(order("o1").copy(status = "pending"), account(997_500))
+        )
+
+        val result = repository.placeOrder(buy, "k").first()
+
+        assertThat(result).isEqualTo(Either.Left(Failure.DataError))
+        assertThat(repository.account.first()?.cash).isEqualTo(Money(997_500, "USD"))
+    }
+
+    @Test
+    fun `should keep the error code when a duplicate's order can't be read`() = runTest {
+        coEvery { api.cancelOrder("o1") } returns error(
+            409,
+            """{"error": "order_not_cancellable", "message": "Too late.", "order": {"id": "o1"}}"""
+        )
+
+        val result = repository.cancelOrder("o1").first()
+
+        assertThat(result).isEqualTo(Either.Left(PracticeFailure.NotCancellable(null)))
+    }
+
+    @Test
+    fun `should not let a refresh from before an order overwrite the account after it`() = runTest {
+        val slowAccount = CompletableDeferred<KtorResponse<AccountResponse>>()
+        coEvery { api.getAccount() } coAnswers { slowAccount.await() }
+        coEvery { api.placeOrder(any(), "k") } returns ok(OrderResponse(order("o1"), account(997_500)))
+
+        val refresh = async { repository.refreshAccount().first() }
+        runCurrent()
+        repository.placeOrder(buy, "k").first()
+        slowAccount.complete(ok(AccountResponse(account(1_000_000))))
+        refresh.await()
+
+        assertThat(repository.account.first()?.cash).isEqualTo(Money(997_500, "USD"))
+    }
+
+    @Test
+    fun `should report a body it can't read as a data error, not a connection problem`() = runTest {
+        coEvery { api.getAccount() } throws IllegalStateException("bad", SerializationException("missing field"))
+
+        assertThat(repository.refreshAccount().first()).isEqualTo(Either.Left(Failure.DataError))
     }
 }

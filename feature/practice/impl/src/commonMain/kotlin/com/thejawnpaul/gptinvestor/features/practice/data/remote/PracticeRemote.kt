@@ -209,5 +209,5 @@ internal data class PracticeErrorRemote(
     val minimum: MoneyRemote? = null,
     @SerialName("share_price") val sharePrice: MoneyRemote? = null,
     val available: JsonElement? = null,
-    val order: OrderRemote? = null
+    val order: JsonElement? = null
 )

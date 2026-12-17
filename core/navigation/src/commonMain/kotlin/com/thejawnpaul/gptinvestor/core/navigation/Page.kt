@@ -1,6 +1,7 @@
 package com.thejawnpaul.gptinvestor.core.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.navigation.NamedNavArgument
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavDeepLink
@@ -19,5 +20,5 @@ interface PageProvider {
 interface PageScope {
     val navigator: Navigator
 
-    fun showMessage(message: String)
+    fun showMessage(message: String, icon: ImageVector? = null)
 }

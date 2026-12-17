@@ -24,6 +24,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -68,7 +69,7 @@ fun SetUpNavGraph(
         object : PageScope {
             override val navigator: Navigator = navigator
 
-            override fun showMessage(message: String) = platformActions.showMessage(message)
+            override fun showMessage(message: String, icon: ImageVector?) = platformActions.showMessage(message, icon)
         }
     }
 

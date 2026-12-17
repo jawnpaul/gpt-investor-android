@@ -182,7 +182,7 @@ fun GiCoachMark(
     currentStep: Int = 0,
     secondaryActionText: String? = null,
     onSecondaryAction: () -> Unit = {},
-    caretEndOffset: Dp? = null,
+    caretEndOffset: (() -> Dp)? = null,
     content: (@Composable ColumnScope.() -> Unit)? = null
 ) {
     val colors = GiTheme.colors
@@ -228,8 +228,7 @@ fun GiCoachMark(
             Box(
                 modifier = Modifier
                     .align(Alignment.TopEnd)
-                    .padding(end = caretEndOffset)
-                    .offset(y = -CARET_SIZE / 2)
+                    .offset { IntOffset(-caretEndOffset().roundToPx(), -(CARET_SIZE / 2).roundToPx()) }
                     .size(CARET_SIZE)
                     .rotate(CARET_ROTATION)
                     .background(colors.raised, CARET_SHAPE)
@@ -281,7 +280,7 @@ private fun GiTooltipPreview() {
                 modifier = Modifier.padding(top = GiSpace.x2),
                 stepCount = 2,
                 secondaryActionText = "Skip",
-                caretEndOffset = 68.dp
+                caretEndOffset = { 68.dp }
             ) {
                 GiCoachMarkRow(icon = GiIcons.shareNetwork, text = "Share this brief with anyone")
             }

@@ -291,13 +291,7 @@ private fun Section(title: String, modifier: Modifier = Modifier, content: @Comp
 }
 
 @Composable
-private fun EntryRow(
-    label: String,
-    value: String?,
-    valueStyle: GiTextStyle,
-    valueColor: Color,
-    onClick: () -> Unit
-) {
+private fun EntryRow(label: String, value: String?, valueStyle: GiTextStyle, valueColor: Color, onClick: () -> Unit) {
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
     Row(

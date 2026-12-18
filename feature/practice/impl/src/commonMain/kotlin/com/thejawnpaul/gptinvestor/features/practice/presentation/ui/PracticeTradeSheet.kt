@@ -380,7 +380,7 @@ private fun AmountField(
                         GiText(
                             text = prefix,
                             style = GiTextStyle.PageTitle,
-                            color = if (value.isEmpty()) colors.muted else colors.ink,
+                            color = colors.muted,
                             modifier = Modifier.clearAndSetSemantics { }
                         )
                     }

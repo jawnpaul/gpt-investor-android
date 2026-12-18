@@ -37,9 +37,6 @@
     <string name="ask_about">… کے بارے میں پوچھیں</string>
     <string name="ask_anything_about_stocks">اسٹاکس کے بارے میں کچھ بھی پوچھیں …</string>
     <string name="data_from">ڈیٹا ماخذ</string>
-    <string name="about_company_name">%1$s کے بارے میں</string>
-    <string name="pe_ratio">قیمت/آمدنی تناسب</string>
-    <string name="revenue">آمدنی</string>
     <string name="learn_more">مزید جانیں</string>
     <string name="ask_anything_about">%1$s کے بارے میں کچھ بھی پوچھیں</string>
     <string name="related">متعلقہ</string>

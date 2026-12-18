@@ -1,6 +1,9 @@
 package com.thejawnpaul.gptinvestor.features.practice.presentation.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,6 +15,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -23,15 +27,19 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
@@ -75,6 +83,7 @@ import com.thejawnpaul.gptinvestor.practice.practice_history_today
 import com.thejawnpaul.gptinvestor.practice.practice_history_trades
 import com.thejawnpaul.gptinvestor.practice.practice_not_real
 import com.thejawnpaul.gptinvestor.practice.practice_search_error_body
+import com.thejawnpaul.gptinvestor.theme.GiMotion
 import com.thejawnpaul.gptinvestor.theme.GiRadius
 import com.thejawnpaul.gptinvestor.theme.GiSpace
 import com.thejawnpaul.gptinvestor.theme.GiTheme
@@ -87,7 +96,6 @@ import com.thejawnpaul.gptinvestor.theme.components.GiEmptyState
 import com.thejawnpaul.gptinvestor.theme.components.GiErrorState
 import com.thejawnpaul.gptinvestor.theme.components.GiIcons
 import com.thejawnpaul.gptinvestor.theme.components.GiListGroup
-import com.thejawnpaul.gptinvestor.theme.components.GiListRow
 import com.thejawnpaul.gptinvestor.theme.components.GiLogoTile
 import com.thejawnpaul.gptinvestor.theme.components.GiSegmentedControl
 import com.thejawnpaul.gptinvestor.theme.components.GiSkeleton
@@ -97,6 +105,7 @@ import com.thejawnpaul.gptinvestor.theme.components.GiTextStyle
 import com.thejawnpaul.gptinvestor.theme.components.GiTopBar
 import com.thejawnpaul.gptinvestor.theme.components.GiTopBarTitleStyle
 import com.thejawnpaul.gptinvestor.theme.components.giLazyListGroup
+import com.thejawnpaul.gptinvestor.theme.components.isLargeText
 import com.thejawnpaul.gptinvestor.theme.try_again
 import org.jetbrains.compose.resources.stringResource
 
@@ -138,7 +147,7 @@ internal fun PracticeHistoryScreen(
                 HistoryFilterControl(
                     selected = state.filter,
                     onSelect = { onEvent(PracticeHistoryEvent.SelectFilter(it)) },
-                    modifier = Modifier.padding(start = GiSpace.gutter, end = GiSpace.gutter, bottom = GiSpace.x6)
+                    modifier = Modifier.padding(horizontal = GiSpace.gutter)
                 )
             }
 
@@ -154,7 +163,7 @@ internal fun PracticeHistoryScreen(
 
             when {
                 isEmpty && refresh is LoadState.Loading -> item(key = "loading", contentType = "loading") {
-                    HistorySkeleton(modifier = Modifier.padding(horizontal = GiSpace.gutter))
+                    HistorySkeleton(modifier = Modifier.padding(horizontal = GiSpace.gutter).padding(top = GiSpace.x6))
                 }
 
                 isEmpty && refresh is LoadState.Error -> item(key = "error", contentType = "state") {
@@ -267,7 +276,7 @@ private fun HistoryFilterControl(
 
 @Composable
 private fun HistorySummaryCard(summary: HistorySummaryUi, modifier: Modifier = Modifier) {
-    GiListGroup(modifier = modifier.padding(bottom = GiSpace.x6)) {
+    GiListGroup(modifier = modifier.padding(top = GiSpace.x6)) {
         Row(modifier = Modifier.height(IntrinsicSize.Min)) {
             SummaryCell(
                 label = stringResource(
@@ -334,7 +343,7 @@ private fun TradeRow(trade: HistoryItem.Trade, onClick: () -> Unit, modifier: Mo
         formatDayMonth(trade.filledAt)
     }
     val isSell = trade.side == OrderSide.Sell
-    GiListRow(
+    HistoryRow(
         title = stringResource(
             if (isSell) Res.string.practice_history_sold else Res.string.practice_history_bought,
             trade.ticker
@@ -354,7 +363,10 @@ private fun TradeRow(trade: HistoryItem.Trade, onClick: () -> Unit, modifier: Mo
         onClick = onClick,
         modifier = modifier
     ) {
-        Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Column(
+            horizontalAlignment = if (isLargeText()) Alignment.Start else Alignment.End,
+            verticalArrangement = Arrangement.spacedBy(2.dp)
+        ) {
             GiText(
                 text = (if (isSell) "+" else "−") + formatMoney(trade.total),
                 style = GiTextStyle.Label,
@@ -378,7 +390,7 @@ private fun TradeRow(trade: HistoryItem.Trade, onClick: () -> Unit, modifier: Mo
 
 @Composable
 private fun AccountOpenedRow(opened: HistoryItem.AccountOpened, modifier: Modifier = Modifier) {
-    GiListRow(
+    HistoryRow(
         title = stringResource(Res.string.practice_history_opened),
         subtitle = stringResource(Res.string.practice_history_opened_detail, formatDayMonth(opened.at)),
         leading = {
@@ -396,9 +408,67 @@ private fun AccountOpenedRow(opened: HistoryItem.AccountOpened, modifier: Modifi
                 )
             }
         },
-        modifier = modifier.semantics(mergeDescendants = true) {}
+        modifier = modifier
     ) {
         GiText(text = "+" + formatMoney(opened.cash), style = GiTextStyle.Label, maxLines = 1)
+    }
+}
+
+@Composable
+private fun HistoryRow(
+    title: String,
+    subtitle: String,
+    leading: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null,
+    trailing: @Composable () -> Unit
+) {
+    val interactionSource = remember { MutableInteractionSource() }
+    val isPressed by interactionSource.collectIsPressedAsState()
+    val largeText = isLargeText()
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .then(
+                if (onClick != null) {
+                    Modifier.clickable(
+                        interactionSource = interactionSource,
+                        indication = null,
+                        role = Role.Button,
+                        onClick = onClick
+                    )
+                } else {
+                    Modifier.semantics(mergeDescendants = true) {}
+                }
+            )
+            .background(if (isPressed) GiTheme.colors.ink.copy(alpha = GiMotion.PRESSED_ALPHA) else Color.Transparent)
+            .heightIn(min = GiSpace.stockRow)
+            .padding(horizontal = GiSpace.x4, vertical = GiSpace.x3),
+        horizontalArrangement = Arrangement.spacedBy(GiSpace.x3),
+        verticalAlignment = if (largeText) Alignment.Top else Alignment.CenterVertically
+    ) {
+        leading()
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(if (largeText) GiSpace.x2 else 0.dp)
+        ) {
+            Column {
+                GiText(
+                    text = title,
+                    style = GiTextStyle.Label,
+                    maxLines = if (largeText) Int.MAX_VALUE else 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                GiText(
+                    text = subtitle,
+                    style = GiTextStyle.Meta,
+                    maxLines = if (largeText) Int.MAX_VALUE else 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+            if (largeText) trailing()
+        }
+        if (!largeText) trailing()
     }
 }
 

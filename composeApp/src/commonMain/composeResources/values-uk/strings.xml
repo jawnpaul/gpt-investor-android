@@ -37,9 +37,6 @@
     <string name="ask_about">Запитайте про …</string>
     <string name="ask_anything_about_stocks">Запитайте що завгодно про акції …</string>
     <string name="data_from">Дані з</string>
-    <string name="about_company_name">Про %1$s</string>
-    <string name="pe_ratio">коефіцієнт P/E</string>
-    <string name="revenue">дохід</string>
     <string name="learn_more">Дізнатися більше</string>
     <string name="ask_anything_about">Запитайте що завгодно про %1$s</string>
     <string name="related">Пов’язані</string>

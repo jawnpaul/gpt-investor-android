@@ -93,4 +93,17 @@
         <item quantity="many">%1$d угод</item>
         <item quantity="other">%1$d угоди</item>
     </plurals>
+    <string name="practice_leaderboard">Рейтинг</string>
+    <string name="practice_leaderboard_week">Цей тиждень</string>
+    <string name="practice_leaderboard_all">За весь час</string>
+    <string name="practice_leaderboard_investor">Інвестор %1$s</string>
+    <string name="practice_leaderboard_you">Ви</string>
+    <string name="practice_leaderboard_of">з %1$s</string>
+    <string name="practice_leaderboard_footer">Тренувальні прибутки. Без призів.</string>
+    <string name="practice_leaderboard_join">Здійсніть угоду, щоб приєднатися</string>
+    <string name="practice_leaderboard_error_title">Не вдалося завантажити рейтинг</string>
+    <string name="practice_leaderboard_empty_title">У рейтингу ще нікого немає</string>
+    <string name="practice_leaderboard_empty_body">Здійсніть тренувальну угоду й станьте першим.</string>
+    <string name="practice_leaderboard_more_error">Не вдалося завантажити більше учасників.</string>
+    <string name="practice_leaderboard_loading">Завантаження учасників</string>
 </resources>

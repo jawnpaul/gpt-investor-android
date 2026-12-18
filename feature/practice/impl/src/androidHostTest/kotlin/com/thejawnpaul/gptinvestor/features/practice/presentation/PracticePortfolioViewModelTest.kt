@@ -5,6 +5,8 @@ import com.google.common.truth.Truth.assertThat
 import com.thejawnpaul.gptinvestor.analytics.AnalyticsLogger
 import com.thejawnpaul.gptinvestor.core.functional.Either
 import com.thejawnpaul.gptinvestor.core.functional.Failure
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.LeaderboardPeriod
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.LeaderboardStanding
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.OrderRequest
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.OrderStatus
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.PlacedOrder
@@ -83,6 +85,48 @@ class PracticePortfolioViewModelTest {
         assertThat(vm.portfolio.cash).isEqualTo(usd(400_000))
         assertThat(vm.portfolio.waitingOrders.single().amount).isEqualTo(usd(50_000))
         assertThat(vm.portfolio.waitingOrders.single().canCancel).isTrue()
+    }
+
+    @Test
+    fun `should show this week's leaderboard rank once the user is ranked`() = runTest(testDispatcher) {
+        repository.account.value = account(holdings = listOf(holding("AAPL", "1")))
+        repository.standingResult = { period ->
+            Either.Right(LeaderboardStanding(period, 3_480, null, true, 214, 7048, 6.42, "NG", null))
+        }
+
+        val vm = openPortfolio()
+
+        assertThat(vm.portfolio.leaderboardRank).isEqualTo(214)
+        assertThat(repository.standingRequests).containsExactly(LeaderboardPeriod.Week)
+    }
+
+    @Test
+    fun `should load the rank again once a trade changes the trade count`() = runTest(testDispatcher) {
+        repository.account.value = account(holdings = listOf(holding("AAPL", "1"))).copy(tradeCount = 0)
+        repository.standingResult = { period ->
+            Either.Right(LeaderboardStanding(period, 3_480, null, false, null, 7048, null, "NG", null))
+        }
+        val vm = openPortfolio()
+
+        repository.standingResult = { period ->
+            Either.Right(LeaderboardStanding(period, 3_480, null, true, 214, 7048, 6.42, "NG", null))
+        }
+        repository.account.value = repository.account.value?.copy(tradeCount = 1)
+        advanceUntilIdle()
+
+        assertThat(vm.portfolio.leaderboardRank).isEqualTo(214)
+    }
+
+    @Test
+    fun `should leave the rank off before the user's first trade fills`() = runTest(testDispatcher) {
+        repository.account.value = account(holdings = listOf(holding("AAPL", "1")))
+        repository.standingResult = { period ->
+            Either.Right(LeaderboardStanding(period, 3_480, null, false, null, 7048, null, "NG", null))
+        }
+
+        val vm = openPortfolio()
+
+        assertThat(vm.portfolio.leaderboardRank).isNull()
     }
 
     @Test

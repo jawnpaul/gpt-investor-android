@@ -45,6 +45,7 @@ import com.thejawnpaul.gptinvestor.features.practice.domain.model.OrderSide
 import com.thejawnpaul.gptinvestor.features.practice.presentation.PracticePortfolioCard
 import com.thejawnpaul.gptinvestor.features.practice.presentation.fillTimeText
 import com.thejawnpaul.gptinvestor.features.practice.presentation.formatMoney
+import com.thejawnpaul.gptinvestor.features.practice.presentation.formatOrdinal
 import com.thejawnpaul.gptinvestor.features.practice.presentation.formatShares
 import com.thejawnpaul.gptinvestor.features.practice.presentation.state.PortfolioContent
 import com.thejawnpaul.gptinvestor.features.practice.presentation.state.PortfolioStockUi
@@ -60,6 +61,7 @@ import com.thejawnpaul.gptinvestor.practice.practice_empty_title
 import com.thejawnpaul.gptinvestor.practice.practice_find_stock
 import com.thejawnpaul.gptinvestor.practice.practice_history
 import com.thejawnpaul.gptinvestor.practice.practice_holdings
+import com.thejawnpaul.gptinvestor.practice.practice_leaderboard
 import com.thejawnpaul.gptinvestor.practice.practice_portfolio_error_body
 import com.thejawnpaul.gptinvestor.practice.practice_portfolio_error_title
 import com.thejawnpaul.gptinvestor.practice.practice_portfolio_loading
@@ -101,6 +103,7 @@ internal fun PracticePortfolioScreen(
     onOpenCompany: (String) -> Unit,
     onFindStock: () -> Unit,
     onOpenHistory: () -> Unit,
+    onOpenLeaderboard: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val reducedMotion = isReducedMotionEnabled()
@@ -135,7 +138,8 @@ internal fun PracticePortfolioScreen(
                 content = content,
                 onEvent = onEvent,
                 onOpenCompany = onOpenCompany,
-                onOpenHistory = onOpenHistory
+                onOpenHistory = onOpenHistory,
+                onOpenLeaderboard = onOpenLeaderboard
             )
         }
     }
@@ -146,7 +150,8 @@ private fun PortfolioList(
     content: PortfolioContent.Portfolio,
     onEvent: (PracticePortfolioEvent) -> Unit,
     onOpenCompany: (String) -> Unit,
-    onOpenHistory: () -> Unit
+    onOpenHistory: () -> Unit,
+    onOpenLeaderboard: () -> Unit
 ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -167,9 +172,25 @@ private fun PortfolioList(
         }
         item(key = "cash", contentType = "cash") {
             GiListGroup(modifier = Modifier.animateItem()) {
+                EntryRow(
+                    label = stringResource(Res.string.practice_leaderboard),
+                    value = content.leaderboardRank?.let { formatOrdinal(it) },
+                    valueStyle = GiTextStyle.Label,
+                    valueColor = GiTheme.colors.ink,
+                    onClick = onOpenLeaderboard
+                )
+                GiDivider()
                 ValueRow(label = stringResource(Res.string.practice_cash), value = formatMoney(content.cash))
                 GiDivider()
-                HistoryEntryRow(tradeCount = content.tradeCount, onClick = onOpenHistory)
+                EntryRow(
+                    label = stringResource(Res.string.practice_history),
+                    value = content.tradeCount?.let {
+                        pluralStringResource(Res.plurals.practice_trade_count, it, it)
+                    },
+                    valueStyle = GiTextStyle.LabelRegular,
+                    valueColor = GiTheme.colors.muted,
+                    onClick = onOpenHistory
+                )
             }
         }
         if (content.waitingOrders.isNotEmpty()) {
@@ -270,7 +291,7 @@ private fun Section(title: String, modifier: Modifier = Modifier, content: @Comp
 }
 
 @Composable
-private fun HistoryEntryRow(tradeCount: Int?, onClick: () -> Unit) {
+private fun EntryRow(label: String, value: String?, valueStyle: GiTextStyle, valueColor: Color, onClick: () -> Unit) {
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
     Row(
@@ -283,18 +304,9 @@ private fun HistoryEntryRow(tradeCount: Int?, onClick: () -> Unit) {
         horizontalArrangement = Arrangement.spacedBy(GiSpace.x2),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        GiText(
-            text = stringResource(Res.string.practice_history),
-            style = GiTextStyle.LabelRegular,
-            modifier = Modifier.weight(1f)
-        )
-        if (tradeCount != null) {
-            GiText(
-                text = pluralStringResource(Res.plurals.practice_trade_count, tradeCount, tradeCount),
-                style = GiTextStyle.LabelRegular,
-                color = GiTheme.colors.muted,
-                maxLines = 1
-            )
+        GiText(text = label, style = GiTextStyle.LabelRegular, modifier = Modifier.weight(1f))
+        if (value != null) {
+            GiText(text = value, style = valueStyle, color = valueColor, maxLines = 1)
         }
         Icon(
             imageVector = GiIcons.caretRight,

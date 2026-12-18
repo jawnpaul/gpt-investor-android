@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.thejawnpaul.gptinvestor.analytics.AnalyticsLogger
 import com.thejawnpaul.gptinvestor.core.functional.Either
 import com.thejawnpaul.gptinvestor.features.practice.data.remote.key
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.LeaderboardPeriod
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.OrderStatus
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeAccount
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeFailure
@@ -28,9 +29,11 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -66,8 +69,10 @@ internal class PracticePortfolioViewModel(
     private val load = MutableStateFlow(Load.Loading)
     private val suggestions = MutableStateFlow<List<PracticeSuggestion>>(emptyList())
     private val cancel = MutableStateFlow<CancelDraft?>(null)
+    private val rank = MutableStateFlow<Int?>(null)
     private var refreshJob: Job? = null
     private var cancelJob: Job? = null
+    private var rankJob: Job? = null
     private var suggestionsLoaded = false
 
     init {
@@ -76,14 +81,17 @@ internal class PracticePortfolioViewModel(
                 if (!suggestionsLoaded) loadSuggestions()
             }
         }
+        viewModelScope.launch {
+            repository.account.mapNotNull { it?.tradeCount }.distinctUntilChanged().drop(1).collect { loadRank() }
+        }
     }
 
     val state: StateFlow<PracticePortfolioUiState> =
-        combine(repository.account, load, suggestions, cancel) { account, load, suggestions, cancel ->
+        combine(repository.account, load, suggestions, cancel, rank) { account, load, suggestions, cancel, rank ->
             val now = Clock.System.now()
             PracticePortfolioUiState(
                 content = when {
-                    account != null -> account.toContent(suggestions, now)
+                    account != null -> account.toContent(suggestions, now, rank)
                     load == Load.Failed -> PortfolioContent.Error
                     else -> PortfolioContent.Loading
                 },
@@ -111,10 +119,19 @@ internal class PracticePortfolioViewModel(
     }
 
     private fun refresh() {
+        loadRank()
         if (refreshJob?.isActive == true) return
         refreshJob = viewModelScope.launch {
             val result = repository.refreshAccount().first()
             load.value = if (result is Either.Right) Load.Loaded else Load.Failed
+        }
+    }
+
+    private fun loadRank() {
+        if (rankJob?.isActive == true) return
+        rankJob = viewModelScope.launch {
+            val standing = (repository.getStanding(LeaderboardPeriod.Week).first() as? Either.Right)?.b
+            if (standing != null) rank.value = standing.rank?.takeIf { standing.ranked }
         }
     }
 
@@ -166,41 +183,43 @@ internal class PracticePortfolioViewModel(
 
 private fun PracticeAccount.isEmpty() = holdings.isEmpty() && openOrders.none { it.status == OrderStatus.Queued }
 
-private fun PracticeAccount.toContent(suggestions: List<PracticeSuggestion>, now: Instant) = if (isEmpty()) {
-    PortfolioContent.Empty(
-        cash = cash,
-        suggestions = suggestions.map {
-            PortfolioStockUi(
-                ticker = it.ticker,
-                name = it.name,
-                logoUrl = it.logoUrl,
-                detail = StockDetail.Ticker(it.ticker),
-                value = it.price,
-                changePct = it.changePct,
-                market = it.market
-            )
-        }
-    )
-} else {
-    PortfolioContent.Portfolio(
-        total = valuation.total,
-        returnPct = valuation.returnPct,
-        cash = cash,
-        tradeCount = tradeCount,
-        waitingOrders = openOrders.filter { it.status == OrderStatus.Queued }.map { it.toUi(now) },
-        holdings = holdings.sortedByDescending { it.value.amount }.map {
-            PortfolioStockUi(
-                ticker = it.ticker,
-                name = it.name,
-                logoUrl = it.logoUrl,
-                detail = StockDetail.Shares(it.shares),
-                value = it.value,
-                changePct = it.gainPct,
-                market = it.market
-            )
-        }
-    )
-}
+private fun PracticeAccount.toContent(suggestions: List<PracticeSuggestion>, now: Instant, rank: Int?) =
+    if (isEmpty()) {
+        PortfolioContent.Empty(
+            cash = cash,
+            suggestions = suggestions.map {
+                PortfolioStockUi(
+                    ticker = it.ticker,
+                    name = it.name,
+                    logoUrl = it.logoUrl,
+                    detail = StockDetail.Ticker(it.ticker),
+                    value = it.price,
+                    changePct = it.changePct,
+                    market = it.market
+                )
+            }
+        )
+    } else {
+        PortfolioContent.Portfolio(
+            total = valuation.total,
+            returnPct = valuation.returnPct,
+            cash = cash,
+            tradeCount = tradeCount,
+            leaderboardRank = rank,
+            waitingOrders = openOrders.filter { it.status == OrderStatus.Queued }.map { it.toUi(now) },
+            holdings = holdings.sortedByDescending { it.value.amount }.map {
+                PortfolioStockUi(
+                    ticker = it.ticker,
+                    name = it.name,
+                    logoUrl = it.logoUrl,
+                    detail = StockDetail.Shares(it.shares),
+                    value = it.value,
+                    changePct = it.gainPct,
+                    market = it.market
+                )
+            }
+        )
+    }
 
 private fun PracticeOrder.toUi(now: Instant) = WaitingOrderUi(
     id = id,

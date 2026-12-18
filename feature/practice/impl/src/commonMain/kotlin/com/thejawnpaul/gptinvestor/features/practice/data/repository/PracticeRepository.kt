@@ -7,6 +7,7 @@ import com.thejawnpaul.gptinvestor.core.api.KtorResponse
 import com.thejawnpaul.gptinvestor.core.functional.Either
 import com.thejawnpaul.gptinvestor.core.functional.Failure
 import com.thejawnpaul.gptinvestor.core.preferences.AppPreferences
+import com.thejawnpaul.gptinvestor.features.practice.data.paging.PracticeLeaderboardPagingSource
 import com.thejawnpaul.gptinvestor.features.practice.data.paging.PracticeTradesPagingSource
 import com.thejawnpaul.gptinvestor.features.practice.data.remote.MoneyRemote
 import com.thejawnpaul.gptinvestor.features.practice.data.remote.OrderRemote
@@ -18,6 +19,7 @@ import com.thejawnpaul.gptinvestor.features.practice.data.remote.toBody
 import com.thejawnpaul.gptinvestor.features.practice.data.remote.toDomain
 import com.thejawnpaul.gptinvestor.features.practice.domain.PracticeAvailability
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.ExchangeRates
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.LeaderboardEntry
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.LeaderboardPage
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.LeaderboardPeriod
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.LeaderboardStanding
@@ -108,6 +110,15 @@ internal class PracticeRepository(private val apiService: PracticeApiService, pr
 
     override suspend fun getLeaderboard(period: LeaderboardPeriod, page: Int): Either<Failure, LeaderboardPage> =
         call({ apiService.getLeaderboard(period.key, page) }) { it.toDomain() }
+
+    override fun leaderboardPaged(period: LeaderboardPeriod): Flow<PagingData<LeaderboardEntry>> = Pager(
+        config = PagingConfig(
+            pageSize = PracticeLeaderboardPagingSource.PAGE_SIZE,
+            enablePlaceholders = false,
+            initialLoadSize = PracticeLeaderboardPagingSource.PAGE_SIZE
+        ),
+        pagingSourceFactory = { PracticeLeaderboardPagingSource(loadPage = { page -> getLeaderboard(period, page) }) }
+    ).flow
 
     override suspend fun getStanding(period: LeaderboardPeriod): Flow<Either<Failure, LeaderboardStanding>> = flow {
         emit(call({ apiService.getStanding(period.key) }) { it.toDomain() })

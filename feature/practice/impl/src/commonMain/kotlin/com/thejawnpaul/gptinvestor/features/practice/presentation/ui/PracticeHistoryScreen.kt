@@ -153,12 +153,13 @@ internal fun PracticeHistoryScreen(
             }
 
             val summary = state.summary
-            if (summary != null && !isEmpty) {
+            if (!isEmpty || refresh is LoadState.Loading) {
                 item(key = "summary", contentType = "summary") {
-                    HistorySummaryCard(
-                        summary = summary,
-                        modifier = Modifier.padding(horizontal = GiSpace.gutter)
-                    )
+                    if (summary != null) {
+                        HistorySummaryCard(summary = summary, modifier = Modifier.padding(horizontal = GiSpace.gutter))
+                    } else {
+                        HistorySummarySkeleton(modifier = Modifier.padding(horizontal = GiSpace.gutter))
+                    }
                 }
             }
 
@@ -299,6 +300,19 @@ private fun HistorySummaryCard(summary: HistorySummaryUi, modifier: Modifier = M
                     modifier = Modifier.weight(1f)
                 )
             }
+        }
+    }
+}
+
+@Composable
+private fun HistorySummarySkeleton(modifier: Modifier = Modifier) {
+    GiListGroup(modifier = modifier.padding(top = GiSpace.x6)) {
+        Column(
+            modifier = Modifier.padding(horizontal = GiSpace.x4, vertical = GiSpace.x3),
+            verticalArrangement = Arrangement.spacedBy(GiSpace.x2)
+        ) {
+            GiSkeleton(modifier = Modifier.width(56.dp).height(12.dp))
+            GiSkeleton(modifier = Modifier.width(32.dp).height(22.dp))
         }
     }
 }

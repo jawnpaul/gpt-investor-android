@@ -6,7 +6,11 @@ import kotlin.time.Instant
 
 enum class HistoryFilter(val side: OrderSide?) { All(null), Buys(OrderSide.Buy), Sells(OrderSide.Sell) }
 
-data class PracticeHistoryUiState(val filter: HistoryFilter = HistoryFilter.All, val summary: HistorySummaryUi? = null)
+data class PracticeHistoryUiState(
+    val filter: HistoryFilter = HistoryFilter.All,
+    val summary: HistorySummaryUi? = null,
+    val openedFilters: List<HistoryFilter> = listOf(HistoryFilter.All)
+)
 
 data class HistorySummaryUi(val filter: HistoryFilter, val trades: Int, val gainFromSales: Money?)
 

@@ -18,7 +18,6 @@ import com.thejawnpaul.gptinvestor.features.practice.presentation.state.HistoryS
 import com.thejawnpaul.gptinvestor.features.practice.presentation.state.PracticeHistoryUiState
 import kotlin.time.Clock
 import kotlin.time.Instant
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -27,8 +26,9 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -63,21 +63,28 @@ internal class PracticeHistoryViewModel(
     private val filter = MutableStateFlow(HistoryFilter.All)
     private val summaries = MutableStateFlow<Map<HistoryFilter, HistorySummaryUi>>(emptyMap())
 
-    val state: StateFlow<PracticeHistoryUiState> = combine(filter, summaries) { filter, summaries ->
-        PracticeHistoryUiState(filter = filter, summary = summaries[filter])
+    private val opened = MutableStateFlow(setOf(HistoryFilter.All))
+
+    val state: StateFlow<PracticeHistoryUiState> = combine(filter, summaries, opened) { filter, summaries, opened ->
+        PracticeHistoryUiState(
+            filter = filter,
+            summary = summaries[filter],
+            openedFilters = HistoryFilter.entries.filter { it in opened }
+        )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), PracticeHistoryUiState())
 
-    @OptIn(ExperimentalCoroutinesApi::class)
-    val trades: Flow<PagingData<HistoryItem>> = filter
-        .flatMapLatest { filter ->
+    val trades: Map<HistoryFilter, Flow<PagingData<HistoryItem>>> = HistoryFilter.entries.associateWith { filter ->
+        flow {
             val opened = if (filter == HistoryFilter.All) openingAccount()?.toOpenedItem() else null
-            repository.tradesPaged(filter.side) { summary ->
-                summaries.update {
-                    it + (filter to HistorySummaryUi(filter, summary.trades, summary.gainFromSales))
-                }
-            }.map { page -> page.toItems(opened) }
-        }
-        .cachedIn(viewModelScope)
+            emitAll(
+                repository.tradesPaged(filter.side) { summary ->
+                    summaries.update {
+                        it + (filter to HistorySummaryUi(filter, summary.trades, summary.gainFromSales))
+                    }
+                }.map { page -> page.toItems(opened) }
+            )
+        }.cachedIn(viewModelScope)
+    }
 
     private val _actions = MutableSharedFlow<PracticeHistoryAction>(extraBufferCapacity = 1)
     val actions: SharedFlow<PracticeHistoryAction> = _actions.asSharedFlow()
@@ -88,7 +95,10 @@ internal class PracticeHistoryViewModel(
 
     fun handleEvent(event: PracticeHistoryEvent) {
         when (event) {
-            is PracticeHistoryEvent.SelectFilter -> filter.value = event.filter
+            is PracticeHistoryEvent.SelectFilter -> {
+                opened.update { it + event.filter }
+                filter.value = event.filter
+            }
             is PracticeHistoryEvent.OpenTrade -> viewModelScope.launch {
                 _actions.emit(PracticeHistoryAction.OpenCompany(event.ticker))
             }

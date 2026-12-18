@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.paging.compose.collectAsLazyPagingItems
 import com.thejawnpaul.gptinvestor.core.navigation.CompanyRoutes
 import com.thejawnpaul.gptinvestor.core.navigation.Navigator
@@ -46,7 +47,9 @@ private fun FindStockPage(navigator: Navigator) {
 private fun HistoryPage(navigator: Navigator) {
     val viewModel = koinViewModel<PracticeHistoryViewModel>()
     val state by viewModel.state.collectAsState()
-    val trades = viewModel.trades.collectAsLazyPagingItems()
+    val trades = state.openedFilters.associateWith { filter ->
+        key(filter) { viewModel.trades.getValue(filter).collectAsLazyPagingItems() }
+    }
     LaunchedEffect(viewModel) {
         viewModel.actions.collect { action ->
             when (action) {
@@ -57,7 +60,7 @@ private fun HistoryPage(navigator: Navigator) {
     }
     PracticeHistoryScreen(
         state = state,
-        trades = trades,
+        trades = trades[state.filter] ?: return,
         onEvent = viewModel::handleEvent,
         onFindStock = { navigator.navigate(PracticeRoutes.FIND_STOCK) }
     )

@@ -68,7 +68,10 @@ class PracticeHistoryViewModelTest {
         val oct = trade("b2", OrderSide.Buy, at(thisYear - 1, 10, 21))
         repository.tradesResult = { _, _ -> Either.Right(TradesPage(listOf(nov, novBuy, oct), nextCursor = null)) }
 
-        val items = PracticeHistoryViewModel(repository, analyticsLogger).trades.asSnapshot()
+        val items = PracticeHistoryViewModel(
+            repository,
+            analyticsLogger
+        ).trades.getValue(HistoryFilter.All).asSnapshot()
 
         assertThat(items.map { it.key }).containsExactly(
             "month_s1",
@@ -88,7 +91,10 @@ class PracticeHistoryViewModelTest {
         val now = Clock.System.now()
         repository.tradesResult = { _, _ -> Either.Right(TradesPage(listOf(trade("b1", OrderSide.Buy, now)), null)) }
 
-        val items = PracticeHistoryViewModel(repository, analyticsLogger).trades.asSnapshot()
+        val items = PracticeHistoryViewModel(
+            repository,
+            analyticsLogger
+        ).trades.getValue(HistoryFilter.All).asSnapshot()
 
         assertThat((items.first() as HistoryItem.Month).withYear).isFalse()
         assertThat((items[1] as HistoryItem.Trade).filledToday).isTrue()
@@ -106,7 +112,10 @@ class PracticeHistoryViewModelTest {
             )
         }
 
-        val items = PracticeHistoryViewModel(repository, analyticsLogger).trades.asSnapshot()
+        val items = PracticeHistoryViewModel(
+            repository,
+            analyticsLogger
+        ).trades.getValue(HistoryFilter.All).asSnapshot()
 
         assertThat(items.map { it.key }).containsExactly("month_b1", "b1", "b2", "account_opened")
             .inOrder()
@@ -120,9 +129,8 @@ class PracticeHistoryViewModelTest {
             Either.Right(TradesPage(listOf(trade("b1", OrderSide.Buy, at(thisYear - 1, 11, 12))), null))
         }
         val vm = PracticeHistoryViewModel(repository, analyticsLogger)
-        vm.handleEvent(PracticeHistoryEvent.SelectFilter(HistoryFilter.Buys))
 
-        val items = vm.trades.asSnapshot()
+        val items = vm.trades.getValue(HistoryFilter.Buys).asSnapshot()
 
         assertThat(items.map { it.key }).containsExactly("month_b1", "b1").inOrder()
         assertThat(repository.tradeRequests.last()).isEqualTo(TradeRequest(OrderSide.Buy, null))
@@ -142,14 +150,14 @@ class PracticeHistoryViewModelTest {
 
         vm.state.test {
             assertThat(awaitItem().summary).isNull()
-            vm.trades.asSnapshot()
+            vm.trades.getValue(HistoryFilter.All).asSnapshot()
             assertThat(awaitItem().summary).isEqualTo(HistorySummaryUi(HistoryFilter.All, 7, usd(7_930)))
 
             vm.handleEvent(PracticeHistoryEvent.SelectFilter(HistoryFilter.Sells))
             val switched = awaitItem()
             assertThat(switched.filter).isEqualTo(HistoryFilter.Sells)
             assertThat(switched.summary).isNull()
-            vm.trades.asSnapshot()
+            vm.trades.getValue(HistoryFilter.Sells).asSnapshot()
             assertThat(awaitItem().summary).isEqualTo(HistorySummaryUi(HistoryFilter.Sells, 2, usd(7_930)))
         }
     }
@@ -163,7 +171,12 @@ class PracticeHistoryViewModelTest {
         )
         repository.tradesResult = { _, _ -> Either.Right(TradesPage(trades, null)) }
 
-        val keys = PracticeHistoryViewModel(repository, analyticsLogger).trades.asSnapshot().map { it.key }
+        val keys = PracticeHistoryViewModel(
+            repository,
+            analyticsLogger
+        ).trades.getValue(HistoryFilter.All).asSnapshot().map {
+            it.key
+        }
 
         assertThat(keys).containsNoDuplicates()
         assertThat(keys.filter { it.startsWith("month_") }).hasSize(3)
@@ -178,9 +191,43 @@ class PracticeHistoryViewModelTest {
             Either.Right(TradesPage(listOf(trade("b1", OrderSide.Buy, at(thisYear - 1, 11, 12))), null))
         }
 
-        val items = PracticeHistoryViewModel(repository, analyticsLogger).trades.asSnapshot()
+        val items = PracticeHistoryViewModel(
+            repository,
+            analyticsLogger
+        ).trades.getValue(HistoryFilter.All).asSnapshot()
 
         assertThat(items.last()).isEqualTo(HistoryItem.AccountOpened(at = opened, cash = usd(1_000_000)))
+    }
+
+    @Test
+    fun `should show a filter's loaded totals the moment it is selected`() = runTest(testDispatcher) {
+        repository.tradesResult = { _, _ ->
+            Either.Right(TradesPage(emptyList(), nextCursor = null, summary = TradesSummary(5, null)))
+        }
+        val vm = PracticeHistoryViewModel(repository, analyticsLogger)
+        vm.trades.getValue(HistoryFilter.Buys).asSnapshot()
+
+        vm.state.test {
+            awaitItem()
+            vm.handleEvent(PracticeHistoryEvent.SelectFilter(HistoryFilter.Buys))
+            assertThat(awaitItem().summary).isEqualTo(HistorySummaryUi(HistoryFilter.Buys, 5, null))
+        }
+        assertThat(repository.tradeRequests).containsExactly(TradeRequest(OrderSide.Buy, null))
+    }
+
+    @Test
+    fun `should only open a filter's trades once it is selected`() = runTest(testDispatcher) {
+        val vm = PracticeHistoryViewModel(repository, analyticsLogger)
+
+        vm.state.test {
+            assertThat(awaitItem().openedFilters).containsExactly(HistoryFilter.All)
+            vm.handleEvent(PracticeHistoryEvent.SelectFilter(HistoryFilter.Sells))
+            assertThat(awaitItem().openedFilters).containsExactly(HistoryFilter.All, HistoryFilter.Sells).inOrder()
+            vm.handleEvent(PracticeHistoryEvent.SelectFilter(HistoryFilter.Buys))
+            assertThat(awaitItem().openedFilters)
+                .containsExactly(HistoryFilter.All, HistoryFilter.Buys, HistoryFilter.Sells).inOrder()
+        }
+        assertThat(repository.tradeRequests).isEmpty()
     }
 
     @Test
@@ -190,7 +237,10 @@ class PracticeHistoryViewModelTest {
             Either.Right(TradesPage(listOf(unfilled, trade("b1", OrderSide.Buy, at(thisYear - 1, 11, 10))), null))
         }
 
-        val items = PracticeHistoryViewModel(repository, analyticsLogger).trades.asSnapshot()
+        val items = PracticeHistoryViewModel(
+            repository,
+            analyticsLogger
+        ).trades.getValue(HistoryFilter.All).asSnapshot()
 
         assertThat(items.map { it.key }).doesNotContain("x")
         assertThat(items.map { it.key }).contains("b1")

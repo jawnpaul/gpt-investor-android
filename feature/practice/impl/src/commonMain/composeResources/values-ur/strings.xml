@@ -64,4 +64,31 @@
     <string name="practice_no_results_body">کمپنی کا نام یا ٹکر آزمائیں۔</string>
     <string name="practice_search_error_title">اسٹاکس لوڈ نہیں ہو سکے</string>
     <string name="practice_search_error_body">اپنا کنکشن چیک کریں اور دوبارہ کوشش کریں۔</string>
+    <string name="practice_history">تاریخ</string>
+    <string name="practice_history_all">سب</string>
+    <string name="practice_history_buys">خریداری</string>
+    <string name="practice_history_sells">فروخت</string>
+    <string name="practice_history_trades">ٹریڈز</string>
+    <string name="practice_history_gain_from_sales">فروخت سے منافع</string>
+    <string name="practice_history_bought">%1$s خریدا</string>
+    <string name="practice_history_sold">%1$s بیچا</string>
+    <string name="practice_history_detail">%1$s · %2$s بحساب %3$s</string>
+    <string name="practice_history_gain">%1$s منافع</string>
+    <string name="practice_history_loss">%1$s نقصان</string>
+    <string name="practice_history_opened">اکاؤنٹ کھلا</string>
+    <string name="practice_history_opened_detail">%1$s · مشق کی رقم</string>
+    <string name="practice_history_today">آج</string>
+    <string name="practice_history_empty_title">ابھی کوئی ٹریڈ نہیں</string>
+    <string name="practice_history_empty_body">آپ کی ہر مشقی خرید و فروخت قیمت اور تاریخ کے ساتھ یہاں نظر آئے گی۔</string>
+    <string name="practice_history_error_title">آپ کی ٹریڈز لوڈ نہیں ہو سکیں</string>
+    <string name="practice_history_more_error">مزید ٹریڈز لوڈ نہیں ہو سکیں۔</string>
+    <string name="practice_history_loading">ٹریڈز لوڈ ہو رہی ہیں</string>
+    <string name="practice_history_no_buys_title">ابھی کوئی خریداری نہیں</string>
+    <string name="practice_history_no_buys_body">آپ کی ہر مشقی خریداری قیمت اور تاریخ کے ساتھ یہاں نظر آئے گی۔</string>
+    <string name="practice_history_no_sells_title">ابھی کوئی فروخت نہیں</string>
+    <string name="practice_history_no_sells_body">جب آپ کوئی مشقی اسٹاک بیچیں گے تو وہ آپ کے منافع یا نقصان کے ساتھ یہاں نظر آئے گا۔</string>
+    <plurals name="practice_trade_count">
+        <item quantity="one">%1$d ٹریڈ</item>
+        <item quantity="other">%1$d ٹریڈز</item>
+    </plurals>
 </resources>

@@ -15,9 +15,16 @@ internal actual fun formatClock(at: Instant): String = NSDateFormatter().apply {
     timeStyle = NSDateFormatterShortStyle
 }.stringFromDate(at.toNSDate())
 
-internal actual fun formatWeekday(at: Instant): String = NSDateFormatter().apply {
+internal actual fun formatWeekday(at: Instant): String = formatTemplate(at, "EEEE")
+
+actual fun formatDayMonth(at: Instant): String = formatTemplate(at, "dMMM")
+
+actual fun formatMonth(at: Instant, withYear: Boolean): String =
+    formatTemplate(at, if (withYear) "LLLLyyyy" else "LLLL")
+
+private fun formatTemplate(at: Instant, template: String): String = NSDateFormatter().apply {
     locale = NSLocale.currentLocale
-    setLocalizedDateFormatFromTemplate("EEEE")
+    setLocalizedDateFormatFromTemplate(template)
 }.stringFromDate(at.toNSDate())
 
 private fun Instant.toNSDate(): NSDate = NSDate.dateWithTimeIntervalSince1970(epochSeconds.toDouble())

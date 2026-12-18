@@ -62,6 +62,7 @@ fun NavGraphBuilder.watchlistNavGraph(navController: NavHostController, platform
                 practicePortfolio.Content(
                     onOpenCompany = { navController.navigate(Screen.CompanyDetailScreen.createRoute(it)) },
                     onFindStock = { navController.navigate(PracticeRoutes.FIND_STOCK) },
+                    onOpenHistory = { navController.navigate(PracticeRoutes.HISTORY) },
                     onMessage = { platformActions.showMessage(it) },
                     modifier = modifier
                 )

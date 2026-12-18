@@ -24,6 +24,7 @@ import com.thejawnpaul.gptinvestor.features.practice.domain.model.SearchSectionK
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.StockSearchSection
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.SuggestionReason
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.TradesPage
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.TradesSummary
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.Valuation
 import kotlin.time.Instant
 import kotlinx.serialization.json.JsonObject
@@ -67,7 +68,8 @@ internal fun AccountRemote.toDomain() = PracticeAccount(
         asOf = valuation.asOf?.toInstant()
     ),
     holdings = holdings.map { it.toDomain() },
-    openOrders = openOrders.mapNotNull { it.toDomain() }
+    openOrders = openOrders.mapNotNull { it.toDomain() },
+    tradeCount = tradeCount
 )
 
 private fun HoldingRemote.toDomain() = Holding(
@@ -166,7 +168,8 @@ internal fun PreviewRemote.toDomain(): OrderPreview? {
 
 internal fun TradesResponse.toDomain() = TradesPage(
     trades = trades.mapNotNull { it.toDomain() },
-    nextCursor = nextCursor
+    nextCursor = nextCursor,
+    summary = summary?.let { TradesSummary(trades = it.trades, gainFromSales = it.gainFromSales?.toDomain()) }
 )
 
 private fun String.toPeriod(): LeaderboardPeriod? = LeaderboardPeriod.entries.firstOrNull { it.key == this }

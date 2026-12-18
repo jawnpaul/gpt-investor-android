@@ -12,6 +12,12 @@ kotlin {
             implementation(project(":feature:practice:api"))
             implementation(project(":core:preferences"))
             implementation(project(":remote:remote"))
+            implementation(libs.androidx.paging.common)
+            implementation(libs.androidx.paging.compose)
+            implementation(libs.kotlinx.datetime)
+        }
+        androidHostTest.dependencies {
+            implementation(libs.androidx.paging.testing)
         }
     }
 }

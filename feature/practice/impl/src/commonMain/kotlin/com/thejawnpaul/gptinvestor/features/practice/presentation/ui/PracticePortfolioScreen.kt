@@ -9,6 +9,9 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -24,11 +27,15 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyItemScope
+import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -51,12 +58,14 @@ import com.thejawnpaul.gptinvestor.practice.practice_chart
 import com.thejawnpaul.gptinvestor.practice.practice_empty_body
 import com.thejawnpaul.gptinvestor.practice.practice_empty_title
 import com.thejawnpaul.gptinvestor.practice.practice_find_stock
+import com.thejawnpaul.gptinvestor.practice.practice_history
 import com.thejawnpaul.gptinvestor.practice.practice_holdings
 import com.thejawnpaul.gptinvestor.practice.practice_portfolio_error_body
 import com.thejawnpaul.gptinvestor.practice.practice_portfolio_error_title
 import com.thejawnpaul.gptinvestor.practice.practice_portfolio_loading
 import com.thejawnpaul.gptinvestor.practice.practice_shares_count
 import com.thejawnpaul.gptinvestor.practice.practice_suggestions
+import com.thejawnpaul.gptinvestor.practice.practice_trade_count
 import com.thejawnpaul.gptinvestor.practice.practice_waiting
 import com.thejawnpaul.gptinvestor.practice.practice_waiting_buys
 import com.thejawnpaul.gptinvestor.practice.practice_waiting_sells
@@ -68,6 +77,7 @@ import com.thejawnpaul.gptinvestor.theme.GiTheme
 import com.thejawnpaul.gptinvestor.theme.Res as GiRes
 import com.thejawnpaul.gptinvestor.theme.components.GiButton
 import com.thejawnpaul.gptinvestor.theme.components.GiDivider
+import com.thejawnpaul.gptinvestor.theme.components.GiIcons
 import com.thejawnpaul.gptinvestor.theme.components.GiListGroup
 import com.thejawnpaul.gptinvestor.theme.components.GiSkeleton
 import com.thejawnpaul.gptinvestor.theme.components.GiStock
@@ -77,6 +87,7 @@ import com.thejawnpaul.gptinvestor.theme.components.GiTextStyle
 import com.thejawnpaul.gptinvestor.theme.isReducedMotionEnabled
 import com.thejawnpaul.gptinvestor.theme.try_again
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 private val Illustration = 160.dp
@@ -89,6 +100,7 @@ internal fun PracticePortfolioScreen(
     onEvent: (PracticePortfolioEvent) -> Unit,
     onOpenCompany: (String) -> Unit,
     onFindStock: () -> Unit,
+    onOpenHistory: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val reducedMotion = isReducedMotionEnabled()
@@ -122,7 +134,8 @@ internal fun PracticePortfolioScreen(
             is PortfolioContent.Portfolio -> PortfolioList(
                 content = content,
                 onEvent = onEvent,
-                onOpenCompany = onOpenCompany
+                onOpenCompany = onOpenCompany,
+                onOpenHistory = onOpenHistory
             )
         }
     }
@@ -132,7 +145,8 @@ internal fun PracticePortfolioScreen(
 private fun PortfolioList(
     content: PortfolioContent.Portfolio,
     onEvent: (PracticePortfolioEvent) -> Unit,
-    onOpenCompany: (String) -> Unit
+    onOpenCompany: (String) -> Unit,
+    onOpenHistory: () -> Unit
 ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -154,6 +168,8 @@ private fun PortfolioList(
         item(key = "cash", contentType = "cash") {
             GiListGroup(modifier = Modifier.animateItem()) {
                 ValueRow(label = stringResource(Res.string.practice_cash), value = formatMoney(content.cash))
+                GiDivider()
+                HistoryEntryRow(tradeCount = content.tradeCount, onClick = onOpenHistory)
             }
         }
         if (content.waitingOrders.isNotEmpty()) {
@@ -250,6 +266,42 @@ private fun Section(title: String, modifier: Modifier = Modifier, content: @Comp
             color = GiTheme.colors.muted
         )
         GiListGroup { content() }
+    }
+}
+
+@Composable
+private fun HistoryEntryRow(tradeCount: Int?, onClick: () -> Unit) {
+    val interactionSource = remember { MutableInteractionSource() }
+    val isPressed by interactionSource.collectIsPressedAsState()
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(interactionSource = interactionSource, indication = null, role = Role.Button, onClick = onClick)
+            .background(if (isPressed) GiTheme.colors.ink.copy(alpha = GiMotion.PRESSED_ALPHA) else Color.Transparent)
+            .heightIn(min = 48.dp)
+            .padding(horizontal = GiSpace.x4, vertical = GiSpace.x3),
+        horizontalArrangement = Arrangement.spacedBy(GiSpace.x2),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        GiText(
+            text = stringResource(Res.string.practice_history),
+            style = GiTextStyle.LabelRegular,
+            modifier = Modifier.weight(1f)
+        )
+        if (tradeCount != null) {
+            GiText(
+                text = pluralStringResource(Res.plurals.practice_trade_count, tradeCount, tradeCount),
+                style = GiTextStyle.LabelRegular,
+                color = GiTheme.colors.muted,
+                maxLines = 1
+            )
+        }
+        Icon(
+            imageVector = GiIcons.caretRight,
+            contentDescription = null,
+            modifier = Modifier.size(16.dp),
+            tint = GiTheme.colors.muted
+        )
     }
 }
 

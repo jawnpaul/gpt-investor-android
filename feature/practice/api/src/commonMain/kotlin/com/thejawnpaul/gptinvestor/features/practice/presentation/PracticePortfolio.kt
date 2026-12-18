@@ -8,6 +8,7 @@ interface PracticePortfolio {
     fun Content(
         onOpenCompany: (ticker: String) -> Unit,
         onFindStock: () -> Unit,
+        onOpenHistory: () -> Unit,
         onMessage: (String) -> Unit,
         modifier: Modifier
     )

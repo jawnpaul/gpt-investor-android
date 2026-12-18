@@ -28,6 +28,7 @@ internal class PracticePortfolioHost : PracticePortfolio {
     override fun Content(
         onOpenCompany: (ticker: String) -> Unit,
         onFindStock: () -> Unit,
+        onOpenHistory: () -> Unit,
         onMessage: (String) -> Unit,
         modifier: Modifier
     ) {
@@ -59,6 +60,7 @@ internal class PracticePortfolioHost : PracticePortfolio {
             onEvent = viewModel::handleEvent,
             onOpenCompany = onOpenCompany,
             onFindStock = onFindStock,
+            onOpenHistory = onOpenHistory,
             modifier = modifier
         )
 

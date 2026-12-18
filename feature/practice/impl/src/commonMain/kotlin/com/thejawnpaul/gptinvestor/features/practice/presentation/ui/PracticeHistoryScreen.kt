@@ -28,6 +28,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.movableContentOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -426,6 +427,7 @@ private fun HistoryRow(
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
     val largeText = isLargeText()
+    val end = remember(trailing) { movableContentOf(trailing) }
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -466,9 +468,9 @@ private fun HistoryRow(
                     overflow = TextOverflow.Ellipsis
                 )
             }
-            if (largeText) trailing()
+            if (largeText) end()
         }
-        if (!largeText) trailing()
+        if (!largeText) end()
     }
 }
 

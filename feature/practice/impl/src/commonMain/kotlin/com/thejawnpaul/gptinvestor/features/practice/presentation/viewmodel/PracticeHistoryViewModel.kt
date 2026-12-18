@@ -18,6 +18,7 @@ import com.thejawnpaul.gptinvestor.features.practice.presentation.state.HistoryS
 import com.thejawnpaul.gptinvestor.features.practice.presentation.state.PracticeHistoryUiState
 import kotlin.time.Clock
 import kotlin.time.Instant
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -26,10 +27,14 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -73,16 +78,21 @@ internal class PracticeHistoryViewModel(
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), PracticeHistoryUiState())
 
+    private val tradesChanged = MutableStateFlow(0)
+
+    @OptIn(ExperimentalCoroutinesApi::class)
     val trades: Map<HistoryFilter, Flow<PagingData<HistoryItem>>> = HistoryFilter.entries.associateWith { filter ->
-        flow {
-            val opened = if (filter == HistoryFilter.All) openingAccount()?.toOpenedItem() else null
-            emitAll(
-                repository.tradesPaged(filter.side) { summary ->
-                    summaries.update {
-                        it + (filter to HistorySummaryUi(filter, summary.trades, summary.gainFromSales))
-                    }
-                }.map { page -> page.toItems(opened) }
-            )
+        tradesChanged.flatMapLatest {
+            flow {
+                val opened = if (filter == HistoryFilter.All) openingAccount()?.toOpenedItem() else null
+                emitAll(
+                    repository.tradesPaged(filter.side) { summary ->
+                        summaries.update {
+                            it + (filter to HistorySummaryUi(filter, summary.trades, summary.gainFromSales))
+                        }
+                    }.map { page -> page.toItems(opened) }
+                )
+            }
         }.cachedIn(viewModelScope)
     }
 
@@ -91,6 +101,11 @@ internal class PracticeHistoryViewModel(
 
     init {
         analyticsLogger.logEvent(EVENT_HISTORY_VIEWED, emptyMap())
+        viewModelScope.launch {
+            repository.account.mapNotNull { it?.tradeCount }.distinctUntilChanged().drop(1).collect {
+                tradesChanged.update { it + 1 }
+            }
+        }
     }
 
     fun handleEvent(event: PracticeHistoryEvent) {
@@ -110,27 +125,26 @@ internal class PracticeHistoryViewModel(
         val today = Clock.System.now().toLocalDateTime(zone).date
         return filter { it.fill != null }
             .map<PracticeOrder, HistoryItem> { it.toItem(today) }
+            .insertSeparators { before, after -> if (after == null && before != null) opened else null }
             .insertSeparators { before, after ->
-                when {
-                    after is HistoryItem.Trade && monthOf(before) != monthOf(after) -> after.toMonth(today)
-                    after == null && before != null -> opened
-                    else -> null
+                val at = after?.happenedAt()
+                if (at != null && monthOf(at) != before?.happenedAt()?.let(::monthOf)) {
+                    HistoryItem.Month(at = at, withYear = monthOf(at).year != today.year, key = "month_${after.key}")
+                } else {
+                    null
                 }
             }
     }
 
-    private fun monthOf(item: HistoryItem?): MonthKey? = (item as? HistoryItem.Trade)?.filledAt?.let {
-        val date = it.toLocalDateTime(zone).date
-        MonthKey(date.year, date.month.ordinal)
+    private fun HistoryItem.happenedAt(): Instant? = when (this) {
+        is HistoryItem.Trade -> filledAt
+        is HistoryItem.AccountOpened -> at
+        is HistoryItem.Month -> null
     }
 
-    private fun HistoryItem.Trade.toMonth(today: LocalDate): HistoryItem.Month {
-        val date = filledAt.toLocalDateTime(zone).date
-        return HistoryItem.Month(
-            at = filledAt,
-            withYear = date.year != today.year,
-            key = "month_$id"
-        )
+    private fun monthOf(at: Instant): MonthKey {
+        val date = at.toLocalDateTime(zone).date
+        return MonthKey(date.year, date.month.ordinal)
     }
 
     private fun PracticeOrder.toItem(today: LocalDate): HistoryItem {

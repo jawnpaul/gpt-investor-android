@@ -117,7 +117,8 @@ class PracticeHistoryViewModelTest {
             analyticsLogger
         ).trades.getValue(HistoryFilter.All).asSnapshot()
 
-        assertThat(items.map { it.key }).containsExactly("month_b1", "b1", "b2", "account_opened")
+        assertThat(items.map { it.key })
+            .containsExactly("month_b1", "b1", "b2", "month_account_opened", "account_opened")
             .inOrder()
         assertThat(repository.tradeRequests).containsExactly(TradeRequest(null, null), TradeRequest(null, "c2"))
             .inOrder()
@@ -179,7 +180,9 @@ class PracticeHistoryViewModelTest {
         }
 
         assertThat(keys).containsNoDuplicates()
-        assertThat(keys.filter { it.startsWith("month_") }).hasSize(3)
+        assertThat(keys.filter { it.startsWith("month_") })
+            .containsExactly("month_b1", "month_b2", "month_b3", "month_account_opened")
+            .inOrder()
     }
 
     @Test
@@ -228,6 +231,20 @@ class PracticeHistoryViewModelTest {
                 .containsExactly(HistoryFilter.All, HistoryFilter.Buys, HistoryFilter.Sells).inOrder()
         }
         assertThat(repository.tradeRequests).isEmpty()
+    }
+
+    @Test
+    fun `should reload the trades after a trade is placed`() = runTest(testDispatcher) {
+        repository.account.value = repository.account.value?.copy(tradeCount = 1)
+        repository.tradesResult = { _, _ -> Either.Right(TradesPage(emptyList(), nextCursor = null)) }
+        val vm = PracticeHistoryViewModel(repository, analyticsLogger)
+        vm.trades.getValue(HistoryFilter.All).asSnapshot()
+
+        repository.account.value = repository.account.value?.copy(tradeCount = 2)
+        advanceUntilIdle()
+        vm.trades.getValue(HistoryFilter.All).asSnapshot()
+
+        assertThat(repository.tradeRequests).hasSize(2)
     }
 
     @Test

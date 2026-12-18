@@ -124,7 +124,8 @@ internal fun PracticeHistoryScreen(
 ) {
     val refresh = trades.loadState.refresh
     val isEmpty = trades.itemCount == 0
-    val listState = rememberLazyListState()
+    val listStates = HistoryFilter.entries.associateWith { rememberLazyListState() }
+    val listState = listStates.getValue(state.filter)
     Column(modifier = modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars)) {
         GiTopBar(
             title = stringResource(Res.string.practice_history),

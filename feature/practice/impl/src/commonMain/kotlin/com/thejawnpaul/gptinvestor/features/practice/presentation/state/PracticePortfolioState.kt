@@ -23,7 +23,8 @@ sealed interface PortfolioContent {
         val cash: Money,
         val waitingOrders: List<WaitingOrderUi>,
         val holdings: List<PortfolioStockUi>,
-        val tradeCount: Int?
+        val tradeCount: Int?,
+        val leaderboardRank: Int? = null
     ) : PortfolioContent
 }
 

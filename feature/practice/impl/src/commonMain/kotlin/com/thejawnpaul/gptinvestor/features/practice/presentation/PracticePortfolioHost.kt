@@ -29,6 +29,7 @@ internal class PracticePortfolioHost : PracticePortfolio {
         onOpenCompany: (ticker: String) -> Unit,
         onFindStock: () -> Unit,
         onOpenHistory: () -> Unit,
+        onOpenLeaderboard: () -> Unit,
         onMessage: (String) -> Unit,
         modifier: Modifier
     ) {
@@ -61,6 +62,7 @@ internal class PracticePortfolioHost : PracticePortfolio {
             onOpenCompany = onOpenCompany,
             onFindStock = onFindStock,
             onOpenHistory = onOpenHistory,
+            onOpenLeaderboard = onOpenLeaderboard,
             modifier = modifier
         )
 

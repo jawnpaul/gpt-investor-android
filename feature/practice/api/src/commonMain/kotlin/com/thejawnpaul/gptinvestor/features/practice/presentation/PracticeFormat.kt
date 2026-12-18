@@ -51,6 +51,8 @@ fun formatPercent(percent: Double): String {
     return "$sign${hundredths / 100}.${(hundredths % 100).toString().padStart(2, '0')}%"
 }
 
+fun formatCount(count: Int): String = group(count.toString())
+
 fun isFlat(percent: Double): Boolean = (abs(percent) * 100).roundToLong() == 0L
 
 @Composable
@@ -90,5 +92,9 @@ internal expect fun formatWeekday(at: Instant): String
 expect fun formatDayMonth(at: Instant): String
 
 expect fun formatMonth(at: Instant, withYear: Boolean): String
+
+expect fun formatOrdinal(number: Int): String
+
+expect fun countryName(code: String): String?
 
 private fun group(digits: String): String = digits.reversed().chunked(3).joinToString(",").reversed()

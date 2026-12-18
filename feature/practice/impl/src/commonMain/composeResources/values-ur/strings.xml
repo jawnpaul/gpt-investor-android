@@ -91,4 +91,17 @@
         <item quantity="one">%1$d ٹریڈ</item>
         <item quantity="other">%1$d ٹریڈز</item>
     </plurals>
+    <string name="practice_leaderboard">لیڈر بورڈ</string>
+    <string name="practice_leaderboard_week">اس ہفتے</string>
+    <string name="practice_leaderboard_all">اب تک</string>
+    <string name="practice_leaderboard_investor">سرمایہ کار %1$s</string>
+    <string name="practice_leaderboard_you">آپ</string>
+    <string name="practice_leaderboard_of">%1$s میں سے</string>
+    <string name="practice_leaderboard_footer">پریکٹس منافع۔ کوئی انعام نہیں۔</string>
+    <string name="practice_leaderboard_join">شامل ہونے کے لیے ٹریڈ کریں</string>
+    <string name="practice_leaderboard_error_title">لیڈر بورڈ لوڈ نہیں ہو سکا</string>
+    <string name="practice_leaderboard_empty_title">بورڈ پر ابھی کوئی نہیں</string>
+    <string name="practice_leaderboard_empty_body">پہلے بننے کے لیے پریکٹس ٹریڈ کریں۔</string>
+    <string name="practice_leaderboard_more_error">مزید کھلاڑی لوڈ نہیں ہو سکے۔</string>
+    <string name="practice_leaderboard_loading">کھلاڑی لوڈ ہو رہے ہیں</string>
 </resources>

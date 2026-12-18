@@ -91,4 +91,17 @@
         <item quantity="one">%1$d trade</item>
         <item quantity="other">%1$d trades</item>
     </plurals>
+    <string name="practice_leaderboard">Leaderboard</string>
+    <string name="practice_leaderboard_week">This week</string>
+    <string name="practice_leaderboard_all">All time</string>
+    <string name="practice_leaderboard_investor">Investor %1$s</string>
+    <string name="practice_leaderboard_you">You</string>
+    <string name="practice_leaderboard_of">of %1$s</string>
+    <string name="practice_leaderboard_footer">Practice returns. No prizes.</string>
+    <string name="practice_leaderboard_join">Make a trade to join</string>
+    <string name="practice_leaderboard_error_title">Couldn’t load the leaderboard</string>
+    <string name="practice_leaderboard_empty_title">No one’s on the board yet</string>
+    <string name="practice_leaderboard_empty_body">Make a practice trade to be the first.</string>
+    <string name="practice_leaderboard_more_error">Couldn’t load more players.</string>
+    <string name="practice_leaderboard_loading">Loading players</string>
 </resources>

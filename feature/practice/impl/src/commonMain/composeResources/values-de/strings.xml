@@ -91,4 +91,17 @@
         <item quantity="one">%1$d Trade</item>
         <item quantity="other">%1$d Trades</item>
     </plurals>
+    <string name="practice_leaderboard">Rangliste</string>
+    <string name="practice_leaderboard_week">Diese Woche</string>
+    <string name="practice_leaderboard_all">Gesamt</string>
+    <string name="practice_leaderboard_investor">Investor %1$s</string>
+    <string name="practice_leaderboard_you">Du</string>
+    <string name="practice_leaderboard_of">von %1$s</string>
+    <string name="practice_leaderboard_footer">Übungsrenditen. Keine Preise.</string>
+    <string name="practice_leaderboard_join">Handle, um mitzumachen</string>
+    <string name="practice_leaderboard_error_title">Rangliste konnte nicht geladen werden</string>
+    <string name="practice_leaderboard_empty_title">Noch niemand auf der Rangliste</string>
+    <string name="practice_leaderboard_empty_body">Mach einen Übungstrade und sei der Erste.</string>
+    <string name="practice_leaderboard_more_error">Weitere Spieler konnten nicht geladen werden.</string>
+    <string name="practice_leaderboard_loading">Spieler werden geladen</string>
 </resources>

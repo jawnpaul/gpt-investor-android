@@ -9,6 +9,7 @@ interface PracticePortfolio {
         onOpenCompany: (ticker: String) -> Unit,
         onFindStock: () -> Unit,
         onOpenHistory: () -> Unit,
+        onOpenLeaderboard: () -> Unit,
         onMessage: (String) -> Unit,
         modifier: Modifier
     )

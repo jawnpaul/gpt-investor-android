@@ -13,10 +13,13 @@ import com.thejawnpaul.gptinvestor.core.navigation.PageProvider
 import com.thejawnpaul.gptinvestor.features.practice.PracticeRoutes
 import com.thejawnpaul.gptinvestor.features.practice.presentation.ui.PracticeFindStockScreen
 import com.thejawnpaul.gptinvestor.features.practice.presentation.ui.PracticeHistoryScreen
+import com.thejawnpaul.gptinvestor.features.practice.presentation.ui.PracticeLeaderboardScreen
 import com.thejawnpaul.gptinvestor.features.practice.presentation.viewmodel.PracticeFindStockAction
 import com.thejawnpaul.gptinvestor.features.practice.presentation.viewmodel.PracticeFindStockViewModel
 import com.thejawnpaul.gptinvestor.features.practice.presentation.viewmodel.PracticeHistoryAction
 import com.thejawnpaul.gptinvestor.features.practice.presentation.viewmodel.PracticeHistoryViewModel
+import com.thejawnpaul.gptinvestor.features.practice.presentation.viewmodel.PracticeLeaderboardAction
+import com.thejawnpaul.gptinvestor.features.practice.presentation.viewmodel.PracticeLeaderboardViewModel
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.annotation.Single
 
@@ -24,7 +27,8 @@ import org.koin.core.annotation.Single
 internal class PracticePages : PageProvider {
     override val pages = listOf(
         Page(route = PracticeRoutes.FIND_STOCK) { FindStockPage(navigator) },
-        Page(route = PracticeRoutes.HISTORY) { HistoryPage(navigator) }
+        Page(route = PracticeRoutes.HISTORY) { HistoryPage(navigator) },
+        Page(route = PracticeRoutes.LEADERBOARD) { LeaderboardPage(navigator) }
     )
 }
 
@@ -63,5 +67,27 @@ private fun HistoryPage(navigator: Navigator) {
         trades = trades[state.filter] ?: return,
         onEvent = viewModel::handleEvent,
         onFindStock = { navigator.navigate(PracticeRoutes.FIND_STOCK) }
+    )
+}
+
+@Composable
+private fun LeaderboardPage(navigator: Navigator) {
+    val viewModel = koinViewModel<PracticeLeaderboardViewModel>()
+    val state by viewModel.state.collectAsState()
+    val players = state.openedPeriods.associateWith { period ->
+        key(period) { viewModel.players.getValue(period).collectAsLazyPagingItems() }
+    }
+    LaunchedEffect(viewModel) {
+        viewModel.actions.collect { action ->
+            when (action) {
+                PracticeLeaderboardAction.FindStock -> navigator.navigate(PracticeRoutes.FIND_STOCK)
+                PracticeLeaderboardAction.GoBack -> navigator.popBackStack()
+            }
+        }
+    }
+    PracticeLeaderboardScreen(
+        state = state,
+        players = players[state.period] ?: return,
+        onEvent = viewModel::handleEvent
     )
 }

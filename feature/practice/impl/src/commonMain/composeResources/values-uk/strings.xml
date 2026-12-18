@@ -83,6 +83,10 @@
     <string name="practice_history_error_title">Не вдалося завантажити ваші угоди</string>
     <string name="practice_history_more_error">Не вдалося завантажити більше угод.</string>
     <string name="practice_history_loading">Завантаження угод</string>
+    <string name="practice_history_no_buys_title">Купівель ще немає</string>
+    <string name="practice_history_no_buys_body">Кожна ваша навчальна купівля з’явиться тут, з ціною та датою.</string>
+    <string name="practice_history_no_sells_title">Продажів ще немає</string>
+    <string name="practice_history_no_sells_body">Коли ви продасте навчальну акцію, вона з’явиться тут із вашим прибутком або збитком.</string>
     <plurals name="practice_trade_count">
         <item quantity="one">%1$d угода</item>
         <item quantity="few">%1$d угоди</item>

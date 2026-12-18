@@ -83,6 +83,10 @@
     <string name="practice_history_error_title">Couldn’t load your trades</string>
     <string name="practice_history_more_error">Couldn’t load more trades.</string>
     <string name="practice_history_loading">Loading trades</string>
+    <string name="practice_history_no_buys_title">No buys yet</string>
+    <string name="practice_history_no_buys_body">Every practice buy you make will show up here, with the price and date.</string>
+    <string name="practice_history_no_sells_title">No sells yet</string>
+    <string name="practice_history_no_sells_body">When you sell a practice stock, it will show up here with your gain or loss.</string>
     <plurals name="practice_trade_count">
         <item quantity="one">%1$d trade</item>
         <item quantity="other">%1$d trades</item>

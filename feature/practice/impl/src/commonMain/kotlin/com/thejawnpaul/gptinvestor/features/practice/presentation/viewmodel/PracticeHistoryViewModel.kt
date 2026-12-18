@@ -8,6 +8,7 @@ import androidx.paging.filter
 import androidx.paging.insertSeparators
 import androidx.paging.map
 import com.thejawnpaul.gptinvestor.analytics.AnalyticsLogger
+import com.thejawnpaul.gptinvestor.core.functional.Either
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeAccount
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeOrder
 import com.thejawnpaul.gptinvestor.features.practice.domain.repository.IPracticeRepository
@@ -69,7 +70,7 @@ internal class PracticeHistoryViewModel(
     @OptIn(ExperimentalCoroutinesApi::class)
     val trades: Flow<PagingData<HistoryItem>> = filter
         .flatMapLatest { filter ->
-            val opened = repository.account.first()?.takeIf { filter == HistoryFilter.All }?.toOpenedItem()
+            val opened = if (filter == HistoryFilter.All) openingAccount()?.toOpenedItem() else null
             repository.tradesPaged(filter.side) { summary ->
                 summaries.update {
                     it + (filter to HistorySummaryUi(filter, summary.trades, summary.gainFromSales))
@@ -118,7 +119,7 @@ internal class PracticeHistoryViewModel(
         return HistoryItem.Month(
             at = filledAt,
             withYear = date.year != today.year,
-            key = "month_${date.year}_${date.month.ordinal}"
+            key = "month_$id"
         )
     }
 
@@ -139,6 +140,9 @@ internal class PracticeHistoryViewModel(
             gain = fill.gain
         )
     }
+
+    private suspend fun openingAccount(): PracticeAccount? = repository.account.first()
+        ?: (repository.refreshAccount().first() as? Either.Right)?.b
 
     private fun PracticeAccount.toOpenedItem(): HistoryItem.AccountOpened? =
         openedAt?.let { HistoryItem.AccountOpened(at = it, cash = startingCash) }

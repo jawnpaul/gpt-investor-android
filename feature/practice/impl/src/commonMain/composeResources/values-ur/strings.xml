@@ -83,6 +83,10 @@
     <string name="practice_history_error_title">آپ کی ٹریڈز لوڈ نہیں ہو سکیں</string>
     <string name="practice_history_more_error">مزید ٹریڈز لوڈ نہیں ہو سکیں۔</string>
     <string name="practice_history_loading">ٹریڈز لوڈ ہو رہی ہیں</string>
+    <string name="practice_history_no_buys_title">ابھی کوئی خریداری نہیں</string>
+    <string name="practice_history_no_buys_body">آپ کی ہر مشقی خریداری قیمت اور تاریخ کے ساتھ یہاں نظر آئے گی۔</string>
+    <string name="practice_history_no_sells_title">ابھی کوئی فروخت نہیں</string>
+    <string name="practice_history_no_sells_body">جب آپ کوئی مشقی اسٹاک بیچیں گے تو وہ آپ کے منافع یا نقصان کے ساتھ یہاں نظر آئے گا۔</string>
     <plurals name="practice_trade_count">
         <item quantity="one">%1$d ٹریڈ</item>
         <item quantity="other">%1$d ٹریڈز</item>

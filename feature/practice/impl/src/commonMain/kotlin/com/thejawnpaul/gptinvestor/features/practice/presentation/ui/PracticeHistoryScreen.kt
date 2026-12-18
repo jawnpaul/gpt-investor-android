@@ -63,6 +63,10 @@ import com.thejawnpaul.gptinvestor.practice.practice_history_gain_from_sales
 import com.thejawnpaul.gptinvestor.practice.practice_history_loading
 import com.thejawnpaul.gptinvestor.practice.practice_history_loss
 import com.thejawnpaul.gptinvestor.practice.practice_history_more_error
+import com.thejawnpaul.gptinvestor.practice.practice_history_no_buys_body
+import com.thejawnpaul.gptinvestor.practice.practice_history_no_buys_title
+import com.thejawnpaul.gptinvestor.practice.practice_history_no_sells_body
+import com.thejawnpaul.gptinvestor.practice.practice_history_no_sells_title
 import com.thejawnpaul.gptinvestor.practice.practice_history_opened
 import com.thejawnpaul.gptinvestor.practice.practice_history_opened_detail
 import com.thejawnpaul.gptinvestor.practice.practice_history_sells
@@ -166,8 +170,20 @@ internal fun PracticeHistoryScreen(
                 isEmpty && refresh is LoadState.NotLoading -> item(key = "empty", contentType = "state") {
                     GiEmptyState(
                         icon = GiIcons.clockCounterClockwise,
-                        title = stringResource(Res.string.practice_history_empty_title),
-                        body = stringResource(Res.string.practice_history_empty_body),
+                        title = stringResource(
+                            when (state.filter) {
+                                HistoryFilter.All -> Res.string.practice_history_empty_title
+                                HistoryFilter.Buys -> Res.string.practice_history_no_buys_title
+                                HistoryFilter.Sells -> Res.string.practice_history_no_sells_title
+                            }
+                        ),
+                        body = stringResource(
+                            when (state.filter) {
+                                HistoryFilter.All -> Res.string.practice_history_empty_body
+                                HistoryFilter.Buys -> Res.string.practice_history_no_buys_body
+                                HistoryFilter.Sells -> Res.string.practice_history_no_sells_body
+                            }
+                        ),
                         actionText = stringResource(Res.string.practice_find_stock),
                         onAction = onFindStock,
                         modifier = Modifier.padding(horizontal = GiSpace.x8).padding(top = StateTop)

@@ -83,6 +83,10 @@
     <string name="practice_history_error_title">Deine Trades konnten nicht geladen werden</string>
     <string name="practice_history_more_error">Weitere Trades konnten nicht geladen werden.</string>
     <string name="practice_history_loading">Trades werden geladen</string>
+    <string name="practice_history_no_buys_title">Noch keine Käufe</string>
+    <string name="practice_history_no_buys_body">Jeder Übungskauf erscheint hier, mit Preis und Datum.</string>
+    <string name="practice_history_no_sells_title">Noch keine Verkäufe</string>
+    <string name="practice_history_no_sells_body">Wenn du eine Übungsaktie verkaufst, erscheint sie hier mit deinem Gewinn oder Verlust.</string>
     <plurals name="practice_trade_count">
         <item quantity="one">%1$d Trade</item>
         <item quantity="other">%1$d Trades</item>

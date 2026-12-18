@@ -71,10 +71,10 @@ class PracticeHistoryViewModelTest {
         val items = PracticeHistoryViewModel(repository, analyticsLogger).trades.asSnapshot()
 
         assertThat(items.map { it.key }).containsExactly(
-            "month_${thisYear - 1}_10",
+            "month_s1",
             "s1",
             "b1",
-            "month_${thisYear - 1}_9",
+            "month_b2",
             "b2",
             "account_opened"
         ).inOrder()
@@ -108,7 +108,7 @@ class PracticeHistoryViewModelTest {
 
         val items = PracticeHistoryViewModel(repository, analyticsLogger).trades.asSnapshot()
 
-        assertThat(items.map { it.key }).containsExactly("month_${thisYear - 1}_10", "b1", "b2", "account_opened")
+        assertThat(items.map { it.key }).containsExactly("month_b1", "b1", "b2", "account_opened")
             .inOrder()
         assertThat(repository.tradeRequests).containsExactly(TradeRequest(null, null), TradeRequest(null, "c2"))
             .inOrder()
@@ -124,7 +124,7 @@ class PracticeHistoryViewModelTest {
 
         val items = vm.trades.asSnapshot()
 
-        assertThat(items.map { it.key }).containsExactly("month_${thisYear - 1}_10", "b1").inOrder()
+        assertThat(items.map { it.key }).containsExactly("month_b1", "b1").inOrder()
         assertThat(repository.tradeRequests.last()).isEqualTo(TradeRequest(OrderSide.Buy, null))
     }
 
@@ -152,6 +152,35 @@ class PracticeHistoryViewModelTest {
             vm.trades.asSnapshot()
             assertThat(awaitItem().summary).isEqualTo(HistorySummaryUi(HistoryFilter.Sells, 2, usd(7_930)))
         }
+    }
+
+    @Test
+    fun `should give a month that comes back out of order its own header`() = runTest(testDispatcher) {
+        val trades = listOf(
+            trade("b1", OrderSide.Buy, at(thisYear - 1, 11, 12)),
+            trade("b2", OrderSide.Buy, at(thisYear - 1, 10, 21)),
+            trade("b3", OrderSide.Buy, at(thisYear - 1, 11, 2))
+        )
+        repository.tradesResult = { _, _ -> Either.Right(TradesPage(trades, null)) }
+
+        val keys = PracticeHistoryViewModel(repository, analyticsLogger).trades.asSnapshot().map { it.key }
+
+        assertThat(keys).containsNoDuplicates()
+        assertThat(keys.filter { it.startsWith("month_") }).hasSize(3)
+    }
+
+    @Test
+    fun `should load the account for the opening row when it is not loaded yet`() = runTest(testDispatcher) {
+        val loaded = repository.account.value
+        repository.account.value = null
+        repository.refreshResult = { Either.Right(checkNotNull(loaded)) }
+        repository.tradesResult = { _, _ ->
+            Either.Right(TradesPage(listOf(trade("b1", OrderSide.Buy, at(thisYear - 1, 11, 12))), null))
+        }
+
+        val items = PracticeHistoryViewModel(repository, analyticsLogger).trades.asSnapshot()
+
+        assertThat(items.last()).isEqualTo(HistoryItem.AccountOpened(at = opened, cash = usd(1_000_000)))
     }
 
     @Test

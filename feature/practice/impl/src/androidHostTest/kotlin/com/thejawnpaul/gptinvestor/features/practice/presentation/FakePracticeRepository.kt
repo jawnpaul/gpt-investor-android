@@ -43,6 +43,7 @@ internal class FakePracticeRepository : IPracticeRepository {
     var placeResult: (OrderRequest) -> Either<Failure, PlacedOrder> = { Either.Right(filled(it)) }
     var refreshFailure: Failure? = null
     var refreshCount = 0
+    var refreshResult: (() -> Either<Failure, PracticeAccount>)? = null
     var cancelResult: (String) -> Either<Failure, PlacedOrder> = { Either.Left(Failure.ServerError) }
     val cancelled = mutableListOf<String>()
     var suggestionsResult: Either<Failure, List<PracticeSuggestion>> = Either.Left(Failure.ServerError)
@@ -58,6 +59,7 @@ internal class FakePracticeRepository : IPracticeRepository {
 
     override suspend fun refreshAccount(): Flow<Either<Failure, PracticeAccount>> {
         refreshCount++
+        refreshResult?.let { return flowOf(it()) }
         val failure = refreshFailure
         return flowOf(
             when {

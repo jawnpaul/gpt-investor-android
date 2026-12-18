@@ -9,7 +9,9 @@ data class WatchlistUiState(
     val isLoading: Boolean = false,
     val requiresSignUp: Boolean = false,
     val error: WatchlistLoadError? = null,
-    val pricesUpdatedAt: String? = null
+    val pricesUpdatedAt: String? = null,
+    val showPracticeSwitch: Boolean = false,
+    val isPracticeView: Boolean = false
 )
 
 enum class WatchlistLoadError { NETWORK, SERVER }

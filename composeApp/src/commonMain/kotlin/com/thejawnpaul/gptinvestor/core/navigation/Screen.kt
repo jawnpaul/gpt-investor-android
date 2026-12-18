@@ -7,7 +7,7 @@ sealed class Screen(val route: String, val isTopLevel: Boolean) {
     data object HomeScreen : Screen("home_screen", false)
     data object CompanyDetailScreen : Screen("company_detail_screen/{ticker}?ask={ask}", false) {
         fun createRoute(ticker: String, ask: String? = null) = if (ask.isNullOrBlank()) {
-            "company_detail_screen/$ticker"
+            CompanyRoutes.detail(ticker)
         } else {
             "company_detail_screen/$ticker?ask=${ask.encodeURLParameter()}"
         }

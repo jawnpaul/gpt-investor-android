@@ -5,6 +5,7 @@ import com.thejawnpaul.gptinvestor.features.practice.data.remote.AccountResponse
 import com.thejawnpaul.gptinvestor.features.practice.data.remote.MarketsResponse
 import com.thejawnpaul.gptinvestor.features.practice.data.remote.OrderResponse
 import com.thejawnpaul.gptinvestor.features.practice.data.remote.PreviewResponse
+import com.thejawnpaul.gptinvestor.features.practice.data.remote.SearchResponse
 import com.thejawnpaul.gptinvestor.features.practice.data.remote.StandingResponse
 import com.thejawnpaul.gptinvestor.features.practice.data.remote.SuggestionsResponse
 import com.thejawnpaul.gptinvestor.features.practice.data.remote.TradesResponse
@@ -14,6 +15,8 @@ import com.thejawnpaul.gptinvestor.features.practice.domain.model.Money
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.OrderRequest
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.OrderSide
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.OrderStatus
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeStockQuote
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.SearchSectionKind
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.SuggestionReason
 import kotlin.time.Instant
 import kotlinx.serialization.json.Json
@@ -212,5 +215,41 @@ class PracticeRemoteTest {
             .isEqualTo("""{"ticker":"AAPL","side":"buy","amount":2500}""")
         assertThat(OrderRequest.Sell("AAPL", "0.1").toBody().toString())
             .isEqualTo("""{"ticker":"AAPL","side":"sell","shares":"0.1"}""")
+    }
+
+    @Test
+    fun `should read the staging search response`() {
+        val sections = json.decodeFromString<SearchResponse>(
+            """
+            {"sections": [
+             {"id": "watchlist", "items": [
+              {"ticker": "AAPL", "name": "Apple Inc.", "market": "US",
+               "logo_url": "https://res.cloudinary.com/dniu5wkig/image/upload/v1758070567/AAPL.png",
+               "price": {"amount": 32873, "currency": "USD"}, "change_pct": 0.66}]},
+             {"id": "most_practised", "items": [
+              {"ticker": "TSLA", "name": "Tesla, Inc.", "market": "US",
+               "logo_url": "https://res.cloudinary.com/dniu5wkig/image/upload/v1758070669/TSLA.png",
+               "price": {"amount": 37603, "currency": "USD"}, "change_pct": 3.43},
+              {"ticker": "MTNN.NG", "name": "MTN NIGERIA COMMUNICATIONS PLC", "market": "NG",
+               "logo_url": "https://cdn.jsdelivr.net/gh/ngnmarket/ngx-logos/dist/png/MTNN.png",
+               "price": {"amount": 74381, "currency": "NGN"}, "change_pct": -1.06}]}
+            ]}
+            """.trimIndent()
+        ).toDomain()
+
+        assertThat(sections.map { it.kind })
+            .containsExactly(SearchSectionKind.Watchlist, SearchSectionKind.MostPractised).inOrder()
+        assertThat(sections[0].stocks.single()).isEqualTo(
+            PracticeStockQuote(
+                ticker = "AAPL",
+                name = "Apple Inc.",
+                market = "US",
+                logoUrl = "https://res.cloudinary.com/dniu5wkig/image/upload/v1758070567/AAPL.png",
+                price = Money(32873, "USD"),
+                changePct = 0.66
+            )
+        )
+        assertThat(sections[1].stocks.map { it.ticker }).containsExactly("TSLA", "MTNN.NG").inOrder()
+        assertThat(sections[1].stocks[1].price).isEqualTo(Money(74381, "NGN"))
     }
 }

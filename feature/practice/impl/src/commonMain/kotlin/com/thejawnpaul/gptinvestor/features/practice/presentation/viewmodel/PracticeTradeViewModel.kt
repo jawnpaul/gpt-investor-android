@@ -113,14 +113,13 @@ internal class PracticeTradeViewModel(
             val cached = account.value
             val account = cached ?: (repository.refreshAccount().first() as? Either.Right)?.b ?: return@launch
             val holds = account.holdingShares(request.ticker) != null
-            val side = if (holds) TradeSide.Sell else TradeSide.Buy
             previewOrder.value = null
             val opened = Draft(
                 ticker = request.ticker,
                 market = market,
                 source = request.source,
                 canSwitchSide = holds,
-                side = side,
+                side = TradeSide.Buy,
                 key = newKey()
             )
             draft.value = opened

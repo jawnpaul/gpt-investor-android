@@ -76,6 +76,10 @@ fun NavGraphBuilder.investorNavGraph(navController: NavHostController) {
                     HomeAction.NavigateToNotifications -> {
                         navController.navigate(NotificationRoutes.INBOX)
                     }
+
+                    HomeAction.NavigateToPracticePortfolio -> {
+                        navController.navigateToTabRoot(Screen.WatchlistTabScreen.route, Screen.HomeTabScreen.route)
+                    }
                 }
             }.launchIn(this)
         }

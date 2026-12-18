@@ -589,4 +589,6 @@
         <item quantity="one">آپ کا اسٹاک، آسان الفاظ میں</item>
         <item quantity="other">آپ کے %1$d اسٹاکس، آسان الفاظ میں</item>
     </plurals>
+    <string name="watchlist_view_watching">زیرِ نظر</string>
+    <string name="watchlist_view_practice">مشق</string>
 </resources>

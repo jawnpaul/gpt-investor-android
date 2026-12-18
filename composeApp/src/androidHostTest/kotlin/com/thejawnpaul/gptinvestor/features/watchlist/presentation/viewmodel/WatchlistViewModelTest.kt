@@ -9,6 +9,9 @@ import com.thejawnpaul.gptinvestor.features.billing.domain.repository.IBillingRe
 import com.thejawnpaul.gptinvestor.features.company.domain.repository.ICompanyRepository
 import com.thejawnpaul.gptinvestor.features.digest.data.remote.model.RecommendedDigestCompany
 import com.thejawnpaul.gptinvestor.features.onboarding.presentation.AlertsQuestionController
+import com.thejawnpaul.gptinvestor.features.practice.domain.PracticeAvailability
+import com.thejawnpaul.gptinvestor.features.practice.domain.PracticeTrading
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeAccess
 import com.thejawnpaul.gptinvestor.features.premium.domain.PremiumEventBus
 import com.thejawnpaul.gptinvestor.features.premium.domain.PremiumRequest
 import com.thejawnpaul.gptinvestor.features.watchlist.domain.WatchlistFailure
@@ -20,9 +23,11 @@ import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.verify
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
@@ -46,6 +51,12 @@ class WatchlistViewModelTest {
     private val changes = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     private val purchaseVerified = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     private val billingRepository: IBillingRepository = mockk()
+    private val practiceAccess = MutableStateFlow(PracticeAccess.Off)
+    private val portfolioRequests = MutableSharedFlow<String>(extraBufferCapacity = 1)
+    private val practiceAvailability: PracticeAvailability = mockk { every { access } returns practiceAccess }
+    private val practiceTrading: PracticeTrading = mockk(relaxed = true) {
+        every { portfolioRequests } returns this@WatchlistViewModelTest.portfolioRequests
+    }
 
     @Before
     fun setUp() {
@@ -67,7 +78,9 @@ class WatchlistViewModelTest {
                 premiumEventBus,
                 billingRepository,
                 analyticsLogger,
-                mockk<AlertsQuestionController>(relaxed = true)
+                mockk<AlertsQuestionController>(relaxed = true),
+                practiceAvailability,
+                practiceTrading
             )
         backgroundScope.launch { vm.uiState.collect { } }
         advanceUntilIdle()
@@ -82,7 +95,9 @@ class WatchlistViewModelTest {
             premiumEventBus,
             billingRepository,
             analyticsLogger,
-            mockk<AlertsQuestionController>(relaxed = true)
+            mockk<AlertsQuestionController>(relaxed = true),
+            practiceAvailability,
+            practiceTrading
         )
         advanceUntilIdle()
 
@@ -161,7 +176,9 @@ class WatchlistViewModelTest {
                 premiumEventBus,
                 billingRepository,
                 analyticsLogger,
-                mockk<AlertsQuestionController>(relaxed = true)
+                mockk<AlertsQuestionController>(relaxed = true),
+                practiceAvailability,
+                practiceTrading
             )
 
         vm.actions.test {
@@ -179,7 +196,9 @@ class WatchlistViewModelTest {
                 premiumEventBus,
                 billingRepository,
                 analyticsLogger,
-                mockk<AlertsQuestionController>(relaxed = true)
+                mockk<AlertsQuestionController>(relaxed = true),
+                practiceAvailability,
+                practiceTrading
             )
 
         vm.actions.test {
@@ -247,5 +266,55 @@ class WatchlistViewModelTest {
                 PremiumRequest(source = "watchlist_full", watchlistCap = 2, ticker = "AAPL")
             )
         }
+    }
+
+    @Test
+    fun `should show the practice switch only when practice is on and the user is signed in`() =
+        runTest(testDispatcher) {
+            coEvery { watchlistRepository.getWatchlist() } returns loaded("AAPL")
+            val vm = subscribedViewModel()
+            assertThat(vm.uiState.value.showPracticeSwitch).isFalse()
+
+            practiceAccess.value = PracticeAccess(isOn = true, markets = emptyList())
+            advanceUntilIdle()
+            assertThat(vm.uiState.value.showPracticeSwitch).isTrue()
+
+            coEvery { watchlistRepository.getWatchlist() } returns Either.Left(WatchlistFailure.SignUpRequired)
+            vm.onEvent(WatchlistEvent.RetryWatchlist)
+            advanceUntilIdle()
+            assertThat(vm.uiState.value.showPracticeSwitch).isFalse()
+        }
+
+    @Test
+    fun `should switch to the practice portfolio and log where it came from`() = runTest(testDispatcher) {
+        coEvery { watchlistRepository.getWatchlist() } returns loaded("AAPL")
+        practiceAccess.value = PracticeAccess(isOn = true, markets = emptyList())
+        val vm = subscribedViewModel()
+
+        vm.onEvent(WatchlistEvent.SelectPractice(practice = true))
+        advanceUntilIdle()
+        assertThat(vm.uiState.value.isPracticeView).isTrue()
+
+        vm.onEvent(WatchlistEvent.SelectPractice(practice = false))
+        portfolioRequests.tryEmit("home_card")
+        advanceUntilIdle()
+
+        assertThat(vm.uiState.value.isPracticeView).isTrue()
+        verify { analyticsLogger.logEvent("practice-portfolio-viewed", mapOf("source" to "watchlist_switch")) }
+        verify { analyticsLogger.logEvent("practice-portfolio-viewed", mapOf("source" to "home_card")) }
+    }
+
+    @Test
+    fun `should ignore a portfolio request when practice is off`() = runTest(testDispatcher) {
+        coEvery { watchlistRepository.getWatchlist() } returns loaded("AAPL")
+        val vm = subscribedViewModel()
+
+        portfolioRequests.tryEmit("home_card")
+        advanceUntilIdle()
+        practiceAccess.value = PracticeAccess(isOn = true, markets = emptyList())
+        advanceUntilIdle()
+
+        assertThat(vm.uiState.value.isPracticeView).isFalse()
+        verify(exactly = 0) { analyticsLogger.logEvent("practice-portfolio-viewed", any()) }
     }
 }

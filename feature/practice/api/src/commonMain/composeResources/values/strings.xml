@@ -10,4 +10,7 @@
     <string name="practice_when_today">today at %1$s</string>
     <string name="practice_when_tomorrow">tomorrow at %1$s</string>
     <string name="practice_when_day">%1$s at %2$s</string>
+    <string name="practice_portfolio">Practice portfolio</string>
+    <string name="practice_card_buys">%1$s buys %2$s</string>
+    <string name="practice_card_sells">%1$s shares sell %2$s</string>
 </resources>

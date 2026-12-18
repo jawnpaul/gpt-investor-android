@@ -19,6 +19,7 @@ import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeAccoun
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeMarket
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeOrder
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeSuggestion
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.StockSearchSection
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.TradesPage
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.Valuation
 import com.thejawnpaul.gptinvestor.features.practice.domain.repository.IPracticeRepository
@@ -35,11 +36,26 @@ internal class FakePracticeRepository : IPracticeRepository {
     val placed = mutableListOf<Placement>()
     var previewResult: (OrderRequest) -> Either<Failure, OrderPreview> = { Either.Right(Companion.preview(it)) }
     var placeResult: (OrderRequest) -> Either<Failure, PlacedOrder> = { Either.Right(filled(it)) }
+    var refreshFailure: Failure? = null
+    var refreshCount = 0
+    var cancelResult: (String) -> Either<Failure, PlacedOrder> = { Either.Left(Failure.ServerError) }
+    val cancelled = mutableListOf<String>()
+    var suggestionsResult: Either<Failure, List<PracticeSuggestion>> = Either.Left(Failure.ServerError)
+    var searchResult: (String) -> Either<Failure, List<StockSearchSection>> = { Either.Left(Failure.ServerError) }
+    val searches = mutableListOf<String>()
 
     override suspend fun refreshAccess(): Flow<Either<Failure, PracticeAccess>> = flowOf(Either.Right(access.value))
 
-    override suspend fun refreshAccount(): Flow<Either<Failure, PracticeAccount>> =
-        flowOf(account.value?.let { Either.Right(it) } ?: Either.Left(Failure.ServerError))
+    override suspend fun refreshAccount(): Flow<Either<Failure, PracticeAccount>> {
+        refreshCount++
+        val failure = refreshFailure
+        return flowOf(
+            when {
+                failure != null -> Either.Left(failure)
+                else -> account.value?.let { Either.Right(it) } ?: Either.Left(Failure.ServerError)
+            }
+        )
+    }
 
     override suspend fun getRates(): Flow<Either<Failure, ExchangeRates>> = flowOf(Either.Left(Failure.ServerError))
 
@@ -53,8 +69,10 @@ internal class FakePracticeRepository : IPracticeRepository {
         return flowOf(placeResult(request))
     }
 
-    override suspend fun cancelOrder(id: String): Flow<Either<Failure, PlacedOrder>> =
-        flowOf(Either.Left(Failure.ServerError))
+    override suspend fun cancelOrder(id: String): Flow<Either<Failure, PlacedOrder>> {
+        cancelled += id
+        return flowOf(cancelResult(id))
+    }
 
     override suspend fun getTrades(side: OrderSide?, cursor: String?): Either<Failure, TradesPage> =
         Either.Left(Failure.ServerError)
@@ -65,8 +83,12 @@ internal class FakePracticeRepository : IPracticeRepository {
     override suspend fun getStanding(period: LeaderboardPeriod): Flow<Either<Failure, LeaderboardStanding>> =
         flowOf(Either.Left(Failure.ServerError))
 
-    override suspend fun getSuggestions(): Flow<Either<Failure, List<PracticeSuggestion>>> =
-        flowOf(Either.Left(Failure.ServerError))
+    override suspend fun getSuggestions(): Flow<Either<Failure, List<PracticeSuggestion>>> = flowOf(suggestionsResult)
+
+    override suspend fun search(query: String): Either<Failure, List<StockSearchSection>> {
+        searches += query
+        return searchResult(query)
+    }
 
     data class Placement(val request: OrderRequest, val key: String)
 
@@ -99,14 +121,18 @@ internal class FakePracticeRepository : IPracticeRepository {
             gainPct = 11.1
         )
 
-        fun account(cash: Long = 1_000_000, holdings: List<Holding> = emptyList()) = PracticeAccount(
+        fun account(
+            cash: Long = 1_000_000,
+            holdings: List<Holding> = emptyList(),
+            openOrders: List<PracticeOrder> = emptyList()
+        ) = PracticeAccount(
             openedAt = null,
             startingCash = usd(1_000_000),
             cash = usd(cash),
             heldCash = usd(0),
             valuation = Valuation(total = usd(cash), gain = usd(0), returnPct = 0.0, rate = null, asOf = null),
             holdings = holdings,
-            openOrders = emptyList()
+            openOrders = openOrders
         )
 
         fun preview(request: OrderRequest, queued: Boolean = false) = OrderPreview(
@@ -146,6 +172,8 @@ internal class FakePracticeRepository : IPracticeRepository {
             id = "o1",
             ticker = request.ticker,
             market = "US",
+            name = request.ticker,
+            logoUrl = null,
             side = if (request is OrderRequest.Buy) OrderSide.Buy else OrderSide.Sell,
             status = status,
             amount = (request as? OrderRequest.Buy)?.let { usd(it.amount) },

@@ -10,4 +10,7 @@
     <string name="practice_when_today">آج %1$s بجے</string>
     <string name="practice_when_tomorrow">کل %1$s بجے</string>
     <string name="practice_when_day">%1$s، %2$s بجے</string>
+    <string name="practice_portfolio">مشقی پورٹ فولیو</string>
+    <string name="practice_card_buys">%1$s کی خریداری %2$s</string>
+    <string name="practice_card_sells">%1$s شیئرز کی فروخت %2$s</string>
 </resources>

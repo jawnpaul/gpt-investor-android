@@ -69,6 +69,13 @@ class PracticeTradeViewModelTest {
         return vm
     }
 
+    private fun TestScope.openSheetOnSell(): PracticeTradeViewModel {
+        val vm = openSheet()
+        vm.handleEvent(PracticeTradeEvent.SelectSide(TradeSide.Sell))
+        advanceUntilIdle()
+        return vm
+    }
+
     private val PracticeTradeViewModel.sheet: TradeSheetUi get() = requireNotNull(state.value.sheet)
 
     private fun TestScope.type(vm: PracticeTradeViewModel, value: String) {
@@ -87,11 +94,11 @@ class PracticeTradeViewModelTest {
     }
 
     @Test
-    fun `should open on Sell with both sides when the stock is held`() = runTest(testDispatcher) {
+    fun `should open on Buy with both sides when the stock is held`() = runTest(testDispatcher) {
         repository.account.value = account(holdings = listOf(holding("JNJ", "5.9512")))
         val vm = openSheet()
 
-        assertThat(vm.sheet.side).isEqualTo(TradeSide.Sell)
+        assertThat(vm.sheet.side).isEqualTo(TradeSide.Buy)
         assertThat(vm.sheet.canSwitchSide).isTrue()
     }
 
@@ -280,7 +287,7 @@ class PracticeTradeViewModelTest {
     @Test
     fun `should sell every share when the shown amount is typed`() = runTest(testDispatcher) {
         repository.account.value = account(holdings = listOf(holding("JNJ", "5.9512")))
-        val vm = openSheet()
+        val vm = openSheetOnSell()
 
         type(vm, "5.95")
 
@@ -291,7 +298,7 @@ class PracticeTradeViewModelTest {
     @Test
     fun `should keep what was typed on each side when switching sides`() = runTest(testDispatcher) {
         repository.account.value = account(holdings = listOf(holding("JNJ", "2")))
-        val vm = openSheet()
+        val vm = openSheetOnSell()
         type(vm, "1")
 
         vm.handleEvent(PracticeTradeEvent.SelectSide(TradeSide.Buy))
@@ -383,7 +390,7 @@ class PracticeTradeViewModelTest {
     fun `should leave out shares set aside for queued sells`() = runTest(testDispatcher) {
         val held = holding("JNJ", "10").copy(heldShares = "4")
         repository.account.value = account(holdings = listOf(held))
-        val vm = openSheet()
+        val vm = openSheetOnSell()
 
         assertThat(vm.sheet.available).isEqualTo(TradeAvailable.Shares("6"))
         type(vm, "6")
@@ -393,7 +400,7 @@ class PracticeTradeViewModelTest {
     @Test
     fun `should keep the preview when the account changes while it loads`() = runTest(testDispatcher) {
         repository.account.value = account(holdings = listOf(holding("JNJ", "2.5")))
-        val vm = openSheet()
+        val vm = openSheetOnSell()
 
         vm.handleEvent(PracticeTradeEvent.InputChanged("2.5"))
         repository.account.value = account(holdings = listOf(holding("JNJ", "3")))

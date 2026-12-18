@@ -9,6 +9,11 @@ import com.thejawnpaul.gptinvestor.features.billing.domain.repository.IBillingRe
 import com.thejawnpaul.gptinvestor.features.company.domain.repository.ICompanyRepository
 import com.thejawnpaul.gptinvestor.features.onboarding.presentation.AlertsQuestionController
 import com.thejawnpaul.gptinvestor.features.onboarding.presentation.AlertsQuestionEvent
+import com.thejawnpaul.gptinvestor.features.practice.EVENT_PRACTICE_PORTFOLIO_VIEWED
+import com.thejawnpaul.gptinvestor.features.practice.PORTFOLIO_SOURCE_SWITCH
+import com.thejawnpaul.gptinvestor.features.practice.domain.PracticeAvailability
+import com.thejawnpaul.gptinvestor.features.practice.domain.PracticeTrading
+import com.thejawnpaul.gptinvestor.features.practice.practiceSourceParams
 import com.thejawnpaul.gptinvestor.features.premium.domain.PREMIUM_SOURCE_WATCHLIST_FULL
 import com.thejawnpaul.gptinvestor.features.premium.domain.PremiumEventBus
 import com.thejawnpaul.gptinvestor.features.watchlist.domain.WatchlistFailure
@@ -24,6 +29,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.onStart
@@ -45,7 +51,9 @@ class WatchlistViewModel(
     private val premiumEventBus: PremiumEventBus,
     billingRepository: IBillingRepository,
     @Provided private val analyticsLogger: AnalyticsLogger,
-    private val alertsQuestionController: AlertsQuestionController
+    private val alertsQuestionController: AlertsQuestionController,
+    private val practiceAvailability: PracticeAvailability,
+    private val practiceTrading: PracticeTrading
 ) : ViewModel() {
 
     val alertsQuestion = alertsQuestionController.state
@@ -64,18 +72,35 @@ class WatchlistViewModel(
         .onStart { emit(Unit) }
         .mapLatest { loadWatchlist() }
 
-    val uiState: StateFlow<WatchlistUiState> = combine(_uiState, reloads) { state, _ -> state }
-        .stateIn(
-            scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5_000),
-            initialValue = WatchlistUiState(isLoading = true)
-        )
+    private val practiceView = MutableStateFlow(false)
+
+    val uiState: StateFlow<WatchlistUiState> =
+        combine(_uiState, reloads, practiceAvailability.access, practiceView) { state, _, access, practiceView ->
+            val showSwitch = access.isOn && !state.requiresSignUp
+            state.copy(showPracticeSwitch = showSwitch, isPracticeView = showSwitch && practiceView)
+        }
+            .stateIn(
+                scope = viewModelScope,
+                started = SharingStarted.WhileSubscribed(5_000),
+                initialValue = WatchlistUiState(isLoading = true)
+            )
 
     private val _actions = MutableSharedFlow<WatchlistAction>()
     val actions = _actions.asSharedFlow()
 
     init {
         analyticsLogger.logEvent("watchlist-screen-viewed", emptyMap())
+        viewModelScope.launch { practiceTrading.refresh() }
+        viewModelScope.launch {
+            practiceTrading.portfolioRequests.collect { source ->
+                if (practiceAvailability.access.first().isOn && !_uiState.value.requiresSignUp) showPractice(source)
+            }
+        }
+    }
+
+    private fun showPractice(source: String) {
+        practiceView.value = true
+        analyticsLogger.logEvent(EVENT_PRACTICE_PORTFOLIO_VIEWED, practiceSourceParams(source))
     }
 
     fun onEvent(event: WatchlistEvent) {
@@ -101,6 +126,11 @@ class WatchlistViewModel(
             WatchlistEvent.OnSignInClick -> emitAction(WatchlistAction.NavigateToLogin)
             WatchlistEvent.OnCreateAccountClick -> emitAction(WatchlistAction.NavigateToSignUp)
             WatchlistEvent.OnUpgradeClick -> premiumEventBus.requestPremium(source = PREMIUM_SOURCE_WATCHLIST)
+            is WatchlistEvent.SelectPractice -> when {
+                event.practice == practiceView.value -> Unit
+                event.practice -> showPractice(PORTFOLIO_SOURCE_SWITCH)
+                else -> practiceView.value = false
+            }
             WatchlistEvent.OnBrowseTopPicksClick -> {
                 analyticsLogger.logEvent("watchlist-browse-top-picks-tapped", emptyMap())
                 emitAction(WatchlistAction.NavigateToTopPicks)
@@ -220,6 +250,7 @@ sealed interface WatchlistEvent {
     data object OnSignInClick : WatchlistEvent
     data object OnCreateAccountClick : WatchlistEvent
     data object OnUpgradeClick : WatchlistEvent
+    data class SelectPractice(val practice: Boolean) : WatchlistEvent
 }
 
 sealed interface WatchlistAction {

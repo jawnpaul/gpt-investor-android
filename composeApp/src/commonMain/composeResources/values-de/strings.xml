@@ -589,4 +589,6 @@
         <item quantity="one">Ihre Aktie, erklärt</item>
         <item quantity="other">Ihre %1$d Aktien, erklärt</item>
     </plurals>
+    <string name="watchlist_view_watching">Beobachtet</string>
+    <string name="watchlist_view_practice">Üben</string>
 </resources>

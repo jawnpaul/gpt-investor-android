@@ -10,4 +10,7 @@
     <string name="practice_when_today">сьогодні о %1$s</string>
     <string name="practice_when_tomorrow">завтра о %1$s</string>
     <string name="practice_when_day">%1$s о %2$s</string>
+    <string name="practice_portfolio">Навчальний портфель</string>
+    <string name="practice_card_buys">Купівля на %1$s %2$s</string>
+    <string name="practice_card_sells">Продаж %1$s акцій %2$s</string>
 </resources>

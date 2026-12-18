@@ -54,7 +54,8 @@ internal data class AccountRemote(
     @SerialName("held_cash") val heldCash: MoneyRemote,
     val valuation: ValuationRemote,
     val holdings: List<HoldingRemote> = emptyList(),
-    @SerialName("open_orders") val openOrders: List<OrderRemote> = emptyList()
+    @SerialName("open_orders") val openOrders: List<OrderRemote> = emptyList(),
+    @SerialName("trade_count") val tradeCount: Int? = null
 )
 
 @Serializable
@@ -154,7 +155,14 @@ internal data class OrderResponse(val order: OrderRemote, val account: AccountRe
 @Serializable
 internal data class TradesResponse(
     val trades: List<OrderRemote> = emptyList(),
-    @SerialName("next_cursor") val nextCursor: String? = null
+    @SerialName("next_cursor") val nextCursor: String? = null,
+    val summary: TradesSummaryRemote? = null
+)
+
+@Serializable
+internal data class TradesSummaryRemote(
+    val trades: Int,
+    @SerialName("gain_from_sales") val gainFromSales: MoneyRemote? = null
 )
 
 @Serializable

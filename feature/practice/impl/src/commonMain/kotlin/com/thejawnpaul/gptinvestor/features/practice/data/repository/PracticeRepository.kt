@@ -1,9 +1,13 @@
 package com.thejawnpaul.gptinvestor.features.practice.data.repository
 
+import androidx.paging.Pager
+import androidx.paging.PagingConfig
+import androidx.paging.PagingData
 import com.thejawnpaul.gptinvestor.core.api.KtorResponse
 import com.thejawnpaul.gptinvestor.core.functional.Either
 import com.thejawnpaul.gptinvestor.core.functional.Failure
 import com.thejawnpaul.gptinvestor.core.preferences.AppPreferences
+import com.thejawnpaul.gptinvestor.features.practice.data.paging.PracticeTradesPagingSource
 import com.thejawnpaul.gptinvestor.features.practice.data.remote.MoneyRemote
 import com.thejawnpaul.gptinvestor.features.practice.data.remote.OrderRemote
 import com.thejawnpaul.gptinvestor.features.practice.data.remote.OrderResponse
@@ -28,6 +32,7 @@ import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeOrder
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeSuggestion
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.StockSearchSection
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.TradesPage
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.TradesSummary
 import com.thejawnpaul.gptinvestor.features.practice.domain.repository.IPracticeRepository
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.flow.Flow
@@ -88,6 +93,18 @@ internal class PracticeRepository(private val apiService: PracticeApiService, pr
 
     override suspend fun getTrades(side: OrderSide?, cursor: String?): Either<Failure, TradesPage> =
         call({ apiService.getTrades(side?.key, cursor) }) { it.toDomain() }
+
+    override fun tradesPaged(side: OrderSide?, onSummary: (TradesSummary) -> Unit): Flow<PagingData<PracticeOrder>> =
+        Pager(
+            config = PagingConfig(
+                pageSize = PracticeTradesPagingSource.PAGE_SIZE,
+                enablePlaceholders = false,
+                initialLoadSize = PracticeTradesPagingSource.PAGE_SIZE
+            ),
+            pagingSourceFactory = {
+                PracticeTradesPagingSource(loadPage = { cursor -> getTrades(side, cursor) }, onSummary = onSummary)
+            }
+        ).flow
 
     override suspend fun getLeaderboard(period: LeaderboardPeriod, page: Int): Either<Failure, LeaderboardPage> =
         call({ apiService.getLeaderboard(period.key, page) }) { it.toDomain() }

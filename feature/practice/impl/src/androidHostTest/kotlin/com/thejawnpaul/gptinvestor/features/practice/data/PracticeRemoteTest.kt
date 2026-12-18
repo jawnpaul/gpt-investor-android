@@ -18,6 +18,7 @@ import com.thejawnpaul.gptinvestor.features.practice.domain.model.OrderStatus
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeStockQuote
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.SearchSectionKind
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.SuggestionReason
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.TradesSummary
 import kotlin.time.Instant
 import kotlinx.serialization.json.Json
 import org.junit.Test
@@ -126,7 +127,8 @@ class PracticeRemoteTest {
                  "fill": null, "failure": null},
                 {"id": "b", "ticker": "AAPL", "market": "US", "side": "buy", "status": "pending_review",
                  "amount": {"amount": 2500, "currency": "USD"}}
-              ]
+              ],
+              "trade_count": 7
             }}
             """.trimIndent()
         ).account.toDomain()
@@ -136,6 +138,7 @@ class PracticeRemoteTest {
         assertThat(account.holdings.single().gainPct).isEqualTo(0.42)
         assertThat(account.openOrders.map { it.id }).containsExactly("a")
         assertThat(account.openOrders.single().status).isEqualTo(OrderStatus.Queued)
+        assertThat(account.tradeCount).isEqualTo(7)
     }
 
     @Test
@@ -176,6 +179,22 @@ class PracticeRemoteTest {
 
         assertThat(page.trades.single().fill?.shares).isEqualTo("0.307512")
         assertThat(page.nextCursor).isEqualTo("abc")
+    }
+
+    @Test
+    fun `should read the trade totals on the first page only`() {
+        val first = json.decodeFromString<TradesResponse>(
+            """{"trades": [], "next_cursor": "abc",
+               "summary": {"trades": 7, "gain_from_sales": {"amount": 7930, "currency": "USD"}}}"""
+        ).toDomain()
+        val buys = json.decodeFromString<TradesResponse>(
+            """{"trades": [], "next_cursor": null, "summary": {"trades": 5, "gain_from_sales": null}}"""
+        ).toDomain()
+        val later = json.decodeFromString<TradesResponse>("""{"trades": [], "next_cursor": null}""").toDomain()
+
+        assertThat(first.summary).isEqualTo(TradesSummary(trades = 7, gainFromSales = Money(7930, "USD")))
+        assertThat(buys.summary).isEqualTo(TradesSummary(trades = 5, gainFromSales = null))
+        assertThat(later.summary).isNull()
     }
 
     @Test

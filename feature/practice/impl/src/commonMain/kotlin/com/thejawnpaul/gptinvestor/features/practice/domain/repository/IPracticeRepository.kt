@@ -1,5 +1,6 @@
 package com.thejawnpaul.gptinvestor.features.practice.domain.repository
 
+import androidx.paging.PagingData
 import com.thejawnpaul.gptinvestor.core.functional.Either
 import com.thejawnpaul.gptinvestor.core.functional.Failure
 import com.thejawnpaul.gptinvestor.features.practice.domain.PracticeAvailability
@@ -12,9 +13,11 @@ import com.thejawnpaul.gptinvestor.features.practice.domain.model.OrderRequest
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.OrderSide
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.PlacedOrder
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeAccount
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeOrder
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeSuggestion
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.StockSearchSection
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.TradesPage
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.TradesSummary
 import kotlinx.coroutines.flow.Flow
 
 interface IPracticeRepository : PracticeAvailability {
@@ -32,6 +35,8 @@ interface IPracticeRepository : PracticeAvailability {
     suspend fun cancelOrder(id: String): Flow<Either<Failure, PlacedOrder>>
 
     suspend fun getTrades(side: OrderSide?, cursor: String?): Either<Failure, TradesPage>
+
+    fun tradesPaged(side: OrderSide?, onSummary: (TradesSummary) -> Unit): Flow<PagingData<PracticeOrder>>
 
     suspend fun getLeaderboard(period: LeaderboardPeriod, page: Int): Either<Failure, LeaderboardPage>
 

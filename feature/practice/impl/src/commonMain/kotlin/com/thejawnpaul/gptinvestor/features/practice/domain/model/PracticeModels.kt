@@ -9,7 +9,8 @@ data class PracticeAccount(
     val heldCash: Money,
     val valuation: Valuation,
     val holdings: List<Holding>,
-    val openOrders: List<PracticeOrder>
+    val openOrders: List<PracticeOrder>,
+    val tradeCount: Int? = null
 )
 
 data class Valuation(
@@ -110,7 +111,9 @@ data class OrderPreview(
 
 data class PlacedOrder(val order: PracticeOrder, val account: PracticeAccount?)
 
-data class TradesPage(val trades: List<PracticeOrder>, val nextCursor: String?)
+data class TradesPage(val trades: List<PracticeOrder>, val nextCursor: String?, val summary: TradesSummary? = null)
+
+data class TradesSummary(val trades: Int, val gainFromSales: Money?)
 
 enum class LeaderboardPeriod(val key: String) {
     Week("week"),

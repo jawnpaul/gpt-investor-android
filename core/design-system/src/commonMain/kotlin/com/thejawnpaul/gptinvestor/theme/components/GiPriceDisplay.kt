@@ -24,6 +24,8 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewLightDark
+import com.thejawnpaul.gptinvestor.core.format.NumberStyle
+import com.thejawnpaul.gptinvestor.core.format.currentNumberStyle
 import com.thejawnpaul.gptinvestor.theme.GiEasing
 import com.thejawnpaul.gptinvestor.theme.GiMotion
 import com.thejawnpaul.gptinvestor.theme.GiSpace
@@ -47,10 +49,11 @@ fun GiPriceDisplay(
         GiPriceSize.Large -> type.display to type.statNumber
         GiPriceSize.Medium -> type.screenTitle to type.companyName
     }
-    val parts = splitPrice(price)
+    val style = currentNumberStyle()
+    val parts = splitPrice(price, style)
     val sign = if (parts.negative) "−" else ""
-    val integerText = "$sign$currencySymbol${parts.integer}"
-    val decimalText = ".${parts.decimals}"
+    val integerText = sign + style.currencyPrefix(currencySymbol) + parts.integer
+    val decimalText = style.decimalSeparator + parts.decimals + style.currencySuffix(currencySymbol)
     val text = integerText + decimalText
     val reducedMotion = isReducedMotionEnabled()
     val roll = remember { Animatable(1f) }
@@ -131,9 +134,9 @@ private fun RowScope.PriceDigitRoll(
 
 private data class PriceParts(val negative: Boolean, val integer: String, val decimals: String)
 
-private fun splitPrice(price: Double): PriceParts {
+private fun splitPrice(price: Double, style: NumberStyle): PriceParts {
     val cents = (abs(price) * 100).roundToLong()
-    val integer = (cents / 100).toString().reversed().chunked(3).joinToString(",").reversed()
+    val integer = style.group((cents / 100).toString())
     val decimals = (cents % 100).toString().padStart(2, '0')
     return PriceParts(negative = price < 0 && cents > 0, integer = integer, decimals = decimals)
 }

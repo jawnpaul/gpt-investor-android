@@ -1,16 +1,9 @@
 package com.thejawnpaul.gptinvestor.core.utility
 
-import java.text.DecimalFormat
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
-
-actual fun Float.toCurrency(currencySymbol: String): String {
-    val formatter = DecimalFormat("###,###,##0.00")
-    val res = formatter.format(this.toDouble())
-    return currencySymbol + res
-}
 
 actual fun Long.toReadable(): String = when {
     this >= 1_000_000_000_000 -> "%.1fT".format(this / 1e12)

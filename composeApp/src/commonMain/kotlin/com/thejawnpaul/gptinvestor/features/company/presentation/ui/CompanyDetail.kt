@@ -47,6 +47,7 @@ import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import com.thejawnpaul.gptinvestor.Res
 import com.thejawnpaul.gptinvestor.about_company_name
+import com.thejawnpaul.gptinvestor.core.format.currentNumberStyle
 import com.thejawnpaul.gptinvestor.core.utility.toReadable
 import com.thejawnpaul.gptinvestor.core.utility.toTwoDecimalPlaces
 import com.thejawnpaul.gptinvestor.features.company.data.remote.model.CompanyDetailRemoteResponse
@@ -501,7 +502,7 @@ fun CompanyKeyRatios(marketCap: Long, peRatio: Float, revenue: Long, modifier: M
                     style = MaterialTheme.typography.titleMedium
                 )
                 Text(
-                    text = "$${marketCap.toReadable()}",
+                    text = currentNumberStyle().currency(marketCap.toReadable(), "$"),
                     style = MaterialTheme.typography.bodyLarge
                 )
             }
@@ -529,7 +530,7 @@ fun CompanyKeyRatios(marketCap: Long, peRatio: Float, revenue: Long, modifier: M
                     style = MaterialTheme.typography.titleMedium
                 )
                 Text(
-                    text = "$${revenue.toReadable()}",
+                    text = currentNumberStyle().currency(revenue.toReadable(), "$"),
                     style = MaterialTheme.typography.bodyLarge
                 )
             }

@@ -6,19 +6,9 @@ import platform.Foundation.NSDate
 import platform.Foundation.NSDateFormatter
 import platform.Foundation.NSNumber
 import platform.Foundation.NSNumberFormatter
-import platform.Foundation.NSNumberFormatterDecimalStyle
 import platform.Foundation.NSOrderedDescending
 import platform.Foundation.NSOrderedSame
 import platform.Foundation.dateWithTimeIntervalSince1970
-
-actual fun Float.toCurrency(currencySymbol: String): String {
-    val formatter = NSNumberFormatter()
-    formatter.numberStyle = NSNumberFormatterDecimalStyle
-    formatter.minimumFractionDigits = 2u
-    formatter.maximumFractionDigits = 2u
-    val res = formatter.stringFromNumber(NSNumber(this.toDouble())) ?: ""
-    return currencySymbol + res
-}
 
 actual fun Long.toReadable(): String = when {
     this >= 1_000_000_000_000 -> {

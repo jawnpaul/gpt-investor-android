@@ -70,6 +70,7 @@ class PracticeFormatTest {
         assertThat(formatMoney(Money(-2_113, "USD"), style = German)).isEqualTo("−21,13\u00a0$")
         assertThat(formatShares("1200.5", German)).isEqualTo("1.200,5")
         assertThat(formatPercent(11.104, German)).isEqualTo("+11,10\u00a0%")
+        assertThat(formatCount(3_480, German)).isEqualTo("3.480")
     }
 
     @Test

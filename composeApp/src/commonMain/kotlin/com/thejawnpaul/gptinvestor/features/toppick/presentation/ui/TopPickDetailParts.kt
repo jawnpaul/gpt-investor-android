@@ -236,7 +236,8 @@ internal fun displayMetric(metric: Pair<String?, String>): Pair<String?, String>
         }
         number != null && abs(number) >= THOUSAND -> {
             val money = MONEY_WORDS.any { it in key }
-            if (money) currentNumberStyle().currency(abbreviate(number), "$") else abbreviate(number)
+            val sign = if (number < 0) "-" else ""
+            if (money) sign + currentNumberStyle().currency(abbreviate(abs(number)), "$") else abbreviate(number)
         }
         signedKey && value.endsWith("%") && value.first().isDigit() -> "+$value"
         else -> value

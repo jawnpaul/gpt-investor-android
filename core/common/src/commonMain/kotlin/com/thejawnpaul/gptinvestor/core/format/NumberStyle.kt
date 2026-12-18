@@ -29,6 +29,7 @@ data class NumberStyle(
     }
 
     fun fixed(value: Double, places: Int): String {
+        if (!value.isFinite()) return value.toString()
         val factor = POWERS[places]
         val scaled = (abs(value) * factor).roundToLong()
         return number((scaled / factor).toString(), fraction(scaled % factor, places))

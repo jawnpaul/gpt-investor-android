@@ -68,6 +68,7 @@ import androidx.compose.ui.unit.dp
 import com.thejawnpaul.gptinvestor.Res
 import com.thejawnpaul.gptinvestor.browse_top_picks
 import com.thejawnpaul.gptinvestor.build_your_watchlist
+import com.thejawnpaul.gptinvestor.core.format.currentNumberStyle
 import com.thejawnpaul.gptinvestor.couldn_t_load_your_watchlist
 import com.thejawnpaul.gptinvestor.create_an_account
 import com.thejawnpaul.gptinvestor.features.digest.data.remote.model.RecommendedDigestCompany
@@ -555,7 +556,8 @@ private fun formatSignedChange(percent: Double): String {
         tenths < 0 -> "▼ " to "−"
         else -> "" to ""
     }
-    return "$arrow$sign${abs(tenths) / 10}.${abs(tenths) % 10}%"
+    val style = currentNumberStyle()
+    return arrow + sign + style.percent(style.minor(abs(tenths).toLong(), 1))
 }
 
 private val STATUS_DOT = GiSpace.x1_5

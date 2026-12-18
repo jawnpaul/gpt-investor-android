@@ -3,6 +3,7 @@ package com.thejawnpaul.gptinvestor.features.practice.presentation.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.thejawnpaul.gptinvestor.analytics.AnalyticsLogger
+import com.thejawnpaul.gptinvestor.core.format.NumberStyle
 import com.thejawnpaul.gptinvestor.core.functional.Either
 import com.thejawnpaul.gptinvestor.core.functional.Failure
 import com.thejawnpaul.gptinvestor.features.practice.domain.TradeRequest
@@ -313,7 +314,7 @@ internal data class Draft(
         TradeSide.Buy -> input.toMinorUnits()?.let { OrderRequest.Buy(ticker, it) }
         TradeSide.Sell -> input.toShareCount()?.let { typed ->
             val sellable = account.sellableShares(ticker)
-            val all = sellable != null && formatShares(sellable).replace(",", "") == typed
+            val all = sellable != null && formatShares(sellable, NumberStyle.English).replace(",", "") == typed
             OrderRequest.Sell(ticker, if (all) sellable else typed)
         }
     }

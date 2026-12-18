@@ -39,6 +39,7 @@ class NumberStyleTest {
         assertThat(NumberStyle.English.fixed(0.004, 2)).isEqualTo("0.00")
         assertThat(NumberStyle.English.minor(5, 2)).isEqualTo("0.05")
         assertThat(NumberStyle.English.fixed(12.0, 0)).isEqualTo("12")
+        assertThat(NumberStyle.English.fixed(Double.NaN, 2)).isEqualTo("NaN")
     }
 
     @Test

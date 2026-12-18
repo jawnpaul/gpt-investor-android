@@ -1,5 +1,6 @@
 package com.thejawnpaul.gptinvestor.features.company.domain.model
 
+import com.thejawnpaul.gptinvestor.core.format.currentNumberStyle
 import com.thejawnpaul.gptinvestor.core.utility.DEFAULT_CURRENCY_SYMBOL
 import com.thejawnpaul.gptinvestor.core.utility.relativeTime
 import com.thejawnpaul.gptinvestor.core.utility.toHttpsUrl
@@ -72,7 +73,7 @@ private fun Float.signedTone(): BriefTone = when {
 private fun Float.formatRatio(): String {
     val rounded = (this * 10).roundToInt() / 10f
     val whole = rounded.toInt()
-    return if (whole.toFloat() == rounded) whole.toString() else rounded.toString()
+    return currentNumberStyle().localize(if (whole.toFloat() == rounded) whole.toString() else rounded.toString())
 }
 
 private fun Float.formatSignedPercent(): String {
@@ -82,12 +83,14 @@ private fun Float.formatSignedPercent(): String {
         rounded < 0f -> "\u2212"
         else -> ""
     }
-    return "$sign${abs(rounded)}%"
+    val style = currentNumberStyle()
+    return sign + style.percent(style.localize(abs(rounded).toString()))
 }
 
 private fun Float.formatPercent(): String {
     val rounded = (this * 100).roundToInt() / 100f
-    return "$rounded%"
+    val style = currentNumberStyle()
+    return style.percent(style.localize(rounded.toString()))
 }
 
 fun CompanyBriefRemote.toBrief(now: Long = Clock.System.now().epochSeconds): CompanyBrief = CompanyBrief(
@@ -116,7 +119,7 @@ private fun CompanyBriefRemote.buildBriefKeyNumbers(): List<KeyNumber> = buildLi
         add(
             KeyNumber(
                 key = KeyNumberType.MarketCap,
-                value = resolvedCurrencySymbol + it.toReadable(),
+                value = currentNumberStyle().currency(it.toReadable(), resolvedCurrencySymbol),
                 insight = marketCapInsight,
                 tone = marketCapInsightTone.toToneOrNeutral()
             )

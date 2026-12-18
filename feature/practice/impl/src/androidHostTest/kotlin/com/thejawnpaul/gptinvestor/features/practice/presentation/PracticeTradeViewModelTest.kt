@@ -30,6 +30,7 @@ import com.thejawnpaul.gptinvestor.features.practice.presentation.viewmodel.Prac
 import com.thejawnpaul.gptinvestor.features.practice.presentation.viewmodel.PracticeTradeViewModel
 import io.mockk.mockk
 import io.mockk.verify
+import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
@@ -293,6 +294,22 @@ class PracticeTradeViewModelTest {
 
         assertThat(repository.previews).containsExactly(OrderRequest.Sell("JNJ", "5.9512"))
         assertThat(vm.sheet.button).isEqualTo(TradeButtonLabel.Sell("5.95", "JNJ", null))
+    }
+
+    @Test
+    fun `should sell every share when the shown amount is typed on a German phone`() = runTest(testDispatcher) {
+        val before = Locale.getDefault()
+        Locale.setDefault(Locale.GERMANY)
+        try {
+            repository.account.value = account(holdings = listOf(holding("JNJ", "1200.5")))
+            val vm = openSheetOnSell()
+
+            type(vm, "1200,5")
+
+            assertThat(repository.previews).containsExactly(OrderRequest.Sell("JNJ", "1200.5"))
+        } finally {
+            Locale.setDefault(before)
+        }
     }
 
     @Test

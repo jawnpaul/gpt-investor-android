@@ -1,6 +1,10 @@
 package com.thejawnpaul.gptinvestor.features.practice.presentation.viewmodel
 
-internal fun cleanNumberInput(raw: String, maxDecimals: Int): String {
+import com.thejawnpaul.gptinvestor.core.format.NumberStyle
+import com.thejawnpaul.gptinvestor.core.format.currentNumberStyle
+
+internal fun cleanNumberInput(raw: String, maxDecimals: Int, style: NumberStyle = currentNumberStyle()): String {
+    if (style.decimalSeparator != '.') return keepNumber(raw.replace(style.decimalSeparator, '.'), maxDecimals)
     val lastComma = raw.lastIndexOf(',')
     val afterComma = if (lastComma >= 0) raw.length - lastComma - 1 else -1
     val beforeComma = if (lastComma >= 0) raw.substring(0, lastComma).filter { it.isDigit() } else ""
@@ -15,6 +19,10 @@ internal fun cleanNumberInput(raw: String, maxDecimals: Int): String {
     } else {
         raw
     }
+    return keepNumber(text, maxDecimals)
+}
+
+private fun keepNumber(text: String, maxDecimals: Int): String {
     val kept = StringBuilder()
     var dot = false
     var decimals = 0
@@ -61,21 +69,21 @@ internal fun Long.toShareString(): String {
     return if (fraction.isEmpty()) whole.toString() else "$whole.$fraction"
 }
 
-internal fun groupedInput(raw: String): String {
-    val whole = raw.substringBefore('.')
-    val grouped = whole.reversed().chunked(GROUP_SIZE).joinToString(",").reversed()
-    return if ('.' in raw) "$grouped.${raw.substringAfter('.')}" else grouped
+internal fun groupedInput(raw: String, style: NumberStyle): String {
+    val grouped = style.group(raw.substringBefore('.'))
+    return if ('.' in raw) "$grouped${style.decimalSeparator}${raw.substringAfter('.')}" else grouped
 }
 
-internal fun groupedOffset(raw: String, offset: Int): Int {
+internal fun groupedOffset(raw: String, offset: Int, style: NumberStyle): Int {
     val whole = raw.substringBefore('.').length
-    val commas = (1 until whole).count { (whole - it) % GROUP_SIZE == 0 && it <= offset }
-    return offset + commas
+    if (style.groupSize <= 0) return offset
+    val separators = (1 until whole).count { (whole - it) % style.groupSize == 0 && it <= offset }
+    return offset + separators
 }
 
-internal fun rawOffset(raw: String, offset: Int): Int = (raw.length downTo 0).first { groupedOffset(raw, it) <= offset }
+internal fun rawOffset(raw: String, offset: Int, style: NumberStyle): Int =
+    (raw.length downTo 0).first { groupedOffset(raw, it, style) <= offset }
 
-private const val GROUP_SIZE = 3
 private const val MAX_INPUT_LENGTH = 12
 private const val SHARE_PLACES = 6
 private const val MICROS_PER_SHARE = 1_000_000L

@@ -70,6 +70,7 @@ import com.thejawnpaul.gptinvestor.chart_range_3m_long
 import com.thejawnpaul.gptinvestor.chart_trend_falling
 import com.thejawnpaul.gptinvestor.chart_trend_flat
 import com.thejawnpaul.gptinvestor.chart_trend_rising
+import com.thejawnpaul.gptinvestor.core.format.currentNumberStyle
 import com.thejawnpaul.gptinvestor.features.company.data.remote.model.CompanyDetailRemoteResponse
 import com.thejawnpaul.gptinvestor.features.company.data.remote.model.HistoricalData
 import com.thejawnpaul.gptinvestor.features.tidbit.presentation.ui.ContentTag
@@ -230,12 +231,13 @@ internal fun displayMetric(metric: Pair<String?, String>): Pair<String?, String>
     val signedKey = "growth" in key || "change" in key
     val shownValue = when {
         number != null && PERCENT_WORDS.any { it in key } && "%" !in value && abs(number) <= MAX_FRACTION -> {
-            val percent = decimal(number * HUNDRED, 1) + "%"
+            val percent = currentNumberStyle().percent(decimal(number * HUNDRED, 1))
             if (signedKey && number > 0) "+$percent" else percent
         }
         number != null && abs(number) >= THOUSAND -> {
             val money = MONEY_WORDS.any { it in key }
-            (if (money) "$" else "") + abbreviate(number)
+            val sign = if (number < 0) "-" else ""
+            if (money) sign + currentNumberStyle().currency(abbreviate(abs(number)), "$") else abbreviate(number)
         }
         signedKey && value.endsWith("%") && value.first().isDigit() -> "+$value"
         else -> value
@@ -680,9 +682,9 @@ internal fun SourceRows(sources: List<PickSource>, onOpen: (String) -> Unit) {
 }
 
 internal fun formatPrice(price: Double): String {
+    val style = currentNumberStyle()
     val cents = (abs(price) * 100).roundToLong()
-    val integer = (cents / 100).toString().reversed().chunked(3).joinToString(",").reversed()
-    return "${if (price < 0) "−" else ""}$$integer.${(cents % 100).toString().padStart(2, '0')}"
+    return (if (price < 0) "−" else "") + style.currency(style.minor(cents, 2), "$")
 }
 
 internal fun formatPercent(percent: Double): String {
@@ -691,7 +693,7 @@ internal fun formatPercent(percent: Double): String {
         percent < 0 -> "−"
         else -> ""
     }
-    return "$sign${decimal(abs(percent), 2)}%"
+    return sign + currentNumberStyle().percent(decimal(abs(percent), 2))
 }
 
 private fun compactMoney(value: Double): String {
@@ -702,17 +704,13 @@ private fun compactMoney(value: Double): String {
         absolute >= MILLION -> value / MILLION to "M"
         else -> value to ""
     }
-    return "$${decimal(scaled, if (suffix.isEmpty()) 0 else 1)}$suffix"
+    return currentNumberStyle().currency(decimal(scaled, if (suffix.isEmpty()) 0 else 1) + suffix, "$")
 }
 
 private fun decimal(value: Double, places: Int): String {
-    var factor = 1L
-    repeat(places) { factor *= 10 }
-    val scaled = (abs(value) * factor).roundToLong()
-    val integer = scaled / factor
-    val fraction = (scaled % factor).toString().padStart(places, '0')
-    val sign = if (value < 0 && scaled != 0L) "-" else ""
-    return if (places == 0) "$sign$integer" else "$sign$integer.$fraction"
+    val shown = currentNumberStyle().fixed(value, places)
+    val sign = if (value < 0 && shown.any { it in '1'..'9' }) "-" else ""
+    return sign + shown
 }
 
 private const val TRILLION = 1_000_000_000_000.0

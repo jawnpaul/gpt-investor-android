@@ -15,6 +15,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -43,6 +44,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -53,7 +55,9 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.OffsetMapping
 import androidx.compose.ui.text.input.TextFieldValue
@@ -61,6 +65,9 @@ import androidx.compose.ui.text.input.TransformedText
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.withStyle
+import com.thejawnpaul.gptinvestor.core.format.NumberStyle
+import com.thejawnpaul.gptinvestor.core.format.currentNumberStyle
 import com.thejawnpaul.gptinvestor.features.practice.presentation.currencySymbol
 import com.thejawnpaul.gptinvestor.features.practice.presentation.fillTimeText
 import com.thejawnpaul.gptinvestor.features.practice.presentation.formatMoney
@@ -142,6 +149,7 @@ internal fun PracticeTradeSheet(
 ) {
     val colors = GiTheme.colors
     val buy = sheet.side == TradeSide.Buy
+    val numberStyle = remember { currentNumberStyle() }
     val editable = !sheet.placing && !sheet.placed
     GiBottomSheet(
         onDismissRequest = onDismiss,
@@ -175,7 +183,9 @@ internal fun PracticeTradeSheet(
                     available = availableText(sheet.available),
                     overLimit = sheet.overLimit,
                     value = sheet.input,
-                    prefix = if (buy) currencySymbol(sheet.currency) else "",
+                    prefix = if (buy) numberStyle.currencyPrefix(currencySymbol(sheet.currency)) else "",
+                    suffix = if (buy) numberStyle.currencySuffix(currencySymbol(sheet.currency)) else "",
+                    numberStyle = numberStyle,
                     hint = hintText(sheet.hint),
                     hintError = sheet.hint.isError,
                     editable = editable,
@@ -301,7 +311,11 @@ private fun QuickAmounts(
     onPick: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Row(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(GiSpace.x2)) {
+    FlowRow(
+        modifier = modifier,
+        horizontalArrangement = Arrangement.spacedBy(GiSpace.x2),
+        verticalArrangement = Arrangement.spacedBy(GiSpace.x2)
+    ) {
         amounts.forEach { quick ->
             GiChip(
                 text = if (quick.isMax) {
@@ -325,6 +339,8 @@ private fun AmountField(
     overLimit: Boolean,
     value: String,
     prefix: String,
+    suffix: String,
+    numberStyle: NumberStyle,
     hint: String,
     hintError: Boolean,
     editable: Boolean,
@@ -360,7 +376,9 @@ private fun AmountField(
             textStyle = textStyle,
             cursorBrush = SolidColor(colors.violet),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-            visualTransformation = GroupedNumber,
+            visualTransformation = remember(numberStyle, suffix, colors.muted) {
+                GroupedNumber(numberStyle, suffix, colors.muted)
+            },
             modifier = Modifier
                 .fillMaxWidth()
                 .focusRequester(focus)
@@ -385,7 +403,13 @@ private fun AmountField(
                         )
                     }
                     Box(modifier = Modifier.weight(1f)) {
-                        if (value.isEmpty()) GiText(text = "0", style = GiTextStyle.PageTitle, color = colors.muted)
+                        if (value.isEmpty()) {
+                            GiText(
+                                text = "0$suffix",
+                                style = GiTextStyle.PageTitle,
+                                color = colors.muted
+                            )
+                        }
                         inner()
                     }
                 }
@@ -466,15 +490,22 @@ private fun TradeButton(text: String, enabled: Boolean, loading: Boolean, placed
 
 private const val TICK_FROM_SCALE = 0.6f
 
-private object GroupedNumber : VisualTransformation {
+private class GroupedNumber(
+    private val style: NumberStyle,
+    private val suffix: String,
+    private val suffixColor: Color
+) : VisualTransformation {
     override fun filter(text: AnnotatedString): TransformedText {
         val raw = text.text
         return TransformedText(
-            AnnotatedString(groupedInput(raw)),
+            buildAnnotatedString {
+                append(groupedInput(raw, style))
+                if (raw.isNotEmpty()) withStyle(SpanStyle(color = suffixColor)) { append(suffix) }
+            },
             object : OffsetMapping {
-                override fun originalToTransformed(offset: Int): Int = groupedOffset(raw, offset)
+                override fun originalToTransformed(offset: Int): Int = groupedOffset(raw, offset, style)
 
-                override fun transformedToOriginal(offset: Int): Int = rawOffset(raw, offset)
+                override fun transformedToOriginal(offset: Int): Int = rawOffset(raw, offset, style)
             }
         )
     }

@@ -29,6 +29,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
+import com.thejawnpaul.gptinvestor.core.format.currentNumberStyle
 import com.thejawnpaul.gptinvestor.theme.GiControlHeight
 import com.thejawnpaul.gptinvestor.theme.GiEasing
 import com.thejawnpaul.gptinvestor.theme.GiMotion
@@ -85,7 +86,8 @@ fun GiDeltaPill(percent: Double, modifier: Modifier = Modifier, suffix: String? 
         verticalAlignment = Alignment.CenterVertically
     ) {
         if (!isUnchanged) GiDeltaTriangle(up = !isLoss, color = content)
-        val label = "$sign${formatAbsolutePercent(percent)}%" + suffix?.let { " $it" }.orEmpty()
+        val label =
+            sign + currentNumberStyle().percent(formatAbsolutePercent(percent)) + suffix?.let { " $it" }.orEmpty()
         if (reducedMotion) {
             GiText(text = label, style = GiTextStyle.Delta, color = content, maxLines = 1)
         } else {
@@ -135,10 +137,7 @@ internal fun deltaDescription(percent: Double, suffix: String? = null): String {
 
 private fun toHundredths(percent: Double): Long = (abs(percent) * 100).roundToLong()
 
-private fun formatAbsolutePercent(percent: Double): String {
-    val hundredths = toHundredths(percent)
-    return "${hundredths / 100}.${(hundredths % 100).toString().padStart(2, '0')}"
-}
+private fun formatAbsolutePercent(percent: Double): String = currentNumberStyle().minor(toHundredths(percent), 2)
 
 @PreviewLightDark
 @Preview(name = "200%", fontScale = 2f)

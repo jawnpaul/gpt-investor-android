@@ -24,9 +24,8 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -70,10 +69,10 @@ internal class PracticeLeaderboardViewModel(
 
     val players: Map<LeaderboardPeriod, Flow<PagingData<LeaderboardRowUi>>> =
         LeaderboardPeriod.entries.associateWith { period ->
-            flow {
-                val you = (standingFor(period) as? LeaderboardYouUi.Ranked)?.investorNumber
-                emitAll(repository.leaderboardPaged(period).map { page -> page.map { it.toUi(you) } })
-            }.cachedIn(viewModelScope)
+            val you = standings.map { (it[period] as? LeaderboardYouUi.Ranked)?.investorNumber }.distinctUntilChanged()
+            repository.leaderboardPaged(period)
+                .cachedIn(viewModelScope)
+                .combine(you) { page, investorNumber -> page.map { it.toUi(investorNumber) } }
         }
 
     private val _actions = MutableSharedFlow<PracticeLeaderboardAction>(extraBufferCapacity = 1)
@@ -86,8 +85,8 @@ internal class PracticeLeaderboardViewModel(
     fun handleEvent(event: PracticeLeaderboardEvent) {
         when (event) {
             is PracticeLeaderboardEvent.SelectPeriod -> if (event.period != period.value) {
-                period.value = event.period
                 opened.update { it + event.period }
+                period.value = event.period
                 showPeriod(event.period)
             }
             PracticeLeaderboardEvent.MakeTrade -> _actions.tryEmit(PracticeLeaderboardAction.FindStock)

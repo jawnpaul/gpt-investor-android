@@ -111,6 +111,24 @@ class PracticeLeaderboardViewModelTest {
     }
 
     @Test
+    fun `should show a player once when a reshuffled board repeats them on the next page`() = runTest(testDispatcher) {
+        repository.boardResult = { period, page ->
+            Either.Right(
+                if (page == 1) {
+                    page(period, entry(1, 4821, 38.1), entry(2, 1097, 0.0)).copy(hasMore = true)
+                } else {
+                    page(period, entry(2, 1097, 0.0), entry(3, 2256, 0.0))
+                }
+            )
+        }
+        val vm = openBoard()
+
+        val rows = vm.players.getValue(LeaderboardPeriod.Week).asSnapshot { scrollTo(2) }
+
+        assertThat(rows.map { it.investorNumber }).containsExactly(4821L, 1097L, 2256L).inOrder()
+    }
+
+    @Test
     fun `should only load all time once it is selected`() = runTest(testDispatcher) {
         val vm = openBoard()
         assertThat(vm.state.value.openedPeriods).containsExactly(LeaderboardPeriod.Week)

@@ -26,5 +26,5 @@ data class LeaderboardRowUi(
     val returnPct: Double,
     val isYou: Boolean
 ) {
-    val key: String = "${rank}_$investorNumber"
+    val key: Long = investorNumber
 }

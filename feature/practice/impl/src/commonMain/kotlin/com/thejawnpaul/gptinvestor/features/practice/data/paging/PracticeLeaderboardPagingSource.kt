@@ -11,13 +11,15 @@ internal class PracticeLeaderboardPagingSource(
     private val loadPage: suspend (page: Int) -> Either<Failure, LeaderboardPage>
 ) : PagingSource<Int, LeaderboardEntry>() {
 
+    private val seen = mutableSetOf<Long>()
+
     override fun getRefreshKey(state: PagingState<Int, LeaderboardEntry>): Int? = null
 
     override suspend fun load(params: LoadParams<Int>): LoadResult<Int, LeaderboardEntry> {
         val page = params.key ?: FIRST_PAGE
         return when (val result = loadPage(page)) {
             is Either.Right -> LoadResult.Page(
-                data = result.b.entries,
+                data = result.b.entries.filter { seen.add(it.investorNumber) },
                 prevKey = null,
                 nextKey = if (result.b.hasMore) page + 1 else null
             )

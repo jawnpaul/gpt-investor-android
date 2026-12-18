@@ -64,4 +64,27 @@
     <string name="practice_no_results_body">Try a company name or ticker.</string>
     <string name="practice_search_error_title">Couldn’t load stocks</string>
     <string name="practice_search_error_body">Check your connection and try again.</string>
+    <string name="practice_history">History</string>
+    <string name="practice_history_all">All</string>
+    <string name="practice_history_buys">Buys</string>
+    <string name="practice_history_sells">Sells</string>
+    <string name="practice_history_trades">Trades</string>
+    <string name="practice_history_gain_from_sales">Gain from sales</string>
+    <string name="practice_history_bought">Bought %1$s</string>
+    <string name="practice_history_sold">Sold %1$s</string>
+    <string name="practice_history_detail">%1$s · %2$s at %3$s</string>
+    <string name="practice_history_gain">%1$s gain</string>
+    <string name="practice_history_loss">%1$s loss</string>
+    <string name="practice_history_opened">Account opened</string>
+    <string name="practice_history_opened_detail">%1$s · Practice cash</string>
+    <string name="practice_history_today">Today</string>
+    <string name="practice_history_empty_title">No trades yet</string>
+    <string name="practice_history_empty_body">Every practice buy and sell you make will show up here, with the price and date.</string>
+    <string name="practice_history_error_title">Couldn’t load your trades</string>
+    <string name="practice_history_more_error">Couldn’t load more trades.</string>
+    <string name="practice_history_loading">Loading trades</string>
+    <plurals name="practice_trade_count">
+        <item quantity="one">%1$d trade</item>
+        <item quantity="other">%1$d trades</item>
+    </plurals>
 </resources>

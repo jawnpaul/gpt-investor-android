@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyListItemInfo
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.runtime.Composable
@@ -69,49 +70,60 @@ fun Modifier.giLazyListGroup(state: LazyListState, contentType: Any, inset: Dp, 
         onDrawWithContent {
             val info = state.layoutInfo
             val items = info.visibleItemsInfo
-            val first = items.indexOfFirst { it.contentType == contentType }
-            if (first < 0) {
+            val runs = groupRuns(items, contentType)
+            if (runs.isEmpty()) {
                 drawContent()
                 return@onDrawWithContent
             }
-            val last = items.indexOfLast { it.contentType == contentType }
             val origin = -info.viewportStartOffset.toFloat()
-            val start = items[first]
-            val end = items[last]
-            val top = if (first > 0 || start.index == 0) origin + start.offset else -overhang
-            val bottom = if (last < items.lastIndex || end.index == info.totalItemsCount - 1) {
-                origin + end.offset + end.size
-            } else {
-                size.height + overhang
+            val cards = runs.map { run ->
+                val start = items[run.first]
+                val end = items[run.last]
+                val top = if (run.first > 0 || start.index == 0) origin + start.offset else -overhang
+                val bottom = if (run.last < items.lastIndex || end.index == info.totalItemsCount - 1) {
+                    origin + end.offset + end.size
+                } else {
+                    size.height + overhang
+                }
+                Rect(insetPx, top, size.width - insetPx, bottom)
             }
-            val card = Rect(insetPx, top, size.width - insetPx, bottom)
-            val topLeft = Offset(card.left + stroke / 2f, card.top + stroke / 2f)
-            val cardSize = Size(card.width - stroke, card.height - stroke)
             corners.reset()
             corners.fillType = PathFillType.EvenOdd
-            corners.addRect(card)
-            corners.addRoundRect(RoundRect(card, radius))
+            cards.forEach { card ->
+                corners.addRect(card)
+                corners.addRoundRect(RoundRect(card, radius))
+            }
             clipRect {
-                drawRoundRect(color = colors.raised, topLeft = topLeft, size = cardSize, cornerRadius = radius)
+                cards.forEach { card ->
+                    drawRoundRect(
+                        color = colors.raised,
+                        topLeft = Offset(card.left + stroke / 2f, card.top + stroke / 2f),
+                        size = Size(card.width - stroke, card.height - stroke),
+                        cornerRadius = radius
+                    )
+                }
             }
             clipPath(corners, clipOp = ClipOp.Difference) { this@onDrawWithContent.drawContent() }
             clipRect {
-                for (i in first until last) {
-                    val y = origin + items[i].offset + items[i].size - stroke / 2f
-                    drawLine(
+                runs.forEachIndexed { index, run ->
+                    val card = cards[index]
+                    for (i in run.first until run.last) {
+                        val y = origin + items[i].offset + items[i].size - stroke / 2f
+                        drawLine(
+                            color = colors.line,
+                            start = Offset(card.left, y),
+                            end = Offset(card.right, y),
+                            strokeWidth = stroke
+                        )
+                    }
+                    drawRoundRect(
                         color = colors.line,
-                        start = Offset(card.left, y),
-                        end = Offset(card.right, y),
-                        strokeWidth = stroke
+                        topLeft = Offset(card.left + stroke / 2f, card.top + stroke / 2f),
+                        size = Size(card.width - stroke, card.height - stroke),
+                        cornerRadius = radius,
+                        style = edge
                     )
                 }
-                drawRoundRect(
-                    color = colors.line,
-                    topLeft = topLeft,
-                    size = cardSize,
-                    cornerRadius = radius,
-                    style = edge
-                )
             }
         }
     }
@@ -190,4 +202,19 @@ private fun GiListGroupPreview() {
             }
         }
     }
+}
+
+private fun groupRuns(items: List<LazyListItemInfo>, contentType: Any): List<IntRange> {
+    val runs = mutableListOf<IntRange>()
+    var runStart = -1
+    items.forEachIndexed { index, item ->
+        val inGroup = item.contentType == contentType
+        if (inGroup && runStart < 0) runStart = index
+        if (!inGroup && runStart >= 0) {
+            runs += runStart until index
+            runStart = -1
+        }
+    }
+    if (runStart >= 0) runs += runStart..items.lastIndex
+    return runs
 }

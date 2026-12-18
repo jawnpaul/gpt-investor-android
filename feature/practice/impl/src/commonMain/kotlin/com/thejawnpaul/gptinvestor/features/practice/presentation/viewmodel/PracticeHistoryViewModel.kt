@@ -1,0 +1,152 @@
+package com.thejawnpaul.gptinvestor.features.practice.presentation.viewmodel
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import androidx.paging.PagingData
+import androidx.paging.cachedIn
+import androidx.paging.filter
+import androidx.paging.insertSeparators
+import androidx.paging.map
+import com.thejawnpaul.gptinvestor.analytics.AnalyticsLogger
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeAccount
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeOrder
+import com.thejawnpaul.gptinvestor.features.practice.domain.repository.IPracticeRepository
+import com.thejawnpaul.gptinvestor.features.practice.presentation.state.HistoryFilter
+import com.thejawnpaul.gptinvestor.features.practice.presentation.state.HistoryItem
+import com.thejawnpaul.gptinvestor.features.practice.presentation.state.HistorySummaryUi
+import com.thejawnpaul.gptinvestor.features.practice.presentation.state.PracticeHistoryUiState
+import kotlin.time.Clock
+import kotlin.time.Instant
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
+import org.koin.core.annotation.KoinViewModel
+import org.koin.core.annotation.Provided
+
+sealed interface PracticeHistoryEvent {
+    data class SelectFilter(val filter: HistoryFilter) : PracticeHistoryEvent
+
+    data class OpenTrade(val ticker: String) : PracticeHistoryEvent
+
+    data object Back : PracticeHistoryEvent
+}
+
+sealed interface PracticeHistoryAction {
+    data class OpenCompany(val ticker: String) : PracticeHistoryAction
+
+    data object GoBack : PracticeHistoryAction
+}
+
+@KoinViewModel
+internal class PracticeHistoryViewModel(
+    private val repository: IPracticeRepository,
+    @Provided private val analyticsLogger: AnalyticsLogger
+) : ViewModel() {
+
+    private val zone = TimeZone.currentSystemDefault()
+    private val filter = MutableStateFlow(HistoryFilter.All)
+    private val summaries = MutableStateFlow<Map<HistoryFilter, HistorySummaryUi>>(emptyMap())
+
+    val state: StateFlow<PracticeHistoryUiState> = combine(filter, summaries) { filter, summaries ->
+        PracticeHistoryUiState(filter = filter, summary = summaries[filter])
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), PracticeHistoryUiState())
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val trades: Flow<PagingData<HistoryItem>> = filter
+        .flatMapLatest { filter ->
+            val opened = repository.account.first()?.takeIf { filter == HistoryFilter.All }?.toOpenedItem()
+            repository.tradesPaged(filter.side) { summary ->
+                summaries.update {
+                    it + (filter to HistorySummaryUi(filter, summary.trades, summary.gainFromSales))
+                }
+            }.map { page -> page.toItems(opened) }
+        }
+        .cachedIn(viewModelScope)
+
+    private val _actions = MutableSharedFlow<PracticeHistoryAction>(extraBufferCapacity = 1)
+    val actions: SharedFlow<PracticeHistoryAction> = _actions.asSharedFlow()
+
+    init {
+        analyticsLogger.logEvent(EVENT_HISTORY_VIEWED, emptyMap())
+    }
+
+    fun handleEvent(event: PracticeHistoryEvent) {
+        when (event) {
+            is PracticeHistoryEvent.SelectFilter -> filter.value = event.filter
+            is PracticeHistoryEvent.OpenTrade -> viewModelScope.launch {
+                _actions.emit(PracticeHistoryAction.OpenCompany(event.ticker))
+            }
+            PracticeHistoryEvent.Back -> viewModelScope.launch { _actions.emit(PracticeHistoryAction.GoBack) }
+        }
+    }
+
+    private fun PagingData<PracticeOrder>.toItems(opened: HistoryItem.AccountOpened?): PagingData<HistoryItem> {
+        val today = Clock.System.now().toLocalDateTime(zone).date
+        return filter { it.fill != null }
+            .map<PracticeOrder, HistoryItem> { it.toItem(today) }
+            .insertSeparators { before, after ->
+                when {
+                    after is HistoryItem.Trade && monthOf(before) != monthOf(after) -> after.toMonth(today)
+                    after == null && before != null -> opened
+                    else -> null
+                }
+            }
+    }
+
+    private fun monthOf(item: HistoryItem?): MonthKey? = (item as? HistoryItem.Trade)?.filledAt?.let {
+        val date = it.toLocalDateTime(zone).date
+        MonthKey(date.year, date.month.ordinal)
+    }
+
+    private fun HistoryItem.Trade.toMonth(today: LocalDate): HistoryItem.Month {
+        val date = filledAt.toLocalDateTime(zone).date
+        return HistoryItem.Month(
+            at = filledAt,
+            withYear = date.year != today.year,
+            key = "month_${date.year}_${date.month.ordinal}"
+        )
+    }
+
+    private fun PracticeOrder.toItem(today: LocalDate): HistoryItem {
+        val fill = checkNotNull(fill)
+        val filledAt = fill.filledAt ?: createdAt ?: Instant.DISTANT_PAST
+        return HistoryItem.Trade(
+            id = id,
+            ticker = ticker,
+            name = name,
+            logoUrl = logoUrl,
+            side = side,
+            filledAt = filledAt,
+            filledToday = filledAt.toLocalDateTime(zone).date == today,
+            shares = fill.shares,
+            price = fill.price,
+            total = fill.total,
+            gain = fill.gain
+        )
+    }
+
+    private fun PracticeAccount.toOpenedItem(): HistoryItem.AccountOpened? =
+        openedAt?.let { HistoryItem.AccountOpened(at = it, cash = startingCash) }
+
+    private data class MonthKey(val year: Int, val month: Int)
+
+    private companion object {
+        const val STOP_TIMEOUT_MS = 5_000L
+        const val EVENT_HISTORY_VIEWED = "practice-history-viewed"
+    }
+}

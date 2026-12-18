@@ -87,4 +87,8 @@ internal expect fun formatClock(at: Instant): String
 
 internal expect fun formatWeekday(at: Instant): String
 
+expect fun formatDayMonth(at: Instant): String
+
+expect fun formatMonth(at: Instant, withYear: Boolean): String
+
 private fun group(digits: String): String = digits.reversed().chunked(3).joinToString(",").reversed()

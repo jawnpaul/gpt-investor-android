@@ -22,7 +22,8 @@ sealed interface PortfolioContent {
         val returnPct: Double,
         val cash: Money,
         val waitingOrders: List<WaitingOrderUi>,
-        val holdings: List<PortfolioStockUi>
+        val holdings: List<PortfolioStockUi>,
+        val tradeCount: Int?
     ) : PortfolioContent
 }
 

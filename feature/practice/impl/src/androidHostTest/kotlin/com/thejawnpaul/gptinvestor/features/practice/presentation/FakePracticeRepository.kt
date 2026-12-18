@@ -1,7 +1,11 @@
 package com.thejawnpaul.gptinvestor.features.practice.presentation
 
+import androidx.paging.Pager
+import androidx.paging.PagingConfig
+import androidx.paging.PagingData
 import com.thejawnpaul.gptinvestor.core.functional.Either
 import com.thejawnpaul.gptinvestor.core.functional.Failure
+import com.thejawnpaul.gptinvestor.features.practice.data.paging.PracticeTradesPagingSource
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.ExchangeRates
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.Holding
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.LeaderboardPage
@@ -21,6 +25,7 @@ import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeOrder
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeSuggestion
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.StockSearchSection
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.TradesPage
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.TradesSummary
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.Valuation
 import com.thejawnpaul.gptinvestor.features.practice.domain.repository.IPracticeRepository
 import kotlin.time.Instant
@@ -43,6 +48,11 @@ internal class FakePracticeRepository : IPracticeRepository {
     var suggestionsResult: Either<Failure, List<PracticeSuggestion>> = Either.Left(Failure.ServerError)
     var searchResult: (String) -> Either<Failure, List<StockSearchSection>> = { Either.Left(Failure.ServerError) }
     val searches = mutableListOf<String>()
+    var tradesResult: (
+        OrderSide?,
+        String?
+    ) -> Either<Failure, TradesPage> = { _, _ -> Either.Left(Failure.ServerError) }
+    val tradeRequests = mutableListOf<TradeRequest>()
 
     override suspend fun refreshAccess(): Flow<Either<Failure, PracticeAccess>> = flowOf(Either.Right(access.value))
 
@@ -74,8 +84,15 @@ internal class FakePracticeRepository : IPracticeRepository {
         return flowOf(cancelResult(id))
     }
 
-    override suspend fun getTrades(side: OrderSide?, cursor: String?): Either<Failure, TradesPage> =
-        Either.Left(Failure.ServerError)
+    override suspend fun getTrades(side: OrderSide?, cursor: String?): Either<Failure, TradesPage> {
+        tradeRequests += TradeRequest(side, cursor)
+        return tradesResult(side, cursor)
+    }
+
+    override fun tradesPaged(side: OrderSide?, onSummary: (TradesSummary) -> Unit): Flow<PagingData<PracticeOrder>> =
+        Pager(config = PagingConfig(pageSize = PracticeTradesPagingSource.PAGE_SIZE, enablePlaceholders = false)) {
+            PracticeTradesPagingSource(loadPage = { getTrades(side, it) }, onSummary = onSummary)
+        }.flow
 
     override suspend fun getLeaderboard(period: LeaderboardPeriod, page: Int): Either<Failure, LeaderboardPage> =
         Either.Left(Failure.ServerError)
@@ -91,6 +108,8 @@ internal class FakePracticeRepository : IPracticeRepository {
     }
 
     data class Placement(val request: OrderRequest, val key: String)
+
+    data class TradeRequest(val side: OrderSide?, val cursor: String?)
 
     companion object {
         val usMarket = PracticeMarket(

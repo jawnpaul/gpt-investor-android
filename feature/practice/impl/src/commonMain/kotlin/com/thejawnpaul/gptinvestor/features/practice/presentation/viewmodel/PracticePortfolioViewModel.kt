@@ -186,6 +186,7 @@ private fun PracticeAccount.toContent(suggestions: List<PracticeSuggestion>, now
         total = valuation.total,
         returnPct = valuation.returnPct,
         cash = cash,
+        tradeCount = tradeCount,
         waitingOrders = openOrders.filter { it.status == OrderStatus.Queued }.map { it.toUi(now) },
         holdings = holdings.sortedByDescending { it.value.amount }.map {
             PortfolioStockUi(

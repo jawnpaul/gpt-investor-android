@@ -64,4 +64,29 @@
     <string name="practice_no_results_body">Спробуйте назву компанії або тікер.</string>
     <string name="practice_search_error_title">Не вдалося завантажити акції</string>
     <string name="practice_search_error_body">Перевірте з’єднання та спробуйте ще раз.</string>
+    <string name="practice_history">Історія</string>
+    <string name="practice_history_all">Усі</string>
+    <string name="practice_history_buys">Купівлі</string>
+    <string name="practice_history_sells">Продажі</string>
+    <string name="practice_history_trades">Угоди</string>
+    <string name="practice_history_gain_from_sales">Прибуток від продажів</string>
+    <string name="practice_history_bought">Куплено %1$s</string>
+    <string name="practice_history_sold">Продано %1$s</string>
+    <string name="practice_history_detail">%1$s · %2$s по %3$s</string>
+    <string name="practice_history_gain">%1$s прибутку</string>
+    <string name="practice_history_loss">%1$s збитку</string>
+    <string name="practice_history_opened">Рахунок відкрито</string>
+    <string name="practice_history_opened_detail">%1$s · Навчальні гроші</string>
+    <string name="practice_history_today">Сьогодні</string>
+    <string name="practice_history_empty_title">Угод ще немає</string>
+    <string name="practice_history_empty_body">Кожна ваша навчальна купівля й продаж з’являться тут, з ціною та датою.</string>
+    <string name="practice_history_error_title">Не вдалося завантажити ваші угоди</string>
+    <string name="practice_history_more_error">Не вдалося завантажити більше угод.</string>
+    <string name="practice_history_loading">Завантаження угод</string>
+    <plurals name="practice_trade_count">
+        <item quantity="one">%1$d угода</item>
+        <item quantity="few">%1$d угоди</item>
+        <item quantity="many">%1$d угод</item>
+        <item quantity="other">%1$d угоди</item>
+    </plurals>
 </resources>

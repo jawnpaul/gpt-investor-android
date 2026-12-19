@@ -570,12 +570,14 @@
     <string name="home_digest_label_morning">Ваш ранковий дайджест</string>
     <string name="home_digest_title">Що нового з вашими акціями</string>
     <string name="home_digest_read">Читати дайджест</string>
-    <string name="home_digest_empty_title">Що нового з вашими акціями — щоранку</string>
-    <string name="home_digest_empty_subtitle">Додайте акцію, щоб отримати перший дайджест.</string>
+    <string name="home_digest_start_title">Почніть з однієї акції</string>
+    <string name="home_digest_pick_stock">Вибрати акцію</string>
+    <string name="home_no_stocks_title">Ще немає акцій</string>
+    <string name="home_no_stocks_body">Стежте за акцією, і її новини щоранку з’являтимуться у вашому дайджесті.</string>
+    <string name="home_add_ticker">Додати %1$s</string>
     <string name="home_add_a_stock">Додати акцію</string>
     <string name="home_digest_get_notified">Сповістити мене</string>
     <string name="home_your_watchlist">Ваш список спостереження</string>
-    <string name="home_popular_to_start">Популярні для початку</string>
     <string name="home_top_story_meta">Головна новина · %1$s</string>
     <string name="discover_search_stocks">Пошук акцій або компаній</string>
     <string name="discover_news">Новини</string>

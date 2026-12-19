@@ -31,7 +31,11 @@ internal data class RateRemote(
 )
 
 @Serializable
-internal data class MarketsResponse(val practice: Boolean = false, val markets: List<MarketRemote> = emptyList())
+internal data class MarketsResponse(
+    val practice: Boolean = false,
+    val markets: List<MarketRemote> = emptyList(),
+    @SerialName("starting_cash") val startingCash: MoneyRemote? = null
+)
 
 @Serializable
 internal data class MarketRemote(

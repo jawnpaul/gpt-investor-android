@@ -60,7 +60,8 @@ internal fun MarketsResponse.toDomain() = PracticeAccess(
                 else -> remote.market == MARKET_NG
             }
         )
-    }
+    },
+    startingCash = startingCash?.toDomain()
 )
 
 internal fun AccountRemote.toDomain() = PracticeAccount(

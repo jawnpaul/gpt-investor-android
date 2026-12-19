@@ -26,6 +26,7 @@ import io.mockk.coVerifyOrder
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -33,6 +34,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -77,19 +79,20 @@ class WatchlistViewModelTest {
         Dispatchers.resetMain()
     }
 
+    private fun viewModel() = WatchlistViewModel(
+        watchlistRepository,
+        companyRepository,
+        premiumEventBus,
+        billingRepository,
+        analyticsLogger,
+        mockk<AlertsQuestionController>(relaxed = true),
+        practiceAvailability,
+        practiceTrading,
+        appPreferences
+    )
+
     private fun TestScope.subscribedViewModel(): WatchlistViewModel {
-        val vm =
-            WatchlistViewModel(
-                watchlistRepository,
-                companyRepository,
-                premiumEventBus,
-                billingRepository,
-                analyticsLogger,
-                mockk<AlertsQuestionController>(relaxed = true),
-                practiceAvailability,
-                practiceTrading,
-                appPreferences
-            )
+        val vm = viewModel()
         backgroundScope.launch { vm.uiState.collect { } }
         advanceUntilIdle()
         return vm
@@ -367,5 +370,38 @@ class WatchlistViewModelTest {
             appPreferences.setWatchlistPracticeView(true)
             appPreferences.setWatchlistPracticeView(false)
         }
+    }
+
+    @Test
+    fun `should move the switch while the watchlist is still loading`() = runTest(testDispatcher) {
+        val response = CompletableDeferred<Either<Failure, WatchlistData>>()
+        coEvery { watchlistRepository.getWatchlist() } coAnswers { response.await() }
+        practiceAccess.value = PracticeAccess(isOn = true, markets = emptyList())
+        val vm = subscribedViewModel()
+
+        vm.onEvent(WatchlistEvent.SelectPractice(practice = true))
+        advanceUntilIdle()
+
+        assertThat(vm.uiState.value.isPracticeView).isTrue()
+    }
+
+    @Test
+    fun `should move the switch at once after coming back to the tab`() = runTest(testDispatcher) {
+        coEvery { watchlistRepository.getWatchlist() } returns loaded("AAPL")
+        practiceAccess.value = PracticeAccess(isOn = true, markets = emptyList())
+        val vm = viewModel()
+        val firstVisit = backgroundScope.launch { vm.uiState.collect { } }
+        advanceUntilIdle()
+        firstVisit.cancel()
+        advanceTimeBy(10_000)
+        coEvery { watchlistRepository.getWatchlist() } coAnswers { CompletableDeferred<Nothing>().await() }
+
+        backgroundScope.launch { vm.uiState.collect { } }
+        vm.onEvent(WatchlistEvent.SelectPractice(practice = true))
+        advanceUntilIdle()
+
+        assertThat(vm.uiState.value.isPracticeView).isTrue()
+        assertThat(vm.uiState.value.watchlistItems.map { it.ticker }).containsExactly("AAPL")
+        coVerify(exactly = 2) { watchlistRepository.getWatchlist() }
     }
 }

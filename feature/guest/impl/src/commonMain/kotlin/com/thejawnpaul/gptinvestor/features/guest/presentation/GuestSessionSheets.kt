@@ -7,7 +7,12 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.thejawnpaul.gptinvestor.core.session.SessionLimitReason
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.Money
+import com.thejawnpaul.gptinvestor.features.practice.presentation.formatMoney
 import com.thejawnpaul.gptinvestor.guest.Res
+import com.thejawnpaul.gptinvestor.guest.guest_practice_not_now
+import com.thejawnpaul.gptinvestor.guest.guest_practice_title
+import com.thejawnpaul.gptinvestor.guest.guest_practice_title_no_amount
 import com.thejawnpaul.gptinvestor.guest.guest_session_expired_body_expired
 import com.thejawnpaul.gptinvestor.guest.guest_session_expired_body_limit
 import com.thejawnpaul.gptinvestor.guest.guest_session_expired_body_questions
@@ -80,6 +85,38 @@ internal fun GuestLockedActionSheet(
         onLogin = onLogin,
         modifier = modifier
     )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun GuestPracticeSheet(
+    startingCash: Money?,
+    onDismiss: () -> Unit,
+    onSignUp: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    GiBottomSheet(
+        onDismissRequest = onDismiss,
+        title = startingCash?.let {
+            stringResource(Res.string.guest_practice_title, formatMoney(it, dropWholeCents = true))
+        } ?: stringResource(Res.string.guest_practice_title_no_amount),
+        closeContentDescription = stringResource(GiRes.string.close),
+        modifier = modifier
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(GiSpace.x3)) {
+            GiButton(
+                text = stringResource(Res.string.guest_session_expired_sign_up),
+                onClick = onSignUp,
+                modifier = Modifier.fillMaxWidth()
+            )
+            GiButton(
+                text = stringResource(Res.string.guest_practice_not_now),
+                onClick = onDismiss,
+                modifier = Modifier.fillMaxWidth(),
+                variant = GiButtonVariant.Secondary
+            )
+        }
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)

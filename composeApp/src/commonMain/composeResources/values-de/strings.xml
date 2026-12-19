@@ -550,12 +550,14 @@
     <string name="home_digest_label_morning">Ihr Morgen-Briefing</string>
     <string name="home_digest_title">Neues zu Ihren Aktien</string>
     <string name="home_digest_read">Briefing lesen</string>
-    <string name="home_digest_empty_title">Neues zu Ihren Aktien – jeden Morgen</string>
-    <string name="home_digest_empty_subtitle">Fügen Sie eine Aktie hinzu, um Ihr erstes Briefing zu erhalten.</string>
+    <string name="home_digest_start_title">Starten Sie mit einer Aktie</string>
+    <string name="home_digest_pick_stock">Aktie auswählen</string>
+    <string name="home_no_stocks_title">Noch keine Aktien</string>
+    <string name="home_no_stocks_body">Folgen Sie einer Aktie, und ihre News landen jeden Morgen in Ihrem Briefing.</string>
+    <string name="home_add_ticker">%1$s hinzufügen</string>
     <string name="home_add_a_stock">Aktie hinzufügen</string>
     <string name="home_digest_get_notified">Benachrichtigen</string>
     <string name="home_your_watchlist">Ihre Watchlist</string>
-    <string name="home_popular_to_start">Beliebt für den Einstieg</string>
     <string name="home_top_story_meta">Top-Meldung · %1$s</string>
     <string name="discover_search_stocks">Aktien oder Unternehmen suchen</string>
     <string name="discover_news">Nachrichten</string>

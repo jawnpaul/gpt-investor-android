@@ -24,17 +24,18 @@ import com.thejawnpaul.gptinvestor.features.watchlist.presentation.state.Popular
 import com.thejawnpaul.gptinvestor.features.watchlist.presentation.state.WatchlistLoadError
 import com.thejawnpaul.gptinvestor.features.watchlist.presentation.state.WatchlistUiState
 import kotlin.time.Clock
-import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -45,7 +46,6 @@ import org.koin.core.annotation.Provided
 
 private const val PREMIUM_SOURCE_WATCHLIST = "watchlist"
 
-@OptIn(ExperimentalCoroutinesApi::class)
 @KoinViewModel
 class WatchlistViewModel(
     private val watchlistRepository: WatchlistRepository,
@@ -68,20 +68,25 @@ class WatchlistViewModel(
     fun onAlertsQuestionEvent(event: AlertsQuestionEvent) = alertsQuestionController.handleEvent(event)
     private val _uiState = MutableStateFlow(WatchlistUiState(isLoading = true))
     private val retryRequests = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+    private val screenShown = Channel<Unit>(Channel.CONFLATED)
 
     // Loads when the screen starts collecting, and again after any add/remove anywhere in the app
     // (e.g. company detail), a retry, or a verified purchase, so the tab never shows a stale list.
-    private val reloads = merge(watchlistRepository.changes, retryRequests, billingRepository.purchaseVerified)
-        .onStart { emit(Unit) }
-        .mapLatest { loadWatchlist() }
+    private val reloads = merge(
+        watchlistRepository.changes,
+        retryRequests,
+        billingRepository.purchaseVerified,
+        screenShown.receiveAsFlow()
+    )
 
     private val practiceView = MutableStateFlow(false)
 
     val uiState: StateFlow<WatchlistUiState> =
-        combine(_uiState, reloads, practiceAvailability.access, practiceView) { state, _, access, practiceView ->
+        combine(_uiState, practiceAvailability.access, practiceView) { state, access, practiceView ->
             val showSwitch = access.isOn && !state.requiresSignUp
             state.copy(showPracticeSwitch = showSwitch, isPracticeView = showSwitch && practiceView)
         }
+            .onStart { screenShown.trySend(Unit) }
             .stateIn(
                 scope = viewModelScope,
                 started = SharingStarted.WhileSubscribed(5_000),
@@ -93,8 +98,9 @@ class WatchlistViewModel(
 
     init {
         analyticsLogger.logEvent("watchlist-screen-viewed", emptyMap())
-        viewModelScope.launch { practiceTrading.refresh() }
+        viewModelScope.launch { reloads.collectLatest { loadWatchlist() } }
         viewModelScope.launch {
+            practiceTrading.refresh()
             val lastSidePractice = appPreferences.watchlistPracticeView.first() == true
             if (lastSidePractice &&
                 !practiceView.value &&

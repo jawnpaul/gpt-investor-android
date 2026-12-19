@@ -75,6 +75,17 @@ class PracticeRemoteTest {
     }
 
     @Test
+    fun `should read the starting cash a guest would get, and leave it out when missing`() {
+        val access = json.decodeFromString<MarketsResponse>(
+            """{"practice": true, "markets": [], "starting_cash": {"amount": 1000000, "currency": "USD"}}"""
+        ).toDomain()
+        val missing = json.decodeFromString<MarketsResponse>("""{"practice": true, "markets": []}""").toDomain()
+
+        assertThat(access.startingCash).isEqualTo(Money(amount = 1000000, currency = "USD"))
+        assertThat(missing.startingCash).isNull()
+    }
+
+    @Test
     fun `should keep practice on with no tradable markets when every market is paused`() {
         val access = json.decodeFromString<MarketsResponse>("""{"practice": true, "markets": []}""").toDomain()
 

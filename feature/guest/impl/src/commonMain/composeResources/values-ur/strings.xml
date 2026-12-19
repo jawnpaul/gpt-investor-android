@@ -12,4 +12,7 @@
     <string name="guest_limit_reached_description">GPT Investor سے سوالات پوچھتے رہنے کے لیے سائن اپ کریں۔</string>
     <string name="locked_action_title">اسے محفوظ کرنے کے لیے سائن اپ کریں</string>
     <string name="locked_action_body">وہ اسٹاکس اور مختصر معلومات محفوظ رکھنے کے لیے مفت اکاؤنٹ بنائیں جن کی آپ کو پروا ہے۔</string>
+    <string name="guest_practice_title">%1$s کے ساتھ مشق کریں</string>
+    <string name="guest_practice_title_no_amount">مشقی رقم سے اصلی اسٹاکس کی ٹریڈ کریں</string>
+    <string name="guest_practice_not_now">ابھی نہیں</string>
 </resources>

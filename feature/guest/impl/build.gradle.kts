@@ -10,6 +10,7 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             implementation(project(":feature:authentication:api"))
+            implementation(project(":feature:practice:api"))
             implementation(project(":core:preferences"))
             implementation(project(":core:session"))
             implementation(project(":remote:remote"))

@@ -12,4 +12,7 @@
     <string name="guest_limit_reached_description">Registrieren Sie sich, um GPT Investor weiterhin Fragen zu stellen.</string>
     <string name="locked_action_title">Registriere dich, um das zu speichern</string>
     <string name="locked_action_body">Erstelle ein kostenloses Konto, um die Aktien und Wissenshäppchen zu behalten, die dir wichtig sind.</string>
+    <string name="guest_practice_title">Übe mit %1$s</string>
+    <string name="guest_practice_title_no_amount">Handle echte Aktien mit Übungsgeld</string>
+    <string name="guest_practice_not_now">Nicht jetzt</string>
 </resources>

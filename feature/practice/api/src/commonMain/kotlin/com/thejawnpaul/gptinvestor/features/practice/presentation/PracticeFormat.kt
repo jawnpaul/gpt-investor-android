@@ -6,9 +6,6 @@ import com.thejawnpaul.gptinvestor.core.format.NumberStyle
 import com.thejawnpaul.gptinvestor.core.format.currentNumberStyle
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.Money
 import com.thejawnpaul.gptinvestor.practice.api.Res
-import com.thejawnpaul.gptinvestor.practice.api.practice_day_named
-import com.thejawnpaul.gptinvestor.practice.api.practice_day_today
-import com.thejawnpaul.gptinvestor.practice.api.practice_day_tomorrow
 import com.thejawnpaul.gptinvestor.practice.api.practice_when_day
 import com.thejawnpaul.gptinvestor.practice.api.practice_when_today
 import com.thejawnpaul.gptinvestor.practice.api.practice_when_tomorrow
@@ -66,7 +63,7 @@ fun isFlat(percent: Double): Boolean = (abs(percent) * 100).roundToLong() == 0L
 
 @Composable
 fun fillTimeText(at: Instant): String {
-    val time = remember(at) { FillTime(fillDay(at), formatClock(at), formatWeekday(at)) }
+    val time = rememberFillTime(at)
     return when (time.day) {
         FillDay.Today -> stringResource(Res.string.practice_when_today, time.clock)
         FillDay.Tomorrow -> stringResource(Res.string.practice_when_tomorrow, time.clock)
@@ -80,25 +77,12 @@ suspend fun fillTimeString(at: Instant): String = when (fillDay(at)) {
     FillDay.Later -> getString(Res.string.practice_when_day, formatWeekday(at), formatClock(at))
 }
 
-/** The fill day as a possessive, in the phone's own time: "today’s", "tomorrow’s" or "Monday’s". */
 @Composable
-fun fillDayPossessive(at: Instant): String {
-    val day = remember(at) { fillDay(at) }
-    val weekday = remember(at) { formatWeekday(at) }
-    return when (day) {
-        FillDay.Today -> stringResource(Res.string.practice_day_today)
-        FillDay.Tomorrow -> stringResource(Res.string.practice_day_tomorrow)
-        FillDay.Later -> stringResource(Res.string.practice_day_named, weekday)
-    }
-}
+fun rememberFillTime(at: Instant): FillTime = remember(at) { FillTime(fillDay(at), formatClock(at), formatWeekday(at)) }
 
-/** The fill time of day in the phone's own time and format, e.g. "3:30 PM". */
-@Composable
-fun fillClockText(at: Instant): String = remember(at) { formatClock(at) }
+data class FillTime(val day: FillDay, val clock: String, val weekday: String)
 
-private data class FillTime(val day: FillDay, val clock: String, val weekday: String)
-
-private enum class FillDay { Today, Tomorrow, Later }
+enum class FillDay { Today, Tomorrow, Later }
 
 private fun fillDay(at: Instant): FillDay {
     val zone = TimeZone.currentSystemDefault()
@@ -112,7 +96,6 @@ private fun fillDay(at: Instant): FillDay {
 
 internal expect fun formatClock(at: Instant): String
 
-// "4:00 PM" never breaks between the time and AM/PM (large text left "PM" alone on a line).
 internal fun String.keepTogether(): String = replace(' ', '\u00A0')
 
 internal expect fun formatWeekday(at: Instant): String

@@ -69,11 +69,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import com.thejawnpaul.gptinvestor.core.format.NumberStyle
 import com.thejawnpaul.gptinvestor.core.format.currentNumberStyle
+import com.thejawnpaul.gptinvestor.features.practice.presentation.FillDay
 import com.thejawnpaul.gptinvestor.features.practice.presentation.currencySymbol
-import com.thejawnpaul.gptinvestor.features.practice.presentation.fillClockText
-import com.thejawnpaul.gptinvestor.features.practice.presentation.fillDayPossessive
 import com.thejawnpaul.gptinvestor.features.practice.presentation.formatMoney
 import com.thejawnpaul.gptinvestor.features.practice.presentation.formatShares
+import com.thejawnpaul.gptinvestor.features.practice.presentation.rememberFillTime
 import com.thejawnpaul.gptinvestor.features.practice.presentation.state.ClosedLine
 import com.thejawnpaul.gptinvestor.features.practice.presentation.state.QuickAmount
 import com.thejawnpaul.gptinvestor.features.practice.presentation.state.TradeAvailable
@@ -92,12 +92,24 @@ import com.thejawnpaul.gptinvestor.practice.practice_amount
 import com.thejawnpaul.gptinvestor.practice.practice_available
 import com.thejawnpaul.gptinvestor.practice.practice_buy_amount
 import com.thejawnpaul.gptinvestor.practice.practice_buy_title
-import com.thejawnpaul.gptinvestor.practice.practice_closed_buy_close
 import com.thejawnpaul.gptinvestor.practice.practice_closed_buy_close_day
-import com.thejawnpaul.gptinvestor.practice.practice_closed_buy_open
-import com.thejawnpaul.gptinvestor.practice.practice_closed_sell_close
+import com.thejawnpaul.gptinvestor.practice.practice_closed_buy_close_day_untimed
+import com.thejawnpaul.gptinvestor.practice.practice_closed_buy_close_today
+import com.thejawnpaul.gptinvestor.practice.practice_closed_buy_close_today_untimed
+import com.thejawnpaul.gptinvestor.practice.practice_closed_buy_close_tomorrow
+import com.thejawnpaul.gptinvestor.practice.practice_closed_buy_close_tomorrow_untimed
+import com.thejawnpaul.gptinvestor.practice.practice_closed_buy_open_day
+import com.thejawnpaul.gptinvestor.practice.practice_closed_buy_open_today
+import com.thejawnpaul.gptinvestor.practice.practice_closed_buy_open_tomorrow
 import com.thejawnpaul.gptinvestor.practice.practice_closed_sell_close_day
-import com.thejawnpaul.gptinvestor.practice.practice_closed_sell_open
+import com.thejawnpaul.gptinvestor.practice.practice_closed_sell_close_day_untimed
+import com.thejawnpaul.gptinvestor.practice.practice_closed_sell_close_today
+import com.thejawnpaul.gptinvestor.practice.practice_closed_sell_close_today_untimed
+import com.thejawnpaul.gptinvestor.practice.practice_closed_sell_close_tomorrow
+import com.thejawnpaul.gptinvestor.practice.practice_closed_sell_close_tomorrow_untimed
+import com.thejawnpaul.gptinvestor.practice.practice_closed_sell_open_day
+import com.thejawnpaul.gptinvestor.practice.practice_closed_sell_open_today
+import com.thejawnpaul.gptinvestor.practice.practice_closed_sell_open_tomorrow
 import com.thejawnpaul.gptinvestor.practice.practice_enter_amount
 import com.thejawnpaul.gptinvestor.practice.practice_enter_shares
 import com.thejawnpaul.gptinvestor.practice.practice_failed_buy
@@ -139,6 +151,7 @@ import com.thejawnpaul.gptinvestor.theme.components.giReject
 import com.thejawnpaul.gptinvestor.theme.components.rememberSettleScale
 import com.thejawnpaul.gptinvestor.theme.components.textStyle
 import com.thejawnpaul.gptinvestor.theme.isReducedMotionEnabled
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -206,8 +219,10 @@ internal fun PracticeTradeSheet(
                     }
                 }
             }
-            Column(verticalArrangement = Arrangement.spacedBy(GiSpace.x2)) {
-                sheet.closed?.let { ClosedLineRow(it) }
+            Column {
+                Folding(target = sheet.closed, contentKey = { it != null }) { line ->
+                    if (line != null) ClosedLineRow(line = line, modifier = Modifier.padding(bottom = GiSpace.x2))
+                }
                 TradeButton(
                     text = buttonText(sheet.button),
                     enabled = sheet.canSubmit,
@@ -220,7 +235,7 @@ internal fun PracticeTradeSheet(
                     style = GiTextStyle.Meta,
                     color = colors.muted,
                     textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth().padding(top = GiSpace.x2)
                 )
             }
             Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.ime.exclude(WindowInsets.navigationBars)))
@@ -299,32 +314,19 @@ private fun buttonText(label: TradeButtonLabel): String = when (label) {
     is TradeButtonLabel.Sell -> stringResource(Res.string.practice_sell_shares, label.shares, label.ticker)
 }
 
-/** One line above the button while the market is closed (board 19a–19d): clock, then when and at which price. */
 @Composable
-private fun ClosedLineRow(line: ClosedLine) {
+private fun ClosedLineRow(line: ClosedLine, modifier: Modifier = Modifier) {
     val colors = GiTheme.colors
     val buy = line.side == TradeSide.Buy
-    val day = fillDayPossessive(line.day)
-    val text = when {
-        !line.atClose -> stringResource(
-            if (buy) Res.string.practice_closed_buy_open else Res.string.practice_closed_sell_open,
-            day,
-            fillClockText(line.time ?: line.day)
-        )
-        line.time != null -> stringResource(
-            if (buy) Res.string.practice_closed_buy_close else Res.string.practice_closed_sell_close,
-            day,
-            fillClockText(line.time)
-        )
-        else -> stringResource(
-            if (buy) Res.string.practice_closed_buy_close_day else Res.string.practice_closed_sell_close_day,
-            day
-        )
-    }
+    val day = rememberFillTime(line.day)
+    val clock = (line.time ?: line.day.takeIf { !line.atClose })?.let { rememberFillTime(it).clock }
+    val resource = closedLineText(buy = buy, atClose = line.atClose, timed = clock != null, day = day.day)
+    val args = listOfNotNull(day.weekday.takeIf { day.day == FillDay.Later }, clock)
+    val text = stringResource(resource, *args.toTypedArray())
     Row(
         horizontalArrangement = Arrangement.spacedBy(GiSpace.x2),
         verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite }
+        modifier = modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite }
     ) {
         Icon(
             imageVector = GiIcons.clock,
@@ -334,6 +336,51 @@ private fun ClosedLineRow(line: ClosedLine) {
         )
         GiText(text = text, style = GiTextStyle.BodySmall, color = colors.ink, fontWeight = FontWeight.Medium)
     }
+}
+
+private fun closedLineText(buy: Boolean, atClose: Boolean, timed: Boolean, day: FillDay): StringResource = when {
+    !atClose -> if (buy) {
+        day.pick(
+            Res.string.practice_closed_buy_open_today,
+            Res.string.practice_closed_buy_open_tomorrow,
+            Res.string.practice_closed_buy_open_day
+        )
+    } else {
+        day.pick(
+            Res.string.practice_closed_sell_open_today,
+            Res.string.practice_closed_sell_open_tomorrow,
+            Res.string.practice_closed_sell_open_day
+        )
+    }
+    timed -> if (buy) {
+        day.pick(
+            Res.string.practice_closed_buy_close_today,
+            Res.string.practice_closed_buy_close_tomorrow,
+            Res.string.practice_closed_buy_close_day
+        )
+    } else {
+        day.pick(
+            Res.string.practice_closed_sell_close_today,
+            Res.string.practice_closed_sell_close_tomorrow,
+            Res.string.practice_closed_sell_close_day
+        )
+    }
+    buy -> day.pick(
+        Res.string.practice_closed_buy_close_today_untimed,
+        Res.string.practice_closed_buy_close_tomorrow_untimed,
+        Res.string.practice_closed_buy_close_day_untimed
+    )
+    else -> day.pick(
+        Res.string.practice_closed_sell_close_today_untimed,
+        Res.string.practice_closed_sell_close_tomorrow_untimed,
+        Res.string.practice_closed_sell_close_day_untimed
+    )
+}
+
+private fun FillDay.pick(today: StringResource, tomorrow: StringResource, later: StringResource) = when (this) {
+    FillDay.Today -> today
+    FillDay.Tomorrow -> tomorrow
+    FillDay.Later -> later
 }
 
 @Composable

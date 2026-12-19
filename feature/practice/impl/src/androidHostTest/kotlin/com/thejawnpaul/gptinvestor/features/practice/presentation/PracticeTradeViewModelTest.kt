@@ -186,7 +186,7 @@ class PracticeTradeViewModelTest {
         val opens = Instant.fromEpochSeconds(1_800_000_000)
         repository.access.value = PracticeAccess(
             isOn = true,
-            markets = listOf(usMarket.copy(market = "NG", isOpen = false, nextOpen = opens))
+            markets = listOf(usMarket.copy(market = "NG", isOpen = false, nextOpen = opens, fillsAtClose = true))
         )
         val vm = PracticeTradeViewModel(repository, analyticsLogger)
         backgroundScope.launch { vm.state.collect { } }

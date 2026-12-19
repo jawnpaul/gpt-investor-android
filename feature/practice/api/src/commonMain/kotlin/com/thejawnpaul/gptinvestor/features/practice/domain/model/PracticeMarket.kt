@@ -8,5 +8,6 @@ data class PracticeMarket(
     val fractionalShares: Boolean,
     val isOpen: Boolean,
     val nextOpen: Instant?,
-    val minimumBuy: Money
+    val minimumBuy: Money,
+    val fillsAtClose: Boolean = false
 )

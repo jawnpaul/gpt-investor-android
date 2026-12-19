@@ -143,7 +143,7 @@ internal class PracticeTradeViewModel(
             check = when {
                 !changed -> next.check
                 order == null -> Check.Idle
-                else -> Check.Pending(current.toUi(account).hint)
+                else -> Check.Pending(current.toUi(account).hint, current.queuedAt())
             },
             previewing = order,
             key = if (changed) newKey() else next.key
@@ -282,7 +282,7 @@ internal const val EVENT_PRACTICE_TRADE_FAILED = "practice-trade-failed"
 internal sealed interface Check {
     data object Idle : Check
 
-    data class Pending(val shown: TradeHint) : Check
+    data class Pending(val shown: TradeHint, val queuedAt: Instant?) : Check
 
     data class Ok(val preview: OrderPreview) : Check
 
@@ -329,7 +329,7 @@ internal data class Draft(
 
     fun toUi(account: PracticeAccount): TradeSheetUi {
         val order = order(account)
-        val queuedAt = (check as? Check.Ok)?.preview?.takeIf { it.queued }?.fillsAt
+        val queuedAt = queuedAt()
         return TradeSheetUi(
             ticker = ticker,
             canSwitchSide = canSwitchSide,
@@ -371,9 +371,15 @@ internal data class Draft(
         }
     }
 
+    fun queuedAt(): Instant? = when (val c = check) {
+        is Check.Ok -> c.preview.fillsAt.takeIf { c.preview.queued }
+        is Check.Pending -> c.queuedAt
+        else -> null
+    }
+
     private fun closedLine(queuedAt: Instant?): ClosedLine? {
         if (market.isOpen && queuedAt == null) return null
-        val atClose = market.market.equals(NGX, ignoreCase = true)
+        val atClose = market.fillsAtClose
         val day = queuedAt ?: market.nextOpen ?: return null
         return ClosedLine(side, atClose, day, queuedAt ?: market.nextOpen.takeIf { !atClose })
     }
@@ -401,7 +407,6 @@ internal data class Draft(
 
     private companion object {
         const val SHARE_DECIMALS = 4
-        const val NGX = "NG"
         val QUICK_AMOUNTS = listOf(5_000L, 10_000L, 50_000L)
     }
 }

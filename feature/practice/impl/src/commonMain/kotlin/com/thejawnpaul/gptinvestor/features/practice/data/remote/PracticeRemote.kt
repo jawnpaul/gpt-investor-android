@@ -40,7 +40,8 @@ internal data class MarketRemote(
     @SerialName("fractional_shares") val fractionalShares: Boolean = false,
     @SerialName("is_open") val isOpen: Boolean = false,
     @SerialName("next_open") val nextOpen: Long? = null,
-    @SerialName("minimum_buy") val minimumBuy: MoneyRemote
+    @SerialName("minimum_buy") val minimumBuy: MoneyRemote,
+    @SerialName("fill_price") val fillPrice: String? = null
 )
 
 @Serializable

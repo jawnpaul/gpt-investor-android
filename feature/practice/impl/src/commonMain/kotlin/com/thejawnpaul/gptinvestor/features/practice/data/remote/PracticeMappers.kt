@@ -31,7 +31,10 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
-private val KNOWN_MARKETS = setOf("US", "NG")
+private const val MARKET_NG = "NG"
+private const val FILL_PRICE_OPEN = "open"
+private const val FILL_PRICE_CLOSE = "close"
+private val KNOWN_MARKETS = setOf("US", MARKET_NG)
 
 private fun Long.toInstant(): Instant = Instant.fromEpochSeconds(this)
 
@@ -50,7 +53,12 @@ internal fun MarketsResponse.toDomain() = PracticeAccess(
             fractionalShares = remote.fractionalShares,
             isOpen = remote.isOpen,
             nextOpen = remote.nextOpen?.toInstant(),
-            minimumBuy = remote.minimumBuy.toDomain()
+            minimumBuy = remote.minimumBuy.toDomain(),
+            fillsAtClose = when (remote.fillPrice) {
+                FILL_PRICE_CLOSE -> true
+                FILL_PRICE_OPEN -> false
+                else -> remote.market == MARKET_NG
+            }
         )
     }
 )

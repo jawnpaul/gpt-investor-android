@@ -49,6 +49,32 @@ class PracticeRemoteTest {
     }
 
     @Test
+    fun `should read the fill price and fall back to NG filling at the close`() {
+        val access = json.decodeFromString<MarketsResponse>(
+            """
+            {"practice": true, "markets": [
+              {"market": "US", "currency": "USD", "fill_price": "close",
+               "minimum_buy": {"amount": 100, "currency": "USD"}},
+              {"market": "NG", "currency": "NGN", "fill_price": "open",
+               "minimum_buy": {"amount": 100, "currency": "NGN"}}
+            ]}
+            """.trimIndent()
+        ).toDomain()
+        val fallback = json.decodeFromString<MarketsResponse>(
+            """
+            {"practice": true, "markets": [
+              {"market": "US", "currency": "USD", "minimum_buy": {"amount": 100, "currency": "USD"}},
+              {"market": "NG", "currency": "NGN", "fill_price": "noon",
+               "minimum_buy": {"amount": 100, "currency": "NGN"}}
+            ]}
+            """.trimIndent()
+        ).toDomain()
+
+        assertThat(access.markets.map { it.fillsAtClose }).containsExactly(true, false).inOrder()
+        assertThat(fallback.markets.map { it.fillsAtClose }).containsExactly(false, true).inOrder()
+    }
+
+    @Test
     fun `should keep practice on with no tradable markets when every market is paused`() {
         val access = json.decodeFromString<MarketsResponse>("""{"practice": true, "markets": []}""").toDomain()
 

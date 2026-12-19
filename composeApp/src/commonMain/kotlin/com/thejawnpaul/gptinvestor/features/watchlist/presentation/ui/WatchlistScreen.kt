@@ -247,8 +247,6 @@ private fun WatchlistHeader(
         if (viewSwitch == null) {
             WatchlistTitleRow(onSearch = onSearch, subtitle = subtitle)
         } else {
-            // With the switch, the title row is the same on both sides and the count line sits under
-            // the switch, so the switch never moves when you change side.
             WatchlistTitleRow(onSearch = onSearch, subtitle = null)
             Box(
                 modifier = Modifier.padding(

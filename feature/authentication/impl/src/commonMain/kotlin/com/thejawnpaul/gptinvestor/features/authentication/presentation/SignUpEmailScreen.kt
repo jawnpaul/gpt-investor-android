@@ -274,7 +274,6 @@ private fun SignUpEmailForm(
             prefix = stringResource(Res.string.auth_have_account_lead),
             action = loginText,
             onClick = { onEvent(SignUpUiEvent.GoToLogin) },
-            // x8 pushed the link half off small phones (Nexus 5X); the free space above already separates it.
             modifier = Modifier.padding(top = GiSpace.x2)
         )
     }

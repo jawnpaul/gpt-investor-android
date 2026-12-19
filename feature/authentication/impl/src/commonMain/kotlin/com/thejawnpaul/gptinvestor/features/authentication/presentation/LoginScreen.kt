@@ -263,7 +263,6 @@ internal fun LoginScreen(
                     prefix = stringResource(Res.string.auth_new_here_lead),
                     action = signUpText,
                     onClick = { onEvent(LoginUiEvent.GoToSignUp) },
-                    // x8 pushed the link half off small phones (Nexus 5X); the free space above already separates it.
                     modifier = Modifier.padding(top = GiSpace.x2)
                 )
             }

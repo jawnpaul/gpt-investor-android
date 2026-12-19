@@ -95,7 +95,6 @@ class WatchlistViewModel(
         analyticsLogger.logEvent("watchlist-screen-viewed", emptyMap())
         viewModelScope.launch { practiceTrading.refresh() }
         viewModelScope.launch {
-            // Reopen the side last used; the switch still hides it when practice is off.
             if (appPreferences.watchlistPracticeView.first() == true && !practiceView.value) {
                 showPractice(PORTFOLIO_SOURCE_LAST_SIDE)
             }

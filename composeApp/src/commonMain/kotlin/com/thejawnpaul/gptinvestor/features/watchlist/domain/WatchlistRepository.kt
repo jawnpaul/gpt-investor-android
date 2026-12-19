@@ -93,6 +93,8 @@ class WatchlistRepositoryImpl(
         } else {
             Either.Left(Failure.ServerError)
         }
+    } catch (e: CancellationException) {
+        throw e
     } catch (e: Exception) {
         Either.Left(Failure.NetworkConnection)
     }

@@ -43,12 +43,9 @@ fun GiLogoTile(
         modifier = modifier
             .size(size)
             .clip(GiRadius.sm)
-            .background(background)
             .clearAndSetSemantics { },
         contentAlignment = Alignment.Center
     ) {
-        // Logos fit inside the tile on white, as they are drawn on white, so wide wordmarks (Micron) aren't cut off.
-        // While loading or if loading fails, the initials keep their coloured tile.
         GiImage(
             url = imageUrl,
             modifier = Modifier.fillMaxSize().background(Color.White),

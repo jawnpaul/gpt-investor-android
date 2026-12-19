@@ -54,7 +54,6 @@ fun GiText(
     maxLines: Int = Int.MAX_VALUE,
     overflow: TextOverflow = TextOverflow.Clip,
     minLines: Int = 1,
-    // LineBreak.Heading balances the lines, so a short title or line never leaves one or two words alone at the end.
     lineBreak: LineBreak? = null
 ) {
     Text(

@@ -299,6 +299,12 @@ class DataStoreAppPreferences(private val dataStore: DataStore<Preferences>) : A
         }
     }
 
+    override suspend fun clearWatchlistPracticeView() {
+        dataStore.edit { preferences ->
+            preferences.remove(WATCHLIST_PRACTICE_VIEW_KEY)
+        }
+    }
+
     override val hasPracticeIntroSeen: Flow<Boolean?> = dataStore.data.map { preferences ->
         preferences[HAS_SEEN_PRACTICE_INTRO_KEY]
     }
@@ -306,6 +312,12 @@ class DataStoreAppPreferences(private val dataStore: DataStore<Preferences>) : A
     override suspend fun setHasPracticeIntroSeen(seen: Boolean) {
         dataStore.edit { preferences ->
             preferences[HAS_SEEN_PRACTICE_INTRO_KEY] = seen
+        }
+    }
+
+    override suspend fun clearHasPracticeIntroSeen() {
+        dataStore.edit { preferences ->
+            preferences.remove(HAS_SEEN_PRACTICE_INTRO_KEY)
         }
     }
 

@@ -87,7 +87,6 @@
     <string name="practice_leaderboard_you">Ви</string>
     <string name="practice_leaderboard_of">з %1$s</string>
     <string name="practice_leaderboard_footer">Тренувальні прибутки. Без призів.</string>
-    <string name="practice_leaderboard_join">Здійсніть угоду, щоб приєднатися</string>
     <string name="practice_leaderboard_error_title">Не вдалося завантажити рейтинг</string>
     <string name="practice_leaderboard_empty_title">У рейтингу ще нікого немає</string>
     <string name="practice_leaderboard_empty_body">Здійсніть тренувальну угоду й станьте першим.</string>

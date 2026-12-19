@@ -90,6 +90,24 @@ class PracticeLeaderboardViewModelTest {
     }
 
     @Test
+    fun `should pass each player's flag through and drop a blank one`() = runTest(testDispatcher) {
+        repository.boardResult = { period, _ ->
+            Either.Right(
+                page(
+                    period,
+                    entry(1, 4821, 38.1).copy(countryFlag = "https://flagcdn.com/h120/ng.png"),
+                    entry(2, 7048, 6.42).copy(countryCode = "PK", countryFlag = " ")
+                )
+            )
+        }
+        val vm = openBoard()
+
+        val rows = vm.players.getValue(LeaderboardPeriod.Week).asSnapshot()
+
+        assertThat(rows.map { it.countryFlag }).containsExactly("https://flagcdn.com/h120/ng.png", null).inOrder()
+    }
+
+    @Test
     fun `should load the next page while the server says there is more`() = runTest(testDispatcher) {
         repository.boardResult = { period, page ->
             Either.Right(

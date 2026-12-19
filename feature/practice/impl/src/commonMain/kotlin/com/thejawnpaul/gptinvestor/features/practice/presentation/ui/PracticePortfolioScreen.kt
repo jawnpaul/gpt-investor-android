@@ -136,7 +136,8 @@ internal fun PracticePortfolioScreen(
             is PortfolioContent.Empty -> PortfolioEmpty(
                 content = content,
                 onOpenCompany = onOpenCompany,
-                onFindStock = onFindStock
+                onFindStock = onFindStock,
+                onOpenLeaderboard = onOpenLeaderboard
             )
             is PortfolioContent.Portfolio -> PortfolioList(
                 content = content,
@@ -354,7 +355,12 @@ private fun ValueRow(label: String, value: String) {
 }
 
 @Composable
-private fun PortfolioEmpty(content: PortfolioContent.Empty, onOpenCompany: (String) -> Unit, onFindStock: () -> Unit) {
+private fun PortfolioEmpty(
+    content: PortfolioContent.Empty,
+    onOpenCompany: (String) -> Unit,
+    onFindStock: () -> Unit,
+    onOpenLeaderboard: () -> Unit
+) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(
@@ -374,6 +380,18 @@ private fun PortfolioEmpty(content: PortfolioContent.Empty, onOpenCompany: (Stri
                 body = stringResource(Res.string.practice_empty_body),
                 modifier = Modifier.animateItem()
             )
+        }
+        // Board 22 (19 Dec): new users see the leaderboard straight away, as the same row they get after an order, without a rank.
+        item(key = "leaderboard", contentType = "cash") {
+            GiListGroup(modifier = Modifier.animateItem()) {
+                EntryRow(
+                    label = stringResource(Res.string.practice_leaderboard),
+                    value = null,
+                    valueStyle = GiTextStyle.Label,
+                    valueColor = GiTheme.colors.ink,
+                    onClick = onOpenLeaderboard
+                )
+            }
         }
         if (content.suggestions.isNotEmpty()) {
             item(key = "suggestions", contentType = "section") {

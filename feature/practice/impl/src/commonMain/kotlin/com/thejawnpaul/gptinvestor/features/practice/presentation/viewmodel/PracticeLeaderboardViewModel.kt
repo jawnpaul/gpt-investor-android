@@ -144,6 +144,7 @@ internal class PracticeLeaderboardViewModel(
         rank = rank,
         investorNumber = investorNumber,
         countryCode = countryCode,
+        countryFlag = countryFlag?.takeIf { it.isNotBlank() },
         returnPct = returnPct,
         isYou = you != null && investorNumber == you
     )

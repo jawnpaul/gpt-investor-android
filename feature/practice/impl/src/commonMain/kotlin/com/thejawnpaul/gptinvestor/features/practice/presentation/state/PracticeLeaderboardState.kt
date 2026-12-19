@@ -23,6 +23,7 @@ data class LeaderboardRowUi(
     val rank: Int,
     val investorNumber: Long,
     val countryCode: String?,
+    val countryFlag: String? = null,
     val returnPct: Double,
     val isYou: Boolean
 ) {

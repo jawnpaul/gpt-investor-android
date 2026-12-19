@@ -1,12 +1,12 @@
 package com.thejawnpaul.gptinvestor
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterExitState
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleOut
-import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
@@ -19,6 +19,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.navigation.compose.rememberNavController
 import coil3.ImageLoader
@@ -44,7 +45,6 @@ import com.thejawnpaul.gptinvestor.features.splash.CoinStartScreen
 import com.thejawnpaul.gptinvestor.theme.GPTInvestorTheme
 import com.thejawnpaul.gptinvestor.theme.GiEasing
 import com.thejawnpaul.gptinvestor.theme.GiMotion
-import com.thejawnpaul.gptinvestor.theme.isReducedMotionEnabled
 import io.ktor.http.decodeURLPart
 import kotlin.time.Clock
 import kotlinx.coroutines.delay
@@ -85,7 +85,7 @@ fun App(
     startScreenState.targetState = !startScreenDone
     val startScreenOnTop = opensOnHome == null ||
         (opensOnHome == true && (startScreenState.currentState || !startScreenState.isIdle))
-    val reducedMotion = isReducedMotionEnabled()
+    val systemDark = isSystemInDarkTheme()
     var isNavGraphReady by remember { mutableStateOf(false) }
 
     val navController = rememberNavController()
@@ -98,7 +98,11 @@ fun App(
     }
 
     LaunchedEffect(themePreference, opensOnHome) {
-        if (themePreference != null && opensOnHome != null) currentOnReady()
+        if (themePreference != null && opensOnHome != null) {
+            withFrameNanos { }
+            withFrameNanos { }
+            currentOnReady()
+        }
     }
 
     LaunchedEffect(coinsShown) {
@@ -178,13 +182,17 @@ fun App(
         }.collectAsState(initial = false)
         GPTInvestorTheme(
             userThemePreference = themePreference,
-            systemBarsDark = if (onAuthEntry || startScreenOnTop) true else null
+            systemBarsDark = when {
+                onAuthEntry -> true
+                startScreenOnTop -> systemDark
+                else -> null
+            }
         ) {
             Box(modifier = modifier.fillMaxSize()) {
                 val session = hasSession
                 val opensOn = opensOnHome
                 if (opensOn == null) {
-                    BlankStartScreen()
+                    BlankStartScreen(isDark = systemDark)
                 } else if (session != null && (!opensOn || startScreenDone)) {
                     SetUpNavGraph(
                         navController = navController,
@@ -201,32 +209,12 @@ fun App(
                     AnimatedVisibility(
                         visibleState = startScreenState,
                         enter = EnterTransition.None,
-                        exit = if (reducedMotion) {
-                            fadeOut(tween(GiMotion.SLOW, easing = GiEasing.standard))
-                        } else {
-                            slideOutVertically(
-                                animationSpec = tween(
-                                    durationMillis = LIFT_OFF_MS,
-                                    delayMillis = GiMotion.INSTANT,
-                                    easing = GiEasing.standard
-                                ),
-                                targetOffsetY = { -it }
-                            )
-                        }
+                        exit = fadeOut(tween(GiMotion.SLOW, easing = GiEasing.standard))
                     ) {
                         CoinStartScreen(
-                            onCoinsAppear = { coinsShown = true },
-                            contentModifier = if (reducedMotion) {
-                                Modifier
-                            } else {
-                                Modifier.animateEnterExit(
-                                    exit = fadeOut(tween(GiMotion.FAST, easing = GiEasing.emphasised)) +
-                                        scaleOut(
-                                            tween(GiMotion.FAST, easing = GiEasing.emphasised),
-                                            targetScale = START_SCREEN_EXIT_SCALE
-                                        )
-                                )
-                            }
+                            isDark = systemDark,
+                            leaving = transition.targetState != EnterExitState.Visible,
+                            onCoinsAppear = { coinsShown = true }
                         )
                     }
                 }
@@ -236,8 +224,6 @@ fun App(
 }
 
 private const val START_SCREEN_HOLD_MS = 800L
-private const val LIFT_OFF_MS = 500
-private const val START_SCREEN_EXIT_SCALE = 0.92f
 
 internal fun currentTimezoneSettings(): UpdateUserSettingsRequest {
     val timeZone = TimeZone.currentSystemDefault()

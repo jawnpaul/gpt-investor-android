@@ -5,6 +5,7 @@ import com.google.common.truth.Truth.assertThat
 import com.thejawnpaul.gptinvestor.analytics.AnalyticsLogger
 import com.thejawnpaul.gptinvestor.core.functional.Either
 import com.thejawnpaul.gptinvestor.core.functional.Failure
+import com.thejawnpaul.gptinvestor.core.preferences.AppPreferences
 import com.thejawnpaul.gptinvestor.features.billing.domain.repository.IBillingRepository
 import com.thejawnpaul.gptinvestor.features.company.domain.repository.ICompanyRepository
 import com.thejawnpaul.gptinvestor.features.digest.data.remote.model.RecommendedDigestCompany
@@ -21,6 +22,7 @@ import com.thejawnpaul.gptinvestor.features.watchlist.domain.model.WatchlistItem
 import com.thejawnpaul.gptinvestor.features.watchlist.presentation.state.WatchlistLoadError
 import io.mockk.coEvery
 import io.mockk.coVerify
+import io.mockk.coVerifyOrder
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
@@ -58,6 +60,11 @@ class WatchlistViewModelTest {
         every { portfolioRequests } returns this@WatchlistViewModelTest.portfolioRequests
     }
 
+    private val savedPracticeView = MutableStateFlow<Boolean?>(null)
+    private val appPreferences: AppPreferences = mockk(relaxed = true) {
+        every { watchlistPracticeView } returns savedPracticeView
+    }
+
     @Before
     fun setUp() {
         Dispatchers.setMain(testDispatcher)
@@ -80,7 +87,8 @@ class WatchlistViewModelTest {
                 analyticsLogger,
                 mockk<AlertsQuestionController>(relaxed = true),
                 practiceAvailability,
-                practiceTrading
+                practiceTrading,
+                appPreferences
             )
         backgroundScope.launch { vm.uiState.collect { } }
         advanceUntilIdle()
@@ -97,7 +105,8 @@ class WatchlistViewModelTest {
             analyticsLogger,
             mockk<AlertsQuestionController>(relaxed = true),
             practiceAvailability,
-            practiceTrading
+            practiceTrading,
+            appPreferences
         )
         advanceUntilIdle()
 
@@ -178,7 +187,8 @@ class WatchlistViewModelTest {
                 analyticsLogger,
                 mockk<AlertsQuestionController>(relaxed = true),
                 practiceAvailability,
-                practiceTrading
+                practiceTrading,
+                appPreferences
             )
 
         vm.actions.test {
@@ -198,7 +208,8 @@ class WatchlistViewModelTest {
                 analyticsLogger,
                 mockk<AlertsQuestionController>(relaxed = true),
                 practiceAvailability,
-                practiceTrading
+                practiceTrading,
+                appPreferences
             )
 
         vm.actions.test {
@@ -316,5 +327,45 @@ class WatchlistViewModelTest {
 
         assertThat(vm.uiState.value.isPracticeView).isFalse()
         verify(exactly = 0) { analyticsLogger.logEvent("practice-portfolio-viewed", any()) }
+    }
+
+    @Test
+    fun `should reopen practice when it was the side last used`() = runTest(testDispatcher) {
+        coEvery { watchlistRepository.getWatchlist() } returns loaded("AAPL")
+        practiceAccess.value = PracticeAccess(isOn = true, markets = emptyList())
+        savedPracticeView.value = true
+
+        val vm = subscribedViewModel()
+
+        assertThat(vm.uiState.value.isPracticeView).isTrue()
+        verify { analyticsLogger.logEvent("practice-portfolio-viewed", mapOf("source" to "watchlist_last_side")) }
+    }
+
+    @Test
+    fun `should stay on watching when practice is saved but turned off`() = runTest(testDispatcher) {
+        coEvery { watchlistRepository.getWatchlist() } returns loaded("AAPL")
+        savedPracticeView.value = true
+
+        val vm = subscribedViewModel()
+
+        assertThat(vm.uiState.value.isPracticeView).isFalse()
+        verify(exactly = 0) { analyticsLogger.logEvent("practice-portfolio-viewed", any()) }
+    }
+
+    @Test
+    fun `should save the side the user picks`() = runTest(testDispatcher) {
+        coEvery { watchlistRepository.getWatchlist() } returns loaded("AAPL")
+        practiceAccess.value = PracticeAccess(isOn = true, markets = emptyList())
+        val vm = subscribedViewModel()
+
+        vm.onEvent(WatchlistEvent.SelectPractice(practice = true))
+        advanceUntilIdle()
+        vm.onEvent(WatchlistEvent.SelectPractice(practice = false))
+        advanceUntilIdle()
+
+        coVerifyOrder {
+            appPreferences.setWatchlistPracticeView(true)
+            appPreferences.setWatchlistPracticeView(false)
+        }
     }
 }

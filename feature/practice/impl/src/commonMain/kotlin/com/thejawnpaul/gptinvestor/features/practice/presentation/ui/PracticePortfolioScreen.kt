@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -35,15 +36,18 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.OrderSide
 import com.thejawnpaul.gptinvestor.features.practice.presentation.PracticePortfolioCard
 import com.thejawnpaul.gptinvestor.features.practice.presentation.fillTimeText
+import com.thejawnpaul.gptinvestor.features.practice.presentation.formatCount
 import com.thejawnpaul.gptinvestor.features.practice.presentation.formatMoney
 import com.thejawnpaul.gptinvestor.features.practice.presentation.formatOrdinal
 import com.thejawnpaul.gptinvestor.features.practice.presentation.formatShares
@@ -65,12 +69,13 @@ import com.thejawnpaul.gptinvestor.practice.practice_leaderboard
 import com.thejawnpaul.gptinvestor.practice.practice_portfolio_error_body
 import com.thejawnpaul.gptinvestor.practice.practice_portfolio_error_title
 import com.thejawnpaul.gptinvestor.practice.practice_portfolio_loading
+import com.thejawnpaul.gptinvestor.practice.practice_queued_info
+import com.thejawnpaul.gptinvestor.practice.practice_queued_info_label
 import com.thejawnpaul.gptinvestor.practice.practice_shares_count
+import com.thejawnpaul.gptinvestor.practice.practice_side_buy
+import com.thejawnpaul.gptinvestor.practice.practice_side_sell
 import com.thejawnpaul.gptinvestor.practice.practice_suggestions
-import com.thejawnpaul.gptinvestor.practice.practice_trade_count
 import com.thejawnpaul.gptinvestor.practice.practice_waiting
-import com.thejawnpaul.gptinvestor.practice.practice_waiting_buys
-import com.thejawnpaul.gptinvestor.practice.practice_waiting_sells
 import com.thejawnpaul.gptinvestor.theme.GiEasing
 import com.thejawnpaul.gptinvestor.theme.GiMotion
 import com.thejawnpaul.gptinvestor.theme.GiRadius
@@ -80,6 +85,7 @@ import com.thejawnpaul.gptinvestor.theme.Res as GiRes
 import com.thejawnpaul.gptinvestor.theme.components.GiButton
 import com.thejawnpaul.gptinvestor.theme.components.GiDivider
 import com.thejawnpaul.gptinvestor.theme.components.GiIcons
+import com.thejawnpaul.gptinvestor.theme.components.GiInfoTooltip
 import com.thejawnpaul.gptinvestor.theme.components.GiListGroup
 import com.thejawnpaul.gptinvestor.theme.components.GiSkeleton
 import com.thejawnpaul.gptinvestor.theme.components.GiStock
@@ -89,12 +95,13 @@ import com.thejawnpaul.gptinvestor.theme.components.GiTextStyle
 import com.thejawnpaul.gptinvestor.theme.isReducedMotionEnabled
 import com.thejawnpaul.gptinvestor.theme.try_again
 import org.jetbrains.compose.resources.painterResource
-import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 private val Illustration = 160.dp
 private val TextColumn = 300.dp
 private const val SKELETON_HOLDINGS = 3
+private val SECTION_HEADING_HEIGHT = 16.dp
+private val INFO_ICON_PULL = 10.dp
 
 @Composable
 internal fun PracticePortfolioScreen(
@@ -132,7 +139,8 @@ internal fun PracticePortfolioScreen(
             is PortfolioContent.Empty -> PortfolioEmpty(
                 content = content,
                 onOpenCompany = onOpenCompany,
-                onFindStock = onFindStock
+                onFindStock = onFindStock,
+                onOpenLeaderboard = onOpenLeaderboard
             )
             is PortfolioContent.Portfolio -> PortfolioList(
                 content = content,
@@ -184,9 +192,7 @@ private fun PortfolioList(
                 GiDivider()
                 EntryRow(
                     label = stringResource(Res.string.practice_history),
-                    value = content.tradeCount?.let {
-                        pluralStringResource(Res.plurals.practice_trade_count, it, it)
-                    },
+                    value = content.tradeCount?.let { formatCount(it) },
                     valueStyle = GiTextStyle.LabelRegular,
                     valueColor = GiTheme.colors.muted,
                     onClick = onOpenHistory
@@ -195,7 +201,12 @@ private fun PortfolioList(
         }
         if (content.waitingOrders.isNotEmpty()) {
             item(key = "waiting", contentType = "section") {
-                Section(title = stringResource(Res.string.practice_waiting), modifier = Modifier.animateItem()) {
+                Section(
+                    title = stringResource(Res.string.practice_waiting),
+                    info = stringResource(Res.string.practice_queued_info),
+                    infoDescription = stringResource(Res.string.practice_queued_info_label),
+                    modifier = Modifier.animateItem()
+                ) {
                     content.waitingOrders.forEachIndexed { index, order ->
                         if (index > 0) GiDivider()
                         WaitingRow(
@@ -250,26 +261,19 @@ internal fun LazyItemScope.StockSection(
 
 @Composable
 private fun WaitingRow(order: WaitingOrderUi, onClick: (() -> Unit)?) {
+    val colors = GiTheme.colors
+    val buy = order.side == OrderSide.Buy
     val time = order.fillsAt?.let { fillTimeText(it) }
     GiStockRow(
         stock = GiStock(
             initials = initials(order.ticker),
             brandColor = Color.Unspecified,
             title = order.name,
-            subtitle = time?.let {
-                stringResource(
-                    if (order.side ==
-                        OrderSide.Buy
-                    ) {
-                        Res.string.practice_waiting_buys
-                    } else {
-                        Res.string.practice_waiting_sells
-                    },
-                    it
-                )
-            } ?: order.ticker,
+            subtitle = time ?: order.ticker,
             percent = null,
-            imageUrl = order.logoUrl
+            imageUrl = order.logoUrl,
+            subtitleLead = stringResource(if (buy) Res.string.practice_side_buy else Res.string.practice_side_sell),
+            subtitleLeadColor = if (buy) colors.gain else colors.loss
         ),
         price = order.amount?.let { formatMoney(it) }
             ?: order.shares?.let { stringResource(Res.string.practice_shares_count, formatShares(it)) },
@@ -278,14 +282,40 @@ private fun WaitingRow(order: WaitingOrderUi, onClick: (() -> Unit)?) {
 }
 
 @Composable
-private fun Section(title: String, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+private fun Section(
+    title: String,
+    modifier: Modifier = Modifier,
+    info: String? = null,
+    infoDescription: String? = null,
+    content: @Composable () -> Unit
+) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(GiSpace.x2)) {
-        GiText(
-            text = title,
-            modifier = Modifier.padding(horizontal = GiSpace.x1).semantics { heading() },
-            style = GiTextStyle.Eyebrow,
-            color = GiTheme.colors.muted
-        )
+        Row(
+            modifier = Modifier.padding(horizontal = GiSpace.x1).heightIn(min = SECTION_HEADING_HEIGHT),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            GiText(
+                text = title,
+                modifier = Modifier.semantics { heading() },
+                style = GiTextStyle.Eyebrow,
+                color = GiTheme.colors.muted
+            )
+            if (info != null) {
+                GiInfoTooltip(
+                    text = info,
+                    contentDescription = infoDescription ?: title,
+                    modifier = Modifier
+                        .offset(x = -INFO_ICON_PULL)
+                        .layout { measurable, constraints ->
+                            val placeable = measurable.measure(
+                                constraints.copy(minHeight = 0, maxHeight = Constraints.Infinity)
+                            )
+                            val height = minOf(placeable.height, SECTION_HEADING_HEIGHT.roundToPx())
+                            layout(placeable.width, height) { placeable.place(0, (height - placeable.height) / 2) }
+                        }
+                )
+            }
+        }
         GiListGroup { content() }
     }
 }
@@ -333,7 +363,12 @@ private fun ValueRow(label: String, value: String) {
 }
 
 @Composable
-private fun PortfolioEmpty(content: PortfolioContent.Empty, onOpenCompany: (String) -> Unit, onFindStock: () -> Unit) {
+private fun PortfolioEmpty(
+    content: PortfolioContent.Empty,
+    onOpenCompany: (String) -> Unit,
+    onFindStock: () -> Unit,
+    onOpenLeaderboard: () -> Unit
+) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(
@@ -353,6 +388,17 @@ private fun PortfolioEmpty(content: PortfolioContent.Empty, onOpenCompany: (Stri
                 body = stringResource(Res.string.practice_empty_body),
                 modifier = Modifier.animateItem()
             )
+        }
+        item(key = "leaderboard", contentType = "cash") {
+            GiListGroup(modifier = Modifier.animateItem()) {
+                EntryRow(
+                    label = stringResource(Res.string.practice_leaderboard),
+                    value = null,
+                    valueStyle = GiTextStyle.Label,
+                    valueColor = GiTheme.colors.ink,
+                    onClick = onOpenLeaderboard
+                )
+            }
         }
         if (content.suggestions.isNotEmpty()) {
             item(key = "suggestions", contentType = "section") {

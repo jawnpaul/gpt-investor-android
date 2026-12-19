@@ -8,6 +8,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -20,6 +21,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
@@ -27,6 +29,7 @@ import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -56,7 +59,6 @@ import com.thejawnpaul.gptinvestor.practice.practice_leaderboard_empty_title
 import com.thejawnpaul.gptinvestor.practice.practice_leaderboard_error_title
 import com.thejawnpaul.gptinvestor.practice.practice_leaderboard_footer
 import com.thejawnpaul.gptinvestor.practice.practice_leaderboard_investor
-import com.thejawnpaul.gptinvestor.practice.practice_leaderboard_join
 import com.thejawnpaul.gptinvestor.practice.practice_leaderboard_loading
 import com.thejawnpaul.gptinvestor.practice.practice_leaderboard_more_error
 import com.thejawnpaul.gptinvestor.practice.practice_leaderboard_of
@@ -76,6 +78,7 @@ import com.thejawnpaul.gptinvestor.theme.components.GiDeltaPill
 import com.thejawnpaul.gptinvestor.theme.components.GiEmptyState
 import com.thejawnpaul.gptinvestor.theme.components.GiErrorState
 import com.thejawnpaul.gptinvestor.theme.components.GiIcons
+import com.thejawnpaul.gptinvestor.theme.components.GiImage
 import com.thejawnpaul.gptinvestor.theme.components.GiListGroup
 import com.thejawnpaul.gptinvestor.theme.components.GiSegmentedControl
 import com.thejawnpaul.gptinvestor.theme.components.GiSkeleton
@@ -83,7 +86,6 @@ import com.thejawnpaul.gptinvestor.theme.components.GiSpinner
 import com.thejawnpaul.gptinvestor.theme.components.GiText
 import com.thejawnpaul.gptinvestor.theme.components.GiTextStyle
 import com.thejawnpaul.gptinvestor.theme.components.GiTopBar
-import com.thejawnpaul.gptinvestor.theme.components.GiTopBarTitleStyle
 import com.thejawnpaul.gptinvestor.theme.components.giLazyListGroup
 import com.thejawnpaul.gptinvestor.theme.components.isLargeText
 import com.thejawnpaul.gptinvestor.theme.isReducedMotionEnabled
@@ -106,13 +108,12 @@ internal fun PracticeLeaderboardScreen(
     val isEmpty = players.itemCount == 0
     val listStates = LeaderboardPeriod.entries.associateWith { rememberLazyListState() }
     val listState = listStates.getValue(state.period)
-    val hasBar = state.you is LeaderboardYouUi.Ranked || state.you == LeaderboardYouUi.Unranked
+    val hasBar = state.you is LeaderboardYouUi.Ranked
     Column(modifier = modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars)) {
         GiTopBar(
             title = stringResource(Res.string.practice_leaderboard),
             onBack = { onEvent(PracticeLeaderboardEvent.Back) },
-            backContentDescription = stringResource(GiRes.string.back),
-            titleStyle = GiTopBarTitleStyle.Page
+            backContentDescription = stringResource(GiRes.string.back)
         )
         LazyColumn(
             modifier = Modifier
@@ -205,12 +206,12 @@ internal fun PracticeLeaderboardScreen(
                 }
             }
         }
-        YouBar(you = state.you, onMakeTrade = { onEvent(PracticeLeaderboardEvent.MakeTrade) })
+        YouBar(you = state.you)
     }
 }
 
 @Composable
-private fun YouBar(you: LeaderboardYouUi, onMakeTrade: () -> Unit) {
+private fun YouBar(you: LeaderboardYouUi) {
     val reducedMotion = isReducedMotionEnabled()
     AnimatedContent(
         targetState = you,
@@ -225,7 +226,7 @@ private fun YouBar(you: LeaderboardYouUi, onMakeTrade: () -> Unit) {
         contentKey = { it::class },
         label = "leaderboard_you"
     ) { target ->
-        if (target is LeaderboardYouUi.Ranked || target == LeaderboardYouUi.Unranked) {
+        if (target is LeaderboardYouUi.Ranked) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -237,24 +238,16 @@ private fun YouBar(you: LeaderboardYouUi, onMakeTrade: () -> Unit) {
                         .windowInsetsPadding(WindowInsets.navigationBars)
                         .padding(horizontal = GiSpace.gutter, vertical = GiSpace.x3)
                 ) {
-                    if (target is LeaderboardYouUi.Ranked) {
-                        GiListGroup {
-                            BoardRow(
-                                rank = target.rank,
-                                title = stringResource(Res.string.practice_leaderboard_you),
-                                subtitle = stringResource(
-                                    Res.string.practice_leaderboard_of,
-                                    formatCount(target.players)
-                                ),
-                                returnPct = target.returnPct,
-                                highlighted = true
-                            )
-                        }
-                    } else {
-                        GiButton(
-                            text = stringResource(Res.string.practice_leaderboard_join),
-                            onClick = onMakeTrade,
-                            modifier = Modifier.fillMaxWidth()
+                    GiListGroup {
+                        BoardRow(
+                            rank = target.rank,
+                            title = stringResource(Res.string.practice_leaderboard_you),
+                            subtitle = stringResource(
+                                Res.string.practice_leaderboard_of,
+                                formatCount(target.players)
+                            ),
+                            returnPct = target.returnPct,
+                            highlighted = true
                         )
                     }
                 }
@@ -270,6 +263,7 @@ private fun PlayerRow(row: LeaderboardRowUi, modifier: Modifier = Modifier) {
         rank = row.rank,
         title = if (row.isYou) stringResource(Res.string.practice_leaderboard_you) else investor,
         subtitle = row.countryCode?.let { countryName(it) },
+        flagUrl = row.countryFlag,
         returnPct = row.returnPct,
         highlighted = row.isYou,
         modifier = modifier
@@ -283,7 +277,8 @@ private fun BoardRow(
     subtitle: String?,
     returnPct: Double,
     highlighted: Boolean,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    flagUrl: String? = null
 ) {
     val largeText = isLargeText()
     Row(
@@ -312,13 +307,27 @@ private fun BoardRow(
                 overflow = TextOverflow.Ellipsis
             )
             if (subtitle != null) {
-                GiText(
-                    text = subtitle,
-                    style = GiTextStyle.Meta,
-                    color = GiTheme.colors.muted,
-                    maxLines = if (largeText) Int.MAX_VALUE else 1,
-                    overflow = TextOverflow.Ellipsis
-                )
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(GiSpace.x2),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    if (flagUrl != null) {
+                        GiImage(
+                            url = flagUrl,
+                            modifier = Modifier
+                                .size(width = 18.dp, height = 12.dp)
+                                .border(1.dp, GiTheme.colors.line, FlagShape),
+                            shape = FlagShape
+                        )
+                    }
+                    GiText(
+                        text = subtitle,
+                        style = GiTextStyle.Meta,
+                        color = GiTheme.colors.muted,
+                        maxLines = if (largeText) Int.MAX_VALUE else 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
             }
         }
         GiDeltaPill(percent = returnPct)
@@ -387,3 +396,5 @@ private fun AppendError(onRetry: () -> Unit) {
         )
     }
 }
+
+private val FlagShape = RoundedCornerShape(2.dp)

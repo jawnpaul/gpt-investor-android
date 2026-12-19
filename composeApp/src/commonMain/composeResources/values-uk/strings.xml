@@ -203,7 +203,7 @@
     <string name="check_connection_try_again">Перевірте з’єднання та спробуйте ще раз.</string>
     <string name="x_of_y">%1$d з %2$d</string>
     <string name="x_companies">%1$d компаній</string>
-    <string name="watchlist_title">Список спостереження</string>
+    <string name="watchlist_title">Мої акції</string>
     <string name="build_your_watchlist">Створіть список спостереження</string>
     <string name="watchlist_empty_description">Відстежуйте акції, які вас цікавлять. Ми повідомимо про звіти, важливі новини та все, що може змінити вашу тезу.</string>
     <string name="browse_top_picks">Переглянути топ-підбірки</string>
@@ -238,6 +238,9 @@
     <string name="brief_spotlight_watchlist_desc">Збережіть цю компанію у своєму списку спостереження</string>
     <string name="trade_spotlight_title">Спробуйте навчальну торгівлю</string>
     <string name="trade_spotlight_desc">Купіть цю акцію за навчальні гроші. Справжні гроші не витрачаються.</string>
+    <string name="practice_intro_title">Торгуйте справжніми акціями з %1$s навчальних грошей</string>
+    <string name="practice_intro_title_no_amount">Торгуйте справжніми акціями з навчальними грошима</string>
+    <string name="practice_intro_start">Почати практику</string>
     <string name="share_brief">Поділитися оглядом</string>
     <string name="ask_about_this">Запитати про це</string>
     <string name="not_financial_advice">Не є фінансовою порадою.</string>

@@ -18,6 +18,7 @@ import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeMarket
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeOrder
 import com.thejawnpaul.gptinvestor.features.practice.domain.repository.IPracticeRepository
 import com.thejawnpaul.gptinvestor.features.practice.presentation.formatShares
+import com.thejawnpaul.gptinvestor.features.practice.presentation.state.ClosedLine
 import com.thejawnpaul.gptinvestor.features.practice.presentation.state.PracticeTradeUiState
 import com.thejawnpaul.gptinvestor.features.practice.presentation.state.QuickAmount
 import com.thejawnpaul.gptinvestor.features.practice.presentation.state.TradeAvailable
@@ -28,6 +29,7 @@ import com.thejawnpaul.gptinvestor.features.practice.presentation.state.TradeOut
 import com.thejawnpaul.gptinvestor.features.practice.presentation.state.TradeSheetUi
 import com.thejawnpaul.gptinvestor.features.practice.presentation.state.TradeSide
 import kotlin.time.Clock
+import kotlin.time.Instant
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 import kotlinx.coroutines.FlowPreview
@@ -141,7 +143,7 @@ internal class PracticeTradeViewModel(
             check = when {
                 !changed -> next.check
                 order == null -> Check.Idle
-                else -> Check.Pending(current.toUi(account).hint)
+                else -> Check.Pending(current.toUi(account).hint, current.queuedAt())
             },
             previewing = order,
             key = if (changed) newKey() else next.key
@@ -280,7 +282,7 @@ internal const val EVENT_PRACTICE_TRADE_FAILED = "practice-trade-failed"
 internal sealed interface Check {
     data object Idle : Check
 
-    data class Pending(val shown: TradeHint) : Check
+    data class Pending(val shown: TradeHint, val queuedAt: Instant?) : Check
 
     data class Ok(val preview: OrderPreview) : Check
 
@@ -327,7 +329,7 @@ internal data class Draft(
 
     fun toUi(account: PracticeAccount): TradeSheetUi {
         val order = order(account)
-        val queuedAt = (check as? Check.Ok)?.preview?.takeIf { it.queued }?.fillsAt
+        val queuedAt = queuedAt()
         return TradeSheetUi(
             ticker = ticker,
             canSwitchSide = canSwitchSide,
@@ -343,13 +345,10 @@ internal data class Draft(
             quickAmounts = if (side == TradeSide.Buy) quickAmounts(account.cash, order) else emptyList(),
             button = when (order) {
                 null -> if (side == TradeSide.Buy) TradeButtonLabel.EnterAmount else TradeButtonLabel.EnterShares
-                is OrderRequest.Buy -> TradeButtonLabel.Buy(
-                    Money(order.amount, account.cash.currency),
-                    ticker,
-                    queuedAt
-                )
-                is OrderRequest.Sell -> TradeButtonLabel.Sell(input.trimEnd('.'), ticker, queuedAt)
+                is OrderRequest.Buy -> TradeButtonLabel.Buy(Money(order.amount, account.cash.currency), ticker)
+                is OrderRequest.Sell -> TradeButtonLabel.Sell(input.trimEnd('.'), ticker)
             },
+            closed = closedLine(queuedAt),
             canSubmit = canSubmit(account),
             placing = placing,
             placed = placed,
@@ -359,18 +358,30 @@ internal data class Draft(
 
     private fun hint(account: PracticeAccount, order: OrderRequest?): TradeHint = when (val c = check) {
         is Check.Ok -> when (side) {
-            TradeSide.Buy -> TradeHint.BuyEstimate(c.preview.shares, c.preview.price, c.preview.queuedAt())
-            TradeSide.Sell -> TradeHint.SellEstimate(c.preview.total, c.preview.price, c.preview.queuedAt())
+            TradeSide.Buy -> TradeHint.BuyEstimate(c.preview.shares, c.preview.price)
+            TradeSide.Sell -> TradeHint.SellEstimate(c.preview.total, c.preview.price)
         }
         is Check.Blocked -> c.hint
         is Check.Pending -> c.shown
         Check.Idle, Check.Unchecked -> when {
             order != null -> TradeHint.None
-            else -> market.nextOpen?.takeIf { !market.isOpen }?.let { TradeHint.Closed(it) }
-                ?: account.holdings.firstOrNull { it.ticker.equals(ticker, ignoreCase = true) }
-                    ?.let { TradeHint.PerShare(it.price) }
+            else -> account.holdings.firstOrNull { it.ticker.equals(ticker, ignoreCase = true) }
+                ?.let { TradeHint.PerShare(it.price) }
                 ?: TradeHint.None
         }
+    }
+
+    fun queuedAt(): Instant? = when (val c = check) {
+        is Check.Ok -> c.preview.fillsAt.takeIf { c.preview.queued }
+        is Check.Pending -> c.queuedAt
+        else -> null
+    }
+
+    private fun closedLine(queuedAt: Instant?): ClosedLine? {
+        if (queuedAt == null && (market.isOpen || (check as? Check.Ok)?.preview?.queued == false)) return null
+        val atClose = market.fillsAtClose
+        val day = queuedAt ?: market.nextOpen ?: return null
+        return ClosedLine(side, atClose, day, queuedAt ?: market.nextOpen.takeIf { !atClose })
     }
 
     private fun quickAmounts(cash: Money, order: OrderRequest?): List<QuickAmount> {
@@ -399,8 +410,6 @@ internal data class Draft(
         val QUICK_AMOUNTS = listOf(5_000L, 10_000L, 50_000L)
     }
 }
-
-private fun OrderPreview.queuedAt() = fillsAt.takeIf { queued }
 
 internal fun PracticeAccount.holdingShares(ticker: String): String? =
     holdings.firstOrNull { it.ticker.equals(ticker, ignoreCase = true) }?.shares

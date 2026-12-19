@@ -68,6 +68,7 @@ class CompanyViewModelPracticeTest {
     private val practiceTrading: PracticeTrading = mockk(relaxed = true)
     private val briefSpotlightSeen = MutableStateFlow<Boolean?>(true)
     private val tradeSpotlightSeen = MutableStateFlow<Boolean?>(null)
+    private val practiceIntroSeen = MutableStateFlow<Boolean?>(true)
     private val stock = MutableStateFlow(PracticeStock.None)
 
     @Before
@@ -76,6 +77,7 @@ class CompanyViewModelPracticeTest {
         coEvery { modelsRepository.getAvailableModels() } returns Result.success(emptyList())
         every { appPreferences.hasBriefSpotlightSeen } returns briefSpotlightSeen
         every { appPreferences.hasTradeSpotlightSeen } returns tradeSpotlightSeen
+        every { appPreferences.hasPracticeIntroSeen } returns practiceIntroSeen
         every { practiceTrading.stock("JNJ", "US") } returns stock
         every { getCompanyBriefUseCase(any(), any()) } answers {
             secondArg<(Either<Failure, CompanyBrief>) -> Unit>().invoke(Either.Right(brief))
@@ -184,6 +186,57 @@ class CompanyViewModelPracticeTest {
         verify {
             analyticsLogger.logEvent(EVENT_PRACTICE_SIGNUP_PROMPTED, mapOf("source" to "company", "ticker" to "JNJ"))
         }
+    }
+
+    @Test
+    fun `should explain practice money once before a new practiser's first trade`() = runTest(testDispatcher) {
+        stock.value = tradable
+        practiceIntroSeen.value = null
+        val vm = subscribedViewModel()
+
+        vm.handleCompanyDetailEvent(CompanyDetailEvent.TradePractice)
+        advanceUntilIdle()
+
+        assertThat(vm.selectedCompany.value.showPracticeIntro).isTrue()
+        verify(exactly = 0) { practiceTrading.openTrade(any()) }
+        verify { analyticsLogger.logEvent("practice-intro-shown", mapOf("source" to "company", "ticker" to "JNJ")) }
+
+        vm.handleCompanyDetailEvent(CompanyDetailEvent.StartPractising)
+        advanceUntilIdle()
+
+        assertThat(vm.selectedCompany.value.showPracticeIntro).isFalse()
+        verify { practiceTrading.openTrade(TradeRequest("JNJ", "US", "company")) }
+        coVerify { appPreferences.setHasPracticeIntroSeen(true) }
+    }
+
+    @Test
+    fun `should not open the trade sheet when the practice money sheet is closed`() = runTest(testDispatcher) {
+        stock.value = tradable
+        practiceIntroSeen.value = null
+        val vm = subscribedViewModel()
+
+        vm.handleCompanyDetailEvent(CompanyDetailEvent.TradePractice)
+        advanceUntilIdle()
+        vm.handleCompanyDetailEvent(CompanyDetailEvent.DismissPracticeIntro)
+        advanceUntilIdle()
+
+        assertThat(vm.selectedCompany.value.showPracticeIntro).isFalse()
+        verify(exactly = 0) { practiceTrading.openTrade(any()) }
+        verify { analyticsLogger.logEvent("practice-intro-dismissed", mapOf("source" to "company", "ticker" to "JNJ")) }
+        coVerify { appPreferences.setHasPracticeIntroSeen(true) }
+    }
+
+    @Test
+    fun `should skip the practice money sheet for someone who has traded`() = runTest(testDispatcher) {
+        stock.value = tradable.copy(isNewPractiser = false)
+        practiceIntroSeen.value = null
+        val vm = subscribedViewModel()
+
+        vm.handleCompanyDetailEvent(CompanyDetailEvent.TradePractice)
+        advanceUntilIdle()
+
+        assertThat(vm.selectedCompany.value.showPracticeIntro).isFalse()
+        verify { practiceTrading.openTrade(TradeRequest("JNJ", "US", "company")) }
     }
 
     private companion object {

@@ -58,6 +58,7 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.OffsetMapping
 import androidx.compose.ui.text.input.TextFieldValue
@@ -68,10 +69,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import com.thejawnpaul.gptinvestor.core.format.NumberStyle
 import com.thejawnpaul.gptinvestor.core.format.currentNumberStyle
+import com.thejawnpaul.gptinvestor.features.practice.presentation.FillDay
 import com.thejawnpaul.gptinvestor.features.practice.presentation.currencySymbol
-import com.thejawnpaul.gptinvestor.features.practice.presentation.fillTimeText
 import com.thejawnpaul.gptinvestor.features.practice.presentation.formatMoney
 import com.thejawnpaul.gptinvestor.features.practice.presentation.formatShares
+import com.thejawnpaul.gptinvestor.features.practice.presentation.rememberFillTime
+import com.thejawnpaul.gptinvestor.features.practice.presentation.state.ClosedLine
 import com.thejawnpaul.gptinvestor.features.practice.presentation.state.QuickAmount
 import com.thejawnpaul.gptinvestor.features.practice.presentation.state.TradeAvailable
 import com.thejawnpaul.gptinvestor.features.practice.presentation.state.TradeButtonLabel
@@ -84,20 +87,34 @@ import com.thejawnpaul.gptinvestor.features.practice.presentation.viewmodel.grou
 import com.thejawnpaul.gptinvestor.features.practice.presentation.viewmodel.rawOffset
 import com.thejawnpaul.gptinvestor.practice.Res
 import com.thejawnpaul.gptinvestor.practice.practice_about_shares
-import com.thejawnpaul.gptinvestor.practice.practice_about_shares_when
 import com.thejawnpaul.gptinvestor.practice.practice_about_value
-import com.thejawnpaul.gptinvestor.practice.practice_about_value_when
 import com.thejawnpaul.gptinvestor.practice.practice_amount
 import com.thejawnpaul.gptinvestor.practice.practice_available
 import com.thejawnpaul.gptinvestor.practice.practice_buy_amount
-import com.thejawnpaul.gptinvestor.practice.practice_buy_amount_when
 import com.thejawnpaul.gptinvestor.practice.practice_buy_title
+import com.thejawnpaul.gptinvestor.practice.practice_closed_buy_close_day
+import com.thejawnpaul.gptinvestor.practice.practice_closed_buy_close_day_untimed
+import com.thejawnpaul.gptinvestor.practice.practice_closed_buy_close_today
+import com.thejawnpaul.gptinvestor.practice.practice_closed_buy_close_today_untimed
+import com.thejawnpaul.gptinvestor.practice.practice_closed_buy_close_tomorrow
+import com.thejawnpaul.gptinvestor.practice.practice_closed_buy_close_tomorrow_untimed
+import com.thejawnpaul.gptinvestor.practice.practice_closed_buy_open_day
+import com.thejawnpaul.gptinvestor.practice.practice_closed_buy_open_today
+import com.thejawnpaul.gptinvestor.practice.practice_closed_buy_open_tomorrow
+import com.thejawnpaul.gptinvestor.practice.practice_closed_sell_close_day
+import com.thejawnpaul.gptinvestor.practice.practice_closed_sell_close_day_untimed
+import com.thejawnpaul.gptinvestor.practice.practice_closed_sell_close_today
+import com.thejawnpaul.gptinvestor.practice.practice_closed_sell_close_today_untimed
+import com.thejawnpaul.gptinvestor.practice.practice_closed_sell_close_tomorrow
+import com.thejawnpaul.gptinvestor.practice.practice_closed_sell_close_tomorrow_untimed
+import com.thejawnpaul.gptinvestor.practice.practice_closed_sell_open_day
+import com.thejawnpaul.gptinvestor.practice.practice_closed_sell_open_today
+import com.thejawnpaul.gptinvestor.practice.practice_closed_sell_open_tomorrow
 import com.thejawnpaul.gptinvestor.practice.practice_enter_amount
 import com.thejawnpaul.gptinvestor.practice.practice_enter_shares
 import com.thejawnpaul.gptinvestor.practice.practice_failed_buy
 import com.thejawnpaul.gptinvestor.practice.practice_failed_sell
 import com.thejawnpaul.gptinvestor.practice.practice_invalid
-import com.thejawnpaul.gptinvestor.practice.practice_market_closed
 import com.thejawnpaul.gptinvestor.practice.practice_max
 import com.thejawnpaul.gptinvestor.practice.practice_minimum
 import com.thejawnpaul.gptinvestor.practice.practice_minimum_unknown
@@ -106,7 +123,6 @@ import com.thejawnpaul.gptinvestor.practice.practice_offline
 import com.thejawnpaul.gptinvestor.practice.practice_over_limit
 import com.thejawnpaul.gptinvestor.practice.practice_per_share
 import com.thejawnpaul.gptinvestor.practice.practice_sell_shares
-import com.thejawnpaul.gptinvestor.practice.practice_sell_shares_when
 import com.thejawnpaul.gptinvestor.practice.practice_shares
 import com.thejawnpaul.gptinvestor.practice.practice_side_buy
 import com.thejawnpaul.gptinvestor.practice.practice_side_sell
@@ -135,6 +151,7 @@ import com.thejawnpaul.gptinvestor.theme.components.giReject
 import com.thejawnpaul.gptinvestor.theme.components.rememberSettleScale
 import com.thejawnpaul.gptinvestor.theme.components.textStyle
 import com.thejawnpaul.gptinvestor.theme.isReducedMotionEnabled
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -202,7 +219,10 @@ internal fun PracticeTradeSheet(
                     }
                 }
             }
-            Column(verticalArrangement = Arrangement.spacedBy(GiSpace.x2)) {
+            Column {
+                Folding(target = sheet.closed, contentKey = { it != null }) { line ->
+                    if (line != null) ClosedLineRow(line = line, modifier = Modifier.padding(bottom = GiSpace.x2))
+                }
                 TradeButton(
                     text = buttonText(sheet.button),
                     enabled = sheet.canSubmit,
@@ -215,7 +235,7 @@ internal fun PracticeTradeSheet(
                     style = GiTextStyle.Meta,
                     color = colors.muted,
                     textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth().padding(top = GiSpace.x2)
                 )
             }
             Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.ime.exclude(WindowInsets.navigationBars)))
@@ -272,14 +292,11 @@ private fun <T> Folding(target: T, contentKey: (T) -> Any?, content: @Composable
 @Composable
 private fun hintText(hint: TradeHint): String = when (hint) {
     TradeHint.None -> ""
-    is TradeHint.Closed -> stringResource(Res.string.practice_market_closed, fillTimeText(hint.opensAt))
     is TradeHint.PerShare -> stringResource(Res.string.practice_per_share, formatMoney(hint.price))
-    is TradeHint.BuyEstimate -> hint.fillsAt?.let {
-        stringResource(Res.string.practice_about_shares_when, formatShares(hint.shares), fillTimeText(it))
-    } ?: stringResource(Res.string.practice_about_shares, formatShares(hint.shares), formatMoney(hint.price))
-    is TradeHint.SellEstimate -> hint.fillsAt?.let {
-        stringResource(Res.string.practice_about_value_when, formatMoney(hint.total), fillTimeText(it))
-    } ?: stringResource(Res.string.practice_about_value, formatMoney(hint.total), formatMoney(hint.price))
+    is TradeHint.BuyEstimate ->
+        stringResource(Res.string.practice_about_shares, formatShares(hint.shares), formatMoney(hint.price))
+    is TradeHint.SellEstimate ->
+        stringResource(Res.string.practice_about_value, formatMoney(hint.total), formatMoney(hint.price))
     is TradeHint.BelowMinimum -> hint.minimum?.let {
         stringResource(Res.string.practice_minimum, formatMoney(it, dropWholeCents = true))
     } ?: stringResource(Res.string.practice_minimum_unknown)
@@ -292,16 +309,78 @@ private fun hintText(hint: TradeHint): String = when (hint) {
 private fun buttonText(label: TradeButtonLabel): String = when (label) {
     TradeButtonLabel.EnterAmount -> stringResource(Res.string.practice_enter_amount)
     TradeButtonLabel.EnterShares -> stringResource(Res.string.practice_enter_shares)
-    is TradeButtonLabel.Buy -> {
-        val amount = formatMoney(label.amount, dropWholeCents = true)
-        label.fillsAt?.let {
-            stringResource(Res.string.practice_buy_amount_when, amount, label.ticker, fillTimeText(it))
-        }
-            ?: stringResource(Res.string.practice_buy_amount, amount, label.ticker)
+    is TradeButtonLabel.Buy ->
+        stringResource(Res.string.practice_buy_amount, formatMoney(label.amount, dropWholeCents = true), label.ticker)
+    is TradeButtonLabel.Sell -> stringResource(Res.string.practice_sell_shares, label.shares, label.ticker)
+}
+
+@Composable
+private fun ClosedLineRow(line: ClosedLine, modifier: Modifier = Modifier) {
+    val colors = GiTheme.colors
+    val buy = line.side == TradeSide.Buy
+    val day = rememberFillTime(line.day)
+    val clock = (line.time ?: line.day.takeIf { !line.atClose })?.let { rememberFillTime(it).clock }
+    val resource = closedLineText(buy = buy, atClose = line.atClose, timed = clock != null, day = day.day)
+    val args = listOfNotNull(day.weekday.takeIf { day.day == FillDay.Later }, clock)
+    val text = stringResource(resource, *args.toTypedArray())
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(GiSpace.x2),
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite }
+    ) {
+        Icon(
+            imageVector = GiIcons.clock,
+            contentDescription = null,
+            tint = colors.muted,
+            modifier = Modifier.size(GiIconSize.sm)
+        )
+        GiText(text = text, style = GiTextStyle.BodySmall, color = colors.ink, fontWeight = FontWeight.Medium)
     }
-    is TradeButtonLabel.Sell -> label.fillsAt?.let {
-        stringResource(Res.string.practice_sell_shares_when, label.shares, label.ticker, fillTimeText(it))
-    } ?: stringResource(Res.string.practice_sell_shares, label.shares, label.ticker)
+}
+
+private fun closedLineText(buy: Boolean, atClose: Boolean, timed: Boolean, day: FillDay): StringResource = when {
+    !atClose -> if (buy) {
+        day.pick(
+            Res.string.practice_closed_buy_open_today,
+            Res.string.practice_closed_buy_open_tomorrow,
+            Res.string.practice_closed_buy_open_day
+        )
+    } else {
+        day.pick(
+            Res.string.practice_closed_sell_open_today,
+            Res.string.practice_closed_sell_open_tomorrow,
+            Res.string.practice_closed_sell_open_day
+        )
+    }
+    timed -> if (buy) {
+        day.pick(
+            Res.string.practice_closed_buy_close_today,
+            Res.string.practice_closed_buy_close_tomorrow,
+            Res.string.practice_closed_buy_close_day
+        )
+    } else {
+        day.pick(
+            Res.string.practice_closed_sell_close_today,
+            Res.string.practice_closed_sell_close_tomorrow,
+            Res.string.practice_closed_sell_close_day
+        )
+    }
+    buy -> day.pick(
+        Res.string.practice_closed_buy_close_today_untimed,
+        Res.string.practice_closed_buy_close_tomorrow_untimed,
+        Res.string.practice_closed_buy_close_day_untimed
+    )
+    else -> day.pick(
+        Res.string.practice_closed_sell_close_today_untimed,
+        Res.string.practice_closed_sell_close_tomorrow_untimed,
+        Res.string.practice_closed_sell_close_day_untimed
+    )
+}
+
+private fun FillDay.pick(today: StringResource, tomorrow: StringResource, later: StringResource) = when (this) {
+    FillDay.Today -> today
+    FillDay.Tomorrow -> tomorrow
+    FillDay.Later -> later
 }
 
 @Composable

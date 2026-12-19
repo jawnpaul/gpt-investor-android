@@ -5,11 +5,13 @@ import androidx.lifecycle.viewModelScope
 import com.thejawnpaul.gptinvestor.analytics.AnalyticsLogger
 import com.thejawnpaul.gptinvestor.core.functional.Failure
 import com.thejawnpaul.gptinvestor.core.functional.onSuccess
+import com.thejawnpaul.gptinvestor.core.preferences.AppPreferences
 import com.thejawnpaul.gptinvestor.features.billing.domain.repository.IBillingRepository
 import com.thejawnpaul.gptinvestor.features.company.domain.repository.ICompanyRepository
 import com.thejawnpaul.gptinvestor.features.onboarding.presentation.AlertsQuestionController
 import com.thejawnpaul.gptinvestor.features.onboarding.presentation.AlertsQuestionEvent
 import com.thejawnpaul.gptinvestor.features.practice.EVENT_PRACTICE_PORTFOLIO_VIEWED
+import com.thejawnpaul.gptinvestor.features.practice.PORTFOLIO_SOURCE_LAST_SIDE
 import com.thejawnpaul.gptinvestor.features.practice.PORTFOLIO_SOURCE_SWITCH
 import com.thejawnpaul.gptinvestor.features.practice.domain.PracticeAvailability
 import com.thejawnpaul.gptinvestor.features.practice.domain.PracticeTrading
@@ -53,7 +55,8 @@ class WatchlistViewModel(
     @Provided private val analyticsLogger: AnalyticsLogger,
     private val alertsQuestionController: AlertsQuestionController,
     private val practiceAvailability: PracticeAvailability,
-    private val practiceTrading: PracticeTrading
+    private val practiceTrading: PracticeTrading,
+    private val appPreferences: AppPreferences
 ) : ViewModel() {
 
     val alertsQuestion = alertsQuestionController.state
@@ -92,6 +95,16 @@ class WatchlistViewModel(
         analyticsLogger.logEvent("watchlist-screen-viewed", emptyMap())
         viewModelScope.launch { practiceTrading.refresh() }
         viewModelScope.launch {
+            val lastSidePractice = appPreferences.watchlistPracticeView.first() == true
+            if (lastSidePractice &&
+                !practiceView.value &&
+                practiceAvailability.access.first().isOn &&
+                !_uiState.value.requiresSignUp
+            ) {
+                showPractice(PORTFOLIO_SOURCE_LAST_SIDE)
+            }
+        }
+        viewModelScope.launch {
             practiceTrading.portfolioRequests.collect { source ->
                 if (practiceAvailability.access.first().isOn && !_uiState.value.requiresSignUp) showPractice(source)
             }
@@ -100,6 +113,7 @@ class WatchlistViewModel(
 
     private fun showPractice(source: String) {
         practiceView.value = true
+        viewModelScope.launch { appPreferences.setWatchlistPracticeView(true) }
         analyticsLogger.logEvent(EVENT_PRACTICE_PORTFOLIO_VIEWED, practiceSourceParams(source))
     }
 
@@ -129,7 +143,10 @@ class WatchlistViewModel(
             is WatchlistEvent.SelectPractice -> when {
                 event.practice == practiceView.value -> Unit
                 event.practice -> showPractice(PORTFOLIO_SOURCE_SWITCH)
-                else -> practiceView.value = false
+                else -> {
+                    practiceView.value = false
+                    viewModelScope.launch { appPreferences.setWatchlistPracticeView(false) }
+                }
             }
             WatchlistEvent.OnBrowseTopPicksClick -> {
                 analyticsLogger.logEvent("watchlist-browse-top-picks-tapped", emptyMap())

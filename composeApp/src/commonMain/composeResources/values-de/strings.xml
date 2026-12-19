@@ -203,7 +203,7 @@
     <string name="check_connection_try_again">Überprüfen Sie Ihre Verbindung und versuchen Sie es erneut.</string>
     <string name="x_of_y">%1$d von %2$d</string>
     <string name="x_companies">%1$d Unternehmen</string>
-    <string name="watchlist_title">Watchlist</string>
+    <string name="watchlist_title">Meine Aktien</string>
     <string name="build_your_watchlist">Watchlist erstellen</string>
     <string name="watchlist_empty_description">Verfolgen Sie die Aktien, die Ihnen wichtig sind. Wir melden Quartalszahlen, wichtige Nachrichten und alles, was Ihre These ändern könnte.</string>
     <string name="browse_top_picks">Top-Empfehlungen durchsuchen</string>
@@ -238,6 +238,9 @@
     <string name="brief_spotlight_watchlist_desc">Speichere dieses Unternehmen auf deiner Watchlist</string>
     <string name="trade_spotlight_title">Probier Übungshandel aus</string>
     <string name="trade_spotlight_desc">Kauf diese Aktie mit Übungsgeld. Echtes Geld wird nicht ausgegeben.</string>
+    <string name="practice_intro_title">Handle echte Aktien mit %1$s Übungsgeld</string>
+    <string name="practice_intro_title_no_amount">Handle echte Aktien mit Übungsgeld</string>
+    <string name="practice_intro_start">Jetzt üben</string>
     <string name="share_brief">Kurzanalyse teilen</string>
     <string name="ask_about_this">Dazu fragen</string>
     <string name="not_financial_advice">Keine Finanzberatung.</string>

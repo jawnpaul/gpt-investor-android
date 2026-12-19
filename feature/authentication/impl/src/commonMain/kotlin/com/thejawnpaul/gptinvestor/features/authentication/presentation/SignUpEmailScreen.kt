@@ -274,7 +274,7 @@ private fun SignUpEmailForm(
             prefix = stringResource(Res.string.auth_have_account_lead),
             action = loginText,
             onClick = { onEvent(SignUpUiEvent.GoToLogin) },
-            modifier = Modifier.padding(top = GiSpace.x8)
+            modifier = Modifier.padding(top = GiSpace.x2)
         )
     }
 }

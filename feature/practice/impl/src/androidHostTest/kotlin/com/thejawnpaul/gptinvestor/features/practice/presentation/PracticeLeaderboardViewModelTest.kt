@@ -1,7 +1,6 @@
 package com.thejawnpaul.gptinvestor.features.practice.presentation
 
 import androidx.paging.testing.asSnapshot
-import app.cash.turbine.test
 import com.google.common.truth.Truth.assertThat
 import com.thejawnpaul.gptinvestor.analytics.AnalyticsLogger
 import com.thejawnpaul.gptinvestor.core.functional.Either
@@ -13,7 +12,6 @@ import com.thejawnpaul.gptinvestor.features.practice.domain.model.LeaderboardSta
 import com.thejawnpaul.gptinvestor.features.practice.presentation.FakePracticeRepository.BoardRequest
 import com.thejawnpaul.gptinvestor.features.practice.presentation.state.LeaderboardRowUi
 import com.thejawnpaul.gptinvestor.features.practice.presentation.state.LeaderboardYouUi
-import com.thejawnpaul.gptinvestor.features.practice.presentation.viewmodel.PracticeLeaderboardAction
 import com.thejawnpaul.gptinvestor.features.practice.presentation.viewmodel.PracticeLeaderboardEvent
 import com.thejawnpaul.gptinvestor.features.practice.presentation.viewmodel.PracticeLeaderboardViewModel
 import io.mockk.mockk
@@ -74,19 +72,33 @@ class PracticeLeaderboardViewModelTest {
     }
 
     @Test
-    fun `should ask the user to trade before their first trade fills`() = runTest(testDispatcher) {
+    fun `should show an unranked player before their first trade fills`() = runTest(testDispatcher) {
         repository.standingResult = { period ->
             Either.Right(ranked(period, rank = 0, investor = 7048).copy(ranked = false, rank = null, returnPct = null))
         }
 
         val vm = openBoard()
-        vm.actions.test {
-            vm.handleEvent(PracticeLeaderboardEvent.MakeTrade)
-            assertThat(awaitItem()).isEqualTo(PracticeLeaderboardAction.FindStock)
-        }
 
         assertThat(vm.state.value.you).isEqualTo(LeaderboardYouUi.Unranked)
         verify { analyticsLogger.logEvent("practice-leaderboard-viewed", mapOf("period" to "week", "ranked" to false)) }
+    }
+
+    @Test
+    fun `should pass each player's flag through and drop a blank one`() = runTest(testDispatcher) {
+        repository.boardResult = { period, _ ->
+            Either.Right(
+                page(
+                    period,
+                    entry(1, 4821, 38.1).copy(countryFlag = "https://flagcdn.com/h120/ng.png"),
+                    entry(2, 7048, 6.42).copy(countryCode = "PK", countryFlag = " ")
+                )
+            )
+        }
+        val vm = openBoard()
+
+        val rows = vm.players.getValue(LeaderboardPeriod.Week).asSnapshot()
+
+        assertThat(rows.map { it.countryFlag }).containsExactly("https://flagcdn.com/h120/ng.png", null).inOrder()
     }
 
     @Test

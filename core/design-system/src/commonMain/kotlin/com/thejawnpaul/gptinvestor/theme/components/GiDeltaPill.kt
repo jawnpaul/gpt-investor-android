@@ -6,7 +6,6 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -17,13 +16,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.tooling.preview.Preview
@@ -74,30 +73,41 @@ fun GiDeltaPill(percent: Double, modifier: Modifier = Modifier, suffix: String? 
         else -> "+"
     }
     val description = deltaDescription(percent, suffix)
-    Row(
+    val label =
+        sign + currentNumberStyle().percent(formatAbsolutePercent(percent)) + suffix?.let { " $it" }.orEmpty()
+    Layout(
+        content = {
+            if (!isUnchanged) GiDeltaTriangle(up = !isLoss, color = content)
+            if (reducedMotion) {
+                GiText(text = label, style = GiTextStyle.Delta, color = content, maxLines = 1)
+            } else {
+                Crossfade(
+                    targetState = label,
+                    animationSpec = tween(GiMotion.FAST, easing = GiEasing.emphasised),
+                    label = "deltaValue"
+                ) { shownLabel ->
+                    GiText(text = shownLabel, style = GiTextStyle.Delta, color = content, maxLines = 1)
+                }
+            }
+        },
         modifier = modifier
             .heightIn(min = GiControlHeight.pill)
             .clip(GiRadius.xs)
             .background(container)
             .drawBehind { drawRect(content.copy(alpha = FLASH_ALPHA * flash.value)) }
             .padding(horizontal = GiSpace.x2)
-            .clearAndSetSemantics { contentDescription = description },
-        horizontalArrangement = Arrangement.spacedBy(GiSpace.x1),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        if (!isUnchanged) GiDeltaTriangle(up = !isLoss, color = content)
-        val label =
-            sign + currentNumberStyle().percent(formatAbsolutePercent(percent)) + suffix?.let { " $it" }.orEmpty()
-        if (reducedMotion) {
-            GiText(text = label, style = GiTextStyle.Delta, color = content, maxLines = 1)
-        } else {
-            Crossfade(
-                targetState = label,
-                animationSpec = tween(GiMotion.FAST, easing = GiEasing.emphasised),
-                label = "deltaValue"
-            ) { shownLabel ->
-                GiText(text = shownLabel, style = GiTextStyle.Delta, color = content, maxLines = 1)
-            }
+            .clearAndSetSemantics { contentDescription = description }
+    ) { measurables, constraints ->
+        val loose = constraints.copy(minWidth = 0, minHeight = 0)
+        val text = measurables.last().measure(loose)
+        val triangle = if (measurables.size > 1) measurables.first().measure(loose) else null
+        val gap = GiSpace.x1.roundToPx()
+        val shown = triangle?.takeIf { it.width + gap + text.width <= constraints.maxWidth }
+        val width = (shown?.let { it.width + gap } ?: 0) + text.width
+        val height = maxOf(text.height, shown?.height ?: 0, constraints.minHeight)
+        layout(width.coerceAtLeast(constraints.minWidth), height) {
+            shown?.placeRelative(0, (height - shown.height) / 2)
+            text.placeRelative(width - text.width, (height - text.height) / 2)
         }
     }
 }

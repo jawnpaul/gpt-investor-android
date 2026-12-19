@@ -33,7 +33,7 @@ internal class UnauthorizedCallbackImpl :
                     )
                 )
             } else if (appPreferences.isUserLoggedIn.first() == true) {
-                authenticationRepository.signOut()
+                authenticationRepository.signOut(sessionExpired = true)
             }
         }
     }

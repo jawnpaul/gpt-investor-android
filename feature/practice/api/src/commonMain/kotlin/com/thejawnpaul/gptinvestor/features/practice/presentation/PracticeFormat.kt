@@ -63,7 +63,7 @@ fun isFlat(percent: Double): Boolean = (abs(percent) * 100).roundToLong() == 0L
 
 @Composable
 fun fillTimeText(at: Instant): String {
-    val time = remember(at) { FillTime(fillDay(at), formatClock(at), formatWeekday(at)) }
+    val time = rememberFillTime(at)
     return when (time.day) {
         FillDay.Today -> stringResource(Res.string.practice_when_today, time.clock)
         FillDay.Tomorrow -> stringResource(Res.string.practice_when_tomorrow, time.clock)
@@ -77,9 +77,12 @@ suspend fun fillTimeString(at: Instant): String = when (fillDay(at)) {
     FillDay.Later -> getString(Res.string.practice_when_day, formatWeekday(at), formatClock(at))
 }
 
-private data class FillTime(val day: FillDay, val clock: String, val weekday: String)
+@Composable
+fun rememberFillTime(at: Instant): FillTime = remember(at) { FillTime(fillDay(at), formatClock(at), formatWeekday(at)) }
 
-private enum class FillDay { Today, Tomorrow, Later }
+data class FillTime(val day: FillDay, val clock: String, val weekday: String)
+
+enum class FillDay { Today, Tomorrow, Later }
 
 private fun fillDay(at: Instant): FillDay {
     val zone = TimeZone.currentSystemDefault()
@@ -92,6 +95,8 @@ private fun fillDay(at: Instant): FillDay {
 }
 
 internal expect fun formatClock(at: Instant): String
+
+internal fun String.keepTogether(): String = replace(' ', '\u00A0')
 
 internal expect fun formatWeekday(at: Instant): String
 

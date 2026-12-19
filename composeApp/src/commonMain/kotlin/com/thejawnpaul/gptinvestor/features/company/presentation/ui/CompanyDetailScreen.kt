@@ -36,7 +36,9 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -92,13 +94,18 @@ import com.thejawnpaul.gptinvestor.features.conversation.presentation.ui.remembe
 import com.thejawnpaul.gptinvestor.features.conversation.presentation.ui.rememberThreadMessages
 import com.thejawnpaul.gptinvestor.features.investor.presentation.ui.WaitlistBottomSheetContent
 import com.thejawnpaul.gptinvestor.features.investor.presentation.ui.component.tickerStock
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.Money
 import com.thejawnpaul.gptinvestor.features.practice.presentation.PracticePosition
 import com.thejawnpaul.gptinvestor.features.practice.presentation.PracticeTradePill
+import com.thejawnpaul.gptinvestor.features.practice.presentation.formatMoney
 import com.thejawnpaul.gptinvestor.features.toppick.presentation.ui.PriceChartSection
 import com.thejawnpaul.gptinvestor.features.watchlist.presentation.ui.RemoveFromWatchlistDialog
 import com.thejawnpaul.gptinvestor.loading_brief
 import com.thejawnpaul.gptinvestor.loading_company_brief
 import com.thejawnpaul.gptinvestor.not_financial_advice
+import com.thejawnpaul.gptinvestor.practice_intro_start
+import com.thejawnpaul.gptinvestor.practice_intro_title
+import com.thejawnpaul.gptinvestor.practice_intro_title_no_amount
 import com.thejawnpaul.gptinvestor.reading_company_data
 import com.thejawnpaul.gptinvestor.remove_from_watchlist
 import com.thejawnpaul.gptinvestor.send
@@ -110,7 +117,10 @@ import com.thejawnpaul.gptinvestor.theme.GiSpace
 import com.thejawnpaul.gptinvestor.theme.GiTheme
 import com.thejawnpaul.gptinvestor.theme.Res as GiRes
 import com.thejawnpaul.gptinvestor.theme.back
+import com.thejawnpaul.gptinvestor.theme.close
 import com.thejawnpaul.gptinvestor.theme.components.GiAskComposer
+import com.thejawnpaul.gptinvestor.theme.components.GiBottomSheet
+import com.thejawnpaul.gptinvestor.theme.components.GiButton
 import com.thejawnpaul.gptinvestor.theme.components.GiComposerBar
 import com.thejawnpaul.gptinvestor.theme.components.GiComposerStop
 import com.thejawnpaul.gptinvestor.theme.components.GiDivider
@@ -405,6 +415,44 @@ fun CompanyDetailScreen(
             holds = state.practice.holding != null,
             onDismiss = { onEvent(CompanyDetailEvent.DismissTradeSpotlight) },
             onTrade = { onEvent(CompanyDetailEvent.TradePractice) }
+        )
+
+        if (state.showPracticeIntro) {
+            PracticeIntroSheet(
+                startingCash = state.practice.startingCash,
+                onStart = { onEvent(CompanyDetailEvent.StartPractising) },
+                onDismiss = { onEvent(CompanyDetailEvent.DismissPracticeIntro) }
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun PracticeIntroSheet(startingCash: Money?, onStart: () -> Unit, onDismiss: () -> Unit) {
+    val scope = rememberCoroutineScope()
+    val sheetState = rememberBottomSheetState(
+        initialValue = SheetValue.Hidden,
+        enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded)
+    )
+    var leaving by remember { mutableStateOf(false) }
+    GiBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = sheetState,
+        title = startingCash?.let {
+            stringResource(Res.string.practice_intro_title, formatMoney(it, dropWholeCents = true))
+        } ?: stringResource(Res.string.practice_intro_title_no_amount),
+        closeContentDescription = stringResource(GiRes.string.close)
+    ) {
+        GiButton(
+            text = stringResource(Res.string.practice_intro_start),
+            onClick = {
+                if (!leaving) {
+                    leaving = true
+                    scope.launch { sheetState.hide() }.invokeOnCompletion { onStart() }
+                }
+            },
+            modifier = Modifier.fillMaxWidth()
         )
     }
 }

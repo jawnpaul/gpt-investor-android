@@ -44,7 +44,6 @@ data class SingleCompanyView(
     val watchlistPending: Boolean = false,
     val practice: PracticeStock = PracticeStock.None,
     val showTradeSpotlight: Boolean = false,
-    // The one-time "practice money" sheet, shown on a new practiser's first tap of Buy.
     val showPracticeIntro: Boolean = false
 ) {
     val enableSend = inputQuery.trim().isNotEmpty()

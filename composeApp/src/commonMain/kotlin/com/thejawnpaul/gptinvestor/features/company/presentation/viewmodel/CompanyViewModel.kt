@@ -46,6 +46,8 @@ import com.thejawnpaul.gptinvestor.features.feedback.FeedbackRepository
 import com.thejawnpaul.gptinvestor.features.onboarding.presentation.AlertsQuestionController
 import com.thejawnpaul.gptinvestor.features.onboarding.presentation.AlertsQuestionEvent
 import com.thejawnpaul.gptinvestor.features.practice.EVENT_PRACTICE_ENTRY_TAPPED
+import com.thejawnpaul.gptinvestor.features.practice.EVENT_PRACTICE_INTRO_DISMISSED
+import com.thejawnpaul.gptinvestor.features.practice.EVENT_PRACTICE_INTRO_SHOWN
 import com.thejawnpaul.gptinvestor.features.practice.EVENT_PRACTICE_SIGNUP_PROMPTED
 import com.thejawnpaul.gptinvestor.features.practice.PORTFOLIO_SOURCE_COMPANY
 import com.thejawnpaul.gptinvestor.features.practice.domain.PracticeStock
@@ -679,6 +681,7 @@ class CompanyViewModel(
                 viewModelScope.launch {
                     val isNew = selectedCompany.value.practice.isNewPractiser
                     if (isNew && appPreferences.hasPracticeIntroSeen.first() != true) {
+                        analyticsLogger.logEvent(EVENT_PRACTICE_INTRO_SHOWN, params)
                         _selectedCompany.update { it.copy(showPracticeIntro = true) }
                     } else {
                         practiceTrading.openTrade(request)
@@ -693,6 +696,12 @@ class CompanyViewModel(
             }
 
             CompanyDetailEvent.DismissPracticeIntro -> {
+                _selectedCompany.value.tradeRequest()?.let { request ->
+                    analyticsLogger.logEvent(
+                        EVENT_PRACTICE_INTRO_DISMISSED,
+                        practiceSourceParams(request.source) + ("ticker" to request.ticker)
+                    )
+                }
                 _selectedCompany.update { it.copy(showPracticeIntro = false) }
                 viewModelScope.launch { appPreferences.setHasPracticeIntroSeen(true) }
             }

@@ -199,6 +199,7 @@ class CompanyViewModelPracticeTest {
 
         assertThat(vm.selectedCompany.value.showPracticeIntro).isTrue()
         verify(exactly = 0) { practiceTrading.openTrade(any()) }
+        verify { analyticsLogger.logEvent("practice-intro-shown", mapOf("source" to "company", "ticker" to "JNJ")) }
 
         vm.handleCompanyDetailEvent(CompanyDetailEvent.StartPractising)
         advanceUntilIdle()
@@ -221,6 +222,7 @@ class CompanyViewModelPracticeTest {
 
         assertThat(vm.selectedCompany.value.showPracticeIntro).isFalse()
         verify(exactly = 0) { practiceTrading.openTrade(any()) }
+        verify { analyticsLogger.logEvent("practice-intro-dismissed", mapOf("source" to "company", "ticker" to "JNJ")) }
         coVerify { appPreferences.setHasPracticeIntroSeen(true) }
     }
 

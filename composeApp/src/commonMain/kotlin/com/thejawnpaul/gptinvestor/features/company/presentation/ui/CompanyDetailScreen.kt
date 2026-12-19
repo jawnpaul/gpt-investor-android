@@ -36,7 +36,9 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -425,12 +427,18 @@ fun CompanyDetailScreen(
     }
 }
 
-// Board G4 (10 Dec): one line and one button, once, before a new practiser's first amount sheet.
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun PracticeIntroSheet(startingCash: Money?, onStart: () -> Unit, onDismiss: () -> Unit) {
+    val scope = rememberCoroutineScope()
+    val sheetState = rememberBottomSheetState(
+        initialValue = SheetValue.Hidden,
+        enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded)
+    )
+    var leaving by remember { mutableStateOf(false) }
     GiBottomSheet(
         onDismissRequest = onDismiss,
+        sheetState = sheetState,
         title = startingCash?.let {
             stringResource(Res.string.practice_intro_title, formatMoney(it, dropWholeCents = true))
         } ?: stringResource(Res.string.practice_intro_title_no_amount),
@@ -438,7 +446,12 @@ private fun PracticeIntroSheet(startingCash: Money?, onStart: () -> Unit, onDism
     ) {
         GiButton(
             text = stringResource(Res.string.practice_intro_start),
-            onClick = onStart,
+            onClick = {
+                if (!leaving) {
+                    leaving = true
+                    scope.launch { sheetState.hide() }.invokeOnCompletion { onStart() }
+                }
+            },
             modifier = Modifier.fillMaxWidth()
         )
     }

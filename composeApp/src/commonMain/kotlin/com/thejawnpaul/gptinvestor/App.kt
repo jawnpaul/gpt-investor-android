@@ -181,9 +181,7 @@ fun App(
         }.collectAsState(initial = false)
         GPTInvestorTheme(
             userThemePreference = themePreference,
-            systemBarsDark = if (onAuthEntry ||
-                (startScreenOnTop && (opensOnHome != true || startScreenDark))
-            ) {
+            systemBarsDark = if (onAuthEntry || (startScreenOnTop && startScreenDark)) {
                 true
             } else {
                 null
@@ -193,7 +191,7 @@ fun App(
                 val session = hasSession
                 val opensOn = opensOnHome
                 if (opensOn == null) {
-                    BlankStartScreen()
+                    BlankStartScreen(isDark = startScreenDark)
                 } else if (session != null && (!opensOn || startScreenDone)) {
                     SetUpNavGraph(
                         navController = navController,

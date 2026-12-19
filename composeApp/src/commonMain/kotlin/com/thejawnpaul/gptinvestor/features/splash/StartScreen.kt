@@ -51,9 +51,10 @@ private const val COINS_DARK = "files/loading_coins_dark.mp4"
 // If the clip hasn't drawn by then, carry on with the still frame so the start screen never hangs.
 private const val VIDEO_WAIT_MS = 1_000L
 
+/** Shown while the sign-in state is read; matches Android's launch screen, light or dark. */
 @Composable
-fun BlankStartScreen(modifier: Modifier = Modifier) {
-    StartScreenFrame(isDark = true, modifier = modifier)
+fun BlankStartScreen(isDark: Boolean, modifier: Modifier = Modifier) {
+    StartScreenFrame(isDark = isDark, modifier = modifier)
 }
 
 /** Light or dark to match the app; the dark one is the sign-in black, like Android's launch screen. */
@@ -156,6 +157,6 @@ private fun CoinStartScreenPreview() {
 @Composable
 private fun BlankStartScreenPreview() {
     GPTInvestorTheme {
-        BlankStartScreen()
+        BlankStartScreen(isDark = true)
     }
 }

@@ -15,17 +15,14 @@ import androidx.media3.ui.compose.PlayerSurface
 import androidx.media3.ui.compose.SURFACE_TYPE_TEXTURE_VIEW
 
 @Composable
-internal actual fun LoopingVideo(uri: String, onFirstFrame: () -> Unit, modifier: Modifier) {
+internal actual fun LoopingVideo(uri: String, leaving: Boolean, onFirstFrame: () -> Unit, modifier: Modifier) {
     val context = LocalContext.current
     val firstFrame by rememberUpdatedState(onFirstFrame)
-    // No audio attributes are set, so the player never takes audio focus from music the user is playing.
     val player = remember(uri) {
         ExoPlayer.Builder(context).build().apply {
             volume = 0f
             repeatMode = Player.REPEAT_MODE_ALL
             setMediaItem(MediaItem.fromUri(uri))
-            playWhenReady = true
-            prepare()
         }
     }
     DisposableEffect(player) {
@@ -35,11 +32,12 @@ internal actual fun LoopingVideo(uri: String, onFirstFrame: () -> Unit, modifier
             override fun onPlayerError(error: PlaybackException) = firstFrame()
         }
         player.addListener(listener)
+        player.playWhenReady = true
+        player.prepare()
         onDispose {
             player.removeListener(listener)
             player.release()
         }
     }
-    // A texture view, not a surface view, so the clip fades with the rest of the screen.
     PlayerSurface(player = player, modifier = modifier, surfaceType = SURFACE_TYPE_TEXTURE_VIEW)
 }

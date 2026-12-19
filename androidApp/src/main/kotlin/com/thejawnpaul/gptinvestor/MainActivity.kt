@@ -44,7 +44,6 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen().apply {
             setKeepOnScreenCondition { !isAppReady }
-            // The app's start screen already shows the same logo in the same place: swap at once, no fade-out gap.
             setOnExitAnimationListener { it.remove() }
         }
         enableEdgeToEdge()

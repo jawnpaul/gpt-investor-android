@@ -18,6 +18,8 @@ import platform.AVFoundation.AVPlayerItemStatusFailed
 import platform.AVFoundation.pause
 import platform.AVFoundation.play
 import platform.AVFoundation.seekToTime
+import platform.AVFoundation.setMuted
+import platform.AVFoundation.setPreventsDisplaySleepDuringVideoPlayback
 import platform.AVKit.AVPlayerViewController
 import platform.CoreMedia.CMTimeMake
 import platform.Foundation.NSNotificationCenter
@@ -29,7 +31,7 @@ private const val FIRST_FRAME_POLL_MS = 16L
 
 @OptIn(ExperimentalForeignApi::class)
 @Composable
-internal actual fun LoopingVideo(uri: String, onFirstFrame: () -> Unit, modifier: Modifier) {
+internal actual fun LoopingVideo(uri: String, leaving: Boolean, onFirstFrame: () -> Unit, modifier: Modifier) {
     val firstFrame by rememberUpdatedState(onFirstFrame)
     val url = remember(uri) { NSURL.URLWithString(uri) }
     if (url == null) {
@@ -39,8 +41,8 @@ internal actual fun LoopingVideo(uri: String, onFirstFrame: () -> Unit, modifier
     val item = remember(url) { AVPlayerItem(uRL = url) }
     val player = remember(item) {
         AVPlayer(playerItem = item).apply {
-            muted = true
-            preventsDisplaySleepDuringVideoPlayback = false
+            setMuted(true)
+            setPreventsDisplaySleepDuringVideoPlayback(false)
         }
     }
     val controller = remember(player) {
@@ -71,5 +73,5 @@ internal actual fun LoopingVideo(uri: String, onFirstFrame: () -> Unit, modifier
         while (!controller.readyForDisplay && item.status != AVPlayerItemStatusFailed) delay(FIRST_FRAME_POLL_MS)
         firstFrame()
     }
-    UIKitViewController(factory = { controller }, modifier = modifier)
+    if (!leaving) UIKitViewController(factory = { controller }, modifier = modifier)
 }

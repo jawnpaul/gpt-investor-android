@@ -41,27 +41,33 @@ import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
-// The coins are one 3.2 s looping clip per theme, rendered at 3x (396 x 168 px) for this 132 x 56 dp box.
 private val CoinsWidth = 132.dp
 private val CoinsHeight = 56.dp
 private val LogoBottom = 88.dp
 private const val COINS_LIGHT = "files/loading_coins_light.mp4"
 private const val COINS_DARK = "files/loading_coins_dark.mp4"
 
-// If the clip hasn't drawn by then, carry on with the still frame so the start screen never hangs.
 private const val VIDEO_WAIT_MS = 1_000L
 
-/** Shown while the sign-in state is read; matches Android's launch screen, light or dark. */
 @Composable
 fun BlankStartScreen(isDark: Boolean, modifier: Modifier = Modifier) {
     StartScreenFrame(isDark = isDark, modifier = modifier)
 }
 
-/** Light or dark to match the app; the dark one is the sign-in black, like Android's launch screen. */
 @Composable
-fun CoinStartScreen(isDark: Boolean, onCoinsAppear: () -> Unit, modifier: Modifier = Modifier) {
+fun CoinStartScreen(
+    isDark: Boolean,
+    onCoinsAppear: () -> Unit,
+    modifier: Modifier = Modifier,
+    leaving: Boolean = false
+) {
     StartScreenFrame(isDark = isDark, modifier = modifier) {
-        LoadingCoins(isDark = isDark, onFirstFrame = onCoinsAppear, modifier = Modifier.align(Alignment.Center))
+        LoadingCoins(
+            isDark = isDark,
+            leaving = leaving,
+            onFirstFrame = onCoinsAppear,
+            modifier = Modifier.align(Alignment.Center)
+        )
     }
 }
 
@@ -115,7 +121,7 @@ private fun StartScreenContent(modifier: Modifier = Modifier, content: @Composab
 }
 
 @Composable
-private fun LoadingCoins(isDark: Boolean, onFirstFrame: () -> Unit, modifier: Modifier = Modifier) {
+private fun LoadingCoins(isDark: Boolean, leaving: Boolean, onFirstFrame: () -> Unit, modifier: Modifier = Modifier) {
     val reducedMotion = isReducedMotionEnabled()
     val loadingLabel = stringResource(Res.string.app_loading)
     val firstFrame by rememberUpdatedState(onFirstFrame)
@@ -124,7 +130,6 @@ private fun LoadingCoins(isDark: Boolean, onFirstFrame: () -> Unit, modifier: Mo
             .size(CoinsWidth, CoinsHeight)
             .semantics { contentDescription = loadingLabel }
     ) {
-        // The clip's first frame, shown until the clip draws and kept as the still for reduced motion.
         Image(
             painter = painterResource(
                 if (isDark) Res.drawable.loading_coins_poster_dark else Res.drawable.loading_coins_poster_light
@@ -136,7 +141,12 @@ private fun LoadingCoins(isDark: Boolean, onFirstFrame: () -> Unit, modifier: Mo
             LaunchedEffect(Unit) { firstFrame() }
         } else {
             val uri = remember(isDark) { Res.getUri(if (isDark) COINS_DARK else COINS_LIGHT) }
-            LoopingVideo(uri = uri, onFirstFrame = { firstFrame() }, modifier = Modifier.fillMaxSize())
+            LoopingVideo(
+                uri = uri,
+                leaving = leaving,
+                onFirstFrame = { firstFrame() },
+                modifier = Modifier.fillMaxSize()
+            )
             LaunchedEffect(Unit) {
                 delay(VIDEO_WAIT_MS)
                 firstFrame()

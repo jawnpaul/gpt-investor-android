@@ -1,6 +1,7 @@
 package com.thejawnpaul.gptinvestor
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterExitState
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.tween
@@ -98,7 +99,6 @@ fun App(
 
     LaunchedEffect(themePreference, opensOnHome) {
         if (themePreference != null && opensOnHome != null) {
-            // Let the start screen draw its logo before Android's launch screen goes, so the logo never blinks.
             withFrameNanos { }
             withFrameNanos { }
             currentOnReady()
@@ -214,11 +214,11 @@ fun App(
                     AnimatedVisibility(
                         visibleState = startScreenState,
                         enter = EnterTransition.None,
-                        // Decided 19 Dec: a plain fade to Home in light and dark, nothing slides or shrinks.
                         exit = fadeOut(tween(GiMotion.SLOW, easing = GiEasing.standard))
                     ) {
                         CoinStartScreen(
                             isDark = startScreenDark,
+                            leaving = transition.targetState != EnterExitState.Visible,
                             onCoinsAppear = { coinsShown = true }
                         )
                     }

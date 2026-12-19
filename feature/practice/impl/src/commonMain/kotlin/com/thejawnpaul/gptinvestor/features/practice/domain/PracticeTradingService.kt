@@ -76,7 +76,8 @@ internal fun practiceStock(
         canTrade = true,
         holding = holding?.let { HeldShares(shares = it.shares, gainPct = it.gainPct) },
         waitingOrder = waiting?.toWaitingOrder(),
-        isNewPractiser = account.holdings.isEmpty() && account.openOrders.isEmpty()
+        isNewPractiser = account.holdings.isEmpty() && account.openOrders.isEmpty(),
+        startingCash = account.startingCash
     )
 }
 

@@ -238,6 +238,9 @@
     <string name="brief_spotlight_watchlist_desc">Збережіть цю компанію у своєму списку спостереження</string>
     <string name="trade_spotlight_title">Спробуйте навчальну торгівлю</string>
     <string name="trade_spotlight_desc">Купіть цю акцію за навчальні гроші. Справжні гроші не витрачаються.</string>
+    <string name="practice_intro_title">Торгуйте справжніми акціями з %1$s навчальних грошей</string>
+    <string name="practice_intro_title_no_amount">Торгуйте справжніми акціями з навчальними грошима</string>
+    <string name="practice_intro_start">Почати практику</string>
     <string name="share_brief">Поділитися оглядом</string>
     <string name="ask_about_this">Запитати про це</string>
     <string name="not_financial_advice">Не є фінансовою порадою.</string>

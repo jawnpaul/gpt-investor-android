@@ -31,7 +31,9 @@ data class PracticeStock(
     val canTrade: Boolean,
     val holding: HeldShares?,
     val waitingOrder: WaitingOrder?,
-    val isNewPractiser: Boolean
+    val isNewPractiser: Boolean,
+    /** The practice money every account starts with, once the account has loaded. */
+    val startingCash: Money? = null
 ) {
     companion object {
         val None = PracticeStock(canTrade = false, holding = null, waitingOrder = null, isNewPractiser = false)

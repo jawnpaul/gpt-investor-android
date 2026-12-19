@@ -238,6 +238,9 @@
     <string name="brief_spotlight_watchlist_desc">Speichere dieses Unternehmen auf deiner Watchlist</string>
     <string name="trade_spotlight_title">Probier Übungshandel aus</string>
     <string name="trade_spotlight_desc">Kauf diese Aktie mit Übungsgeld. Echtes Geld wird nicht ausgegeben.</string>
+    <string name="practice_intro_title">Handle echte Aktien mit %1$s Übungsgeld</string>
+    <string name="practice_intro_title_no_amount">Handle echte Aktien mit Übungsgeld</string>
+    <string name="practice_intro_start">Jetzt üben</string>
     <string name="share_brief">Kurzanalyse teilen</string>
     <string name="ask_about_this">Dazu fragen</string>
     <string name="not_financial_advice">Keine Finanzberatung.</string>

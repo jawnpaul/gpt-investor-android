@@ -65,6 +65,10 @@ interface AppPreferences {
     val hasTradeSpotlightSeen: Flow<Boolean?>
     suspend fun setHasTradeSpotlightSeen(seen: Boolean)
 
+    /** The one-time "practice money" sheet on the first tap of Buy. */
+    val hasPracticeIntroSeen: Flow<Boolean?>
+    suspend fun setHasPracticeIntroSeen(seen: Boolean)
+
     /** The side of the Watchlist last open: true for Practice, false for Watching, null if never chosen. */
     val watchlistPracticeView: Flow<Boolean?>
     suspend fun setWatchlistPracticeView(practice: Boolean)

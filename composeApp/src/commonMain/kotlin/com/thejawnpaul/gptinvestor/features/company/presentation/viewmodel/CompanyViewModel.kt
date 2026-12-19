@@ -67,6 +67,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
@@ -675,7 +676,25 @@ class CompanyViewModel(
                     return
                 }
                 analyticsLogger.logEvent(EVENT_PRACTICE_ENTRY_TAPPED, params)
-                practiceTrading.openTrade(request)
+                viewModelScope.launch {
+                    val isNew = selectedCompany.value.practice.isNewPractiser
+                    if (isNew && appPreferences.hasPracticeIntroSeen.first() != true) {
+                        _selectedCompany.update { it.copy(showPracticeIntro = true) }
+                    } else {
+                        practiceTrading.openTrade(request)
+                    }
+                }
+            }
+
+            CompanyDetailEvent.StartPractising -> {
+                _selectedCompany.update { it.copy(showPracticeIntro = false) }
+                viewModelScope.launch { appPreferences.setHasPracticeIntroSeen(true) }
+                _selectedCompany.value.tradeRequest()?.let { practiceTrading.openTrade(it) }
+            }
+
+            CompanyDetailEvent.DismissPracticeIntro -> {
+                _selectedCompany.update { it.copy(showPracticeIntro = false) }
+                viewModelScope.launch { appPreferences.setHasPracticeIntroSeen(true) }
             }
 
             CompanyDetailEvent.OpenPracticePortfolio -> {
@@ -820,6 +839,8 @@ sealed interface CompanyDetailEvent {
     data object TradePractice : CompanyDetailEvent
     data object OpenPracticePortfolio : CompanyDetailEvent
     data object DismissTradeSpotlight : CompanyDetailEvent
+    data object StartPractising : CompanyDetailEvent
+    data object DismissPracticeIntro : CompanyDetailEvent
     data object StopAnswering : CompanyDetailEvent
     data class ShareAnswer(val text: String) : CompanyDetailEvent
 }

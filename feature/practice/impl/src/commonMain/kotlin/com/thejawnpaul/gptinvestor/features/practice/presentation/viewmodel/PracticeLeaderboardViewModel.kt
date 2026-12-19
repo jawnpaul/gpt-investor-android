@@ -36,14 +36,10 @@ import org.koin.core.annotation.Provided
 sealed interface PracticeLeaderboardEvent {
     data class SelectPeriod(val period: LeaderboardPeriod) : PracticeLeaderboardEvent
 
-    data object MakeTrade : PracticeLeaderboardEvent
-
     data object Back : PracticeLeaderboardEvent
 }
 
 sealed interface PracticeLeaderboardAction {
-    data object FindStock : PracticeLeaderboardAction
-
     data object GoBack : PracticeLeaderboardAction
 }
 
@@ -89,7 +85,6 @@ internal class PracticeLeaderboardViewModel(
                 period.value = event.period
                 showPeriod(event.period)
             }
-            PracticeLeaderboardEvent.MakeTrade -> _actions.tryEmit(PracticeLeaderboardAction.FindStock)
             PracticeLeaderboardEvent.Back -> _actions.tryEmit(PracticeLeaderboardAction.GoBack)
         }
     }

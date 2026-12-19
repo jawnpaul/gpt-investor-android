@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.OrderSide
 import com.thejawnpaul.gptinvestor.features.practice.presentation.PracticePortfolioCard
 import com.thejawnpaul.gptinvestor.features.practice.presentation.fillTimeText
+import com.thejawnpaul.gptinvestor.features.practice.presentation.formatCount
 import com.thejawnpaul.gptinvestor.features.practice.presentation.formatMoney
 import com.thejawnpaul.gptinvestor.features.practice.presentation.formatOrdinal
 import com.thejawnpaul.gptinvestor.features.practice.presentation.formatShares
@@ -189,7 +190,7 @@ private fun PortfolioList(
                 GiDivider()
                 EntryRow(
                     label = stringResource(Res.string.practice_history),
-                    value = content.tradeCount?.toString(),
+                    value = content.tradeCount?.let { formatCount(it) },
                     valueStyle = GiTextStyle.LabelRegular,
                     valueColor = GiTheme.colors.muted,
                     onClick = onOpenHistory
@@ -269,7 +270,6 @@ private fun WaitingRow(order: WaitingOrderUi, onClick: (() -> Unit)?) {
             subtitle = time ?: order.ticker,
             percent = null,
             imageUrl = order.logoUrl,
-            // Queued rows start with the side in colour (board 19f): Buy in gain green, Sell in loss orange.
             subtitleLead = stringResource(if (buy) Res.string.practice_side_buy else Res.string.practice_side_sell),
             subtitleLeadColor = if (buy) colors.gain else colors.loss
         ),
@@ -288,7 +288,6 @@ private fun Section(
     content: @Composable () -> Unit
 ) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(GiSpace.x2)) {
-        // The heading keeps its text height; the info button's 48 dp touch area overflows it (board 19h).
         Row(
             modifier = Modifier.padding(horizontal = GiSpace.x1).height(SECTION_HEADING_HEIGHT),
             verticalAlignment = Alignment.CenterVertically
@@ -303,7 +302,6 @@ private fun Section(
                 GiInfoTooltip(
                     text = info,
                     contentDescription = infoDescription ?: title,
-                    // The 16 dp icon sits in a 48 dp touch area: pull it in so the visible gap is 6 dp.
                     modifier = Modifier.offset(x = -INFO_ICON_PULL)
                 )
             }
@@ -381,7 +379,6 @@ private fun PortfolioEmpty(
                 modifier = Modifier.animateItem()
             )
         }
-        // Board 22 (19 Dec): new users see the leaderboard straight away, as the same row they get after an order, without a rank.
         item(key = "leaderboard", contentType = "cash") {
             GiListGroup(modifier = Modifier.animateItem()) {
                 EntryRow(

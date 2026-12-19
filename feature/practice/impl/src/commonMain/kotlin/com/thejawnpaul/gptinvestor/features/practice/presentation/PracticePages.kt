@@ -80,7 +80,6 @@ private fun LeaderboardPage(navigator: Navigator) {
     LaunchedEffect(viewModel) {
         viewModel.actions.collect { action ->
             when (action) {
-                PracticeLeaderboardAction.FindStock -> navigator.navigate(PracticeRoutes.FIND_STOCK)
                 PracticeLeaderboardAction.GoBack -> navigator.popBackStack()
             }
         }

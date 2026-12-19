@@ -108,7 +108,6 @@ internal fun PracticeLeaderboardScreen(
     val isEmpty = players.itemCount == 0
     val listStates = LeaderboardPeriod.entries.associateWith { rememberLazyListState() }
     val listState = listStates.getValue(state.period)
-    // Decided 19 Dec: no "join" message. Only a ranked player gets the bar at the bottom.
     val hasBar = state.you is LeaderboardYouUi.Ranked
     Column(modifier = modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars)) {
         GiTopBar(
@@ -308,7 +307,6 @@ private fun BoardRow(
                 overflow = TextOverflow.Ellipsis
             )
             if (subtitle != null) {
-                // Decided 19 Dec: the country's flag (country_flag, a picture link from the API) before its name.
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(GiSpace.x2),
                     verticalAlignment = Alignment.CenterVertically
@@ -316,7 +314,6 @@ private fun BoardRow(
                     if (flagUrl != null) {
                         GiImage(
                             url = flagUrl,
-                            // A hairline so white flag stripes (Nigeria, Canada) don't melt into the page.
                             modifier = Modifier
                                 .size(width = 18.dp, height = 12.dp)
                                 .border(1.dp, GiTheme.colors.line, FlagShape),

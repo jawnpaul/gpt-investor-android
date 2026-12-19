@@ -203,7 +203,7 @@
     <string name="check_connection_try_again">Überprüfen Sie Ihre Verbindung und versuchen Sie es erneut.</string>
     <string name="x_of_y">%1$d von %2$d</string>
     <string name="x_companies">%1$d Unternehmen</string>
-    <string name="watchlist_title">Watchlist</string>
+    <string name="watchlist_title">Meine Aktien</string>
     <string name="build_your_watchlist">Watchlist erstellen</string>
     <string name="watchlist_empty_description">Verfolgen Sie die Aktien, die Ihnen wichtig sind. Wir melden Quartalszahlen, wichtige Nachrichten und alles, was Ihre These ändern könnte.</string>
     <string name="browse_top_picks">Top-Empfehlungen durchsuchen</string>

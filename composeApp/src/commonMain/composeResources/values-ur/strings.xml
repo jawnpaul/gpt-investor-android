@@ -203,7 +203,7 @@
     <string name="check_connection_try_again">اپنا کنکشن چیک کریں اور دوبارہ کوشش کریں۔</string>
     <string name="x_of_y">%2$d میں سے %1$d</string>
     <string name="x_companies">%1$d کمپنیاں</string>
-    <string name="watchlist_title">واچ لسٹ</string>
+    <string name="watchlist_title">میرے اسٹاکس</string>
     <string name="build_your_watchlist">اپنی واچ لسٹ بنائیں</string>
     <string name="watchlist_empty_description">جن اسٹاکس کی آپ کو پروا ہے انہیں ٹریک کریں۔ ہم آمدنی کے نتائج، بڑی خبروں اور ہر اس چیز کی نشاندہی کریں گے جو آپ کا تجزیہ بدل سکتی ہے۔</string>
     <string name="browse_top_picks">بہترین انتخاب دیکھیں</string>

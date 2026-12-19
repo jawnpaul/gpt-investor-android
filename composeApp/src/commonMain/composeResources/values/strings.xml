@@ -244,7 +244,7 @@
     <string name="check_connection_try_again">Check your connection and try again.</string>
     <string name="x_of_y">%1$d of %2$d</string>
     <string name="x_companies">%1$d companies</string>
-    <string name="watchlist_title">Watchlist</string>
+    <string name="watchlist_title">My stocks</string>
     <string name="build_your_watchlist">Build your watchlist</string>
     <string name="watchlist_empty_description">Track the stocks you care about. We’ll flag earnings, big news and anything that could change your thesis.</string>
     <string name="browse_top_picks">Browse top picks</string>

@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -65,6 +66,8 @@ import com.thejawnpaul.gptinvestor.practice.practice_leaderboard
 import com.thejawnpaul.gptinvestor.practice.practice_portfolio_error_body
 import com.thejawnpaul.gptinvestor.practice.practice_portfolio_error_title
 import com.thejawnpaul.gptinvestor.practice.practice_portfolio_loading
+import com.thejawnpaul.gptinvestor.practice.practice_queued_info
+import com.thejawnpaul.gptinvestor.practice.practice_queued_info_label
 import com.thejawnpaul.gptinvestor.practice.practice_shares_count
 import com.thejawnpaul.gptinvestor.practice.practice_side_buy
 import com.thejawnpaul.gptinvestor.practice.practice_side_sell
@@ -80,6 +83,7 @@ import com.thejawnpaul.gptinvestor.theme.Res as GiRes
 import com.thejawnpaul.gptinvestor.theme.components.GiButton
 import com.thejawnpaul.gptinvestor.theme.components.GiDivider
 import com.thejawnpaul.gptinvestor.theme.components.GiIcons
+import com.thejawnpaul.gptinvestor.theme.components.GiInfoTooltip
 import com.thejawnpaul.gptinvestor.theme.components.GiListGroup
 import com.thejawnpaul.gptinvestor.theme.components.GiSkeleton
 import com.thejawnpaul.gptinvestor.theme.components.GiStock
@@ -95,6 +99,8 @@ import org.jetbrains.compose.resources.stringResource
 private val Illustration = 160.dp
 private val TextColumn = 300.dp
 private const val SKELETON_HOLDINGS = 3
+private val SECTION_HEADING_HEIGHT = 16.dp
+private val INFO_ICON_PULL = 10.dp
 
 @Composable
 internal fun PracticePortfolioScreen(
@@ -195,7 +201,12 @@ private fun PortfolioList(
         }
         if (content.waitingOrders.isNotEmpty()) {
             item(key = "waiting", contentType = "section") {
-                Section(title = stringResource(Res.string.practice_waiting), modifier = Modifier.animateItem()) {
+                Section(
+                    title = stringResource(Res.string.practice_waiting),
+                    info = stringResource(Res.string.practice_queued_info),
+                    infoDescription = stringResource(Res.string.practice_queued_info_label),
+                    modifier = Modifier.animateItem()
+                ) {
                     content.waitingOrders.forEachIndexed { index, order ->
                         if (index > 0) GiDivider()
                         WaitingRow(
@@ -272,14 +283,34 @@ private fun WaitingRow(order: WaitingOrderUi, onClick: (() -> Unit)?) {
 }
 
 @Composable
-private fun Section(title: String, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+private fun Section(
+    title: String,
+    modifier: Modifier = Modifier,
+    info: String? = null,
+    infoDescription: String? = null,
+    content: @Composable () -> Unit
+) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(GiSpace.x2)) {
-        GiText(
-            text = title,
-            modifier = Modifier.padding(horizontal = GiSpace.x1).semantics { heading() },
-            style = GiTextStyle.Eyebrow,
-            color = GiTheme.colors.muted
-        )
+        // The heading keeps its text height; the info button's 48 dp touch area overflows it (board 19h).
+        Row(
+            modifier = Modifier.padding(horizontal = GiSpace.x1).height(SECTION_HEADING_HEIGHT),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            GiText(
+                text = title,
+                modifier = Modifier.semantics { heading() },
+                style = GiTextStyle.Eyebrow,
+                color = GiTheme.colors.muted
+            )
+            if (info != null) {
+                GiInfoTooltip(
+                    text = info,
+                    contentDescription = infoDescription ?: title,
+                    // The 16 dp icon sits in a 48 dp touch area: pull it in so the visible gap is 6 dp.
+                    modifier = Modifier.offset(x = -INFO_ICON_PULL)
+                )
+            }
+        }
         GiListGroup { content() }
     }
 }

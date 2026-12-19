@@ -37,6 +37,8 @@
     <string name="practice_order_placed">Practice order placed</string>
     <string name="practice_cash">Cash</string>
     <string name="practice_waiting">Queued</string>
+    <string name="practice_queued_info">These are orders you placed while the market was closed. Stock markets only trade on weekdays, during set hours, so your orders will go through on the next trading day.</string>
+    <string name="practice_queued_info_label">What queued means</string>
     <string name="practice_holdings">Holdings</string>
     <string name="practice_shares_count">%1$s shares</string>
     <string name="practice_empty_title">Practise with %1$s</string>

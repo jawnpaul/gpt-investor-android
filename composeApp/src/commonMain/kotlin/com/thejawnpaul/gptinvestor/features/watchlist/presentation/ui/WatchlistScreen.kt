@@ -244,10 +244,25 @@ private fun WatchlistHeader(
     subtitle: (@Composable () -> Unit)? = null
 ) {
     Column(modifier = modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.statusBars)) {
-        WatchlistTitleRow(onSearch = onSearch, subtitle = subtitle)
-        if (viewSwitch != null) {
-            Box(modifier = Modifier.padding(start = GiSpace.gutter, end = GiSpace.gutter, bottom = GiSpace.x4)) {
+        if (viewSwitch == null) {
+            WatchlistTitleRow(onSearch = onSearch, subtitle = subtitle)
+        } else {
+            // With the switch, the title row is the same on both sides and the count line sits under
+            // the switch, so the switch never moves when you change side.
+            WatchlistTitleRow(onSearch = onSearch, subtitle = null)
+            Box(
+                modifier = Modifier.padding(
+                    start = GiSpace.gutter,
+                    end = GiSpace.gutter,
+                    bottom = if (subtitle != null) GiSpace.x3 else GiSpace.x4
+                )
+            ) {
                 viewSwitch()
+            }
+            if (subtitle != null) {
+                Box(modifier = Modifier.padding(start = GiSpace.gutter, end = GiSpace.gutter, bottom = GiSpace.x4)) {
+                    subtitle()
+                }
             }
         }
     }

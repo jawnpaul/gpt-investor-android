@@ -7,4 +7,7 @@ const val PORTFOLIO_SOURCE_SWITCH = "watchlist_switch"
 const val PORTFOLIO_SOURCE_HOME = "home_card"
 const val PORTFOLIO_SOURCE_COMPANY = "company"
 
+// The Watchlist reopened on Practice because it was the side last used.
+const val PORTFOLIO_SOURCE_LAST_SIDE = "watchlist_last_side"
+
 fun practiceSourceParams(source: String): Map<String, Any> = mapOf("source" to source)

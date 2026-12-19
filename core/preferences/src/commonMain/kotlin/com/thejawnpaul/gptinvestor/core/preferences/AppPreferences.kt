@@ -65,6 +65,10 @@ interface AppPreferences {
     val hasTradeSpotlightSeen: Flow<Boolean?>
     suspend fun setHasTradeSpotlightSeen(seen: Boolean)
 
+    /** The side of the Watchlist last open: true for Practice, false for Watching, null if never chosen. */
+    val watchlistPracticeView: Flow<Boolean?>
+    suspend fun setWatchlistPracticeView(practice: Boolean)
+
     val browseMarket: Flow<String?>
     suspend fun setBrowseMarket(market: String?)
 

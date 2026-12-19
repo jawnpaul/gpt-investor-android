@@ -37,6 +37,7 @@ class DataStoreAppPreferences(private val dataStore: DataStore<Preferences>) : A
         private val HAS_SEEN_BRIEF_SPOTLIGHT_KEY = booleanPreferencesKey("has_seen_brief_spotlight_preference")
         private val HAS_SEEN_TRADE_SPOTLIGHT_KEY = booleanPreferencesKey("has_seen_trade_spotlight_preference")
         private val BROWSE_MARKET_KEY = stringPreferencesKey("browse_market_preference")
+        private val WATCHLIST_PRACTICE_VIEW_KEY = booleanPreferencesKey("watchlist_practice_view_preference")
         private val NEWS_LAST_SEEN_AT_KEY = longPreferencesKey("news_last_seen_at_preference")
     }
 
@@ -287,6 +288,16 @@ class DataStoreAppPreferences(private val dataStore: DataStore<Preferences>) : A
         }
     }
 
+    override val watchlistPracticeView: Flow<Boolean?> = dataStore.data.map { preferences ->
+        preferences[WATCHLIST_PRACTICE_VIEW_KEY]
+    }
+
+    override suspend fun setWatchlistPracticeView(practice: Boolean) {
+        dataStore.edit { preferences ->
+            preferences[WATCHLIST_PRACTICE_VIEW_KEY] = practice
+        }
+    }
+
     override val browseMarket: Flow<String?> = dataStore.data.map { preferences ->
         preferences[BROWSE_MARKET_KEY]
     }
@@ -319,6 +330,7 @@ class DataStoreAppPreferences(private val dataStore: DataStore<Preferences>) : A
             preferences.remove(USER_NAME_KEY)
             preferences.remove(IS_FIRST_INSTALL_KEY)
             preferences.remove(HAS_COMPLETED_ONBOARDING_KEY)
+            preferences.remove(WATCHLIST_PRACTICE_VIEW_KEY)
         }
     }
 }

@@ -10,12 +10,15 @@ import com.thejawnpaul.gptinvestor.features.practice.domain.model.Money
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.OrderRequest
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.OrderStatus
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.PlacedOrder
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeAccess
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeFailure
 import com.thejawnpaul.gptinvestor.features.practice.presentation.FakePracticeRepository.Companion.account
 import com.thejawnpaul.gptinvestor.features.practice.presentation.FakePracticeRepository.Companion.holding
 import com.thejawnpaul.gptinvestor.features.practice.presentation.FakePracticeRepository.Companion.order
 import com.thejawnpaul.gptinvestor.features.practice.presentation.FakePracticeRepository.Companion.preview
+import com.thejawnpaul.gptinvestor.features.practice.presentation.FakePracticeRepository.Companion.usMarket
 import com.thejawnpaul.gptinvestor.features.practice.presentation.FakePracticeRepository.Companion.usd
+import com.thejawnpaul.gptinvestor.features.practice.presentation.state.ClosedLine
 import com.thejawnpaul.gptinvestor.features.practice.presentation.state.TradeAvailable
 import com.thejawnpaul.gptinvestor.features.practice.presentation.state.TradeButtonLabel
 import com.thejawnpaul.gptinvestor.features.practice.presentation.state.TradeHint
@@ -31,6 +34,7 @@ import com.thejawnpaul.gptinvestor.features.practice.presentation.viewmodel.Prac
 import io.mockk.mockk
 import io.mockk.verify
 import java.util.Locale
+import kotlin.time.Instant
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
@@ -126,8 +130,8 @@ class PracticeTradeViewModelTest {
         advanceUntilIdle()
 
         assertThat(repository.previews).containsExactly(OrderRequest.Buy("JNJ", 50_000))
-        assertThat(vm.sheet.hint).isEqualTo(TradeHint.BuyEstimate("1.99", usd(25_120), null))
-        assertThat(vm.sheet.button).isEqualTo(TradeButtonLabel.Buy(usd(50_000), "JNJ", null))
+        assertThat(vm.sheet.hint).isEqualTo(TradeHint.BuyEstimate("1.99", usd(25_120)))
+        assertThat(vm.sheet.button).isEqualTo(TradeButtonLabel.Buy(usd(50_000), "JNJ"))
         assertThat(vm.sheet.canSubmit).isTrue()
     }
 
@@ -142,15 +146,54 @@ class PracticeTradeViewModelTest {
     }
 
     @Test
-    fun `should say when a queued order fills`() = runTest(testDispatcher) {
+    fun `should say when a queued order fills in a line above the button, not in it`() = runTest(testDispatcher) {
         repository.previewResult = { Either.Right(preview(it, queued = true)) }
         val vm = openSheet()
 
         type(vm, "500")
 
-        val fillsAt = preview(OrderRequest.Buy("JNJ", 50_000), queued = true).fillsAt
-        assertThat(vm.sheet.hint).isEqualTo(TradeHint.BuyEstimate("1.99", usd(25_120), fillsAt))
-        assertThat(vm.sheet.button).isEqualTo(TradeButtonLabel.Buy(usd(50_000), "JNJ", fillsAt))
+        val fillsAt = requireNotNull(preview(OrderRequest.Buy("JNJ", 50_000), queued = true).fillsAt)
+        assertThat(vm.sheet.hint).isEqualTo(TradeHint.BuyEstimate("1.99", usd(25_120)))
+        assertThat(vm.sheet.button).isEqualTo(TradeButtonLabel.Buy(usd(50_000), "JNJ"))
+        assertThat(vm.sheet.closed).isEqualTo(ClosedLine(TradeSide.Buy, atClose = false, day = fillsAt, time = fillsAt))
+    }
+
+    @Test
+    fun `should show no closed line while the market is open`() = runTest(testDispatcher) {
+        val vm = openSheet()
+
+        type(vm, "500")
+
+        assertThat(vm.sheet.closed).isNull()
+    }
+
+    @Test
+    fun `should show the next opening time before an amount is typed when the US market is closed`() =
+        runTest(testDispatcher) {
+            val opens = Instant.fromEpochSeconds(1_800_000_000)
+            repository.access.value = PracticeAccess(
+                isOn = true,
+                markets = listOf(usMarket.copy(isOpen = false, nextOpen = opens))
+            )
+            val vm = openSheet()
+
+            assertThat(vm.sheet.hint).isEqualTo(TradeHint.None)
+            assertThat(vm.sheet.closed).isEqualTo(ClosedLine(TradeSide.Buy, atClose = false, day = opens, time = opens))
+        }
+
+    @Test
+    fun `should say NGX fills at the close and leave the time out until the quote is back`() = runTest(testDispatcher) {
+        val opens = Instant.fromEpochSeconds(1_800_000_000)
+        repository.access.value = PracticeAccess(
+            isOn = true,
+            markets = listOf(usMarket.copy(market = "NG", isOpen = false, nextOpen = opens))
+        )
+        val vm = PracticeTradeViewModel(repository, analyticsLogger)
+        backgroundScope.launch { vm.state.collect { } }
+        vm.handleEvent(PracticeTradeEvent.Open(TradeRequest("MTNN", "NG", "company")))
+        advanceUntilIdle()
+
+        assertThat(vm.sheet.closed).isEqualTo(ClosedLine(TradeSide.Buy, atClose = true, day = opens, time = null))
     }
 
     @Test
@@ -293,7 +336,7 @@ class PracticeTradeViewModelTest {
         type(vm, "5.95")
 
         assertThat(repository.previews).containsExactly(OrderRequest.Sell("JNJ", "5.9512"))
-        assertThat(vm.sheet.button).isEqualTo(TradeButtonLabel.Sell("5.95", "JNJ", null))
+        assertThat(vm.sheet.button).isEqualTo(TradeButtonLabel.Sell("5.95", "JNJ"))
     }
 
     @Test

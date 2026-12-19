@@ -58,6 +58,7 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.OffsetMapping
 import androidx.compose.ui.text.input.TextFieldValue
@@ -69,9 +70,11 @@ import androidx.compose.ui.text.withStyle
 import com.thejawnpaul.gptinvestor.core.format.NumberStyle
 import com.thejawnpaul.gptinvestor.core.format.currentNumberStyle
 import com.thejawnpaul.gptinvestor.features.practice.presentation.currencySymbol
-import com.thejawnpaul.gptinvestor.features.practice.presentation.fillTimeText
+import com.thejawnpaul.gptinvestor.features.practice.presentation.fillClockText
+import com.thejawnpaul.gptinvestor.features.practice.presentation.fillDayPossessive
 import com.thejawnpaul.gptinvestor.features.practice.presentation.formatMoney
 import com.thejawnpaul.gptinvestor.features.practice.presentation.formatShares
+import com.thejawnpaul.gptinvestor.features.practice.presentation.state.ClosedLine
 import com.thejawnpaul.gptinvestor.features.practice.presentation.state.QuickAmount
 import com.thejawnpaul.gptinvestor.features.practice.presentation.state.TradeAvailable
 import com.thejawnpaul.gptinvestor.features.practice.presentation.state.TradeButtonLabel
@@ -84,20 +87,22 @@ import com.thejawnpaul.gptinvestor.features.practice.presentation.viewmodel.grou
 import com.thejawnpaul.gptinvestor.features.practice.presentation.viewmodel.rawOffset
 import com.thejawnpaul.gptinvestor.practice.Res
 import com.thejawnpaul.gptinvestor.practice.practice_about_shares
-import com.thejawnpaul.gptinvestor.practice.practice_about_shares_when
 import com.thejawnpaul.gptinvestor.practice.practice_about_value
-import com.thejawnpaul.gptinvestor.practice.practice_about_value_when
 import com.thejawnpaul.gptinvestor.practice.practice_amount
 import com.thejawnpaul.gptinvestor.practice.practice_available
 import com.thejawnpaul.gptinvestor.practice.practice_buy_amount
-import com.thejawnpaul.gptinvestor.practice.practice_buy_amount_when
 import com.thejawnpaul.gptinvestor.practice.practice_buy_title
+import com.thejawnpaul.gptinvestor.practice.practice_closed_buy_close
+import com.thejawnpaul.gptinvestor.practice.practice_closed_buy_close_day
+import com.thejawnpaul.gptinvestor.practice.practice_closed_buy_open
+import com.thejawnpaul.gptinvestor.practice.practice_closed_sell_close
+import com.thejawnpaul.gptinvestor.practice.practice_closed_sell_close_day
+import com.thejawnpaul.gptinvestor.practice.practice_closed_sell_open
 import com.thejawnpaul.gptinvestor.practice.practice_enter_amount
 import com.thejawnpaul.gptinvestor.practice.practice_enter_shares
 import com.thejawnpaul.gptinvestor.practice.practice_failed_buy
 import com.thejawnpaul.gptinvestor.practice.practice_failed_sell
 import com.thejawnpaul.gptinvestor.practice.practice_invalid
-import com.thejawnpaul.gptinvestor.practice.practice_market_closed
 import com.thejawnpaul.gptinvestor.practice.practice_max
 import com.thejawnpaul.gptinvestor.practice.practice_minimum
 import com.thejawnpaul.gptinvestor.practice.practice_minimum_unknown
@@ -106,7 +111,6 @@ import com.thejawnpaul.gptinvestor.practice.practice_offline
 import com.thejawnpaul.gptinvestor.practice.practice_over_limit
 import com.thejawnpaul.gptinvestor.practice.practice_per_share
 import com.thejawnpaul.gptinvestor.practice.practice_sell_shares
-import com.thejawnpaul.gptinvestor.practice.practice_sell_shares_when
 import com.thejawnpaul.gptinvestor.practice.practice_shares
 import com.thejawnpaul.gptinvestor.practice.practice_side_buy
 import com.thejawnpaul.gptinvestor.practice.practice_side_sell
@@ -203,6 +207,7 @@ internal fun PracticeTradeSheet(
                 }
             }
             Column(verticalArrangement = Arrangement.spacedBy(GiSpace.x2)) {
+                sheet.closed?.let { ClosedLineRow(it) }
                 TradeButton(
                     text = buttonText(sheet.button),
                     enabled = sheet.canSubmit,
@@ -272,14 +277,11 @@ private fun <T> Folding(target: T, contentKey: (T) -> Any?, content: @Composable
 @Composable
 private fun hintText(hint: TradeHint): String = when (hint) {
     TradeHint.None -> ""
-    is TradeHint.Closed -> stringResource(Res.string.practice_market_closed, fillTimeText(hint.opensAt))
     is TradeHint.PerShare -> stringResource(Res.string.practice_per_share, formatMoney(hint.price))
-    is TradeHint.BuyEstimate -> hint.fillsAt?.let {
-        stringResource(Res.string.practice_about_shares_when, formatShares(hint.shares), fillTimeText(it))
-    } ?: stringResource(Res.string.practice_about_shares, formatShares(hint.shares), formatMoney(hint.price))
-    is TradeHint.SellEstimate -> hint.fillsAt?.let {
-        stringResource(Res.string.practice_about_value_when, formatMoney(hint.total), fillTimeText(it))
-    } ?: stringResource(Res.string.practice_about_value, formatMoney(hint.total), formatMoney(hint.price))
+    is TradeHint.BuyEstimate ->
+        stringResource(Res.string.practice_about_shares, formatShares(hint.shares), formatMoney(hint.price))
+    is TradeHint.SellEstimate ->
+        stringResource(Res.string.practice_about_value, formatMoney(hint.total), formatMoney(hint.price))
     is TradeHint.BelowMinimum -> hint.minimum?.let {
         stringResource(Res.string.practice_minimum, formatMoney(it, dropWholeCents = true))
     } ?: stringResource(Res.string.practice_minimum_unknown)
@@ -292,16 +294,46 @@ private fun hintText(hint: TradeHint): String = when (hint) {
 private fun buttonText(label: TradeButtonLabel): String = when (label) {
     TradeButtonLabel.EnterAmount -> stringResource(Res.string.practice_enter_amount)
     TradeButtonLabel.EnterShares -> stringResource(Res.string.practice_enter_shares)
-    is TradeButtonLabel.Buy -> {
-        val amount = formatMoney(label.amount, dropWholeCents = true)
-        label.fillsAt?.let {
-            stringResource(Res.string.practice_buy_amount_when, amount, label.ticker, fillTimeText(it))
-        }
-            ?: stringResource(Res.string.practice_buy_amount, amount, label.ticker)
+    is TradeButtonLabel.Buy ->
+        stringResource(Res.string.practice_buy_amount, formatMoney(label.amount, dropWholeCents = true), label.ticker)
+    is TradeButtonLabel.Sell -> stringResource(Res.string.practice_sell_shares, label.shares, label.ticker)
+}
+
+/** One line above the button while the market is closed (board 19a–19d): clock, then when and at which price. */
+@Composable
+private fun ClosedLineRow(line: ClosedLine) {
+    val colors = GiTheme.colors
+    val buy = line.side == TradeSide.Buy
+    val day = fillDayPossessive(line.day)
+    val text = when {
+        !line.atClose -> stringResource(
+            if (buy) Res.string.practice_closed_buy_open else Res.string.practice_closed_sell_open,
+            day,
+            fillClockText(line.time ?: line.day)
+        )
+        line.time != null -> stringResource(
+            if (buy) Res.string.practice_closed_buy_close else Res.string.practice_closed_sell_close,
+            day,
+            fillClockText(line.time)
+        )
+        else -> stringResource(
+            if (buy) Res.string.practice_closed_buy_close_day else Res.string.practice_closed_sell_close_day,
+            day
+        )
     }
-    is TradeButtonLabel.Sell -> label.fillsAt?.let {
-        stringResource(Res.string.practice_sell_shares_when, label.shares, label.ticker, fillTimeText(it))
-    } ?: stringResource(Res.string.practice_sell_shares, label.shares, label.ticker)
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(GiSpace.x2),
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite }
+    ) {
+        Icon(
+            imageVector = GiIcons.clock,
+            contentDescription = null,
+            tint = colors.muted,
+            modifier = Modifier.size(GiIconSize.sm)
+        )
+        GiText(text = text, style = GiTextStyle.BodySmall, color = colors.ink, fontWeight = FontWeight.Medium)
+    }
 }
 
 @Composable

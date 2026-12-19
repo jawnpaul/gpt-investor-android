@@ -20,6 +20,7 @@ data class TradeSheetUi(
     val hint: TradeHint,
     val quickAmounts: List<QuickAmount>,
     val button: TradeButtonLabel,
+    val closed: ClosedLine?,
     val canSubmit: Boolean,
     val placing: Boolean,
     val placed: Boolean,
@@ -37,13 +38,11 @@ sealed interface TradeHint {
 
     data object None : TradeHint
 
-    data class Closed(val opensAt: Instant) : TradeHint
-
     data class PerShare(val price: Money) : TradeHint
 
-    data class BuyEstimate(val shares: String, val price: Money, val fillsAt: Instant?) : TradeHint
+    data class BuyEstimate(val shares: String, val price: Money) : TradeHint
 
-    data class SellEstimate(val total: Money, val price: Money, val fillsAt: Instant?) : TradeHint
+    data class SellEstimate(val total: Money, val price: Money) : TradeHint
 
     data class BelowMinimum(val minimum: Money?) : TradeHint {
         override val isError get() = true
@@ -70,14 +69,23 @@ data class QuickAmount(
     val selected: Boolean
 )
 
+/**
+ * The one line above the button while the market is closed: when the order fills and at which price,
+ * in the phone's own time. Never inside the button (no times or conditions in buttons).
+ * US orders fill at the next opening price; NGX orders at that day's closing price, once the close is in.
+ * [time] is the exact fill time from the order quote; before a quote, the next open for US and none for NGX
+ * (the app only learns the NGX fill time from the quote). [day] is the fill day, or the next session's day.
+ */
+data class ClosedLine(val side: TradeSide, val atClose: Boolean, val day: Instant, val time: Instant?)
+
 sealed interface TradeButtonLabel {
     data object EnterAmount : TradeButtonLabel
 
     data object EnterShares : TradeButtonLabel
 
-    data class Buy(val amount: Money, val ticker: String, val fillsAt: Instant?) : TradeButtonLabel
+    data class Buy(val amount: Money, val ticker: String) : TradeButtonLabel
 
-    data class Sell(val shares: String, val ticker: String, val fillsAt: Instant?) : TradeButtonLabel
+    data class Sell(val shares: String, val ticker: String) : TradeButtonLabel
 }
 
 sealed interface TradeOutcome {

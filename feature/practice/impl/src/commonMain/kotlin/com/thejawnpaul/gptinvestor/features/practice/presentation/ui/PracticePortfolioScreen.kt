@@ -66,11 +66,11 @@ import com.thejawnpaul.gptinvestor.practice.practice_portfolio_error_body
 import com.thejawnpaul.gptinvestor.practice.practice_portfolio_error_title
 import com.thejawnpaul.gptinvestor.practice.practice_portfolio_loading
 import com.thejawnpaul.gptinvestor.practice.practice_shares_count
+import com.thejawnpaul.gptinvestor.practice.practice_side_buy
+import com.thejawnpaul.gptinvestor.practice.practice_side_sell
 import com.thejawnpaul.gptinvestor.practice.practice_suggestions
 import com.thejawnpaul.gptinvestor.practice.practice_trade_count
 import com.thejawnpaul.gptinvestor.practice.practice_waiting
-import com.thejawnpaul.gptinvestor.practice.practice_waiting_buys
-import com.thejawnpaul.gptinvestor.practice.practice_waiting_sells
 import com.thejawnpaul.gptinvestor.theme.GiEasing
 import com.thejawnpaul.gptinvestor.theme.GiMotion
 import com.thejawnpaul.gptinvestor.theme.GiRadius
@@ -250,26 +250,20 @@ internal fun LazyItemScope.StockSection(
 
 @Composable
 private fun WaitingRow(order: WaitingOrderUi, onClick: (() -> Unit)?) {
+    val colors = GiTheme.colors
+    val buy = order.side == OrderSide.Buy
     val time = order.fillsAt?.let { fillTimeText(it) }
     GiStockRow(
         stock = GiStock(
             initials = initials(order.ticker),
             brandColor = Color.Unspecified,
             title = order.name,
-            subtitle = time?.let {
-                stringResource(
-                    if (order.side ==
-                        OrderSide.Buy
-                    ) {
-                        Res.string.practice_waiting_buys
-                    } else {
-                        Res.string.practice_waiting_sells
-                    },
-                    it
-                )
-            } ?: order.ticker,
+            subtitle = time ?: order.ticker,
             percent = null,
-            imageUrl = order.logoUrl
+            imageUrl = order.logoUrl,
+            // Queued rows start with the side in colour (board 19f): Buy in gain green, Sell in loss orange.
+            subtitleLead = stringResource(if (buy) Res.string.practice_side_buy else Res.string.practice_side_sell),
+            subtitleLeadColor = if (buy) colors.gain else colors.loss
         ),
         price = order.amount?.let { formatMoney(it) }
             ?: order.shares?.let { stringResource(Res.string.practice_shares_count, formatShares(it)) },

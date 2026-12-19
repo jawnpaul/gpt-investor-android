@@ -22,7 +22,10 @@ data class GiStock(
     val title: String,
     val subtitle: String,
     val percent: Double?,
-    val imageUrl: String? = null
+    val imageUrl: String? = null,
+    /** An optional word before the subtitle in its own colour, e.g. a queued order's "Buy" or "Sell". */
+    val subtitleLead: String? = null,
+    val subtitleLeadColor: Color = Color.Unspecified
 )
 
 enum class GiStockSummarySize { Default, Header }

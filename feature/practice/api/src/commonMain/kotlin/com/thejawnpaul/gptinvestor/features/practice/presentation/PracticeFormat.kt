@@ -6,6 +6,9 @@ import com.thejawnpaul.gptinvestor.core.format.NumberStyle
 import com.thejawnpaul.gptinvestor.core.format.currentNumberStyle
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.Money
 import com.thejawnpaul.gptinvestor.practice.api.Res
+import com.thejawnpaul.gptinvestor.practice.api.practice_day_named
+import com.thejawnpaul.gptinvestor.practice.api.practice_day_today
+import com.thejawnpaul.gptinvestor.practice.api.practice_day_tomorrow
 import com.thejawnpaul.gptinvestor.practice.api.practice_when_day
 import com.thejawnpaul.gptinvestor.practice.api.practice_when_today
 import com.thejawnpaul.gptinvestor.practice.api.practice_when_tomorrow
@@ -76,6 +79,22 @@ suspend fun fillTimeString(at: Instant): String = when (fillDay(at)) {
     FillDay.Tomorrow -> getString(Res.string.practice_when_tomorrow, formatClock(at))
     FillDay.Later -> getString(Res.string.practice_when_day, formatWeekday(at), formatClock(at))
 }
+
+/** The fill day as a possessive, in the phone's own time: "today’s", "tomorrow’s" or "Monday’s". */
+@Composable
+fun fillDayPossessive(at: Instant): String {
+    val day = remember(at) { fillDay(at) }
+    val weekday = remember(at) { formatWeekday(at) }
+    return when (day) {
+        FillDay.Today -> stringResource(Res.string.practice_day_today)
+        FillDay.Tomorrow -> stringResource(Res.string.practice_day_tomorrow)
+        FillDay.Later -> stringResource(Res.string.practice_day_named, weekday)
+    }
+}
+
+/** The fill time of day in the phone's own time and format, e.g. "3:30 PM". */
+@Composable
+fun fillClockText(at: Instant): String = remember(at) { formatClock(at) }
 
 private data class FillTime(val day: FillDay, val clock: String, val weekday: String)
 

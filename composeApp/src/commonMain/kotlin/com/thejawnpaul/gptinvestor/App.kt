@@ -167,11 +167,6 @@ fun App(
     }
 
     if (themePreference == null) return
-    val startScreenDark = when (themePreference) {
-        "Light" -> false
-        "Dark" -> true
-        else -> systemDark
-    }
 
     ProvideAppNightMode(
         isDark = when (themePreference) {
@@ -187,17 +182,17 @@ fun App(
         }.collectAsState(initial = false)
         GPTInvestorTheme(
             userThemePreference = themePreference,
-            systemBarsDark = if (onAuthEntry || (startScreenOnTop && startScreenDark)) {
-                true
-            } else {
-                null
+            systemBarsDark = when {
+                onAuthEntry -> true
+                startScreenOnTop -> systemDark
+                else -> null
             }
         ) {
             Box(modifier = modifier.fillMaxSize()) {
                 val session = hasSession
                 val opensOn = opensOnHome
                 if (opensOn == null) {
-                    BlankStartScreen(isDark = startScreenDark)
+                    BlankStartScreen(isDark = systemDark)
                 } else if (session != null && (!opensOn || startScreenDone)) {
                     SetUpNavGraph(
                         navController = navController,
@@ -217,7 +212,7 @@ fun App(
                         exit = fadeOut(tween(GiMotion.SLOW, easing = GiEasing.standard))
                     ) {
                         CoinStartScreen(
-                            isDark = startScreenDark,
+                            isDark = systemDark,
                             leaving = transition.targetState != EnterExitState.Visible,
                             onCoinsAppear = { coinsShown = true }
                         )

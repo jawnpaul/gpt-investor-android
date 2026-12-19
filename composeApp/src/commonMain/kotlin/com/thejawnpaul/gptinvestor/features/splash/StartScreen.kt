@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -31,10 +32,12 @@ import com.thejawnpaul.gptinvestor.theme.GiAuthTheme
 import com.thejawnpaul.gptinvestor.theme.GiIconSize
 import com.thejawnpaul.gptinvestor.theme.GiSpace
 import com.thejawnpaul.gptinvestor.theme.GiTheme
+import com.thejawnpaul.gptinvestor.theme.LocalGiColors
 import com.thejawnpaul.gptinvestor.theme.Res as GiRes
 import com.thejawnpaul.gptinvestor.theme.components.GiIcons
 import com.thejawnpaul.gptinvestor.theme.components.GiText
 import com.thejawnpaul.gptinvestor.theme.components.GiTextStyle
+import com.thejawnpaul.gptinvestor.theme.giLightColors
 import com.thejawnpaul.gptinvestor.theme.gpt_investor
 import com.thejawnpaul.gptinvestor.theme.isReducedMotionEnabled
 import kotlinx.coroutines.delay
@@ -80,7 +83,9 @@ private fun StartScreenFrame(
     if (isDark) {
         GiAuthTheme { StartScreenContent(modifier = modifier, content = content) }
     } else {
-        StartScreenContent(modifier = modifier, content = content)
+        CompositionLocalProvider(LocalGiColors provides giLightColors) {
+            StartScreenContent(modifier = modifier, content = content)
+        }
     }
 }
 

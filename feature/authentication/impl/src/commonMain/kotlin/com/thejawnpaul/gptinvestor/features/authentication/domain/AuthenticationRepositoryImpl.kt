@@ -86,18 +86,20 @@ internal class AuthenticationRepositoryImpl(
             )
         }
 
-    override suspend fun signOut(): Result<Unit> = try {
+    override suspend fun signOut(sessionExpired: Boolean): Result<Unit> = try {
         auth.signOut()
         gptInvestorPreferences.clearUserId()
         gptInvestorPreferences.clearUserName()
         gptInvestorPreferences.clearIsUserLoggedIn()
-        gptInvestorPreferences.clearThemePreference()
         gptInvestorPreferences.clearIsUserOnModelWaitlist()
         gptInvestorPreferences.clearAccessToken()
         gptInvestorPreferences.clearRefreshToken()
         gptInvestorPreferences.clearIsGuestLoggedIn()
-        gptInvestorPreferences.clearHasPracticeIntroSeen()
-        gptInvestorPreferences.clearWatchlistPracticeView()
+        if (!sessionExpired) {
+            gptInvestorPreferences.clearThemePreference()
+            gptInvestorPreferences.clearHasPracticeIntroSeen()
+            gptInvestorPreferences.clearWatchlistPracticeView()
+        }
         bearerTokenManager.clearCache()
         gptInvestorPreferences.setIsTokenSynced(false)
         analyticsLogger.resetUser(eventName = EVENT_LOG_OUT)

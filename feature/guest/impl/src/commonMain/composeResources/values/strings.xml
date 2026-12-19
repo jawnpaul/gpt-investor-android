@@ -12,4 +12,7 @@
     <string name="guest_limit_reached_description">Sign up to keep asking GPT Investor questions.</string>
     <string name="locked_action_title">Sign up to save this</string>
     <string name="locked_action_body">Create a free account to keep the stocks and tidbits you care about.</string>
+    <string name="guest_practice_title">Practise with %1$s</string>
+    <string name="guest_practice_title_no_amount">Trade real stocks with practice money</string>
+    <string name="guest_practice_not_now">Not now</string>
 </resources>

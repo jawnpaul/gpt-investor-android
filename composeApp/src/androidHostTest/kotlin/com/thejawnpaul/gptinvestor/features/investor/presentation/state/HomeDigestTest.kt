@@ -60,13 +60,16 @@ class HomeDigestTest {
     }
 
     @Test
-    fun `should drop the row for suggestions once the watchlist is empty`() {
+    fun `should show the no-stocks box once the watchlist is empty`() {
         val companies = listOf(RecommendedDigestCompany(ticker = "S0", companyName = "S0"))
         val view = DailyDigestView(stocks = listOf(apple), suggestedStocks = companies, watchlist = emptyList())
 
         assertEquals(true, view.toHomeDigestUi(false).stocks is HomeStocksUi.Suggestions)
         assertEquals(DigestCardUi.Ready(isStale = false, stockCount = 1), view.toHomeDigestUi(false).card)
-        assertEquals(HomeStocksUi.Hidden, view.copy(suggestedStocks = emptyList()).toHomeDigestUi(false).stocks)
+        assertEquals(
+            HomeStocksUi.Suggestions(emptyList()),
+            view.copy(suggestedStocks = emptyList()).toHomeDigestUi(false).stocks
+        )
     }
 
     @Test
@@ -158,14 +161,24 @@ class HomeDigestTest {
     }
 
     @Test
-    fun `should suggest at most three stocks and hide when there are none`() {
+    fun `should suggest at most four stocks and keep the empty box when there are none`() {
         val companies = List(5) { RecommendedDigestCompany(ticker = "S$it", companyName = "S$it") }
         val empty =
             DailyDigestView(status = DailyDigestStatus.EMPTY, suggestedStocks = companies, addingTickers = setOf("S0"))
 
         val suggestions = empty.toHomeDigestUi(false).stocks as HomeStocksUi.Suggestions
-        assertEquals(3, suggestions.stocks.size)
+        assertEquals(4, suggestions.stocks.size)
         assertEquals(true, suggestions.stocks.first().isAdding)
-        assertEquals(HomeStocksUi.Hidden, empty.copy(suggestedStocks = emptyList()).toHomeDigestUi(false).stocks)
+        assertEquals(
+            HomeStocksUi.Suggestions(emptyList()),
+            empty.copy(suggestedStocks = emptyList(), watchlist = emptyList()).toHomeDigestUi(false).stocks
+        )
+    }
+
+    @Test
+    fun `should hide the stocks section for a guest with no watchlist and no suggestions`() {
+        val guest = DailyDigestView(status = DailyDigestStatus.EMPTY, watchlist = null)
+
+        assertEquals(HomeStocksUi.Hidden, guest.toHomeDigestUi(false).stocks)
     }
 }

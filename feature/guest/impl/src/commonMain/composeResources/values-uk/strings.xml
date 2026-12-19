@@ -12,4 +12,7 @@
     <string name="guest_limit_reached_description">Зареєструйтеся, щоб і далі ставити запитання GPT Investor.</string>
     <string name="locked_action_title">Зареєструйтеся, щоб зберегти це</string>
     <string name="locked_action_body">Створіть безкоштовний обліковий запис, щоб зберігати акції та цікавинки, які вам важливі.</string>
+    <string name="guest_practice_title">Практикуйтеся з %1$s</string>
+    <string name="guest_practice_title_no_amount">Торгуйте справжніми акціями з навчальними грошима</string>
+    <string name="guest_practice_not_now">Не зараз</string>
 </resources>

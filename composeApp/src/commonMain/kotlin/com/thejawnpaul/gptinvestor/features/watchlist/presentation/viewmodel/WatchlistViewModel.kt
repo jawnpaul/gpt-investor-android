@@ -32,10 +32,10 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.datetime.TimeZone
@@ -73,15 +73,18 @@ class WatchlistViewModel(
     // (e.g. company detail), a retry, or a verified purchase, so the tab never shows a stale list.
     private val reloads = merge(watchlistRepository.changes, retryRequests, billingRepository.purchaseVerified)
         .onStart { emit(Unit) }
-        .mapLatest { loadWatchlist() }
+        .transformLatest<Unit, WatchlistUiState> { loadWatchlist() }
 
     private val practiceView = MutableStateFlow(false)
 
     val uiState: StateFlow<WatchlistUiState> =
-        combine(_uiState, reloads, practiceAvailability.access, practiceView) { state, _, access, practiceView ->
-            val showSwitch = access.isOn && !state.requiresSignUp
-            state.copy(showPracticeSwitch = showSwitch, isPracticeView = showSwitch && practiceView)
-        }
+        merge(
+            combine(_uiState, practiceAvailability.access, practiceView) { state, access, practiceView ->
+                val showSwitch = access.isOn && !state.requiresSignUp
+                state.copy(showPracticeSwitch = showSwitch, isPracticeView = showSwitch && practiceView)
+            },
+            reloads
+        )
             .stateIn(
                 scope = viewModelScope,
                 started = SharingStarted.WhileSubscribed(5_000),
@@ -93,8 +96,10 @@ class WatchlistViewModel(
 
     init {
         analyticsLogger.logEvent("watchlist-screen-viewed", emptyMap())
-        viewModelScope.launch { practiceTrading.refresh() }
         viewModelScope.launch {
+            val accessKnown = practiceAvailability.access.first().isOn
+            val refresh = launch { practiceTrading.refresh() }
+            if (!accessKnown) refresh.join()
             val lastSidePractice = appPreferences.watchlistPracticeView.first() == true
             if (lastSidePractice &&
                 !practiceView.value &&

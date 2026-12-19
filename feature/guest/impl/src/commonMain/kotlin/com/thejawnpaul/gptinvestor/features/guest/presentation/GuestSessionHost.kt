@@ -24,7 +24,7 @@ import com.thejawnpaul.gptinvestor.features.guest.domain.GuestLockedActionHandle
 import com.thejawnpaul.gptinvestor.features.practice.EVENT_PRACTICE_SIGNUP_DISMISSED
 import com.thejawnpaul.gptinvestor.features.practice.EVENT_PRACTICE_SIGNUP_TAPPED
 import com.thejawnpaul.gptinvestor.features.practice.domain.PracticeAvailability
-import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeAccess
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.Money
 import com.thejawnpaul.gptinvestor.remote.TokenStorage
 import kotlin.time.Clock
 import kotlinx.coroutines.flow.first
@@ -38,7 +38,7 @@ private sealed interface GuestSheet {
 
     data object LockedAction : GuestSheet
 
-    data class Practice(val ticker: String, val source: String) : GuestSheet
+    data class Practice(val ticker: String, val source: String, val startingCash: Money?) : GuestSheet
 }
 
 @Single(binds = [AppOverlay::class])
@@ -79,7 +79,11 @@ internal class GuestSessionHost(
             lockedActionHandler.actions.collect { action ->
                 if (sheet == null && currentIsGuest) {
                     sheet = if (action is LockedAction.TradePractice) {
-                        GuestSheet.Practice(ticker = action.ticker, source = action.source)
+                        GuestSheet.Practice(
+                            ticker = action.ticker,
+                            source = action.source,
+                            startingCash = practiceAvailability.access.first().startingCash
+                        )
                     } else {
                         GuestSheet.LockedAction
                     }
@@ -128,10 +132,9 @@ internal class GuestSessionHost(
             )
 
             is GuestSheet.Practice -> {
-                val access by practiceAvailability.access.collectAsState(initial = PracticeAccess.Off)
                 val params = mapOf("ticker" to current.ticker, "source" to current.source)
                 GuestPracticeSheet(
-                    startingCash = access.startingCash,
+                    startingCash = current.startingCash,
                     onDismiss = {
                         analyticsLogger.logEvent(EVENT_PRACTICE_SIGNUP_DISMISSED, params)
                         sheet = null

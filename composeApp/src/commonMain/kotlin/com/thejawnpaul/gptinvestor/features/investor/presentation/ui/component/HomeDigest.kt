@@ -44,6 +44,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -373,7 +374,6 @@ private fun NoStocksYet(
             GiText(text = stringResource(Res.string.home_no_stocks_body), style = GiTextStyle.BodySmall)
             if (suggestions.stocks.isNotEmpty()) {
                 FlowRow(
-                    modifier = Modifier.padding(top = GiSpace.x2),
                     horizontalArrangement = Arrangement.spacedBy(GiSpace.x2),
                     verticalArrangement = Arrangement.spacedBy(GiSpace.x2)
                 ) {
@@ -383,7 +383,12 @@ private fun NoStocksYet(
                         GiChip(
                             text = ticker,
                             onClick = { onAdd(ticker) },
-                            modifier = Modifier.semantics { contentDescription = addLabel },
+                            modifier = Modifier
+                                .minimumInteractiveComponentSize()
+                                .semantics {
+                                    contentDescription = addLabel
+                                    role = Role.Button
+                                },
                             selected = suggestion.isAdded,
                             leadingIcon = GiIcons.plus,
                             enabled = !suggestion.isAdding && !suggestion.isAdded

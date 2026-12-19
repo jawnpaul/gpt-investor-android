@@ -97,7 +97,9 @@ class WatchlistViewModel(
     init {
         analyticsLogger.logEvent("watchlist-screen-viewed", emptyMap())
         viewModelScope.launch {
-            practiceTrading.refresh()
+            val accessKnown = practiceAvailability.access.first().isOn
+            val refresh = launch { practiceTrading.refresh() }
+            if (!accessKnown) refresh.join()
             val lastSidePractice = appPreferences.watchlistPracticeView.first() == true
             if (lastSidePractice &&
                 !practiceView.value &&

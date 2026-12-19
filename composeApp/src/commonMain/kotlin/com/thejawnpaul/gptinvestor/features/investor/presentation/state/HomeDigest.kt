@@ -81,11 +81,17 @@ private fun DailyDigestView.toHomeStocksUi(): HomeStocksUi = when {
     !watchlist.isNullOrEmpty() -> yourStocks()
     loading -> HomeStocksUi.Loading
     error -> HomeStocksUi.Hidden
-    status == DailyDigestStatus.EMPTY || watchlist?.isEmpty() == true -> HomeStocksUi.Suggestions(
-        suggestedStocks.take(HOME_SUGGESTION_CHIPS).map {
-            SuggestedStockUi(stock = it, isAdding = it.ticker in addingTickers, isAdded = it.ticker in addedTickers)
-        }
-    )
+    status == DailyDigestStatus.EMPTY || watchlist?.isEmpty() == true -> if (watchlist == null &&
+        suggestedStocks.isEmpty()
+    ) {
+        HomeStocksUi.Hidden
+    } else {
+        HomeStocksUi.Suggestions(
+            suggestedStocks.take(HOME_SUGGESTION_CHIPS).map {
+                SuggestedStockUi(stock = it, isAdding = it.ticker in addingTickers, isAdded = it.ticker in addedTickers)
+            }
+        )
+    }
     else -> yourStocks()
 }
 

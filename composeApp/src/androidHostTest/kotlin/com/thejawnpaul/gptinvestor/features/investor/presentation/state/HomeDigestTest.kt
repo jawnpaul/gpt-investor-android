@@ -171,7 +171,14 @@ class HomeDigestTest {
         assertEquals(true, suggestions.stocks.first().isAdding)
         assertEquals(
             HomeStocksUi.Suggestions(emptyList()),
-            empty.copy(suggestedStocks = emptyList()).toHomeDigestUi(false).stocks
+            empty.copy(suggestedStocks = emptyList(), watchlist = emptyList()).toHomeDigestUi(false).stocks
         )
+    }
+
+    @Test
+    fun `should hide the stocks section for a guest with no watchlist and no suggestions`() {
+        val guest = DailyDigestView(status = DailyDigestStatus.EMPTY, watchlist = null)
+
+        assertEquals(HomeStocksUi.Hidden, guest.toHomeDigestUi(false).stocks)
     }
 }

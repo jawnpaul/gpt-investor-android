@@ -5,6 +5,7 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -24,8 +25,10 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
@@ -74,33 +77,45 @@ fun GiDeltaPill(percent: Double, modifier: Modifier = Modifier, suffix: String? 
         else -> "+"
     }
     val description = deltaDescription(percent, suffix)
-    Row(
-        modifier = modifier
-            .heightIn(min = GiControlHeight.pill)
-            .clip(GiRadius.xs)
-            .background(container)
-            .drawBehind { drawRect(content.copy(alpha = FLASH_ALPHA * flash.value)) }
-            .padding(horizontal = GiSpace.x2)
-            .clearAndSetSemantics { contentDescription = description },
-        horizontalArrangement = Arrangement.spacedBy(GiSpace.x1),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        if (!isUnchanged) GiDeltaTriangle(up = !isLoss, color = content)
-        val label =
-            sign + currentNumberStyle().percent(formatAbsolutePercent(percent)) + suffix?.let { " $it" }.orEmpty()
-        if (reducedMotion) {
-            GiText(text = label, style = GiTextStyle.Delta, color = content, maxLines = 1)
-        } else {
-            Crossfade(
-                targetState = label,
-                animationSpec = tween(GiMotion.FAST, easing = GiEasing.emphasised),
-                label = "deltaValue"
-            ) { shownLabel ->
-                GiText(text = shownLabel, style = GiTextStyle.Delta, color = content, maxLines = 1)
+    val label =
+        sign + currentNumberStyle().percent(formatAbsolutePercent(percent)) + suffix?.let { " $it" }.orEmpty()
+    // At large text sizes a narrow card can't fit "▲ +2.75%": drop the triangle (colour and sign still say up or down)
+    // rather than wrap the "%" out of sight.
+    val measurer = rememberTextMeasurer()
+    val deltaStyle = GiTextStyle.Delta.textStyle()
+    val density = LocalDensity.current
+    BoxWithConstraints(modifier = modifier) {
+        val labelWidth = with(density) { measurer.measure(label, deltaStyle, maxLines = 1).size.width.toDp() }
+        val showTriangle = !isUnchanged && labelWidth + TRIANGLE_ROOM <= maxWidth
+        Row(
+            modifier = Modifier
+                .heightIn(min = GiControlHeight.pill)
+                .clip(GiRadius.xs)
+                .background(container)
+                .drawBehind { drawRect(content.copy(alpha = FLASH_ALPHA * flash.value)) }
+                .padding(horizontal = GiSpace.x2)
+                .clearAndSetSemantics { contentDescription = description },
+            horizontalArrangement = Arrangement.spacedBy(GiSpace.x1),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            if (showTriangle) GiDeltaTriangle(up = !isLoss, color = content)
+            if (reducedMotion) {
+                GiText(text = label, style = GiTextStyle.Delta, color = content, maxLines = 1)
+            } else {
+                Crossfade(
+                    targetState = label,
+                    animationSpec = tween(GiMotion.FAST, easing = GiEasing.emphasised),
+                    label = "deltaValue"
+                ) { shownLabel ->
+                    GiText(text = shownLabel, style = GiTextStyle.Delta, color = content, maxLines = 1)
+                }
             }
         }
     }
 }
+
+// Pill padding (2 x 8 dp) + triangle (8 dp) + gap (4 dp).
+private val TRIANGLE_ROOM = 28.dp
 
 private const val FLASH_IN_MS = 100
 private const val FLASH_OUT_MS = 500

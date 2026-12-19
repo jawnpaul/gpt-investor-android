@@ -12,6 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.isSpecified
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewLightDark
@@ -46,8 +47,16 @@ fun GiLogoTile(
             .clearAndSetSemantics { },
         contentAlignment = Alignment.Center
     ) {
-        GiImage(url = imageUrl, modifier = Modifier.fillMaxSize()) {
-            GiText(text = initials, style = GiTextStyle.TileInitials, color = initialsColor, maxLines = 1)
+        // Logos fit inside the tile on white, as they are drawn on white, so wide wordmarks (Micron) aren't cut off.
+        // While loading or if loading fails, the initials keep their coloured tile.
+        GiImage(
+            url = imageUrl,
+            modifier = Modifier.fillMaxSize().background(Color.White),
+            contentScale = ContentScale.Fit
+        ) {
+            Box(modifier = Modifier.fillMaxSize().background(background), contentAlignment = Alignment.Center) {
+                GiText(text = initials, style = GiTextStyle.TileInitials, color = initialsColor, maxLines = 1)
+            }
         }
     }
 }

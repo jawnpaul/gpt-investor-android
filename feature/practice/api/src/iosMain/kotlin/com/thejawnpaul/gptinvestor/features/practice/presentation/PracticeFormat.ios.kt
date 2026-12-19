@@ -17,7 +17,7 @@ internal actual fun formatClock(at: Instant): String = NSDateFormatter().apply {
     locale = NSLocale.currentLocale
     dateStyle = NSDateFormatterNoStyle
     timeStyle = NSDateFormatterShortStyle
-}.stringFromDate(at.toNSDate())
+}.stringFromDate(at.toNSDate()).keepTogether()
 
 internal actual fun formatWeekday(at: Instant): String = formatTemplate(at, "EEEE")
 

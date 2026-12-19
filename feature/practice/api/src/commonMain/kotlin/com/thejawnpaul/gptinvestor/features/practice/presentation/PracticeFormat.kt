@@ -112,6 +112,9 @@ private fun fillDay(at: Instant): FillDay {
 
 internal expect fun formatClock(at: Instant): String
 
+// "4:00 PM" never breaks between the time and AM/PM (large text left "PM" alone on a line).
+internal fun String.keepTogether(): String = replace(' ', '\u00A0')
+
 internal expect fun formatWeekday(at: Instant): String
 
 expect fun formatDayMonth(at: Instant): String

@@ -18,6 +18,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.navigation.compose.rememberNavController
 import coil3.ImageLoader
@@ -96,7 +97,12 @@ fun App(
     }
 
     LaunchedEffect(themePreference, opensOnHome) {
-        if (themePreference != null && opensOnHome != null) currentOnReady()
+        if (themePreference != null && opensOnHome != null) {
+            // Let the start screen draw its logo before Android's launch screen goes, so the logo never blinks.
+            withFrameNanos { }
+            withFrameNanos { }
+            currentOnReady()
+        }
     }
 
     LaunchedEffect(coinsShown) {

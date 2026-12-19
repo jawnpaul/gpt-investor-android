@@ -57,7 +57,7 @@
     <string name="practice_no_results_body">کمپنی کا نام یا ٹکر آزمائیں۔</string>
     <string name="practice_search_error_title">اسٹاکس لوڈ نہیں ہو سکے</string>
     <string name="practice_search_error_body">اپنا کنکشن چیک کریں اور دوبارہ کوشش کریں۔</string>
-    <string name="practice_history">تاریخ</string>
+    <string name="practice_history">ٹریڈز</string>
     <string name="practice_history_all">سب</string>
     <string name="practice_history_buys">خریداری</string>
     <string name="practice_history_sells">فروخت</string>
@@ -80,10 +80,6 @@
     <string name="practice_history_no_buys_body">آپ کی ہر مشقی خریداری قیمت اور تاریخ کے ساتھ یہاں نظر آئے گی۔</string>
     <string name="practice_history_no_sells_title">ابھی کوئی فروخت نہیں</string>
     <string name="practice_history_no_sells_body">جب آپ کوئی مشقی اسٹاک بیچیں گے تو وہ آپ کے منافع یا نقصان کے ساتھ یہاں نظر آئے گا۔</string>
-    <plurals name="practice_trade_count">
-        <item quantity="one">%1$d ٹریڈ</item>
-        <item quantity="other">%1$d ٹریڈز</item>
-    </plurals>
     <string name="practice_leaderboard">لیڈر بورڈ</string>
     <string name="practice_leaderboard_week">اس ہفتے</string>
     <string name="practice_leaderboard_all">اب تک</string>

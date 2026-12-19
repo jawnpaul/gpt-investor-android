@@ -57,7 +57,7 @@
     <string name="practice_no_results_body">Спробуйте назву компанії або тікер.</string>
     <string name="practice_search_error_title">Не вдалося завантажити акції</string>
     <string name="practice_search_error_body">Перевірте з’єднання та спробуйте ще раз.</string>
-    <string name="practice_history">Історія</string>
+    <string name="practice_history">Угоди</string>
     <string name="practice_history_all">Усі</string>
     <string name="practice_history_buys">Купівлі</string>
     <string name="practice_history_sells">Продажі</string>
@@ -80,12 +80,6 @@
     <string name="practice_history_no_buys_body">Кожна ваша навчальна купівля з’явиться тут, з ціною та датою.</string>
     <string name="practice_history_no_sells_title">Продажів ще немає</string>
     <string name="practice_history_no_sells_body">Коли ви продасте навчальну акцію, вона з’явиться тут із вашим прибутком або збитком.</string>
-    <plurals name="practice_trade_count">
-        <item quantity="one">%1$d угода</item>
-        <item quantity="few">%1$d угоди</item>
-        <item quantity="many">%1$d угод</item>
-        <item quantity="other">%1$d угоди</item>
-    </plurals>
     <string name="practice_leaderboard">Рейтинг</string>
     <string name="practice_leaderboard_week">Цей тиждень</string>
     <string name="practice_leaderboard_all">За весь час</string>

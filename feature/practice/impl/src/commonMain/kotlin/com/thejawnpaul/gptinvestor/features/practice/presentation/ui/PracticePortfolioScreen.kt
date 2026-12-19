@@ -72,7 +72,6 @@ import com.thejawnpaul.gptinvestor.practice.practice_shares_count
 import com.thejawnpaul.gptinvestor.practice.practice_side_buy
 import com.thejawnpaul.gptinvestor.practice.practice_side_sell
 import com.thejawnpaul.gptinvestor.practice.practice_suggestions
-import com.thejawnpaul.gptinvestor.practice.practice_trade_count
 import com.thejawnpaul.gptinvestor.practice.practice_waiting
 import com.thejawnpaul.gptinvestor.theme.GiEasing
 import com.thejawnpaul.gptinvestor.theme.GiMotion
@@ -93,7 +92,6 @@ import com.thejawnpaul.gptinvestor.theme.components.GiTextStyle
 import com.thejawnpaul.gptinvestor.theme.isReducedMotionEnabled
 import com.thejawnpaul.gptinvestor.theme.try_again
 import org.jetbrains.compose.resources.painterResource
-import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 private val Illustration = 160.dp
@@ -190,9 +188,7 @@ private fun PortfolioList(
                 GiDivider()
                 EntryRow(
                     label = stringResource(Res.string.practice_history),
-                    value = content.tradeCount?.let {
-                        pluralStringResource(Res.plurals.practice_trade_count, it, it)
-                    },
+                    value = content.tradeCount?.toString(),
                     valueStyle = GiTextStyle.LabelRegular,
                     valueColor = GiTheme.colors.muted,
                     onClick = onOpenHistory

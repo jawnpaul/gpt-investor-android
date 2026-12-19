@@ -57,7 +57,7 @@
     <string name="practice_no_results_body">Versuche einen Firmennamen oder ein Kürzel.</string>
     <string name="practice_search_error_title">Aktien konnten nicht geladen werden</string>
     <string name="practice_search_error_body">Prüfe deine Verbindung und versuche es erneut.</string>
-    <string name="practice_history">Verlauf</string>
+    <string name="practice_history">Trades</string>
     <string name="practice_history_all">Alle</string>
     <string name="practice_history_buys">Käufe</string>
     <string name="practice_history_sells">Verkäufe</string>
@@ -80,10 +80,6 @@
     <string name="practice_history_no_buys_body">Jeder Übungskauf erscheint hier, mit Preis und Datum.</string>
     <string name="practice_history_no_sells_title">Noch keine Verkäufe</string>
     <string name="practice_history_no_sells_body">Wenn du eine Übungsaktie verkaufst, erscheint sie hier mit deinem Gewinn oder Verlust.</string>
-    <plurals name="practice_trade_count">
-        <item quantity="one">%1$d Trade</item>
-        <item quantity="other">%1$d Trades</item>
-    </plurals>
     <string name="practice_leaderboard">Rangliste</string>
     <string name="practice_leaderboard_week">Diese Woche</string>
     <string name="practice_leaderboard_all">Gesamt</string>

@@ -550,12 +550,14 @@
     <string name="home_digest_label_morning">آپ کا صبح کا خلاصہ</string>
     <string name="home_digest_title">اپنے اسٹاکس کی تازہ خبر لیں</string>
     <string name="home_digest_read">خلاصہ پڑھیں</string>
-    <string name="home_digest_empty_title">اپنے اسٹاکس کی تازہ خبر، ہر صبح</string>
-    <string name="home_digest_empty_subtitle">اپنا پہلا خلاصہ پانے کے لیے ایک اسٹاک شامل کریں۔</string>
+    <string name="home_digest_start_title">ایک اسٹاک سے شروع کریں</string>
+    <string name="home_digest_pick_stock">اسٹاک چنیں</string>
+    <string name="home_no_stocks_title">ابھی کوئی اسٹاک نہیں</string>
+    <string name="home_no_stocks_body">کسی اسٹاک کو فالو کریں، اس کی خبریں ہر صبح آپ کے خلاصے میں آئیں گی۔</string>
+    <string name="home_add_ticker">%1$s شامل کریں</string>
     <string name="home_add_a_stock">اسٹاک شامل کریں</string>
     <string name="home_digest_get_notified">مجھے مطلع کریں</string>
     <string name="home_your_watchlist">آپ کی واچ لسٹ</string>
-    <string name="home_popular_to_start">شروع کرنے کے لیے مقبول</string>
     <string name="home_top_story_meta">اہم خبر · %1$s</string>
     <string name="discover_search_stocks">اسٹاکس یا کمپنیاں تلاش کریں</string>
     <string name="discover_news">خبریں</string>

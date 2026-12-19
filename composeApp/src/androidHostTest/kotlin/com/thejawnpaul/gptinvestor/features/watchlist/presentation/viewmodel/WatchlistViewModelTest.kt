@@ -349,6 +349,7 @@ class WatchlistViewModelTest {
         val vm = subscribedViewModel()
 
         assertThat(vm.uiState.value.isPracticeView).isFalse()
+        verify(exactly = 0) { analyticsLogger.logEvent("practice-portfolio-viewed", any()) }
     }
 
     @Test

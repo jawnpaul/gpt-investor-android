@@ -378,7 +378,7 @@ internal data class Draft(
     }
 
     private fun closedLine(queuedAt: Instant?): ClosedLine? {
-        if (market.isOpen && queuedAt == null) return null
+        if (queuedAt == null && (market.isOpen || (check as? Check.Ok)?.preview?.queued == false)) return null
         val atClose = market.fillsAtClose
         val day = queuedAt ?: market.nextOpen ?: return null
         return ClosedLine(side, atClose, day, queuedAt ?: market.nextOpen.takeIf { !atClose })

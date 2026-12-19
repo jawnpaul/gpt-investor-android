@@ -95,7 +95,12 @@ class WatchlistViewModel(
         analyticsLogger.logEvent("watchlist-screen-viewed", emptyMap())
         viewModelScope.launch { practiceTrading.refresh() }
         viewModelScope.launch {
-            if (appPreferences.watchlistPracticeView.first() == true && !practiceView.value) {
+            val lastSidePractice = appPreferences.watchlistPracticeView.first() == true
+            if (lastSidePractice &&
+                !practiceView.value &&
+                practiceAvailability.access.first().isOn &&
+                !_uiState.value.requiresSignUp
+            ) {
                 showPractice(PORTFOLIO_SOURCE_LAST_SIDE)
             }
         }

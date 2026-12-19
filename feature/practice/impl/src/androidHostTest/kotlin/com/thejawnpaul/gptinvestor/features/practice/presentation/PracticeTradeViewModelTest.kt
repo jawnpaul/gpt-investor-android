@@ -182,6 +182,33 @@ class PracticeTradeViewModelTest {
         }
 
     @Test
+    fun `should drop the closed line once the quote says the order fills now`() = runTest(testDispatcher) {
+        val opens = Instant.fromEpochSeconds(1_800_000_000)
+        repository.access.value = PracticeAccess(
+            isOn = true,
+            markets = listOf(usMarket.copy(isOpen = false, nextOpen = opens))
+        )
+        val vm = openSheet()
+
+        type(vm, "500")
+
+        assertThat(vm.sheet.closed).isNull()
+    }
+
+    @Test
+    fun `should keep the queued fill time while the next quote loads`() = runTest(testDispatcher) {
+        repository.previewResult = { Either.Right(preview(it, queued = true)) }
+        val vm = openSheet()
+        type(vm, "500")
+        val fillsAt = requireNotNull(preview(OrderRequest.Buy("JNJ", 50_000), queued = true).fillsAt)
+
+        vm.handleEvent(PracticeTradeEvent.InputChanged("600"))
+        advanceTimeBy(100)
+
+        assertThat(vm.sheet.closed).isEqualTo(ClosedLine(TradeSide.Buy, atClose = false, day = fillsAt, time = fillsAt))
+    }
+
+    @Test
     fun `should say NGX fills at the close and leave the time out until the quote is back`() = runTest(testDispatcher) {
         val opens = Instant.fromEpochSeconds(1_800_000_000)
         repository.access.value = PracticeAccess(

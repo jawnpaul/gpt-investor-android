@@ -36,11 +36,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.OrderSide
 import com.thejawnpaul.gptinvestor.features.practice.presentation.PracticePortfolioCard
@@ -289,7 +291,7 @@ private fun Section(
 ) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(GiSpace.x2)) {
         Row(
-            modifier = Modifier.padding(horizontal = GiSpace.x1).height(SECTION_HEADING_HEIGHT),
+            modifier = Modifier.padding(horizontal = GiSpace.x1).heightIn(min = SECTION_HEADING_HEIGHT),
             verticalAlignment = Alignment.CenterVertically
         ) {
             GiText(
@@ -302,7 +304,15 @@ private fun Section(
                 GiInfoTooltip(
                     text = info,
                     contentDescription = infoDescription ?: title,
-                    modifier = Modifier.offset(x = -INFO_ICON_PULL)
+                    modifier = Modifier
+                        .offset(x = -INFO_ICON_PULL)
+                        .layout { measurable, constraints ->
+                            val placeable = measurable.measure(
+                                constraints.copy(minHeight = 0, maxHeight = Constraints.Infinity)
+                            )
+                            val height = minOf(placeable.height, SECTION_HEADING_HEIGHT.roundToPx())
+                            layout(placeable.width, height) { placeable.place(0, (height - placeable.height) / 2) }
+                        }
                 )
             }
         }

@@ -45,8 +45,10 @@ import com.thejawnpaul.gptinvestor.ask_placeholder_understand
 import com.thejawnpaul.gptinvestor.choose_the_capabilities_you_d_love_in_the_advanced_ai_model
 import com.thejawnpaul.gptinvestor.core.platform.NotificationPermissionController
 import com.thejawnpaul.gptinvestor.features.company.presentation.model.TrendingStockPresentation
+import com.thejawnpaul.gptinvestor.features.investor.presentation.state.HomePortfolioUi
 import com.thejawnpaul.gptinvestor.features.investor.presentation.state.TrendingCompaniesView
 import com.thejawnpaul.gptinvestor.features.investor.presentation.ui.component.HomeDigestCard
+import com.thejawnpaul.gptinvestor.features.investor.presentation.ui.component.HomePortfolioSection
 import com.thejawnpaul.gptinvestor.features.investor.presentation.ui.component.HomeStocksSection
 import com.thejawnpaul.gptinvestor.features.investor.presentation.ui.component.HomeTrendingSection
 import com.thejawnpaul.gptinvestor.features.investor.presentation.ui.component.homeGreeting
@@ -56,7 +58,6 @@ import com.thejawnpaul.gptinvestor.features.news.presentation.StoryCardUi
 import com.thejawnpaul.gptinvestor.features.news.presentation.ui.HomeTopStoryRow
 import com.thejawnpaul.gptinvestor.features.notification.presentation.ui.NotificationBell
 import com.thejawnpaul.gptinvestor.features.onboarding.presentation.ui.ExperienceQuestionSheet
-import com.thejawnpaul.gptinvestor.features.practice.presentation.PracticePortfolioCard
 import com.thejawnpaul.gptinvestor.features.tidbit.presentation.state.HomeTidbitView
 import com.thejawnpaul.gptinvestor.features.toppick.presentation.model.TopPickPresentation
 import com.thejawnpaul.gptinvestor.features.toppick.presentation.state.TopPicksView
@@ -212,11 +213,9 @@ private fun HomeScreenContent(
                     modifier = gutter
                 )
 
-                state.practicePortfolio?.let { portfolio ->
-                    PracticePortfolioCard(
-                        total = portfolio.total,
-                        returnPct = portfolio.returnPct,
-                        waitingOrder = portfolio.waitingOrder,
+                if (state.practicePortfolio != HomePortfolioUi.Hidden) {
+                    HomePortfolioSection(
+                        portfolio = state.practicePortfolio,
                         onClick = { onEvent(HomeEvent.OpenPracticePortfolio) },
                         modifier = gutter.then(
                             if (isReducedMotionEnabled()) Modifier else Modifier.giAnimatePlacement()

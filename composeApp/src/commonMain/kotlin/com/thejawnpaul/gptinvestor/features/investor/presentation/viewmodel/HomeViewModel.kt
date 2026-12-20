@@ -42,7 +42,9 @@ import com.thejawnpaul.gptinvestor.features.digest.presentation.ui.StockDigestPr
 import com.thejawnpaul.gptinvestor.features.digest.presentation.ui.WatchlistStock
 import com.thejawnpaul.gptinvestor.features.digest.presentation.ui.deckCards
 import com.thejawnpaul.gptinvestor.features.investor.presentation.state.HomeDigestUi
+import com.thejawnpaul.gptinvestor.features.investor.presentation.state.HomePortfolioUi
 import com.thejawnpaul.gptinvestor.features.investor.presentation.state.TrendingCompaniesView
+import com.thejawnpaul.gptinvestor.features.investor.presentation.state.homePortfolioUi
 import com.thejawnpaul.gptinvestor.features.investor.presentation.state.homeTickers
 import com.thejawnpaul.gptinvestor.features.investor.presentation.state.toHomeDigestUi
 import com.thejawnpaul.gptinvestor.features.investor.presentation.viewmodel.HomeAction.OnStartConversation
@@ -65,7 +67,6 @@ import com.thejawnpaul.gptinvestor.features.onboarding.presentation.EVENT_QUESTI
 import com.thejawnpaul.gptinvestor.features.onboarding.presentation.EVENT_QUESTION_DISMISSED
 import com.thejawnpaul.gptinvestor.features.onboarding.presentation.EVENT_QUESTION_SHOWN
 import com.thejawnpaul.gptinvestor.features.practice.PORTFOLIO_SOURCE_HOME
-import com.thejawnpaul.gptinvestor.features.practice.domain.PortfolioSummary
 import com.thejawnpaul.gptinvestor.features.practice.domain.PracticeTrading
 import com.thejawnpaul.gptinvestor.features.premium.domain.PREMIUM_SOURCE_WATCHLIST_FULL
 import com.thejawnpaul.gptinvestor.features.premium.domain.PremiumEventBus
@@ -155,6 +156,16 @@ class HomeViewModel(
 
     private val digestDeck = _uiState.map { it.dailyDigestView }.distinctUntilChanged().map { it.deckCards() }
 
+    private val practiceRefreshing = MutableStateFlow(true)
+
+    private val practicePortfolio = combine(
+        practiceTrading.portfolio,
+        practiceRefreshing,
+        capabilityProvider.capabilities
+    ) { portfolio, refreshing, capabilities ->
+        homePortfolioUi(portfolio, refreshing, capabilities.canTradePractice)
+    }
+
     val uiState = combine(
         _uiState.asStateFlow(),
         preferences.userName,
@@ -176,7 +187,7 @@ class HomeViewModel(
         state.copy(digest = digest)
     }.combine(digestDeck) { state, deck ->
         state.copy(digestDeck = deck)
-    }.combine(practiceTrading.portfolio) { state, portfolio ->
+    }.combine(practicePortfolio) { state, portfolio ->
         state.copy(practicePortfolio = portfolio)
     }.stateIn(
         scope = viewModelScope,
@@ -207,7 +218,13 @@ class HomeViewModel(
         getDailyDigest()
         getTopStory()
         syncOnboarding()
-        viewModelScope.launch { practiceTrading.refresh() }
+        viewModelScope.launch {
+            try {
+                practiceTrading.refresh()
+            } finally {
+                practiceRefreshing.value = false
+            }
+        }
 
         viewModelScope.launch {
             billingRepository.purchaseVerified.collect { getDailyDigest() }
@@ -934,7 +951,7 @@ private fun computeTimePeriod(): TimePeriod {
 }
 
 data class HomeUiState(
-    val practicePortfolio: PortfolioSummary? = null,
+    val practicePortfolio: HomePortfolioUi = HomePortfolioUi.Hidden,
     val trendingCompaniesView: TrendingCompaniesView = TrendingCompaniesView(),
     val topPicksView: TopPicksView = TopPicksView(),
     val currentUser: User? = null,

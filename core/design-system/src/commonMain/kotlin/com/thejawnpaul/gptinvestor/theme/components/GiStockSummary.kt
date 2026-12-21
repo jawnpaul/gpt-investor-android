@@ -22,7 +22,9 @@ data class GiStock(
     val title: String,
     val subtitle: String,
     val percent: Double?,
-    val imageUrl: String? = null
+    val imageUrl: String? = null,
+    val subtitleLead: String? = null,
+    val subtitleLeadColor: Color = Color.Unspecified
 )
 
 enum class GiStockSummarySize { Default, Header }

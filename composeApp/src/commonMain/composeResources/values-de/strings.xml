@@ -37,9 +37,6 @@
     <string name="ask_about">Fragen zu …</string>
     <string name="ask_anything_about_stocks">Fragen Sie alles über Aktien …</string>
     <string name="data_from">Daten von</string>
-    <string name="about_company_name">Über %1$s</string>
-    <string name="pe_ratio">KGV</string>
-    <string name="revenue">Umsatz</string>
     <string name="learn_more">Mehr erfahren</string>
     <string name="ask_anything_about">Fragen Sie alles über %1$s</string>
     <string name="related">Ähnlich</string>
@@ -120,12 +117,6 @@
     <string name="today">heute</string>
     <string name="favorite">Favorit</string>
     <string name="more">Mehr</string>
-    <string name="onboarding_headline_value_prop">Treffen Sie jede Aktienentscheidung mit Zuversicht</string>
-    <string name="onboarding_body_value_prop">GPT Investor verwandelt komplexe Finanzdaten in leicht verständliche Erkenntnisse, damit Sie immer wissen, was bei den Aktien passiert, die Sie interessieren.</string>
-    <string name="onboarding_cta_get_started">Loslegen</string>
-    <string name="onboarding_skip_for_now">Vorerst überspringen</string>
-    <string name="onboarding_headline_how_it_works">Fragen Sie nach jeder Aktie. Erhalten Sie in Sekundenschnelle eine klare Analyse.</string>
-    <string name="onboarding_cta_try_it_now">Jetzt ausprobieren</string>
     <string name="onboarding_headline_stock_selection">Lassen Sie uns Ihre erste Aktie analysieren</string>
     <string name="onboarding_subtext_stock_selection">Wählen Sie eine Aktie, die Sie kennen.</string>
     <string name="onboarding_search_placeholder">Oder suchen Sie nach einer Aktie …</string>
@@ -135,15 +126,6 @@
     <string name="onboarding_cta_start_exploring">Entdecken</string>
     <string name="onboarding_error_message">Etwas ist schiefgelaufen. Wir bringen Sie zur App.</string>
     <string name="onboarding_cta_go_to_app">Zu GPT Investor</string>
-    <string name="onboarding_value_plain_english_title">Einfach verständlich</string>
-    <string name="onboarding_value_plain_english_body">Kein Fachjargon, keine Verwirrung.</string>
-    <string name="onboarding_value_real_time_title">Echtzeitdaten</string>
-    <string name="onboarding_value_real_time_body">Immer aktuell.</string>
-    <string name="onboarding_value_follow_up_title">Nachfragen</string>
-    <string name="onboarding_value_follow_up_body">Jederzeit tiefer eintauchen.</string>
-    <string name="onboarding_value_card_question">Ist Tesla gerade ein guter Kauf?</string>
-    <string name="onboarding_value_card_answer">Großes Potenzial bei sauberer Energie, aber der Aktienkurs preist bereits viel Wachstum ein. Das bedeutet das für Sie …</string>
-    <string name="onboarding_step_of">Schritt %1$d von %2$d</string>
     <string name="onboarding_loading_subtitle">Kurse, Nachrichten und wichtige Zahlen werden gelesen</string>
     <string name="onboarding_brief_disclaimer">GPT Investor erklärt, berät aber nicht. Keine Finanzberatung.</string>
     <string name="clear_search">Suche löschen</string>
@@ -221,7 +203,7 @@
     <string name="check_connection_try_again">Überprüfen Sie Ihre Verbindung und versuchen Sie es erneut.</string>
     <string name="x_of_y">%1$d von %2$d</string>
     <string name="x_companies">%1$d Unternehmen</string>
-    <string name="watchlist_title">Watchlist</string>
+    <string name="watchlist_title">Meine Aktien</string>
     <string name="build_your_watchlist">Watchlist erstellen</string>
     <string name="watchlist_empty_description">Verfolgen Sie die Aktien, die Ihnen wichtig sind. Wir melden Quartalszahlen, wichtige Nachrichten und alles, was Ihre These ändern könnte.</string>
     <string name="browse_top_picks">Top-Empfehlungen durchsuchen</string>
@@ -254,6 +236,11 @@
     <string name="brief_spotlight_title">Neu in der Kurzanalyse</string>
     <string name="brief_spotlight_share_desc">Teile diese Kurzanalyse mit anderen</string>
     <string name="brief_spotlight_watchlist_desc">Speichere dieses Unternehmen auf deiner Watchlist</string>
+    <string name="trade_spotlight_title">Probier Übungshandel aus</string>
+    <string name="trade_spotlight_desc">Kauf diese Aktie mit Übungsgeld. Echtes Geld wird nicht ausgegeben.</string>
+    <string name="practice_intro_title">Handle echte Aktien mit %1$s Übungsgeld</string>
+    <string name="practice_intro_title_no_amount">Handle echte Aktien mit Übungsgeld</string>
+    <string name="practice_intro_start">Jetzt üben</string>
     <string name="share_brief">Kurzanalyse teilen</string>
     <string name="ask_about_this">Dazu fragen</string>
     <string name="not_financial_advice">Keine Finanzberatung.</string>
@@ -276,14 +263,12 @@
     <string name="stop_answering">Antwort stoppen</string>
     <string name="ask_a_follow_up">Folgefrage stellen…</string>
     <string name="thinking">Denkt nach…</string>
-    <string name="splash_tagline">Klare Antworten rund um Ihr Geld</string>
     <string name="onboarding_brief_error_message">Beim Laden Ihres Briefings ist ein Fehler aufgetreten.</string>
     <string name="onboarding_brief_limit_message">Sie haben Ihre kostenlosen Briefings für heute aufgebraucht. Registrieren Sie sich, um weiterzulesen.</string>
     <string name="onboarding_cta_go_to_app_short">Zur App</string>
     <string name="digest_detail_empty_title">Noch keine Aktien in diesem Briefing</string>
     <string name="digest_detail_empty_body">Fügen Sie Unternehmen zu Ihrer Watchlist hinzu, dann erscheinen sie in Ihrem nächsten Briefing.</string>
     <string name="digest_detail_empty_action">Zurück zum Start</string>
-    <string name="offline_opening_saved">Keine Verbindung. Ihre gespeicherten Daten werden geöffnet…</string>
     <string name="loading_company_brief">Kurzanalyse zu %1$s wird geladen</string>
     <string name="why_sentiment">Warum %1$s?</string>
     <string name="answer_error_title">Wir konnten das nicht beantworten.</string>
@@ -565,12 +550,14 @@
     <string name="home_digest_label_morning">Ihr Morgen-Briefing</string>
     <string name="home_digest_title">Neues zu Ihren Aktien</string>
     <string name="home_digest_read">Briefing lesen</string>
-    <string name="home_digest_empty_title">Neues zu Ihren Aktien – jeden Morgen</string>
-    <string name="home_digest_empty_subtitle">Fügen Sie eine Aktie hinzu, um Ihr erstes Briefing zu erhalten.</string>
+    <string name="home_digest_start_title">Starten Sie mit einer Aktie</string>
+    <string name="home_digest_pick_stock">Aktie auswählen</string>
+    <string name="home_no_stocks_title">Noch keine Aktien</string>
+    <string name="home_no_stocks_body">Folgen Sie einer Aktie, und ihre News landen jeden Morgen in Ihrem Briefing.</string>
+    <string name="home_add_ticker">%1$s hinzufügen</string>
     <string name="home_add_a_stock">Aktie hinzufügen</string>
     <string name="home_digest_get_notified">Benachrichtigen</string>
     <string name="home_your_watchlist">Ihre Watchlist</string>
-    <string name="home_popular_to_start">Beliebt für den Einstieg</string>
     <string name="home_top_story_meta">Top-Meldung · %1$s</string>
     <string name="discover_search_stocks">Aktien oder Unternehmen suchen</string>
     <string name="discover_news">Nachrichten</string>
@@ -599,4 +586,11 @@
         <item quantity="one">Verbundene Aktie</item>
         <item quantity="other">Verbundene Aktien</item>
     </plurals>
+    <string name="app_loading">Wird geladen</string>
+    <plurals name="home_digest_title_count">
+        <item quantity="one">Ihre Aktie, erklärt</item>
+        <item quantity="other">Ihre %1$d Aktien, erklärt</item>
+    </plurals>
+    <string name="watchlist_view_watching">Beobachtet</string>
+    <string name="watchlist_view_practice">Üben</string>
 </resources>

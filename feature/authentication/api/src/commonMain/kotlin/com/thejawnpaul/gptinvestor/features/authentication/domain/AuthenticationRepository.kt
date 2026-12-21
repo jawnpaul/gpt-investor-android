@@ -6,7 +6,7 @@ import kotlinx.coroutines.flow.Flow
 
 interface AuthenticationRepository {
     val currentUser: User?
-    suspend fun signOut(): Result<Unit>
+    suspend fun signOut(sessionExpired: Boolean = false): Result<Unit>
     fun getAuthState(): Flow<Boolean>
     suspend fun deleteAccount(): Result<Unit>
     suspend fun loginWithEmailAndPassword(email: String, password: String): Result<String>
@@ -18,5 +18,4 @@ interface AuthenticationRepository {
     suspend fun signUpWithGoogle(platformContext: PlatformContext): Result<Unit>
 
     suspend fun signUpWithApple(): Result<Unit>
-    suspend fun acquireTemporaryToken(): Result<Unit>
 }

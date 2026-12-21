@@ -121,6 +121,7 @@ exoplayer-compose = { group = "androidx.media3", name = "media3-ui-compose", ver
 youtube-player = { group = "com.pierfrancescosoffritti.androidyoutubeplayer", name = "core", version.ref = "youtubeplayer"}
 androidx-paging-common = { group = "androidx.paging", name = "paging-common", version.ref = "paging" }
 androidx-paging-compose = { group = "androidx.paging", name = "paging-compose", version.ref = "paging" }
+androidx-paging-testing = { group = "androidx.paging", name = "paging-testing", version.ref = "paging" }
 androidx-browser = { group = "androidx.browser", name = "browser", version.ref = "browser" }
 android-billing = { group = "com.android.billingclient", name = "billing-ktx", version.ref = "playBilling" }
 ktor-http = { group = "io.ktor", name = "ktor-http", version.ref = "ktor" }

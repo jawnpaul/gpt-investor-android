@@ -42,7 +42,10 @@ class MainActivity : ComponentActivity() {
         }
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        installSplashScreen().setKeepOnScreenCondition { !isAppReady }
+        installSplashScreen().apply {
+            setKeepOnScreenCondition { !isAppReady }
+            setOnExitAnimationListener { it.remove() }
+        }
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         ActivityContextHolder.set(this)

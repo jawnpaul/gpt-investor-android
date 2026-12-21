@@ -30,6 +30,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
@@ -147,7 +148,12 @@ private fun GiBottomSheetContent(
                 )
             ) {
                 eyebrow?.invoke()
-                GiText(text = title, modifier = Modifier.semantics { heading() }, style = GiTextStyle.StatNumber)
+                GiText(
+                    text = title,
+                    modifier = Modifier.semantics { heading() },
+                    style = GiTextStyle.StatNumber,
+                    lineBreak = LineBreak.Heading
+                )
                 if (subtitle != null && subtitleStyle == GiSheetSubtitle.Beside) {
                     GiText(text = subtitle, style = GiTextStyle.Body, color = GiTheme.colors.body)
                 } else if (subtitle != null && subtitleStyle == GiSheetSubtitle.Caption) {

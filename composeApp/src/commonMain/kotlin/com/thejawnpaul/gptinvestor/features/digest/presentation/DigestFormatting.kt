@@ -1,5 +1,7 @@
 package com.thejawnpaul.gptinvestor.features.digest.presentation
 
+import com.thejawnpaul.gptinvestor.core.format.NumberStyle
+import com.thejawnpaul.gptinvestor.core.format.currentNumberStyle
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlin.time.Instant
@@ -35,14 +37,14 @@ internal fun formatUpdatedAt(generatedAt: String?, timeZone: TimeZone): String? 
 }
 
 /** 1.5 -> "+1.5%", -1.11 -> "-1.1%", 0.0 -> "0.0%". */
-internal fun formatPriceChange(percent: Double): String {
+internal fun formatPriceChange(percent: Double, style: NumberStyle = currentNumberStyle()): String {
     val tenths = (percent * 10).roundToInt()
     val sign = when {
         tenths > 0 -> "+"
         tenths < 0 -> "-"
         else -> ""
     }
-    return "$sign${abs(tenths) / 10}.${abs(tenths) % 10}%"
+    return sign + style.percent(style.minor(abs(tenths).toLong(), 1))
 }
 
 /** ["TSLA"] -> "TSLA", ["TSLA", "MOH"] -> "TSLA & MOH", ["A", "B", "C"] -> "A, B & C". */

@@ -37,9 +37,6 @@
     <string name="ask_about">Запитайте про …</string>
     <string name="ask_anything_about_stocks">Запитайте що завгодно про акції …</string>
     <string name="data_from">Дані з</string>
-    <string name="about_company_name">Про %1$s</string>
-    <string name="pe_ratio">коефіцієнт P/E</string>
-    <string name="revenue">дохід</string>
     <string name="learn_more">Дізнатися більше</string>
     <string name="ask_anything_about">Запитайте що завгодно про %1$s</string>
     <string name="related">Пов’язані</string>
@@ -120,12 +117,6 @@
     <string name="today">сьогодні</string>
     <string name="favorite">Улюблене</string>
     <string name="more">Більше</string>
-    <string name="onboarding_headline_value_prop">Будьте впевнені у кожному рішенні щодо акцій</string>
-    <string name="onboarding_body_value_prop">GPT Investor перетворює складні фінансові дані на зрозумілі висновки, щоб ви завжди знали, що відбувається з акціями, які вас цікавлять.</string>
-    <string name="onboarding_cta_get_started">Почати</string>
-    <string name="onboarding_skip_for_now">Пропустити зараз</string>
-    <string name="onboarding_headline_how_it_works">Запитайте про будь-яку акцію. Отримайте зрозумілий аналіз за лічені секунди.</string>
-    <string name="onboarding_cta_try_it_now">Спробувати зараз</string>
     <string name="onboarding_headline_stock_selection">Проаналізуймо вашу першу акцію</string>
     <string name="onboarding_subtext_stock_selection">Оберіть акцію, про яку ви чули.</string>
     <string name="onboarding_search_placeholder">Або знайдіть акцію…</string>
@@ -135,15 +126,6 @@
     <string name="onboarding_cta_start_exploring">Почати дослідження</string>
     <string name="onboarding_error_message">Щось пішло не так. Перейдемо до застосунку.</string>
     <string name="onboarding_cta_go_to_app">Перейти до GPT Investor</string>
-    <string name="onboarding_value_plain_english_title">Зрозумілою мовою</string>
-    <string name="onboarding_value_plain_english_body">Без жаргону та плутанини.</string>
-    <string name="onboarding_value_real_time_title">Дані в реальному часі</string>
-    <string name="onboarding_value_real_time_body">Завжди актуальні.</string>
-    <string name="onboarding_value_follow_up_title">Додаткові запитання</string>
-    <string name="onboarding_value_follow_up_body">Заглиблюйтеся в тему будь-коли.</string>
-    <string name="onboarding_value_card_question">Чи варто зараз купувати Tesla?</string>
-    <string name="onboarding_value_card_answer">Великий потенціал у чистій енергетиці, але ціна акцій уже враховує значне зростання. Ось що це означає для вас…</string>
-    <string name="onboarding_step_of">Крок %1$d з %2$d</string>
     <string name="onboarding_loading_subtitle">Читаємо ціни, новини та ключові цифри</string>
     <string name="onboarding_brief_disclaimer">GPT Investor пояснює, але не радить. Це не фінансова порада.</string>
     <string name="clear_search">Очистити пошук</string>
@@ -221,7 +203,7 @@
     <string name="check_connection_try_again">Перевірте з’єднання та спробуйте ще раз.</string>
     <string name="x_of_y">%1$d з %2$d</string>
     <string name="x_companies">%1$d компаній</string>
-    <string name="watchlist_title">Список спостереження</string>
+    <string name="watchlist_title">Мої акції</string>
     <string name="build_your_watchlist">Створіть список спостереження</string>
     <string name="watchlist_empty_description">Відстежуйте акції, які вас цікавлять. Ми повідомимо про звіти, важливі новини та все, що може змінити вашу тезу.</string>
     <string name="browse_top_picks">Переглянути топ-підбірки</string>
@@ -254,6 +236,11 @@
     <string name="brief_spotlight_title">Нове в огляді</string>
     <string name="brief_spotlight_share_desc">Поділіться цим оглядом з будь-ким</string>
     <string name="brief_spotlight_watchlist_desc">Збережіть цю компанію у своєму списку спостереження</string>
+    <string name="trade_spotlight_title">Спробуйте навчальну торгівлю</string>
+    <string name="trade_spotlight_desc">Купіть цю акцію за навчальні гроші. Справжні гроші не витрачаються.</string>
+    <string name="practice_intro_title">Торгуйте справжніми акціями з %1$s навчальних грошей</string>
+    <string name="practice_intro_title_no_amount">Торгуйте справжніми акціями з навчальними грошима</string>
+    <string name="practice_intro_start">Почати практику</string>
     <string name="share_brief">Поділитися оглядом</string>
     <string name="ask_about_this">Запитати про це</string>
     <string name="not_financial_advice">Не є фінансовою порадою.</string>
@@ -278,14 +265,12 @@
     <string name="stop_answering">Зупинити відповідь</string>
     <string name="ask_a_follow_up">Поставте уточнювальне запитання…</string>
     <string name="thinking">Думаю…</string>
-    <string name="splash_tagline">Чіткі відповіді про ваші гроші</string>
     <string name="onboarding_brief_error_message">Не вдалося завантажити ваш огляд.</string>
     <string name="onboarding_brief_limit_message">Ви використали сьогоднішні безкоштовні огляди. Зареєструйтеся, щоб читати далі.</string>
     <string name="onboarding_cta_go_to_app_short">До застосунку</string>
     <string name="digest_detail_empty_title">У цьому дайджесті ще немає акцій</string>
     <string name="digest_detail_empty_body">Додайте компанії до списку спостереження, і вони з’являться у вашому наступному дайджесті.</string>
     <string name="digest_detail_empty_action">Назад на головну</string>
-    <string name="offline_opening_saved">Немає з’єднання. Відкриваємо ваші збережені дані…</string>
     <string name="loading_company_brief">Завантажуємо огляд %1$s</string>
     <string name="why_sentiment">Чому %1$s?</string>
     <string name="answer_error_title">Не вдалося відповісти.</string>
@@ -585,12 +570,14 @@
     <string name="home_digest_label_morning">Ваш ранковий дайджест</string>
     <string name="home_digest_title">Що нового з вашими акціями</string>
     <string name="home_digest_read">Читати дайджест</string>
-    <string name="home_digest_empty_title">Що нового з вашими акціями — щоранку</string>
-    <string name="home_digest_empty_subtitle">Додайте акцію, щоб отримати перший дайджест.</string>
+    <string name="home_digest_start_title">Почніть з однієї акції</string>
+    <string name="home_digest_pick_stock">Вибрати акцію</string>
+    <string name="home_no_stocks_title">Ще немає акцій</string>
+    <string name="home_no_stocks_body">Стежте за акцією, і її новини щоранку з’являтимуться у вашому дайджесті.</string>
+    <string name="home_add_ticker">Додати %1$s</string>
     <string name="home_add_a_stock">Додати акцію</string>
     <string name="home_digest_get_notified">Сповістити мене</string>
     <string name="home_your_watchlist">Ваш список спостереження</string>
-    <string name="home_popular_to_start">Популярні для початку</string>
     <string name="home_top_story_meta">Головна новина · %1$s</string>
     <string name="discover_search_stocks">Пошук акцій або компаній</string>
     <string name="discover_news">Новини</string>
@@ -621,4 +608,13 @@
         <item quantity="many">Пов’язані акції</item>
         <item quantity="other">Пов’язані акції</item>
     </plurals>
+    <string name="app_loading">Завантаження</string>
+    <plurals name="home_digest_title_count">
+        <item quantity="one">Ваша %1$d акція: пояснення</item>
+        <item quantity="few">Ваші %1$d акції: пояснення</item>
+        <item quantity="many">Ваші %1$d акцій: пояснення</item>
+        <item quantity="other">Ваші %1$d акції: пояснення</item>
+    </plurals>
+    <string name="watchlist_view_watching">Відстежую</string>
+    <string name="watchlist_view_practice">Практика</string>
 </resources>

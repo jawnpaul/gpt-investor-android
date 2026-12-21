@@ -36,6 +36,12 @@ internal class LoginViewModel(
     private val _actions = MutableSharedFlow<LoginUiAction>()
     val actions get() = _actions
 
+    private val signedInAction = if (savedStateHandle.get<Boolean>(LOGIN_SIGN_UP_ARG) == true) {
+        LoginUiAction.OnGoToStockPick
+    } else {
+        LoginUiAction.OnGoToHome
+    }
+
     private var unverifiedCredentials: EmailCredentials? = null
     private var resendCountdownJob: Job? = null
     private var resendJob: Job? = null
@@ -125,7 +131,7 @@ internal class LoginViewModel(
             ).onSuccess {
                 _loginUiState.update { it.copy(loadingMethod = null) }
                 handleAction(action = LoginUiAction.OnShowToast("Login Success"))
-                handleAction(action = LoginUiAction.OnGoToHome)
+                handleAction(action = signedInAction)
             }.onFailure { failure ->
                 _loginUiState.update { it.copy(loadingMethod = null) }
                 when (failure) {
@@ -250,7 +256,7 @@ internal class LoginViewModel(
             authRepository.loginWithGoogle(platformContext).onSuccess {
                 _loginUiState.update { it.copy(loadingMethod = null) }
                 handleAction(action = LoginUiAction.OnShowToast("Login Success"))
-                handleAction(action = LoginUiAction.OnGoToHome)
+                handleAction(action = signedInAction)
             }.onFailure { failure ->
                 _loginUiState.update { it.copy(loadingMethod = null) }
                 showFailure(failure)
@@ -269,7 +275,7 @@ internal class LoginViewModel(
             authRepository.loginWithApple().onSuccess {
                 _loginUiState.update { it.copy(loadingMethod = null) }
                 handleAction(action = LoginUiAction.OnShowToast("Login Success"))
-                handleAction(action = LoginUiAction.OnGoToHome)
+                handleAction(action = signedInAction)
             }.onFailure { failure ->
                 _loginUiState.update { it.copy(loadingMethod = null) }
                 showFailure(failure)
@@ -301,6 +307,7 @@ internal data class LoginUiState(
 }
 
 internal const val LOGIN_EMAIL_ARG = "email"
+internal const val LOGIN_SIGN_UP_ARG = "signUp"
 
 internal enum class LoginField { Email, Password }
 
@@ -334,6 +341,7 @@ internal sealed interface LoginUiAction {
     data object OnGoToSignUp : LoginUiAction
     data object OnGoBack : LoginUiAction
     data object OnGoToHome : LoginUiAction
+    data object OnGoToStockPick : LoginUiAction
     data class OnGoToForgotPassword(val email: String) : LoginUiAction
     data class InvalidSubmit(val firstInvalid: LoginField) : LoginUiAction
 }

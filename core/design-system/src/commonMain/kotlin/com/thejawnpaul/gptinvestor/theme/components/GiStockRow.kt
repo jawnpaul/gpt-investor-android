@@ -30,8 +30,11 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.Placeholder
 import androidx.compose.ui.text.PlaceholderVerticalAlign
+import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
@@ -59,7 +62,7 @@ fun GiStockRow(
     val description = listOfNotNull(
         stock.title,
         lockedContentDescription.takeIf { locked },
-        stock.subtitle,
+        listOfNotNull(stock.subtitleLead, stock.subtitle).joinToString(", "),
         price,
         stock.percent?.let { deltaDescription(it) }
     ).joinToString(", ")
@@ -147,13 +150,31 @@ private fun GiStockRowName(
         } else {
             GiStockRowTitle(title = stock.title, locked = locked, maxLines = maxLines)
         }
-        GiText(
-            text = stock.subtitle,
-            modifier = Modifier.clearAndSetSemantics {},
-            style = GiTextStyle.Meta,
-            maxLines = maxLines,
-            overflow = TextOverflow.Ellipsis
-        )
+        val lead = stock.subtitleLead
+        if (lead == null) {
+            GiText(
+                text = stock.subtitle,
+                modifier = Modifier.clearAndSetSemantics {},
+                style = GiTextStyle.Meta,
+                maxLines = maxLines,
+                overflow = TextOverflow.Ellipsis
+            )
+        } else {
+            Text(
+                text = buildAnnotatedString {
+                    withStyle(SpanStyle(color = stock.subtitleLeadColor, fontWeight = FontWeight.SemiBold)) {
+                        append(lead)
+                    }
+                    append(" · ")
+                    append(stock.subtitle)
+                },
+                modifier = Modifier.clearAndSetSemantics {},
+                style = GiTextStyle.Meta.textStyle(),
+                color = GiTheme.colors.muted,
+                maxLines = maxLines,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
         if (status != null) {
             Row(modifier = Modifier.padding(top = 2.dp)) { status() }
         }

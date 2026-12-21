@@ -1,8 +1,13 @@
 package com.thejawnpaul.gptinvestor.core.utility
 
+import com.thejawnpaul.gptinvestor.core.format.currentNumberStyle
 import kotlin.math.abs
 
-expect fun Float.toCurrency(currencySymbol: String): String
+fun Float.toCurrency(currencySymbol: String): String {
+    val style = currentNumberStyle()
+    val sign = if (this < 0 && style.fixed(toDouble(), 2).any { it in '1'..'9' }) "-" else ""
+    return sign + style.currency(style.fixed(toDouble(), 2), currencySymbol)
+}
 
 /** Upgrades an HTTP image URL to HTTPS. Required for iOS ATS compliance. No-op if already HTTPS. */
 fun String.toHttpsUrl(): String = replace("http://", "https://")

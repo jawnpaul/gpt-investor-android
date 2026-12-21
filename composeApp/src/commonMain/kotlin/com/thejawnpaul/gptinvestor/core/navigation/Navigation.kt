@@ -49,7 +49,6 @@ fun SetUpNavGraph(
     navController: NavHostController,
     modifier: Modifier = Modifier,
     hasSession: Boolean = false,
-    hasCompletedOnboarding: Boolean = false,
     onAuthEntry: Boolean = false
 ) {
     val platformActions: PlatformActions = koinInject()
@@ -74,10 +73,7 @@ fun SetUpNavGraph(
     }
 
     val startDestination = remember {
-        initialDestination(
-            hasSession,
-            hasCompletedOnboarding
-        )
+        if (hasSession) Screen.HomeTabScreen.route else AuthenticationRoutes.LANDING
     }
 
     LaunchedEffect(toastMessenger, toastState) {
@@ -158,26 +154,17 @@ fun SetUpNavGraph(
     LaunchedEffect(hasSession) {
         val currentRoute = navController.currentDestination?.route ?: return@LaunchedEffect
         if (hasSession) {
-            if (currentRoute == AuthenticationRoutes.LANDING ||
-                currentRoute == Screen.OnboardingScreen.route
-            ) {
+            if (currentRoute == AuthenticationRoutes.LANDING) {
                 navigateToHome(navController, currentRoute)
             }
         } else {
-            val currentRoute = navController.currentDestination?.route
-            if (currentRoute != Screen.OnboardingScreen.route) {
+            if (currentRoute != AuthenticationRoutes.LANDING) {
                 navController.navigate(AuthenticationRoutes.LANDING) {
                     popUpTo(0) { inclusive = true }
                 }
             }
         }
     }
-}
-
-private fun initialDestination(hasSession: Boolean, hasCompletedOnboarding: Boolean): String = when {
-    hasSession -> Screen.HomeTabScreen.route
-    !hasCompletedOnboarding -> Screen.OnboardingScreen.route
-    else -> AuthenticationRoutes.LANDING
 }
 
 internal fun navigateToHome(navController: NavHostController, popUpToRoute: String) {

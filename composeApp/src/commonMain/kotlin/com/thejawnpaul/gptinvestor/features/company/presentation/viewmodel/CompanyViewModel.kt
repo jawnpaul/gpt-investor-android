@@ -45,6 +45,15 @@ import com.thejawnpaul.gptinvestor.features.conversation.presentation.viewmodel.
 import com.thejawnpaul.gptinvestor.features.feedback.FeedbackRepository
 import com.thejawnpaul.gptinvestor.features.onboarding.presentation.AlertsQuestionController
 import com.thejawnpaul.gptinvestor.features.onboarding.presentation.AlertsQuestionEvent
+import com.thejawnpaul.gptinvestor.features.practice.EVENT_PRACTICE_ENTRY_TAPPED
+import com.thejawnpaul.gptinvestor.features.practice.EVENT_PRACTICE_INTRO_DISMISSED
+import com.thejawnpaul.gptinvestor.features.practice.EVENT_PRACTICE_INTRO_SHOWN
+import com.thejawnpaul.gptinvestor.features.practice.EVENT_PRACTICE_SIGNUP_PROMPTED
+import com.thejawnpaul.gptinvestor.features.practice.PORTFOLIO_SOURCE_COMPANY
+import com.thejawnpaul.gptinvestor.features.practice.domain.PracticeStock
+import com.thejawnpaul.gptinvestor.features.practice.domain.PracticeTrading
+import com.thejawnpaul.gptinvestor.features.practice.domain.TradeRequest
+import com.thejawnpaul.gptinvestor.features.practice.practiceSourceParams
 import com.thejawnpaul.gptinvestor.features.premium.domain.PREMIUM_SOURCE_WATCHLIST_FULL
 import com.thejawnpaul.gptinvestor.features.premium.domain.PremiumEventBus
 import com.thejawnpaul.gptinvestor.features.review.domain.ReviewPromptTracker
@@ -53,17 +62,24 @@ import com.thejawnpaul.gptinvestor.features.watchlist.domain.WatchlistFailure
 import com.thejawnpaul.gptinvestor.features.watchlist.domain.WatchlistRepository
 import kotlin.concurrent.Volatile
 import kotlin.time.Clock
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.koin.core.annotation.KoinViewModel
 import org.koin.core.annotation.Provided
 
+@OptIn(ExperimentalCoroutinesApi::class)
 @KoinViewModel
 class CompanyViewModel(
     private val getCompanyBriefUseCase: GetCompanyBriefUseCase,
@@ -81,7 +97,8 @@ class CompanyViewModel(
     private val sessionKindProvider: SessionKindProvider,
     private val lockedActionHandler: LockedActionHandler,
     private val alertsQuestionController: AlertsQuestionController,
-    private val reviewPromptTracker: ReviewPromptTracker
+    private val reviewPromptTracker: ReviewPromptTracker,
+    private val practiceTrading: PracticeTrading
 ) : ViewModel() {
 
     val alertsQuestion = alertsQuestionController.state
@@ -97,16 +114,29 @@ class CompanyViewModel(
         .stateIn(viewModelScope, SharingStarted.Eagerly, UserCapabilities())
     private val sessionKind = sessionKindProvider.sessionKind
         .stateIn(viewModelScope, SharingStarted.Eagerly, SessionKind.Registered)
+    private val practiceStock = _selectedCompany
+        .map { it.tradeRequest() }
+        .distinctUntilChanged()
+        .flatMapLatest { request ->
+            request?.let { practiceTrading.stock(it.ticker, it.market) } ?: flowOf(PracticeStock.None)
+        }
     val selectedCompany =
         combine(
             _selectedCompany,
             capabilityProvider.capabilities,
-            appPreferences.hasBriefSpotlightSeen
-        ) { company, capabilities, spotlightSeen ->
+            appPreferences.hasBriefSpotlightSeen,
+            appPreferences.hasTradeSpotlightSeen,
+            practiceStock
+        ) { company, capabilities, spotlightSeen, tradeSpotlightSeen, practice ->
             company.copy(
                 showSignInBanner = capabilities.showSignInBanner,
                 canGiveFeedback = capabilities.canGiveFeedback,
-                showSpotlight = spotlightSeen != true
+                showSpotlight = spotlightSeen != true,
+                practice = practice,
+                showTradeSpotlight = practice.canTrade &&
+                    practice.isNewPractiser &&
+                    spotlightSeen == true &&
+                    tradeSpotlightSeen != true
             )
         }.stateIn(
             scope = viewModelScope,
@@ -208,6 +238,7 @@ class CompanyViewModel(
                             brief = company
                         )
                     }
+                    viewModelScope.launch { practiceTrading.refresh() }
                     askPendingQuestion()
                 }
             }
@@ -637,6 +668,53 @@ class CompanyViewModel(
                 }
             }
 
+            CompanyDetailEvent.TradePractice -> {
+                val request = _selectedCompany.value.tradeRequest() ?: return
+                val params = practiceSourceParams(request.source) + ("ticker" to request.ticker)
+                viewModelScope.launch { appPreferences.setHasTradeSpotlightSeen(true) }
+                if (!capabilities.value.canTradePractice) {
+                    analyticsLogger.logEvent(EVENT_PRACTICE_SIGNUP_PROMPTED, params)
+                    lockedActionHandler.onLockedAction(LockedAction.TradePractice(request.ticker, request.source))
+                    return
+                }
+                analyticsLogger.logEvent(EVENT_PRACTICE_ENTRY_TAPPED, params)
+                viewModelScope.launch {
+                    val isNew = selectedCompany.value.practice.isNewPractiser
+                    if (isNew && appPreferences.hasPracticeIntroSeen.first() != true) {
+                        analyticsLogger.logEvent(EVENT_PRACTICE_INTRO_SHOWN, params)
+                        _selectedCompany.update { it.copy(showPracticeIntro = true) }
+                    } else {
+                        practiceTrading.openTrade(request)
+                    }
+                }
+            }
+
+            CompanyDetailEvent.StartPractising -> {
+                _selectedCompany.update { it.copy(showPracticeIntro = false) }
+                viewModelScope.launch { appPreferences.setHasPracticeIntroSeen(true) }
+                _selectedCompany.value.tradeRequest()?.let { practiceTrading.openTrade(it) }
+            }
+
+            CompanyDetailEvent.DismissPracticeIntro -> {
+                _selectedCompany.value.tradeRequest()?.let { request ->
+                    analyticsLogger.logEvent(
+                        EVENT_PRACTICE_INTRO_DISMISSED,
+                        practiceSourceParams(request.source) + ("ticker" to request.ticker)
+                    )
+                }
+                _selectedCompany.update { it.copy(showPracticeIntro = false) }
+                viewModelScope.launch { appPreferences.setHasPracticeIntroSeen(true) }
+            }
+
+            CompanyDetailEvent.OpenPracticePortfolio -> {
+                practiceTrading.openPortfolio(PORTFOLIO_SOURCE_COMPANY)
+                processCompanyDetailAction(CompanyDetailAction.OnOpenPracticePortfolio)
+            }
+
+            CompanyDetailEvent.DismissTradeSpotlight -> {
+                viewModelScope.launch { appPreferences.setHasTradeSpotlightSeen(true) }
+            }
+
             CompanyDetailEvent.StopAnswering -> stopAnswering()
 
             is CompanyDetailEvent.ShareAnswer -> {
@@ -767,6 +845,11 @@ sealed interface CompanyDetailEvent {
     data object AddToWatchlist : CompanyDetailEvent
     data object RemoveFromWatchlist : CompanyDetailEvent
     data object DismissSpotlight : CompanyDetailEvent
+    data object TradePractice : CompanyDetailEvent
+    data object OpenPracticePortfolio : CompanyDetailEvent
+    data object DismissTradeSpotlight : CompanyDetailEvent
+    data object StartPractising : CompanyDetailEvent
+    data object DismissPracticeIntro : CompanyDetailEvent
     data object StopAnswering : CompanyDetailEvent
     data class ShareAnswer(val text: String) : CompanyDetailEvent
 }
@@ -784,4 +867,10 @@ sealed interface CompanyDetailAction {
     data class WatchlistRemoveFailed(val ticker: String) : CompanyDetailAction
     data class OnShareText(val text: String) : CompanyDetailAction
     data class OnOpenCompany(val ticker: String) : CompanyDetailAction
+    data object OnOpenPracticePortfolio : CompanyDetailAction
 }
+
+private const val PRACTICE_SOURCE = "company"
+
+private fun SingleCompanyView.tradeRequest(): TradeRequest? =
+    brief?.market?.let { market -> TradeRequest(ticker = brief.ticker, market = market, source = PRACTICE_SOURCE) }

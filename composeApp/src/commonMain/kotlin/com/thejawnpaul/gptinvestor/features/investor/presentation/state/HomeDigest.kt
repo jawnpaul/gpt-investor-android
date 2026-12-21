@@ -5,6 +5,7 @@ import com.thejawnpaul.gptinvestor.features.digest.presentation.ui.DailyDigestSt
 import com.thejawnpaul.gptinvestor.features.digest.presentation.ui.DailyDigestView
 
 const val HOME_STOCK_COLUMNS = 3
+const val HOME_SUGGESTION_CHIPS = 4
 
 data class HomeStockTile(val ticker: String, val name: String?, val priceChange: Double?, val logoUrl: String? = null)
 
@@ -13,7 +14,7 @@ sealed interface DigestCardUi {
     data object Error : DigestCardUi
     data object Empty : DigestCardUi
     data class Pending(val nextTime: String?, val isPremium: Boolean, val canNotify: Boolean) : DigestCardUi
-    data class Ready(val isStale: Boolean) : DigestCardUi
+    data class Ready(val isStale: Boolean, val stockCount: Int) : DigestCardUi
 }
 
 data class LockedStocksUi(val summary: String?)
@@ -73,18 +74,20 @@ private fun DailyDigestView.toDigestCardUi(notificationsOn: Boolean): DigestCard
         isPremium = isPremium,
         canNotify = !notificationsOn
     )
-    else -> DigestCardUi.Ready(isStale = isStale)
+    else -> DigestCardUi.Ready(isStale = isStale, stockCount = stocks.size + lockedStocksCount)
 }
 
 private fun DailyDigestView.toHomeStocksUi(): HomeStocksUi = when {
     !watchlist.isNullOrEmpty() -> yourStocks()
     loading -> HomeStocksUi.Loading
     error -> HomeStocksUi.Hidden
-    status == DailyDigestStatus.EMPTY || watchlist?.isEmpty() == true -> if (suggestedStocks.isEmpty()) {
+    status == DailyDigestStatus.EMPTY || watchlist?.isEmpty() == true -> if (watchlist == null &&
+        suggestedStocks.isEmpty()
+    ) {
         HomeStocksUi.Hidden
     } else {
         HomeStocksUi.Suggestions(
-            suggestedStocks.take(HOME_STOCK_COLUMNS).map {
+            suggestedStocks.take(HOME_SUGGESTION_CHIPS).map {
                 SuggestedStockUi(stock = it, isAdding = it.ticker in addingTickers, isAdded = it.ticker in addedTickers)
             }
         )

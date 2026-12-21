@@ -9,13 +9,10 @@ import com.thejawnpaul.gptinvestor.analytics.AnalyticsLogger
 import com.thejawnpaul.gptinvestor.core.functional.Failure
 import com.thejawnpaul.gptinvestor.core.functional.onFailure
 import com.thejawnpaul.gptinvestor.core.functional.onSuccess
-import com.thejawnpaul.gptinvestor.core.preferences.AppPreferences
 import com.thejawnpaul.gptinvestor.core.session.SESSION_ERROR_EXPIRED
 import com.thejawnpaul.gptinvestor.core.session.SESSION_ERROR_QUOTA
-import com.thejawnpaul.gptinvestor.core.session.SESSION_ERROR_TOKEN
 import com.thejawnpaul.gptinvestor.core.session.SessionKindProvider
 import com.thejawnpaul.gptinvestor.core.session.onboardingUserType
-import com.thejawnpaul.gptinvestor.features.authentication.domain.AuthenticationRepository
 import com.thejawnpaul.gptinvestor.features.company.data.repository.CompanyRepository
 import com.thejawnpaul.gptinvestor.features.company.domain.model.SearchCompanyQuery
 import com.thejawnpaul.gptinvestor.features.company.domain.usecases.GetCompanyBriefUseCase
@@ -24,11 +21,9 @@ import com.thejawnpaul.gptinvestor.features.onboarding.domain.model.OnboardingSu
 import com.thejawnpaul.gptinvestor.features.onboarding.domain.repository.IOnboardingRepository
 import com.thejawnpaul.gptinvestor.features.onboarding.presentation.state.BriefView
 import com.thejawnpaul.gptinvestor.features.onboarding.presentation.state.OnboardingUiState
-import kotlin.concurrent.Volatile
 import kotlin.time.Clock
-import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.async
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -41,6 +36,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import org.koin.core.annotation.KoinViewModel
 import org.koin.core.annotation.Provided
 
@@ -48,9 +44,7 @@ import org.koin.core.annotation.Provided
 class OnboardingViewModel(
     private val getCompanyBriefUseCase: GetCompanyBriefUseCase,
     private val companyRepository: CompanyRepository,
-    private val appPreferences: AppPreferences,
     private val sessionKindProvider: SessionKindProvider,
-    private val authRepository: AuthenticationRepository,
     private val onboardingRepository: IOnboardingRepository,
     @Provided private val analyticsLogger: AnalyticsLogger
 ) : ViewModel() {
@@ -68,7 +62,6 @@ class OnboardingViewModel(
 
     private var suggestionsSource = SUGGESTIONS_SOURCE_DEFAULT
     private var suggestionsMarket: String? = DEFAULT_SUGGESTIONS_MARKET
-    private var hasLoggedPickerViewed = false
 
     @OptIn(ExperimentalCoroutinesApi::class)
     val searchResults: Flow<PagingData<CompanyPresentation>> = appliedSearchQuery
@@ -81,37 +74,25 @@ class OnboardingViewModel(
             }
         }.cachedIn(viewModelScope)
 
-    private var temporaryToken: Deferred<Result<Unit>> = viewModelScope.async { authRepository.acquireTemporaryToken() }
-
-    @Volatile
-    private var temporaryTokenRejected = false
+    private var savePickedStockJob: Job? = null
 
     init {
         logOnboardingStarted()
         viewModelScope.launch {
-            val hasTemporaryToken = temporaryToken.await().isSuccess
             launch { loadDefaultSuggestionLogos() }
-            if (hasTemporaryToken) {
-                onboardingRepository.fetchSuggestions().onSuccess { showSuggestions(it, SUGGESTIONS_SOURCE_NETWORK) }
-            }
+            withTimeoutOrNull(SUGGESTIONS_WAIT_MS) { onboardingRepository.fetchSuggestions() }
+                ?.onSuccess { showSuggestions(it, SUGGESTIONS_SOURCE_NETWORK) }
+            _uiState.update { it.copy(suggestionsLoading = false) }
+            logPickerViewed()
         }
     }
 
-    fun onNextScreen() {
-        _uiState.update { it.copy(currentScreen = it.currentScreen + 1) }
-        if (_uiState.value.currentScreen == PICK_SCREEN) logPickerViewed()
-    }
-
-    fun onPreviousScreen() {
-        _uiState.update { it.copy(currentScreen = (it.currentScreen - 1).coerceAtLeast(0)) }
-    }
-
-    fun onSkip(screenIndex: Int) {
+    fun onSkip() {
         analyticsLogger.logEvent(
             eventName = "onboarding-skipped",
-            params = mapOf("screen_index" to screenIndex)
+            params = mapOf("screen_index" to PICK_SCREEN_INDEX)
         )
-        markCompletedAndNavigate(OnboardingAction.NavigateToHome)
+        viewModelScope.launch { _actions.emit(OnboardingAction.NavigateToHome) }
     }
 
     fun onStockSelected(ticker: String, companyName: String, source: String, logoUrl: String?) {
@@ -124,13 +105,13 @@ class OnboardingViewModel(
                 selectedTicker = ticker,
                 selectedCompanyName = companyName,
                 selectedLogoUrl = logoUrl,
-                currentScreen = 3,
+                showBrief = true,
                 briefView = BriefView.Loading
             )
         }
         briefStartTime = Clock.System.now().toEpochMilliseconds()
         fetchBrief(ticker)
-        viewModelScope.launch { onboardingRepository.savePickedStock(ticker) }
+        savePickedStockJob = viewModelScope.launch { onboardingRepository.savePickedStock(ticker) }
     }
 
     fun onRetryBrief() {
@@ -146,38 +127,30 @@ class OnboardingViewModel(
     }
 
     fun onBackToStockSelection() {
-        _uiState.update { it.copy(currentScreen = 2) }
+        _uiState.update { it.copy(showBrief = false) }
     }
 
     fun onFinish() {
+        if (_uiState.value.finishing) return
         val ticker = _uiState.value.selectedTicker.orEmpty()
         val durationMs = Clock.System.now().toEpochMilliseconds() - onboardingStartTime
         analyticsLogger.logEvent(
             eventName = "onboarding-finished",
             params = mapOf("ticker" to ticker, "total_duration_ms" to durationMs)
         )
-        markCompletedAndNavigate(OnboardingAction.NavigateToSignUp)
-    }
-
-    private fun fetchBrief(ticker: String) {
+        _uiState.update { it.copy(finishing = true) }
         viewModelScope.launch {
-            if (temporaryTokenRejected || temporaryToken.await().isFailure) {
-                temporaryTokenRejected = false
-                temporaryToken = async { authRepository.acquireTemporaryToken() }
+            withTimeoutOrNull(PICK_SAVE_WAIT_MS) { savePickedStockJob?.join() }
+            val action = if (_uiState.value.briefView is BriefView.LimitReached) {
+                OnboardingAction.NavigateToSignUp
+            } else {
+                OnboardingAction.NavigateToHome
             }
-            if (temporaryToken.await().isFailure) {
-                analyticsLogger.logEvent(
-                    eventName = "onboarding-brief-failed",
-                    params = mapOf("ticker" to ticker, "error_type" to SESSION_ERROR_TOKEN)
-                )
-                _uiState.update { it.copy(briefView = BriefView.Error("Something went wrong.")) }
-                return@launch
-            }
-            requestBrief(ticker)
+            _actions.emit(action)
         }
     }
 
-    private fun requestBrief(ticker: String) {
+    private fun fetchBrief(ticker: String) {
         getCompanyBriefUseCase(ticker) { result ->
             result.onFailure { failure ->
                 val errorType = when (failure) {
@@ -187,7 +160,6 @@ class OnboardingViewModel(
                     is Failure.SessionExpired -> SESSION_ERROR_EXPIRED
                     else -> "unknown"
                 }
-                if (failure is Failure.SessionExpired) temporaryTokenRejected = true
                 analyticsLogger.logEvent(
                     eventName = "onboarding-brief-failed",
                     params = mapOf("ticker" to ticker, "error_type" to errorType)
@@ -210,13 +182,6 @@ class OnboardingViewModel(
         }
     }
 
-    private fun markCompletedAndNavigate(action: OnboardingAction) {
-        viewModelScope.launch {
-            appPreferences.setHasCompletedOnboarding(true)
-            _actions.emit(action)
-        }
-    }
-
     private fun logOnboardingStarted() {
         viewModelScope.launch {
             val userType = sessionKindProvider.sessionKind.first().onboardingUserType
@@ -228,7 +193,7 @@ class OnboardingViewModel(
     }
 
     private fun showSuggestions(suggestions: OnboardingSuggestions, source: String) {
-        if (_uiState.value.currentScreen >= PICK_SCREEN || suggestions.stocks.isEmpty()) return
+        if (_uiState.value.selectedTicker != null || suggestions.stocks.isEmpty()) return
         suggestionsSource = source
         suggestionsMarket = suggestions.market
         _uiState.update { it.copy(suggestedStocks = suggestions.stocks) }
@@ -249,8 +214,6 @@ class OnboardingViewModel(
     }
 
     private fun logPickerViewed() {
-        if (hasLoggedPickerViewed) return
-        hasLoggedPickerViewed = true
         analyticsLogger.logEvent(
             eventName = "onboarding-stock-picker-viewed",
             params = buildMap {
@@ -266,7 +229,9 @@ sealed interface OnboardingAction {
     data object NavigateToSignUp : OnboardingAction
 }
 
-private const val PICK_SCREEN = 2
+private const val PICK_SCREEN_INDEX = 2
+private const val SUGGESTIONS_WAIT_MS = 3_000L
+private const val PICK_SAVE_WAIT_MS = 3_000L
 private const val SUGGESTIONS_SOURCE_NETWORK = "network"
 private const val SUGGESTIONS_SOURCE_DEFAULT = "default"
 private const val DEFAULT_SUGGESTIONS_MARKET = "US"

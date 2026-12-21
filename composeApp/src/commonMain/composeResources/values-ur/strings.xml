@@ -37,9 +37,6 @@
     <string name="ask_about">… کے بارے میں پوچھیں</string>
     <string name="ask_anything_about_stocks">اسٹاکس کے بارے میں کچھ بھی پوچھیں …</string>
     <string name="data_from">ڈیٹا ماخذ</string>
-    <string name="about_company_name">%1$s کے بارے میں</string>
-    <string name="pe_ratio">قیمت/آمدنی تناسب</string>
-    <string name="revenue">آمدنی</string>
     <string name="learn_more">مزید جانیں</string>
     <string name="ask_anything_about">%1$s کے بارے میں کچھ بھی پوچھیں</string>
     <string name="related">متعلقہ</string>
@@ -120,12 +117,6 @@
     <string name="today">آج</string>
     <string name="favorite">پسندیدہ</string>
     <string name="more">مزید</string>
-    <string name="onboarding_headline_value_prop">ہر اسٹاک کے فیصلے کے بارے میں پراعتماد رہیں</string>
-    <string name="onboarding_body_value_prop">GPT Investor پیچیدہ مالیاتی ڈیٹا کو آسان زبان میں بصیرت میں تبدیل کرتا ہے، تاکہ آپ اپنی دلچسپی کے اسٹاکس کے بارے میں ہمیشہ باخبر رہیں۔</string>
-    <string name="onboarding_cta_get_started">شروع کریں</string>
-    <string name="onboarding_skip_for_now">فی الحال چھوڑیں</string>
-    <string name="onboarding_headline_how_it_works">کسی بھی اسٹاک کے بارے میں پوچھیں۔ چند سیکنڈز میں واضح تجزیہ حاصل کریں۔</string>
-    <string name="onboarding_cta_try_it_now">ابھی آزمائیں</string>
     <string name="onboarding_headline_stock_selection">آئیے آپ کے پہلے اسٹاک کا تجزیہ کرتے ہیں</string>
     <string name="onboarding_subtext_stock_selection">ایسا اسٹاک منتخب کریں جس کا آپ نے نام سنا ہو۔</string>
     <string name="onboarding_search_placeholder">یا کسی اسٹاک کو تلاش کریں…</string>
@@ -135,15 +126,6 @@
     <string name="onboarding_cta_start_exploring">دریافت شروع کریں</string>
     <string name="onboarding_error_message">کچھ غلط ہو گیا۔ آئیے آپ کو ایپ پر لے چلتے ہیں۔</string>
     <string name="onboarding_cta_go_to_app">GPT Investor پر جائیں</string>
-    <string name="onboarding_value_plain_english_title">آسان زبان</string>
-    <string name="onboarding_value_plain_english_body">کوئی مشکل اصطلاحات نہیں، کوئی الجھن نہیں۔</string>
-    <string name="onboarding_value_real_time_title">حقیقی وقت کا ڈیٹا</string>
-    <string name="onboarding_value_real_time_body">ہمیشہ تازہ ترین۔</string>
-    <string name="onboarding_value_follow_up_title">مزید سوالات</string>
-    <string name="onboarding_value_follow_up_body">جب چاہیں مزید گہرائی میں جائیں۔</string>
-    <string name="onboarding_value_card_question">کیا ابھی Tesla خریدنا اچھا ہے؟</string>
-    <string name="onboarding_value_card_answer">صاف توانائی میں ترقی کی بڑی گنجائش ہے، لیکن شیئر کی قیمت میں پہلے ہی بہت زیادہ ترقی کی توقع شامل ہے۔ آپ کے لیے اس کا مطلب یہ ہے…</string>
-    <string name="onboarding_step_of">مرحلہ %1$d از %2$d</string>
     <string name="onboarding_loading_subtitle">قیمتیں، خبریں اور اہم اعداد پڑھے جا رہے ہیں</string>
     <string name="onboarding_brief_disclaimer">GPT Investor وضاحت کرتا ہے، مشورہ نہیں دیتا۔ یہ مالی مشورہ نہیں ہے۔</string>
     <string name="clear_search">تلاش صاف کریں</string>
@@ -221,7 +203,7 @@
     <string name="check_connection_try_again">اپنا کنکشن چیک کریں اور دوبارہ کوشش کریں۔</string>
     <string name="x_of_y">%2$d میں سے %1$d</string>
     <string name="x_companies">%1$d کمپنیاں</string>
-    <string name="watchlist_title">واچ لسٹ</string>
+    <string name="watchlist_title">میرے اسٹاکس</string>
     <string name="build_your_watchlist">اپنی واچ لسٹ بنائیں</string>
     <string name="watchlist_empty_description">جن اسٹاکس کی آپ کو پروا ہے انہیں ٹریک کریں۔ ہم آمدنی کے نتائج، بڑی خبروں اور ہر اس چیز کی نشاندہی کریں گے جو آپ کا تجزیہ بدل سکتی ہے۔</string>
     <string name="browse_top_picks">بہترین انتخاب دیکھیں</string>
@@ -254,6 +236,11 @@
     <string name="brief_spotlight_title">مختصر رپورٹ میں نیا</string>
     <string name="brief_spotlight_share_desc">یہ مختصر رپورٹ کسی کے ساتھ بھی شیئر کریں</string>
     <string name="brief_spotlight_watchlist_desc">اس کمپنی کو اپنی واچ لسٹ میں محفوظ کریں</string>
+    <string name="trade_spotlight_title">مشقی ٹریڈنگ آزمائیں</string>
+    <string name="trade_spotlight_desc">یہ اسٹاک مشق کی رقم سے خریدیں۔ کوئی اصلی رقم خرچ نہیں ہوتی۔</string>
+    <string name="practice_intro_title">%1$s کی مشقی رقم سے اصلی اسٹاکس کی ٹریڈ کریں</string>
+    <string name="practice_intro_title_no_amount">مشقی رقم سے اصلی اسٹاکس کی ٹریڈ کریں</string>
+    <string name="practice_intro_start">مشق شروع کریں</string>
     <string name="share_brief">مختصر رپورٹ شیئر کریں</string>
     <string name="ask_about_this">اس کے بارے میں پوچھیں</string>
     <string name="not_financial_advice">مالی مشورہ نہیں۔</string>
@@ -276,14 +263,12 @@
     <string name="stop_answering">جواب روکیں</string>
     <string name="ask_a_follow_up">مزید سوال پوچھیں…</string>
     <string name="thinking">سوچ رہا ہے…</string>
-    <string name="splash_tagline">آپ کے پیسوں کے بارے میں واضح جوابات</string>
     <string name="onboarding_brief_error_message">آپ کا خلاصہ لوڈ کرتے وقت کچھ غلط ہو گیا۔</string>
     <string name="onboarding_brief_limit_message">آپ آج کے مفت خلاصے استعمال کر چکے ہیں۔ پڑھنا جاری رکھنے کے لیے سائن اپ کریں۔</string>
     <string name="onboarding_cta_go_to_app_short">ایپ پر جائیں</string>
     <string name="digest_detail_empty_title">اس خلاصے میں ابھی کوئی اسٹاک نہیں</string>
     <string name="digest_detail_empty_body">اپنی واچ لسٹ میں کمپنیاں شامل کریں، وہ آپ کے اگلے خلاصے میں نظر آئیں گی۔</string>
     <string name="digest_detail_empty_action">ہوم پر واپس جائیں</string>
-    <string name="offline_opening_saved">کنکشن نہیں ہے۔ آپ کا محفوظ ڈیٹا کھولا جا رہا ہے…</string>
     <string name="loading_company_brief">%1$s کی مختصر رپورٹ لوڈ ہو رہی ہے</string>
     <string name="why_sentiment">%1$s کیوں؟</string>
     <string name="answer_error_title">ہم اس کا جواب نہیں دے سکے۔</string>
@@ -565,12 +550,14 @@
     <string name="home_digest_label_morning">آپ کا صبح کا خلاصہ</string>
     <string name="home_digest_title">اپنے اسٹاکس کی تازہ خبر لیں</string>
     <string name="home_digest_read">خلاصہ پڑھیں</string>
-    <string name="home_digest_empty_title">اپنے اسٹاکس کی تازہ خبر، ہر صبح</string>
-    <string name="home_digest_empty_subtitle">اپنا پہلا خلاصہ پانے کے لیے ایک اسٹاک شامل کریں۔</string>
+    <string name="home_digest_start_title">ایک اسٹاک سے شروع کریں</string>
+    <string name="home_digest_pick_stock">اسٹاک چنیں</string>
+    <string name="home_no_stocks_title">ابھی کوئی اسٹاک نہیں</string>
+    <string name="home_no_stocks_body">کسی اسٹاک کو فالو کریں، اس کی خبریں ہر صبح آپ کے خلاصے میں آئیں گی۔</string>
+    <string name="home_add_ticker">%1$s شامل کریں</string>
     <string name="home_add_a_stock">اسٹاک شامل کریں</string>
     <string name="home_digest_get_notified">مجھے مطلع کریں</string>
     <string name="home_your_watchlist">آپ کی واچ لسٹ</string>
-    <string name="home_popular_to_start">شروع کرنے کے لیے مقبول</string>
     <string name="home_top_story_meta">اہم خبر · %1$s</string>
     <string name="discover_search_stocks">اسٹاکس یا کمپنیاں تلاش کریں</string>
     <string name="discover_news">خبریں</string>
@@ -599,4 +586,11 @@
         <item quantity="one">منسلک اسٹاک</item>
         <item quantity="other">منسلک اسٹاکس</item>
     </plurals>
+    <string name="app_loading">لوڈ ہو رہا ہے</string>
+    <plurals name="home_digest_title_count">
+        <item quantity="one">آپ کا اسٹاک، آسان الفاظ میں</item>
+        <item quantity="other">آپ کے %1$d اسٹاکس، آسان الفاظ میں</item>
+    </plurals>
+    <string name="watchlist_view_watching">زیرِ نظر</string>
+    <string name="watchlist_view_practice">مشق</string>
 </resources>

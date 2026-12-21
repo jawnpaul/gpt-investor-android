@@ -21,6 +21,7 @@ import com.thejawnpaul.gptinvestor.features.company.presentation.ui.WebViewScree
 import com.thejawnpaul.gptinvestor.features.company.presentation.viewmodel.CompanyDetailAction
 import com.thejawnpaul.gptinvestor.features.company.presentation.viewmodel.CompanyViewModel
 import com.thejawnpaul.gptinvestor.features.onboarding.presentation.ui.AlertsQuestion
+import com.thejawnpaul.gptinvestor.features.practice.domain.PracticeTrading
 import com.thejawnpaul.gptinvestor.removed_from_watchlist
 import com.thejawnpaul.gptinvestor.share_brief_text
 import com.thejawnpaul.gptinvestor.theme.components.GiHaptics
@@ -30,6 +31,7 @@ import com.thejawnpaul.gptinvestor.theme.components.rememberGiToastState
 import com.thejawnpaul.gptinvestor.view
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.getString
+import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 
 fun NavGraphBuilder.companyNavGraph(navController: NavHostController, platformActions: PlatformActions) {
@@ -48,6 +50,17 @@ fun NavGraphBuilder.companyNavGraph(navController: NavHostController, platformAc
 
         val haptics = LocalHapticFeedback.current
         val toastState = rememberGiToastState()
+        val practiceTrading = koinInject<PracticeTrading>()
+        LaunchedEffect(practiceTrading) {
+            practiceTrading.results.collect { result ->
+                launch {
+                    toastState.show(
+                        message = result.text,
+                        icon = if (result.isQueued) GiIcons.clock else GiIcons.checkCircle
+                    )
+                }
+            }
+        }
         LaunchedEffect(Unit) {
             parentViewModel.companyDetailAction.collect { action ->
                 when (action) {
@@ -75,6 +88,12 @@ fun NavGraphBuilder.companyNavGraph(navController: NavHostController, platformAc
 
                     is CompanyDetailAction.OnOpenCompany -> {
                         navController.navigate(Screen.CompanyDetailScreen.createRoute(action.ticker))
+                    }
+
+                    CompanyDetailAction.OnOpenPracticePortfolio -> {
+                        if (!navController.popBackStack(Screen.WatchlistTabScreen.route, inclusive = false)) {
+                            navController.navigateToTabRoot(Screen.WatchlistTabScreen.route, Screen.HomeTabScreen.route)
+                        }
                     }
 
                     CompanyDetailAction.OnGoToLogin -> {

@@ -56,11 +56,13 @@ class LoginViewModelTest {
         Dispatchers.resetMain()
     }
 
-    private fun buildViewModel(prefilledEmail: String? = null) = LoginViewModel(
+    private fun buildViewModel(prefilledEmail: String? = null, signUp: Boolean = false) = LoginViewModel(
         authRepository = authRepository,
         analyticsLogger = analyticsLogger,
         emailAppOpener = emailAppOpener,
-        savedStateHandle = SavedStateHandle(listOfNotNull(prefilledEmail?.let { LOGIN_EMAIL_ARG to it }).toMap())
+        savedStateHandle = SavedStateHandle(
+            listOfNotNull(prefilledEmail?.let { LOGIN_EMAIL_ARG to it }, LOGIN_SIGN_UP_ARG to signUp).toMap()
+        )
     )
 
     private fun TestScope.unverifiedViewModel(): LoginViewModel {
@@ -492,5 +494,31 @@ class LoginViewModelTest {
 
         assertThat(viewModel.loginUiState.value.verifyEmail?.resendCountdown).isEqualTo("5:00")
         assertThat(viewModel.loginUiState.value.verifyEmail?.resendBlocked).isFalse()
+    }
+
+    @Test
+    fun `log in after email sign up goes to the stock pick`() = runTest {
+        coEvery { authRepository.loginWithEmailAndPassword(any(), any()) } returns Result.success("ok")
+        val viewModel = buildViewModel(prefilledEmail = "ada@example.com", signUp = true)
+        viewModel.handleEvent(LoginUiEvent.PasswordChanged("investor2026"))
+
+        viewModel.actions.test {
+            viewModel.handleEvent(LoginUiEvent.LoginClick)
+            assertThat(awaitItem()).isEqualTo(LoginUiAction.OnShowToast("Login Success"))
+            assertThat(awaitItem()).isEqualTo(LoginUiAction.OnGoToStockPick)
+        }
+    }
+
+    @Test
+    fun `a plain log in goes home`() = runTest {
+        coEvery { authRepository.loginWithEmailAndPassword(any(), any()) } returns Result.success("ok")
+        val viewModel = buildViewModel(prefilledEmail = "ada@example.com")
+        viewModel.handleEvent(LoginUiEvent.PasswordChanged("investor2026"))
+
+        viewModel.actions.test {
+            viewModel.handleEvent(LoginUiEvent.LoginClick)
+            assertThat(awaitItem()).isEqualTo(LoginUiAction.OnShowToast("Login Success"))
+            assertThat(awaitItem()).isEqualTo(LoginUiAction.OnGoToHome)
+        }
     }
 }

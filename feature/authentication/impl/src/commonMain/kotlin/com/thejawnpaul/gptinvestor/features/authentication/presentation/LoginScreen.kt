@@ -263,7 +263,7 @@ internal fun LoginScreen(
                     prefix = stringResource(Res.string.auth_new_here_lead),
                     action = signUpText,
                     onClick = { onEvent(LoginUiEvent.GoToSignUp) },
-                    modifier = Modifier.padding(top = GiSpace.x8)
+                    modifier = Modifier.padding(top = GiSpace.x2)
                 )
             }
         }

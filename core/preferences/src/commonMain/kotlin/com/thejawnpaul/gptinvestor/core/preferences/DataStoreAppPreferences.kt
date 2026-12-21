@@ -35,7 +35,10 @@ class DataStoreAppPreferences(private val dataStore: DataStore<Preferences>) : A
         private val HAS_COMPLETED_POST_AUTH_ONBOARDING_KEY =
             booleanPreferencesKey("has_completed_post_auth_onboarding_preference")
         private val HAS_SEEN_BRIEF_SPOTLIGHT_KEY = booleanPreferencesKey("has_seen_brief_spotlight_preference")
+        private val HAS_SEEN_TRADE_SPOTLIGHT_KEY = booleanPreferencesKey("has_seen_trade_spotlight_preference")
+        private val HAS_SEEN_PRACTICE_INTRO_KEY = booleanPreferencesKey("has_seen_practice_intro_preference")
         private val BROWSE_MARKET_KEY = stringPreferencesKey("browse_market_preference")
+        private val WATCHLIST_PRACTICE_VIEW_KEY = booleanPreferencesKey("watchlist_practice_view_preference")
         private val NEWS_LAST_SEEN_AT_KEY = longPreferencesKey("news_last_seen_at_preference")
     }
 
@@ -256,16 +259,6 @@ class DataStoreAppPreferences(private val dataStore: DataStore<Preferences>) : A
         }
     }
 
-    override val hasCompletedOnboarding: Flow<Boolean?> = dataStore.data.map { preferences ->
-        preferences[HAS_COMPLETED_ONBOARDING_KEY]
-    }
-
-    override suspend fun setHasCompletedOnboarding(completed: Boolean) {
-        dataStore.edit { preferences ->
-            preferences[HAS_COMPLETED_ONBOARDING_KEY] = completed
-        }
-    }
-
     override val hasCompletedPostAuthOnboarding: Flow<Boolean?> = dataStore.data.map { preferences ->
         preferences[HAS_COMPLETED_POST_AUTH_ONBOARDING_KEY]
     }
@@ -283,6 +276,48 @@ class DataStoreAppPreferences(private val dataStore: DataStore<Preferences>) : A
     override suspend fun setHasBriefSpotlightSeen(seen: Boolean) {
         dataStore.edit { preferences ->
             preferences[HAS_SEEN_BRIEF_SPOTLIGHT_KEY] = seen
+        }
+    }
+
+    override val hasTradeSpotlightSeen: Flow<Boolean?> = dataStore.data.map { preferences ->
+        preferences[HAS_SEEN_TRADE_SPOTLIGHT_KEY]
+    }
+
+    override suspend fun setHasTradeSpotlightSeen(seen: Boolean) {
+        dataStore.edit { preferences ->
+            preferences[HAS_SEEN_TRADE_SPOTLIGHT_KEY] = seen
+        }
+    }
+
+    override val watchlistPracticeView: Flow<Boolean?> = dataStore.data.map { preferences ->
+        preferences[WATCHLIST_PRACTICE_VIEW_KEY]
+    }
+
+    override suspend fun setWatchlistPracticeView(practice: Boolean) {
+        dataStore.edit { preferences ->
+            preferences[WATCHLIST_PRACTICE_VIEW_KEY] = practice
+        }
+    }
+
+    override suspend fun clearWatchlistPracticeView() {
+        dataStore.edit { preferences ->
+            preferences.remove(WATCHLIST_PRACTICE_VIEW_KEY)
+        }
+    }
+
+    override val hasPracticeIntroSeen: Flow<Boolean?> = dataStore.data.map { preferences ->
+        preferences[HAS_SEEN_PRACTICE_INTRO_KEY]
+    }
+
+    override suspend fun setHasPracticeIntroSeen(seen: Boolean) {
+        dataStore.edit { preferences ->
+            preferences[HAS_SEEN_PRACTICE_INTRO_KEY] = seen
+        }
+    }
+
+    override suspend fun clearHasPracticeIntroSeen() {
+        dataStore.edit { preferences ->
+            preferences.remove(HAS_SEEN_PRACTICE_INTRO_KEY)
         }
     }
 
@@ -318,6 +353,7 @@ class DataStoreAppPreferences(private val dataStore: DataStore<Preferences>) : A
             preferences.remove(USER_NAME_KEY)
             preferences.remove(IS_FIRST_INSTALL_KEY)
             preferences.remove(HAS_COMPLETED_ONBOARDING_KEY)
+            preferences.remove(WATCHLIST_PRACTICE_VIEW_KEY)
         }
     }
 }

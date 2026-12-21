@@ -9,4 +9,5 @@
     <color name="white">#FFFFFFFF</color>
     <color name="splash_mark">#0F121B</color>
     <color name="splash_background">#F6F8FB</color>
+    <color name="window_background">#F6F8FB</color>
 </resources>

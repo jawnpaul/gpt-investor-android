@@ -57,14 +57,21 @@ interface AppPreferences {
     suspend fun setUserName(name: String)
     suspend fun clearUserName()
 
-    val hasCompletedOnboarding: Flow<Boolean?>
-    suspend fun setHasCompletedOnboarding(completed: Boolean)
-
     val hasCompletedPostAuthOnboarding: Flow<Boolean?>
     suspend fun setHasCompletedPostAuthOnboarding(completed: Boolean)
 
     val hasBriefSpotlightSeen: Flow<Boolean?>
     suspend fun setHasBriefSpotlightSeen(seen: Boolean)
+    val hasTradeSpotlightSeen: Flow<Boolean?>
+    suspend fun setHasTradeSpotlightSeen(seen: Boolean)
+
+    val hasPracticeIntroSeen: Flow<Boolean?>
+    suspend fun setHasPracticeIntroSeen(seen: Boolean)
+    suspend fun clearHasPracticeIntroSeen()
+
+    val watchlistPracticeView: Flow<Boolean?>
+    suspend fun setWatchlistPracticeView(practice: Boolean)
+    suspend fun clearWatchlistPracticeView()
 
     val browseMarket: Flow<String?>
     suspend fun setBrowseMarket(market: String?)

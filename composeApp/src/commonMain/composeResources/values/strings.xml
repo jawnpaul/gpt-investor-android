@@ -37,9 +37,6 @@
     <string name="ask_about">Ask about …</string>
     <string name="ask_anything_about_stocks">Ask anything about stocks …</string>
     <string name="data_from">Data from</string>
-    <string name="about_company_name">About %1$s</string>
-    <string name="pe_ratio">p/e ratio</string>
-    <string name="revenue">revenue</string>
     <string name="learn_more">Learn more</string>
     <string name="ask_anything_about">Ask anything about %1$s</string>
     <string name="related">Related</string>
@@ -89,7 +86,6 @@
     <string name="discover">Discover</string>
     <string name="search">Search</string>
     <string name="financial_clarity_powered_by_ai">Financial Clarity \nPowered by AI</string>
-    <string name="splash_tagline">Clear answers about your money</string>
     <string name="your_personal_financial_guru">Your Personal Financial Guru. \nJust Chat.</string>
     <string name="get_actionable_stock_picks_everyday">Get Actionable Stock Picks. \nEvery Day.</string>
     <string name="join_the_waitlist">Join the waitlist</string>
@@ -128,6 +124,11 @@
     <string name="brief_spotlight_title">New in Brief</string>
     <string name="brief_spotlight_share_desc">Share this brief with anyone</string>
     <string name="brief_spotlight_watchlist_desc">Save this company to your watchlist</string>
+    <string name="trade_spotlight_title">Try practice trading</string>
+    <string name="trade_spotlight_desc">Buy this stock with practice money. Nothing real is spent.</string>
+    <string name="practice_intro_title">Trade real stocks with %1$s of practice money</string>
+    <string name="practice_intro_title_no_amount">Trade real stocks with practice money</string>
+    <string name="practice_intro_start">Start practising</string>
     <string name="share_brief">Share brief</string>
     <string name="ask_about_this">Ask about this</string>
     <string name="not_financial_advice">Not financial advice.</string>
@@ -142,12 +143,6 @@
         <item quantity="other">%1$d sources. Not financial advice.</item>
     </plurals>
     <string name="got_it">Got it</string>
-    <string name="onboarding_headline_value_prop">Feel confident about every stock decision</string>
-    <string name="onboarding_body_value_prop">GPT Investor turns complex financial data into plain English insights, so you always know what's going on with the stocks you care about.</string>
-    <string name="onboarding_cta_get_started">Get started</string>
-    <string name="onboarding_skip_for_now">Skip for now</string>
-    <string name="onboarding_headline_how_it_works">Ask about any stock. Get a clear breakdown in seconds.</string>
-    <string name="onboarding_cta_try_it_now">Try it now</string>
     <string name="onboarding_headline_stock_selection">Let's analyse your first stock</string>
     <string name="onboarding_subtext_stock_selection">Pick one you've heard of.</string>
     <string name="onboarding_search_placeholder">Or search for a stock…</string>
@@ -160,15 +155,6 @@
     <string name="onboarding_brief_error_message">Something went wrong loading your brief.</string>
     <string name="onboarding_brief_limit_message">You’ve used today’s free briefs. Sign up to keep reading.</string>
     <string name="onboarding_cta_go_to_app_short">Go to app</string>
-    <string name="onboarding_value_plain_english_title">Plain English</string>
-    <string name="onboarding_value_plain_english_body">No jargon, no confusion.</string>
-    <string name="onboarding_value_real_time_title">Real-time data</string>
-    <string name="onboarding_value_real_time_body">Always up to date.</string>
-    <string name="onboarding_value_follow_up_title">Follow-up questions</string>
-    <string name="onboarding_value_follow_up_body">Dig deeper anytime.</string>
-    <string name="onboarding_value_card_question">Is Tesla a good buy right now?</string>
-    <string name="onboarding_value_card_answer">Big upside in clean energy, but the share price already assumes a lot of growth. Here's what that means for you…</string>
-    <string name="onboarding_step_of">Step %1$d of %2$d</string>
     <string name="onboarding_loading_subtitle">Reading prices, news and key numbers</string>
     <string name="onboarding_brief_disclaimer">GPT Investor explains, it doesn't advise. Not financial advice.</string>
     <string name="clear_search">Clear search</string>
@@ -261,7 +247,7 @@
     <string name="check_connection_try_again">Check your connection and try again.</string>
     <string name="x_of_y">%1$d of %2$d</string>
     <string name="x_companies">%1$d companies</string>
-    <string name="watchlist_title">Watchlist</string>
+    <string name="watchlist_title">My stocks</string>
     <string name="build_your_watchlist">Build your watchlist</string>
     <string name="watchlist_empty_description">Track the stocks you care about. We’ll flag earnings, big news and anything that could change your thesis.</string>
     <string name="browse_top_picks">Browse top picks</string>
@@ -302,7 +288,6 @@
     <string name="digest_detail_empty_title">No stocks in this digest yet</string>
     <string name="digest_detail_empty_body">Add companies to your watchlist and they’ll appear in your next digest.</string>
     <string name="digest_detail_empty_action">Back to Home</string>
-    <string name="offline_opening_saved">No connection. Opening your saved data…</string>
     <string name="loading_company_brief">Loading the %1$s brief</string>
     <string name="why_sentiment">Why %1$s?</string>
     <string name="answer_error_title">We couldn’t answer that.</string>
@@ -566,12 +551,14 @@
     <string name="home_digest_label_morning">Your morning digest</string>
     <string name="home_digest_title">Catch up on your stocks</string>
     <string name="home_digest_read">Read the digest</string>
-    <string name="home_digest_empty_title">Catch up on your stocks, every morning</string>
-    <string name="home_digest_empty_subtitle">Add a stock to get your first digest.</string>
+    <string name="home_digest_start_title">Start with one stock</string>
+    <string name="home_digest_pick_stock">Pick a stock</string>
+    <string name="home_no_stocks_title">No stocks yet</string>
+    <string name="home_no_stocks_body">Follow a stock and its news lands in your digest every morning.</string>
+    <string name="home_add_ticker">Add %1$s</string>
     <string name="home_add_a_stock">Add a stock</string>
     <string name="home_digest_get_notified">Get notified</string>
     <string name="home_your_watchlist">Your watchlist</string>
-    <string name="home_popular_to_start">Popular to start with</string>
     <string name="home_top_story_meta">Top story · %1$s</string>
     <string name="discover_search_stocks">Search stocks or companies</string>
     <string name="discover_news">News</string>
@@ -600,4 +587,11 @@
         <item quantity="one">Connected stock</item>
         <item quantity="other">Connected stocks</item>
     </plurals>
+    <string name="app_loading">Loading</string>
+    <plurals name="home_digest_title_count">
+        <item quantity="one">Your stock, explained</item>
+        <item quantity="other">Your %1$d stocks, explained</item>
+    </plurals>
+    <string name="watchlist_view_watching">Watching</string>
+    <string name="watchlist_view_practice">Practice</string>
 </resources>

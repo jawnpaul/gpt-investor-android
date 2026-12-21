@@ -16,9 +16,11 @@ import com.thejawnpaul.gptinvestor.features.authentication.domain.InvalidCredent
 import com.thejawnpaul.gptinvestor.features.authentication.domain.ResendRateLimitedException
 import com.thejawnpaul.gptinvestor.features.authentication.domain.VerificationResendReason
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
@@ -39,6 +41,10 @@ internal class SignUpViewModel(
 
     private val _actions = MutableSharedFlow<SignUpUiAction>()
     val actions get() = _actions
+
+    private val showStockPick = viewModelScope.async {
+        sessionKindProvider.sessionKind.first() != SessionKind.Guest
+    }
 
     private var signedUpCredentials: EmailCredentials? = null
     private var resendCountdownJob: Job? = null
@@ -106,7 +112,7 @@ internal class SignUpViewModel(
 
             SignUpUiEvent.ContinueToLoginClick -> {
                 val email = _signUpUiState.value.verifyEmail?.email ?: return
-                handleAction(action = SignUpUiAction.OnContinueToLogin(email = email))
+                continueToLogin(email)
             }
 
             SignUpUiEvent.ContinueAsGuest -> {
@@ -199,7 +205,7 @@ internal class SignUpViewModel(
                     )
                 }
                 handleAction(action = SignUpUiAction.OnShowToast("Sign up Success"))
-                handleAction(action = SignUpUiAction.OnGoToHome)
+                goToSignedIn()
             }.onFailure { failure ->
                 _signUpUiState.update {
                     it.copy(
@@ -229,7 +235,7 @@ internal class SignUpViewModel(
                     )
                 }
                 handleAction(action = SignUpUiAction.OnShowToast("Sign up Success"))
-                handleAction(action = SignUpUiAction.OnGoToHome)
+                goToSignedIn()
             }.onFailure { failure ->
                 _signUpUiState.update {
                     it.copy(
@@ -279,7 +285,7 @@ internal class SignUpViewModel(
                     }
                     when {
                         failure is InvalidCredentialsException -> {
-                            handleAction(action = SignUpUiAction.OnContinueToLogin(email = credentials.email))
+                            continueToLogin(credentials.email)
                         }
 
                         failure.toAccountBlock() == null -> {
@@ -297,7 +303,7 @@ internal class SignUpViewModel(
                     _signUpUiState.update { state ->
                         state.copy(verifyEmail = state.verifyEmail?.copy(resending = false))
                     }
-                    handleAction(action = SignUpUiAction.OnGoToHome)
+                    goToSignedIn()
                 }.onFailure { failure ->
                     _signUpUiState.update { state ->
                         state.copy(
@@ -307,7 +313,7 @@ internal class SignUpViewModel(
                     }
                     when {
                         failure is InvalidCredentialsException || failure is EmailNotVerifiedException -> {
-                            handleAction(action = SignUpUiAction.OnContinueToLogin(email = credentials.email))
+                            continueToLogin(credentials.email)
                         }
 
                         failure.toAccountBlock() == null -> {
@@ -345,6 +351,18 @@ internal class SignUpViewModel(
             eventName = EVENT_VERIFY_EMAIL_RESEND_CLICKED,
             params = mapOf(PARAM_REASON to reason, PARAM_SOURCE to SOURCE_SIGN_UP)
         )
+    }
+
+    private fun continueToLogin(email: String) {
+        viewModelScope.launch {
+            _actions.emit(SignUpUiAction.OnContinueToLogin(email = email, signUp = showStockPick.await()))
+        }
+    }
+
+    private fun goToSignedIn() {
+        viewModelScope.launch {
+            _actions.emit(if (showStockPick.await()) SignUpUiAction.OnGoToStockPick else SignUpUiAction.OnGoToHome)
+        }
     }
 
     private fun handleAction(action: SignUpUiAction) {
@@ -421,10 +439,11 @@ internal sealed interface SignUpUiEvent {
 internal sealed interface SignUpUiAction {
     data class OnShowToast(val message: String) : SignUpUiAction
     data object OnGoToLogin : SignUpUiAction
-    data class OnContinueToLogin(val email: String) : SignUpUiAction
+    data class OnContinueToLogin(val email: String, val signUp: Boolean) : SignUpUiAction
     data object OnAccountCreated : SignUpUiAction
     data object OnGoBack : SignUpUiAction
     data object OnGoToHome : SignUpUiAction
+    data object OnGoToStockPick : SignUpUiAction
     data object OnGuestSessionStarted : SignUpUiAction
     data object OnGoToEmailSignUp : SignUpUiAction
     data class OpenUrl(val url: String) : SignUpUiAction

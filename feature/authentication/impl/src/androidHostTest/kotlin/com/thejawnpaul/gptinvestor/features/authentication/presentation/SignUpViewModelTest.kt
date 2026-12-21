@@ -282,7 +282,7 @@ class SignUpViewModelTest {
     }
 
     @Test
-    fun `already verified after sign up logs in and goes home`() = runTest {
+    fun `already verified after sign up logs in and goes to the stock pick`() = runTest {
         val viewModel = signedUpViewModel()
         coEvery { authRepository.resendVerificationEmail(any(), any()) } returns Result.success(
             VerificationEmailResend(VerificationResendReason.AlreadyVerified, retryAfterSeconds = 0, message = null)
@@ -291,18 +291,20 @@ class SignUpViewModelTest {
 
         viewModel.actions.test {
             viewModel.handleEvent(SignUpUiEvent.ResendVerificationClick)
-            assertThat(awaitItem()).isEqualTo(SignUpUiAction.OnGoToHome)
+            assertThat(awaitItem()).isEqualTo(SignUpUiAction.OnGoToStockPick)
         }
         coVerify { authRepository.loginWithEmailAndPassword(email = "ada@example.com", password = "investor2026") }
     }
 
     @Test
-    fun `go to log in carries the email`() = runTest {
+    fun `go to log in carries the email and the sign-up flag`() = runTest {
         val viewModel = signedUpViewModel()
 
         viewModel.actions.test {
             viewModel.handleEvent(SignUpUiEvent.ContinueToLoginClick)
-            assertThat(awaitItem()).isEqualTo(SignUpUiAction.OnContinueToLogin(email = "ada@example.com"))
+            assertThat(
+                awaitItem()
+            ).isEqualTo(SignUpUiAction.OnContinueToLogin(email = "ada@example.com", signUp = true))
         }
     }
 
@@ -315,7 +317,9 @@ class SignUpViewModelTest {
 
         viewModel.actions.test {
             viewModel.handleEvent(SignUpUiEvent.ResendVerificationClick)
-            assertThat(awaitItem()).isEqualTo(SignUpUiAction.OnContinueToLogin(email = "ada@example.com"))
+            assertThat(
+                awaitItem()
+            ).isEqualTo(SignUpUiAction.OnContinueToLogin(email = "ada@example.com", signUp = true))
         }
     }
 
@@ -455,5 +459,47 @@ class SignUpViewModelTest {
             assertThat(awaitItem()).isEqualTo(SignUpUiAction.OnGoToEmailSignUp)
         }
         verify { analyticsLogger.logEvent("email-sign-up-clicked", any()) }
+    }
+
+    @Test
+    fun `google sign up goes to the stock pick`() = runTest {
+        coEvery { authRepository.signUpWithGoogle(platformContext) } returns Result.success(Unit)
+        val viewModel = buildViewModel()
+
+        viewModel.actions.test {
+            viewModel.handleEvent(SignUpUiEvent.SignUpWithGoogle(platformContext))
+            assertThat(awaitItem()).isEqualTo(SignUpUiAction.OnShowToast("Sign up Success"))
+            assertThat(awaitItem()).isEqualTo(SignUpUiAction.OnGoToStockPick)
+        }
+    }
+
+    @Test
+    fun `a guest who signs up with google goes home, not to the stock pick`() = runTest {
+        sessionKind.value = SessionKind.Guest
+        coEvery { authRepository.signUpWithGoogle(platformContext) } coAnswers {
+            sessionKind.value = SessionKind.Registered
+            Result.success(Unit)
+        }
+        val viewModel = buildViewModel()
+        advanceUntilIdle()
+
+        viewModel.actions.test {
+            viewModel.handleEvent(SignUpUiEvent.SignUpWithGoogle(platformContext))
+            assertThat(awaitItem()).isEqualTo(SignUpUiAction.OnShowToast("Sign up Success"))
+            assertThat(awaitItem()).isEqualTo(SignUpUiAction.OnGoToHome)
+        }
+    }
+
+    @Test
+    fun `a guest's go to log in after email sign up has no sign-up flag`() = runTest {
+        sessionKind.value = SessionKind.Guest
+        val viewModel = signedUpViewModel()
+
+        viewModel.actions.test {
+            viewModel.handleEvent(SignUpUiEvent.ContinueToLoginClick)
+            assertThat(
+                awaitItem()
+            ).isEqualTo(SignUpUiAction.OnContinueToLogin(email = "ada@example.com", signUp = false))
+        }
     }
 }

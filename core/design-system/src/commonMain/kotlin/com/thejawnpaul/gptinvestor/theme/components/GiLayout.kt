@@ -8,4 +8,4 @@ private const val LARGE_TEXT_FONT_SCALE = 1.5f
 
 @Composable
 @ReadOnlyComposable
-internal fun isLargeText(): Boolean = LocalDensity.current.fontScale >= LARGE_TEXT_FONT_SCALE
+fun isLargeText(): Boolean = LocalDensity.current.fontScale >= LARGE_TEXT_FONT_SCALE

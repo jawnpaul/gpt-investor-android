@@ -12,18 +12,22 @@ import com.thejawnpaul.gptinvestor.core.platform.PlatformActions
 import com.thejawnpaul.gptinvestor.failed_to_remove_from_watchlist
 import com.thejawnpaul.gptinvestor.features.authentication.AuthenticationRoutes
 import com.thejawnpaul.gptinvestor.features.onboarding.presentation.ui.AlertsQuestion
+import com.thejawnpaul.gptinvestor.features.practice.PracticeRoutes
+import com.thejawnpaul.gptinvestor.features.practice.presentation.PracticePortfolio
 import com.thejawnpaul.gptinvestor.features.watchlist.presentation.ui.WatchlistScreen
 import com.thejawnpaul.gptinvestor.features.watchlist.presentation.viewmodel.WatchlistAction
 import com.thejawnpaul.gptinvestor.features.watchlist.presentation.viewmodel.WatchlistViewModel
 import com.thejawnpaul.gptinvestor.removed_from_watchlist
 import kotlinx.coroutines.flow.collectLatest
 import org.jetbrains.compose.resources.getString
+import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 
 fun NavGraphBuilder.watchlistNavGraph(navController: NavHostController, platformActions: PlatformActions) {
     composable(Screen.WatchlistTabScreen.route) {
         val viewModel = koinViewModel<WatchlistViewModel>()
         val state by viewModel.uiState.collectAsState()
+        val practicePortfolio = koinInject<PracticePortfolio>()
 
         LaunchedEffect(Unit) {
             viewModel.actions.collectLatest { action ->
@@ -53,7 +57,17 @@ fun NavGraphBuilder.watchlistNavGraph(navController: NavHostController, platform
 
         WatchlistScreen(
             state = state,
-            onEvent = viewModel::onEvent
+            onEvent = viewModel::onEvent,
+            practicePortfolio = { modifier ->
+                practicePortfolio.Content(
+                    onOpenCompany = { navController.navigate(Screen.CompanyDetailScreen.createRoute(it)) },
+                    onFindStock = { navController.navigate(PracticeRoutes.FIND_STOCK) },
+                    onOpenHistory = { navController.navigate(PracticeRoutes.HISTORY) },
+                    onOpenLeaderboard = { navController.navigate(PracticeRoutes.LEADERBOARD) },
+                    onMessage = { platformActions.showMessage(it) },
+                    modifier = modifier
+                )
+            }
         )
         AlertsQuestion(
             state = viewModel.alertsQuestion.collectAsState().value,

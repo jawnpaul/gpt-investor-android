@@ -4,10 +4,18 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.SheetValue
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import com.thejawnpaul.gptinvestor.core.session.SessionLimitReason
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.Money
+import com.thejawnpaul.gptinvestor.features.practice.presentation.formatMoney
 import com.thejawnpaul.gptinvestor.guest.Res
+import com.thejawnpaul.gptinvestor.guest.guest_practice_not_now
+import com.thejawnpaul.gptinvestor.guest.guest_practice_title
+import com.thejawnpaul.gptinvestor.guest.guest_practice_title_no_amount
 import com.thejawnpaul.gptinvestor.guest.guest_session_expired_body_expired
 import com.thejawnpaul.gptinvestor.guest.guest_session_expired_body_limit
 import com.thejawnpaul.gptinvestor.guest.guest_session_expired_body_questions
@@ -25,6 +33,7 @@ import com.thejawnpaul.gptinvestor.theme.components.GiBottomSheet
 import com.thejawnpaul.gptinvestor.theme.components.GiButton
 import com.thejawnpaul.gptinvestor.theme.components.GiButtonVariant
 import com.thejawnpaul.gptinvestor.theme.login
+import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -80,6 +89,48 @@ internal fun GuestLockedActionSheet(
         onLogin = onLogin,
         modifier = modifier
     )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun GuestPracticeSheet(
+    startingCash: Money?,
+    onDismiss: () -> Unit,
+    onSignUp: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val sheetState = rememberBottomSheetState(
+        initialValue = SheetValue.Hidden,
+        enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded)
+    )
+    val scope = rememberCoroutineScope()
+    GiBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = sheetState,
+        title = startingCash?.let {
+            stringResource(Res.string.guest_practice_title, formatMoney(it, dropWholeCents = true))
+        } ?: stringResource(Res.string.guest_practice_title_no_amount),
+        closeContentDescription = stringResource(GiRes.string.close),
+        modifier = modifier
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(GiSpace.x3)) {
+            GiButton(
+                text = stringResource(Res.string.guest_session_expired_sign_up),
+                onClick = onSignUp,
+                modifier = Modifier.fillMaxWidth()
+            )
+            GiButton(
+                text = stringResource(Res.string.guest_practice_not_now),
+                onClick = {
+                    scope.launch { sheetState.hide() }.invokeOnCompletion {
+                        if (!sheetState.isVisible) onDismiss()
+                    }
+                },
+                modifier = Modifier.fillMaxWidth(),
+                variant = GiButtonVariant.Secondary
+            )
+        }
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)

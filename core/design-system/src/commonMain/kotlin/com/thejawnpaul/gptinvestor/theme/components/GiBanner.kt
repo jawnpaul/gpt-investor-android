@@ -16,6 +16,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import com.thejawnpaul.gptinvestor.theme.GiIconSize
@@ -70,7 +71,7 @@ fun GiBanner(
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(GiSpace.x0_5)) {
                 GiText(text = title, style = GiTextStyle.Link, color = colors.ink)
                 if (subtitle != null) {
-                    GiText(text = subtitle, style = subtitleStyle, color = subtitleColor)
+                    GiText(text = subtitle, style = subtitleStyle, color = subtitleColor, lineBreak = LineBreak.Heading)
                 }
             }
         }

@@ -8,6 +8,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -52,7 +53,8 @@ fun GiText(
     textAlign: TextAlign? = null,
     maxLines: Int = Int.MAX_VALUE,
     overflow: TextOverflow = TextOverflow.Clip,
-    minLines: Int = 1
+    minLines: Int = 1,
+    lineBreak: LineBreak? = null
 ) {
     Text(
         text = text,
@@ -63,7 +65,7 @@ fun GiText(
         maxLines = maxLines,
         minLines = minLines,
         overflow = overflow,
-        style = style.textStyle()
+        style = style.textStyle().let { if (lineBreak != null) it.copy(lineBreak = lineBreak) else it }
     )
 }
 

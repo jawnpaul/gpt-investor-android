@@ -86,6 +86,11 @@ internal fun NavController.navigateToTab(route: String, homeRoute: String) {
     }
 }
 
+internal fun NavController.navigateToTabRoot(route: String, homeRoute: String) {
+    navigateToTab(route, homeRoute)
+    popBackStack(route, inclusive = false)
+}
+
 fun isBottomTabRoute(route: String?): Boolean {
     val path = route?.substringBefore('?') ?: return false
     return bottomNavItems.any { item -> item.matchingRoutes.any { it.substringBefore('?') == path } }

@@ -41,5 +41,7 @@ interface ICompanyRepository {
 
     suspend fun getCompanyBrief(ticker: String): Flow<Either<Failure, CompanyBrief>>
 
+    suspend fun getSharedBriefTicker(briefId: String): Flow<Either<Failure, String>>
+
     suspend fun getCompanyLogos(tickers: List<String>): Either<Failure, Map<String, String>>
 }

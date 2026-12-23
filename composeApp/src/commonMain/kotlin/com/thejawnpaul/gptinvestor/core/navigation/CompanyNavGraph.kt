@@ -1,5 +1,6 @@
 package com.thejawnpaul.gptinvestor.core.navigation
 
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Modifier
@@ -45,116 +46,11 @@ fun NavGraphBuilder.companyNavGraph(navController: NavHostController, platformAc
             }
         )
     ) {
-        val parentViewModel = koinViewModel<CompanyViewModel>()
-        val state = parentViewModel.selectedCompany.collectAsState()
+        CompanyDetailDestination(navController, platformActions)
+    }
 
-        val haptics = LocalHapticFeedback.current
-        val toastState = rememberGiToastState()
-        val practiceTrading = koinInject<PracticeTrading>()
-        LaunchedEffect(practiceTrading) {
-            practiceTrading.results.collect { result ->
-                launch {
-                    toastState.show(
-                        message = result.text,
-                        icon = if (result.isQueued) GiIcons.clock else GiIcons.checkCircle
-                    )
-                }
-            }
-        }
-        LaunchedEffect(Unit) {
-            parentViewModel.companyDetailAction.collect { action ->
-                when (action) {
-                    CompanyDetailAction.OnGoBack -> {
-                        navController.navigateUp()
-                    }
-
-                    is CompanyDetailAction.OnNavigateToWebView -> {
-                        platformActions.openUrl(action.url)
-                    }
-
-                    is CompanyDetailAction.OnCopy -> {
-                        platformActions.copyToClipboard("", action.text)
-                        launch {
-                            toastState.show(
-                                message = getString(Res.string.answer_copied),
-                                icon = GiIcons.checkCircle
-                            )
-                        }
-                    }
-
-                    is CompanyDetailAction.OnShareText -> {
-                        platformActions.shareText(action.text)
-                    }
-
-                    is CompanyDetailAction.OnOpenCompany -> {
-                        navController.navigate(Screen.CompanyDetailScreen.createRoute(action.ticker))
-                    }
-
-                    CompanyDetailAction.OnOpenPracticePortfolio -> {
-                        if (!navController.popBackStack(Screen.WatchlistTabScreen.route, inclusive = false)) {
-                            navController.navigateToTabRoot(Screen.WatchlistTabScreen.route, Screen.HomeTabScreen.route)
-                        }
-                    }
-
-                    CompanyDetailAction.OnGoToLogin -> {
-                        navController.navigateClearingBackStack(AuthenticationRoutes.LOGIN)
-                    }
-
-                    is CompanyDetailAction.ShowToast -> {
-                        launch { toastState.show(message = action.message) }
-                    }
-
-                    is CompanyDetailAction.OnShare -> {
-                        val message = getString(Res.string.share_brief_text, action.name, action.ticker, action.id)
-                        platformActions.shareText(message)
-                    }
-
-                    CompanyDetailAction.WatchlistAdded -> {
-                        haptics.performHapticFeedback(GiHaptics.Confirm)
-                        val message = getString(Res.string.added_to_watchlist_success)
-                        val view = getString(Res.string.view)
-                        launch {
-                            val result = toastState.show(message = message, icon = GiIcons.check, actionText = view)
-                            if (result == GiToastResult.ActionPerformed) {
-                                navController.navigateToTab(Screen.WatchlistTabScreen.route, Screen.HomeTabScreen.route)
-                            }
-                        }
-                    }
-
-                    CompanyDetailAction.WatchlistAddFailed -> {
-                        haptics.performHapticFeedback(GiHaptics.Reject)
-                        launch { toastState.show(message = getString(Res.string.added_to_watchlist_error)) }
-                    }
-
-                    is CompanyDetailAction.WatchlistRemoved -> {
-                        launch {
-                            toastState.show(message = getString(Res.string.removed_from_watchlist, action.ticker))
-                        }
-                    }
-
-                    is CompanyDetailAction.WatchlistRemoveFailed -> {
-                        haptics.performHapticFeedback(GiHaptics.Reject)
-                        launch {
-                            toastState.show(
-                                message = getString(Res.string.failed_to_remove_from_watchlist, action.ticker)
-                            )
-                        }
-                    }
-                }
-            }
-        }
-
-        CompanyDetailScreen(
-            modifier = Modifier,
-            state = state.value,
-            onEvent = parentViewModel::handleCompanyDetailEvent,
-            onAction = parentViewModel::processCompanyDetailAction,
-            toastState = toastState
-        )
-        AlertsQuestion(
-            state = parentViewModel.alertsQuestion.collectAsState().value,
-            onEvent = parentViewModel::onAlertsQuestionEvent
-        )
+    composable(route = Screen.SharedBriefScreen.route) {
+        CompanyDetailDestination(navController, platformActions)
     }
 
     composable(
@@ -166,4 +62,118 @@ fun NavGraphBuilder.companyNavGraph(navController: NavHostController, platformAc
             navController.navigateUp()
         })
     }
+}
+
+@Composable
+private fun CompanyDetailDestination(navController: NavHostController, platformActions: PlatformActions) {
+    val parentViewModel = koinViewModel<CompanyViewModel>()
+    val state = parentViewModel.selectedCompany.collectAsState()
+
+    val haptics = LocalHapticFeedback.current
+    val toastState = rememberGiToastState()
+    val practiceTrading = koinInject<PracticeTrading>()
+    LaunchedEffect(practiceTrading) {
+        practiceTrading.results.collect { result ->
+            launch {
+                toastState.show(
+                    message = result.text,
+                    icon = if (result.isQueued) GiIcons.clock else GiIcons.checkCircle
+                )
+            }
+        }
+    }
+    LaunchedEffect(Unit) {
+        parentViewModel.companyDetailAction.collect { action ->
+            when (action) {
+                CompanyDetailAction.OnGoBack -> {
+                    navController.navigateUp()
+                }
+
+                is CompanyDetailAction.OnNavigateToWebView -> {
+                    platformActions.openUrl(action.url)
+                }
+
+                is CompanyDetailAction.OnCopy -> {
+                    platformActions.copyToClipboard("", action.text)
+                    launch {
+                        toastState.show(
+                            message = getString(Res.string.answer_copied),
+                            icon = GiIcons.checkCircle
+                        )
+                    }
+                }
+
+                is CompanyDetailAction.OnShareText -> {
+                    platformActions.shareText(action.text)
+                }
+
+                is CompanyDetailAction.OnOpenCompany -> {
+                    navController.navigate(Screen.CompanyDetailScreen.createRoute(action.ticker))
+                }
+
+                CompanyDetailAction.OnOpenPracticePortfolio -> {
+                    if (!navController.popBackStack(Screen.WatchlistTabScreen.route, inclusive = false)) {
+                        navController.navigateToTabRoot(Screen.WatchlistTabScreen.route, Screen.HomeTabScreen.route)
+                    }
+                }
+
+                CompanyDetailAction.OnGoToLogin -> {
+                    navController.navigateClearingBackStack(AuthenticationRoutes.LOGIN)
+                }
+
+                is CompanyDetailAction.ShowToast -> {
+                    launch { toastState.show(message = action.message) }
+                }
+
+                is CompanyDetailAction.OnShare -> {
+                    val message = getString(Res.string.share_brief_text, action.name, action.ticker, action.id)
+                    platformActions.shareText(message)
+                }
+
+                CompanyDetailAction.WatchlistAdded -> {
+                    haptics.performHapticFeedback(GiHaptics.Confirm)
+                    val message = getString(Res.string.added_to_watchlist_success)
+                    val view = getString(Res.string.view)
+                    launch {
+                        val result = toastState.show(message = message, icon = GiIcons.check, actionText = view)
+                        if (result == GiToastResult.ActionPerformed) {
+                            navController.navigateToTab(Screen.WatchlistTabScreen.route, Screen.HomeTabScreen.route)
+                        }
+                    }
+                }
+
+                CompanyDetailAction.WatchlistAddFailed -> {
+                    haptics.performHapticFeedback(GiHaptics.Reject)
+                    launch { toastState.show(message = getString(Res.string.added_to_watchlist_error)) }
+                }
+
+                is CompanyDetailAction.WatchlistRemoved -> {
+                    launch {
+                        toastState.show(message = getString(Res.string.removed_from_watchlist, action.ticker))
+                    }
+                }
+
+                is CompanyDetailAction.WatchlistRemoveFailed -> {
+                    haptics.performHapticFeedback(GiHaptics.Reject)
+                    launch {
+                        toastState.show(
+                            message = getString(Res.string.failed_to_remove_from_watchlist, action.ticker)
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    CompanyDetailScreen(
+        modifier = Modifier,
+        state = state.value,
+        onEvent = parentViewModel::handleCompanyDetailEvent,
+        onAction = parentViewModel::processCompanyDetailAction,
+        toastState = toastState
+    )
+    AlertsQuestion(
+        state = parentViewModel.alertsQuestion.collectAsState().value,
+        onEvent = parentViewModel::onAlertsQuestionEvent
+    )
 }

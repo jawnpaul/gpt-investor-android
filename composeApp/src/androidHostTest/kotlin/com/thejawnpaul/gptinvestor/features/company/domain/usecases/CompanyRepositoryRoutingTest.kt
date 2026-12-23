@@ -11,6 +11,7 @@ import com.thejawnpaul.gptinvestor.core.preferences.AppPreferences
 import com.thejawnpaul.gptinvestor.core.session.SessionKind
 import com.thejawnpaul.gptinvestor.core.session.SessionKindProvider
 import com.thejawnpaul.gptinvestor.features.company.data.local.dao.CompanyDao
+import com.thejawnpaul.gptinvestor.features.company.data.remote.model.CompanyBriefRemote
 import com.thejawnpaul.gptinvestor.features.company.data.repository.CompanyRepository
 import io.mockk.MockKAnnotations
 import io.mockk.coEvery
@@ -66,6 +67,31 @@ class CompanyRepositoryRoutingTest {
             errorBody = errorBody,
             code = code
         )
+
+    @Test
+    fun `shared brief id resolves to its ticker`() = runTest {
+        coEvery { apiService.getSharedBrief("6b2c14ebc3c649dafedb06d3") } returns KtorResponse(
+            isSuccessful = true,
+            body = CompanyBriefRemote(ticker = "ANT"),
+            errorBody = null,
+            code = 200
+        )
+
+        repository.getSharedBriefTicker("6b2c14ebc3c649dafedb06d3").test {
+            assertThat((awaitItem() as Either.Right).b).isEqualTo("ANT")
+            awaitComplete()
+        }
+    }
+
+    @Test
+    fun `unknown shared brief id returns ServerError failure`() = runTest {
+        coEvery { apiService.getSharedBrief(any()) } returns briefResponse(404, """{"error":"not_found"}""")
+
+        repository.getSharedBriefTicker("6b24b08810d083943a1fb6c8").test {
+            assertThat((awaitItem() as Either.Left).a).isEqualTo(Failure.ServerError)
+            awaitComplete()
+        }
+    }
 
     @Test
     fun `guest_session_expired code returns SessionExpired failure`() = runTest {

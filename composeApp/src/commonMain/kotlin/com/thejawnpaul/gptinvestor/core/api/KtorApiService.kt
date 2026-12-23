@@ -215,6 +215,9 @@ class KtorApiService(@Provided private val client: HttpClient) {
         parameter("ticker", ticker)
     }.toKtorResponse()
 
+    suspend fun getSharedBrief(briefId: String): KtorResponse<CompanyBriefRemote> =
+        client.get("v1.1/brief/${briefId.encodeURLPathPart()}").toKtorResponse()
+
     suspend fun getCompanyLogos(request: CompanyLogosRequest): KtorResponse<List<CompanyLogoRemote>> =
         client.post("v1/company-logos") {
             setBody(request)

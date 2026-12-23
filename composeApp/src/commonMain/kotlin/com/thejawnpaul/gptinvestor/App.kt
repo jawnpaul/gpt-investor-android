@@ -251,7 +251,7 @@ internal fun appLinkFromWebLink(webLink: String): String? {
 private val WEB_LINK = Regex("""https://(?:www\.)?gptinvestorapp\.com/([a-z-]+)/([^/?#]+)/?(?:[?#].*)?""")
 
 private val WEB_LINK_SCREENS = mapOf(
-    "brief" to "company_detail_screen",
+    "brief" to "shared_brief_screen",
     "tidbit" to "tidbit_detail_screen",
     "news" to "story_screen"
 )
@@ -273,6 +273,11 @@ private fun routeFromAppLink(deepLink: String, capabilities: UserCapabilities): 
     deepLink.contains("company_detail_screen") -> {
         val ticker = extractIdFromDeepLink(deepLink, screen = "company_detail_screen")
         if (ticker == null) Screen.HomeTabScreen.route else Screen.CompanyDetailScreen.createRoute(ticker)
+    }
+
+    deepLink.contains("shared_brief_screen") -> {
+        val briefId = extractIdFromDeepLink(deepLink, screen = "shared_brief_screen")
+        if (briefId == null) Screen.HomeTabScreen.route else Screen.SharedBriefScreen.createRoute(briefId)
     }
 
     deepLink.contains("digest_detail_screen") -> {

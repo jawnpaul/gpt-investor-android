@@ -65,11 +65,11 @@ class DeepLinkRoutingTest {
     }
 
     @Test
-    fun `shared brief link opens company detail`() {
-        assertThat(route("https://gptinvestorapp.com/brief/AAPL"))
-            .isEqualTo(Screen.CompanyDetailScreen.createRoute("AAPL"))
-        assertThat(route("https://www.gptinvestorapp.com/brief/AAPL?utm_source=x", noAccount))
-            .isEqualTo(Screen.CompanyDetailScreen.createRoute("AAPL"))
+    fun `shared brief link opens the brief by its id`() {
+        assertThat(route("https://gptinvestorapp.com/brief/6b2c14ebc3c649dafedb06d3"))
+            .isEqualTo(Screen.SharedBriefScreen.createRoute("6b2c14ebc3c649dafedb06d3"))
+        assertThat(route("https://www.gptinvestorapp.com/brief/6b2c14ebc3c649dafedb06d3?utm_source=x", noAccount))
+            .isEqualTo(Screen.SharedBriefScreen.createRoute("6b2c14ebc3c649dafedb06d3"))
     }
 
     @Test

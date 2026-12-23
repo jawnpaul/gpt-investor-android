@@ -13,6 +13,10 @@ sealed class Screen(val route: String, val isTopLevel: Boolean) {
         }
     }
 
+    data object SharedBriefScreen : Screen("shared_brief_screen/{briefId}", false) {
+        fun createRoute(briefId: String) = "shared_brief_screen/$briefId"
+    }
+
     data object WebViewScreen : Screen("web_view_screen/{url}", false) {
         fun createRoute(url: String): String = "web_view_screen/$url"
     }

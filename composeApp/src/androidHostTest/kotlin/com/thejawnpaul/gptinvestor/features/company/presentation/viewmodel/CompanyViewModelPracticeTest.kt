@@ -94,6 +94,7 @@ class CompanyViewModelPracticeTest {
         val vm = CompanyViewModel(
             getCompanyBriefUseCase = getCompanyBriefUseCase,
             getCompanyUseCase = mockk<GetCompanyUseCase>(relaxed = true),
+            getSharedBriefTickerUseCase = mockk(relaxed = true),
             savedStateHandle = SavedStateHandle(mapOf("ticker" to "JNJ")),
             getInputPromptUseCase = mockk<GetInputPromptUseCase>(relaxed = true),
             modelsRepository = modelsRepository,

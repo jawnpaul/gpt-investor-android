@@ -111,9 +111,9 @@ class NavControllerNavigatorTest {
 
     @Test
     fun `should open a web brief link in the app`() {
-        navigator.openLink("https://gptinvestorapp.com/brief/AAPL")
+        navigator.openLink("https://gptinvestorapp.com/brief/6b2c14ebc3c649dafedb06d3")
 
-        verify { navController.navigate(Screen.CompanyDetailScreen.createRoute("AAPL"), null, null) }
+        verify { navController.navigate(Screen.SharedBriefScreen.createRoute("6b2c14ebc3c649dafedb06d3"), null, null) }
         verify(exactly = 0) { platformActions.openUrl(any()) }
     }
 

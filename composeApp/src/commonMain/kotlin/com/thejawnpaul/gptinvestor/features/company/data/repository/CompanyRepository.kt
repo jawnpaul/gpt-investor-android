@@ -36,6 +36,7 @@ import com.thejawnpaul.gptinvestor.features.company.domain.repository.ICompanyRe
 import io.ktor.client.call.NoTransformationFoundException
 import io.ktor.serialization.ContentConvertException
 import kotlin.time.Clock
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
@@ -199,10 +200,34 @@ class CompanyRepository(
                     "user_type" to userType
                 )
             )
-            val isUnreadable =
-                e is ContentConvertException || e is SerializationException || e is NoTransformationFoundException
-            emit(Either.Left(if (isUnreadable) Failure.DataError else Failure.NetworkConnection))
+            emit(Either.Left(e.toBriefFailure()))
         }
+    }
+
+    override suspend fun getSharedBriefTicker(briefId: String): Flow<Either<Failure, String>> = flow {
+        val result = try {
+            val response = apiService.getSharedBrief(briefId)
+            val ticker = response.body?.ticker
+            when {
+                !response.isSuccessful -> Either.Left(Failure.ServerError)
+                ticker.isNullOrBlank() -> Either.Left(Failure.DataError)
+                else -> Either.Right(ticker)
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Logger.e(e.stackTraceToString())
+            Either.Left(e.toBriefFailure())
+        }
+        emit(result)
+    }
+
+    private fun Exception.toBriefFailure(): Failure {
+        val isUnreadable =
+            this is ContentConvertException ||
+                this is SerializationException ||
+                this is NoTransformationFoundException
+        return if (isUnreadable) Failure.DataError else Failure.NetworkConnection
     }
 
     private fun mapBriefError(

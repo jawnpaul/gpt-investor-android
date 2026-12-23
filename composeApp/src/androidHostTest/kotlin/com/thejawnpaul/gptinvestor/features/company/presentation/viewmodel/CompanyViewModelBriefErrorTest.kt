@@ -87,6 +87,7 @@ class CompanyViewModelBriefErrorTest {
         val vm = CompanyViewModel(
             getCompanyBriefUseCase = getCompanyBriefUseCase,
             getCompanyUseCase = mockk<GetCompanyUseCase>(relaxed = true),
+            getSharedBriefTickerUseCase = mockk(relaxed = true),
             savedStateHandle = SavedStateHandle(mapOf("ticker" to "INTENEGINS.NG")),
             getInputPromptUseCase = mockk<GetInputPromptUseCase>(relaxed = true),
             modelsRepository = modelsRepository,

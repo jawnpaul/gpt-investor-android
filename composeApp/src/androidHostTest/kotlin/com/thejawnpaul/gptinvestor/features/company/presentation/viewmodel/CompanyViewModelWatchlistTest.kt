@@ -89,6 +89,7 @@ class CompanyViewModelWatchlistTest {
     private fun viewModel() = CompanyViewModel(
         getCompanyBriefUseCase = mockk<GetCompanyBriefUseCase>(relaxed = true),
         getCompanyUseCase = mockk<GetCompanyUseCase>(relaxed = true),
+        getSharedBriefTickerUseCase = mockk(relaxed = true),
         savedStateHandle = SavedStateHandle(mapOf("ticker" to "AAPL")),
         getInputPromptUseCase = mockk<GetInputPromptUseCase>(relaxed = true),
         modelsRepository = modelsRepository,

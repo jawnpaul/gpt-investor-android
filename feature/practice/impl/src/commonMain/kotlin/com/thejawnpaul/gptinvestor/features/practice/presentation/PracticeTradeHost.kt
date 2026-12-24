@@ -13,8 +13,11 @@ import com.thejawnpaul.gptinvestor.features.practice.domain.PracticeTradingServi
 import com.thejawnpaul.gptinvestor.features.practice.domain.TradeMessage
 import com.thejawnpaul.gptinvestor.features.practice.presentation.state.TradeOutcome
 import com.thejawnpaul.gptinvestor.features.practice.presentation.state.TradeSide
+import com.thejawnpaul.gptinvestor.features.practice.presentation.ui.PracticeReasonSheet
 import com.thejawnpaul.gptinvestor.features.practice.presentation.ui.PracticeTradeSheet
 import com.thejawnpaul.gptinvestor.features.practice.presentation.ui.RealMoneySheet
+import com.thejawnpaul.gptinvestor.features.practice.presentation.viewmodel.PracticeReasonEvent
+import com.thejawnpaul.gptinvestor.features.practice.presentation.viewmodel.PracticeReasonViewModel
 import com.thejawnpaul.gptinvestor.features.practice.presentation.viewmodel.PracticeTradeAction
 import com.thejawnpaul.gptinvestor.features.practice.presentation.viewmodel.PracticeTradeEvent
 import com.thejawnpaul.gptinvestor.features.practice.presentation.viewmodel.PracticeTradeViewModel
@@ -45,6 +48,13 @@ internal class PracticeTradeHost(private val trading: PracticeTradingService) : 
         val realMoneyViewModel = koinViewModel<RealMoneyViewModel>()
         val realMoneyState by realMoneyViewModel.state.collectAsState()
 
+        val reasonViewModel = koinViewModel<PracticeReasonViewModel>()
+        val reasonState by reasonViewModel.state.collectAsState()
+
+        LaunchedEffect(reasonViewModel) {
+            trading.reasonRequests.collect { reasonViewModel.handleEvent(PracticeReasonEvent.Open(it)) }
+        }
+
         LaunchedEffect(viewModel) {
             trading.requests.collect {
                 tradePageId = navigator.currentPageId()
@@ -67,7 +77,9 @@ internal class PracticeTradeHost(private val trading: PracticeTradingService) : 
                             launch {
                                 delay(TRADE_TOAST_MS)
                                 val stillThere = navigator.currentPageId() == pageId
-                                if (stillThere && viewModel.state.value.sheet == null) {
+                                val sheetOpen =
+                                    viewModel.state.value.sheet != null || reasonViewModel.state.value.sheet != null
+                                if (stillThere && !sheetOpen) {
                                     realMoneyViewModel.handleEvent(RealMoneyEvent.Offer(prompt))
                                 }
                             }
@@ -93,7 +105,17 @@ internal class PracticeTradeHost(private val trading: PracticeTradingService) : 
                 onDismiss = { viewModel.handleEvent(PracticeTradeEvent.Dismiss) },
                 onSelectSide = { viewModel.handleEvent(PracticeTradeEvent.SelectSide(it)) },
                 onInputChange = { viewModel.handleEvent(PracticeTradeEvent.InputChanged(it)) },
+                onToggleReason = { viewModel.handleEvent(PracticeTradeEvent.ToggleReason(it)) },
                 onSubmit = { viewModel.handleEvent(PracticeTradeEvent.Submit) }
+            )
+        }
+
+        reasonState.sheet?.let { sheet ->
+            PracticeReasonSheet(
+                sheet = sheet,
+                onToggle = { reasonViewModel.handleEvent(PracticeReasonEvent.Toggle(it)) },
+                onSave = { reasonViewModel.handleEvent(PracticeReasonEvent.Save) },
+                onDismiss = { reasonViewModel.handleEvent(PracticeReasonEvent.Dismiss) }
             )
         }
 

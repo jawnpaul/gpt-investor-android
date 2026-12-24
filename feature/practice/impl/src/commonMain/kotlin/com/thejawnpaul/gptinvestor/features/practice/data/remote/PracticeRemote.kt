@@ -34,8 +34,12 @@ internal data class RateRemote(
 internal data class MarketsResponse(
     val practice: Boolean = false,
     val markets: List<MarketRemote> = emptyList(),
-    @SerialName("starting_cash") val startingCash: MoneyRemote? = null
+    @SerialName("starting_cash") val startingCash: MoneyRemote? = null,
+    @SerialName("buy_reasons") val buyReasons: List<ReasonRemote>? = null
 )
+
+@Serializable
+internal data class ReasonRemote(val id: String? = null, val label: String? = null)
 
 @Serializable
 internal data class MarketRemote(
@@ -87,7 +91,9 @@ internal data class HoldingRemote(
     val cost: MoneyRemote,
     @SerialName("cost_local") val costLocal: MoneyRemote? = null,
     val gain: MoneyRemote,
-    @SerialName("gain_pct") val gainPct: Double = 0.0
+    @SerialName("gain_pct") val gainPct: Double = 0.0,
+    val reason: ReasonRemote? = null,
+    @SerialName("bought_at") val boughtAt: Long? = null
 )
 
 @Serializable
@@ -107,7 +113,8 @@ internal data class OrderRemote(
     @SerialName("fills_at") val fillsAt: Long? = null,
     @SerialName("cancellable_until") val cancellableUntil: Long? = null,
     val fill: FillRemote? = null,
-    val failure: FailureRemote? = null
+    val failure: FailureRemote? = null,
+    val reason: ReasonRemote? = null
 )
 
 @Serializable

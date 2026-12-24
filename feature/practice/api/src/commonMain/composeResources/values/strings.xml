@@ -2,7 +2,6 @@
 <resources>
     <string name="practice_buy">Buy</string>
     <string name="practice_trade">Trade</string>
-    <string name="practice_you_hold">You hold %1$s shares</string>
     <string name="practice_buy_waiting">%1$s order waiting</string>
     <string name="practice_buy_order_waiting">Buy order waiting</string>
     <string name="practice_sell_waiting">Selling %1$s shares</string>
@@ -14,4 +13,11 @@
     <string name="practice_portfolio">Practice portfolio</string>
     <string name="practice_card_buys">%1$s buys %2$s</string>
     <string name="practice_card_sells">%1$s shares sell %2$s</string>
+    <string name="practice_your_shares">Your practice shares</string>
+    <string name="practice_share_count">%1$s shares</string>
+    <string name="practice_bought_today">Bought today</string>
+    <string name="practice_bought_on">Bought %1$s</string>
+    <string name="practice_why_bought">Why you bought</string>
+    <string name="practice_add_reason">Add a reason</string>
+    <string name="practice_you_hold">You hold %1$s shares</string>
 </resources>

@@ -38,6 +38,8 @@
     <string name="practice_buy_amount">%1$s کے %2$s خریدیں</string>
     <string name="practice_sell_shares">%1$s %2$s بیچیں</string>
     <string name="practice_max">زیادہ سے زیادہ</string>
+    <string name="practice_reason_title">آپ %1$s کیوں خرید رہے ہیں؟</string>
+    <string name="practice_reason_optional">اختیاری</string>
     <string name="practice_not_real">مشق کی رقم، اصلی نہیں۔</string>
     <string name="practice_failed_buy">مکمل نہیں ہوا۔ کچھ نہیں خریدا گیا۔</string>
     <string name="practice_failed_sell">مکمل نہیں ہوا۔ کچھ نہیں بیچا گیا۔</string>
@@ -133,4 +135,8 @@
     <string name="practice_real_money_hear_first">اگر اصلی پیسوں سے ٹریڈنگ آئی (%1$s) تو سب سے پہلے آپ کو پتا چلے گا۔</string>
     <string name="practice_real_money_done">ہو گیا</string>
     <string name="practice_real_money_will_tell">اگر وہاں اصلی پیسوں سے ٹریڈنگ آئی تو ہم آپ کو بتائیں گے۔</string>
+    <string name="practice_reason_change_title">آپ نے %1$s کیوں خریدا؟</string>
+    <string name="practice_reason_save">محفوظ کریں</string>
+    <string name="practice_reason_failed">وجہ محفوظ نہیں ہو سکی۔ دوبارہ کوشش کریں۔</string>
+    <string name="practice_reason_offline">آپ آف لائن ہیں۔ کنکٹ ہو کر دوبارہ کوشش کریں۔</string>
 </resources>

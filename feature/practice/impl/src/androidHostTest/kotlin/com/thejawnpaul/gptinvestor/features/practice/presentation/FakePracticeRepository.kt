@@ -102,6 +102,14 @@ internal class FakePracticeRepository : IPracticeRepository {
         return flowOf(cancelResult(id))
     }
 
+    val savedReasons = mutableListOf<SavedReason>()
+    var reasonResult: Either<Failure, Unit> = Either.Right(Unit)
+
+    override suspend fun saveReason(ticker: String, reasonId: String?): Either<Failure, Unit> {
+        savedReasons += SavedReason(ticker, reasonId)
+        return reasonResult
+    }
+
     override suspend fun getTrades(side: OrderSide?, cursor: String?): Either<Failure, TradesPage> {
         tradeRequests += TradeRequest(side, cursor)
         return tradesResult(side, cursor)
@@ -145,6 +153,8 @@ internal class FakePracticeRepository : IPracticeRepository {
         answers += answer
         return answerResult(answer)
     }
+
+    data class SavedReason(val ticker: String, val reasonId: String?)
 
     data class Placement(val request: OrderRequest, val key: String)
 

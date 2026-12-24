@@ -38,6 +38,8 @@
     <string name="practice_buy_amount">Купити %2$s на %1$s</string>
     <string name="practice_sell_shares">Продати %1$s %2$s</string>
     <string name="practice_max">Макс.</string>
+    <string name="practice_reason_title">Чому ви купуєте %1$s?</string>
+    <string name="practice_reason_optional">Необов’язково</string>
     <string name="practice_not_real">Навчальні гроші, не справжні.</string>
     <string name="practice_failed_buy">Не вдалося. Нічого не куплено.</string>
     <string name="practice_failed_sell">Не вдалося. Нічого не продано.</string>
@@ -133,4 +135,8 @@
     <string name="practice_real_money_hear_first">Якщо торгівля справжніми грошима стане доступною (%1$s), ви дізнаєтеся першими.</string>
     <string name="practice_real_money_done">Готово</string>
     <string name="practice_real_money_will_tell">Ми повідомимо, якщо там з’явиться торгівля справжніми грошима.</string>
+    <string name="practice_reason_change_title">Чому ви купили %1$s?</string>
+    <string name="practice_reason_save">Зберегти</string>
+    <string name="practice_reason_failed">Не вдалося зберегти причину. Спробуйте ще раз.</string>
+    <string name="practice_reason_offline">Ви офлайн. Підключіться й спробуйте ще раз.</string>
 </resources>

@@ -37,6 +37,8 @@ interface IPracticeRepository : PracticeAvailability {
 
     suspend fun cancelOrder(id: String): Flow<Either<Failure, PlacedOrder>>
 
+    suspend fun saveReason(ticker: String, reasonId: String?): Either<Failure, Unit>
+
     suspend fun getTrades(side: OrderSide?, cursor: String?): Either<Failure, TradesPage>
 
     fun tradesPaged(side: OrderSide?, onSummary: (TradesSummary) -> Unit): Flow<PagingData<PracticeOrder>>

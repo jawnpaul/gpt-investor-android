@@ -2,7 +2,6 @@
 <resources>
     <string name="practice_buy">خریدیں</string>
     <string name="practice_trade">ٹریڈ کریں</string>
-    <string name="practice_you_hold">آپ کے پاس %1$s شیئرز ہیں</string>
     <string name="practice_buy_waiting">%1$s کا آرڈر زیرِ انتظار</string>
     <string name="practice_buy_order_waiting">خریداری کا آرڈر زیرِ انتظار</string>
     <string name="practice_sell_waiting">%1$s شیئرز کی فروخت</string>
@@ -14,4 +13,11 @@
     <string name="practice_portfolio">مشقی پورٹ فولیو</string>
     <string name="practice_card_buys">%1$s کی خریداری %2$s</string>
     <string name="practice_card_sells">%1$s شیئرز کی فروخت %2$s</string>
+    <string name="practice_your_shares">آپ کے مشقی شیئرز</string>
+    <string name="practice_share_count">%1$s شیئرز</string>
+    <string name="practice_bought_today">آج خریدے</string>
+    <string name="practice_bought_on">%1$s کو خریدے</string>
+    <string name="practice_why_bought">آپ نے کیوں خریدا</string>
+    <string name="practice_add_reason">وجہ شامل کریں</string>
+    <string name="practice_you_hold">آپ کے پاس %1$s شیئرز ہیں</string>
 </resources>

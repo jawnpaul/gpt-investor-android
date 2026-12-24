@@ -35,7 +35,9 @@ data class Holding(
     val cost: Money,
     val costLocal: Money?,
     val gain: Money,
-    val gainPct: Double
+    val gainPct: Double,
+    val reason: PracticeReason? = null,
+    val boughtAt: Instant? = null
 )
 
 data class ExchangeRate(val nairaPerDollar: String, val asOf: Instant?)
@@ -68,7 +70,8 @@ data class PracticeOrder(
     val fillsAt: Instant?,
     val cancellableUntil: Instant?,
     val fill: OrderFill?,
-    val failure: OrderFailure?
+    val failure: OrderFailure?,
+    val reason: PracticeReason? = null
 )
 
 data class OrderFill(
@@ -88,7 +91,7 @@ data class OrderFailure(val code: String, val message: String?, val minimum: Mon
 sealed interface OrderRequest {
     val ticker: String
 
-    data class Buy(override val ticker: String, val amount: Long) : OrderRequest
+    data class Buy(override val ticker: String, val amount: Long, val reasonId: String? = null) : OrderRequest
 
     data class Sell(override val ticker: String, val shares: String) : OrderRequest
 }

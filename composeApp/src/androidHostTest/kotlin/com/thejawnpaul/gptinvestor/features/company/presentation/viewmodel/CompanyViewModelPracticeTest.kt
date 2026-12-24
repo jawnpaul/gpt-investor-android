@@ -177,6 +177,17 @@ class CompanyViewModelPracticeTest {
     }
 
     @Test
+    fun `should open the reason sheet for the page's stock`() = runTest(testDispatcher) {
+        stock.value = tradable.copy(holding = HeldShares("2", 1.5, canGiveReason = true), isNewPractiser = false)
+        val vm = subscribedViewModel()
+
+        vm.handleCompanyDetailEvent(CompanyDetailEvent.ChangePracticeReason)
+        advanceUntilIdle()
+
+        verify { practiceTrading.openReason("JNJ") }
+    }
+
+    @Test
     fun `should ask guests to sign up instead of opening the sheet`() = runTest(testDispatcher) {
         stock.value = tradable
         capabilities.value = UserCapabilities(canTradePractice = false)

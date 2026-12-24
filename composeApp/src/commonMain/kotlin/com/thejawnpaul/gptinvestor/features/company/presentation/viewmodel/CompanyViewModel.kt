@@ -753,6 +753,9 @@ class CompanyViewModel(
                 viewModelScope.launch { appPreferences.setHasPracticeIntroSeen(true) }
             }
 
+            CompanyDetailEvent.ChangePracticeReason ->
+                _selectedCompany.value.tradeRequest()?.let { practiceTrading.openReason(it.ticker) }
+
             CompanyDetailEvent.OpenPracticePortfolio -> {
                 practiceTrading.openPortfolio(PORTFOLIO_SOURCE_COMPANY)
                 processCompanyDetailAction(CompanyDetailAction.OnOpenPracticePortfolio)
@@ -895,6 +898,7 @@ sealed interface CompanyDetailEvent {
     data object TradePractice : CompanyDetailEvent
     data class SectionCards(val event: SectionCardsEvent) : CompanyDetailEvent
     data object OpenPracticePortfolio : CompanyDetailEvent
+    data object ChangePracticeReason : CompanyDetailEvent
     data object DismissTradeSpotlight : CompanyDetailEvent
     data object StartPractising : CompanyDetailEvent
     data object DismissPracticeIntro : CompanyDetailEvent

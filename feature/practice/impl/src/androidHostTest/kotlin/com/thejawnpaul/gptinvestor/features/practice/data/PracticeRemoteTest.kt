@@ -15,6 +15,7 @@ import com.thejawnpaul.gptinvestor.features.practice.domain.model.Money
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.OrderRequest
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.OrderSide
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.OrderStatus
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeReason
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeStockQuote
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.SearchSectionKind
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.SuggestionReason
@@ -263,6 +264,39 @@ class PracticeRemoteTest {
         assertThat(suggestions.map { it.ticker }).containsExactly("AAPL", "ZENITHBANK.NG").inOrder()
         assertThat(suggestions.map { it.reason })
             .containsExactly(SuggestionReason.Watchlist, SuggestionReason.Suggested).inOrder()
+    }
+
+    @Test
+    fun `should read the buy reasons in the server's order, and none when missing`() {
+        val access = json.decodeFromString<MarketsResponse>(
+            """{"practice": true, "buy_reasons": [{"id": "products", "label": "I use their products"},
+            {"id": "dividends", "label": "Dividends"}]}"""
+        ).toDomain()
+        val missing = json.decodeFromString<MarketsResponse>("""{"practice": true}""").toDomain()
+
+        assertThat(access.buyReasons).containsExactly(
+            PracticeReason("products", "I use their products"),
+            PracticeReason("dividends", "Dividends")
+        ).inOrder()
+        assertThat(missing.buyReasons).isEmpty()
+    }
+
+    @Test
+    fun `should skip a reason it can't show and keep practice on`() {
+        val broken = json.decodeFromString<MarketsResponse>(
+            """{"practice": true, "buy_reasons": [{"id": "old", "label": null}, {"id": "dividends", "label": "Dividends"}]}"""
+        ).toDomain()
+        val none = json.decodeFromString<MarketsResponse>("""{"practice": true, "buy_reasons": null}""").toDomain()
+
+        assertThat(broken.isOn).isTrue()
+        assertThat(broken.buyReasons).containsExactly(PracticeReason("dividends", "Dividends"))
+        assertThat(none.buyReasons).isEmpty()
+    }
+
+    @Test
+    fun `should send the reason only when one was picked`() {
+        assertThat(OrderRequest.Buy("AAPL", 2500, reasonId = "dividends").toBody().toString())
+            .isEqualTo("""{"ticker":"AAPL","side":"buy","amount":2500,"reason":"dividends"}""")
     }
 
     @Test

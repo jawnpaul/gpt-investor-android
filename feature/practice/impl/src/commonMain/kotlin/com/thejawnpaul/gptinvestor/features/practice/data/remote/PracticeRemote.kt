@@ -92,7 +92,8 @@ internal data class HoldingRemote(
     @SerialName("cost_local") val costLocal: MoneyRemote? = null,
     val gain: MoneyRemote,
     @SerialName("gain_pct") val gainPct: Double = 0.0,
-    val reason: ReasonRemote? = null
+    val reason: ReasonRemote? = null,
+    @SerialName("bought_at") val boughtAt: Long? = null
 )
 
 @Serializable

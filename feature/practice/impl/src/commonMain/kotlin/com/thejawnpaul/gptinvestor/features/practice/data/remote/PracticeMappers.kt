@@ -109,7 +109,8 @@ private fun HoldingRemote.toDomain() = Holding(
     costLocal = costLocal?.toDomain(),
     gain = gain.toDomain(),
     gainPct = gainPct,
-    reason = reason?.toDomain()
+    reason = reason?.toDomain(),
+    boughtAt = boughtAt?.toInstant()
 )
 
 private fun String.toSide(): OrderSide? = when (this) {

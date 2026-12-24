@@ -1,6 +1,7 @@
 package com.thejawnpaul.gptinvestor.features.practice.domain
 
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.Money
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeReason
 import kotlin.time.Instant
 import kotlinx.coroutines.flow.Flow
 
@@ -11,6 +12,8 @@ interface PracticeTrading {
     suspend fun refresh()
 
     fun openTrade(request: TradeRequest)
+
+    fun openReason(ticker: String)
 
     val results: Flow<TradeMessage>
 
@@ -39,7 +42,14 @@ data class PracticeStock(
     }
 }
 
-data class HeldShares(val shares: String, val gainPct: Double)
+data class HeldShares(
+    val shares: String,
+    val gainPct: Double,
+    val value: Money? = null,
+    val boughtAt: Instant? = null,
+    val reason: PracticeReason? = null,
+    val canGiveReason: Boolean = false
+)
 
 sealed interface WaitingOrder {
     val fillsAt: Instant?

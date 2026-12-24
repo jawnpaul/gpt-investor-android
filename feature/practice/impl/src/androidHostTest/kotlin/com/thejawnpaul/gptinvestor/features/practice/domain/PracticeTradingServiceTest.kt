@@ -4,6 +4,7 @@ import com.google.common.truth.Truth.assertThat
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.OrderRequest
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.OrderStatus
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeAccess
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeReason
 import com.thejawnpaul.gptinvestor.features.practice.presentation.FakePracticeRepository
 import com.thejawnpaul.gptinvestor.features.practice.presentation.FakePracticeRepository.Companion.account
 import com.thejawnpaul.gptinvestor.features.practice.presentation.FakePracticeRepository.Companion.holding
@@ -48,9 +49,21 @@ class PracticeTradingServiceTest {
 
         val stock = practiceStock("JNJ", "US", on, account)
 
-        assertThat(stock.holding).isEqualTo(HeldShares("2.5", 11.1))
+        assertThat(stock.holding).isEqualTo(HeldShares("2.5", 11.1, value = usd(50_000)))
         assertThat(stock.waitingOrder).isEqualTo(WaitingOrder.Buy(usd(50_000), queued.fillsAt))
         assertThat(stock.isNewPractiser).isFalse()
+    }
+
+    @Test
+    fun `should offer to change the reason only when the server has reasons`() {
+        val dividends = PracticeReason("dividends", "Dividends")
+        val account = account(holdings = listOf(holding("JNJ", "2").copy(reason = dividends)))
+
+        val offered = practiceStock("JNJ", "US", on.copy(buyReasons = listOf(dividends)), account).holding
+
+        assertThat(offered?.reason).isEqualTo(dividends)
+        assertThat(offered?.canGiveReason).isTrue()
+        assertThat(practiceStock("JNJ", "US", on, account).holding?.canGiveReason).isFalse()
     }
 
     @Test

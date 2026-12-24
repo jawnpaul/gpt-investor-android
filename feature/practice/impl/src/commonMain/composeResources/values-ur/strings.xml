@@ -135,4 +135,8 @@
     <string name="practice_real_money_hear_first">اگر اصلی پیسوں سے ٹریڈنگ آئی (%1$s) تو سب سے پہلے آپ کو پتا چلے گا۔</string>
     <string name="practice_real_money_done">ہو گیا</string>
     <string name="practice_real_money_will_tell">اگر وہاں اصلی پیسوں سے ٹریڈنگ آئی تو ہم آپ کو بتائیں گے۔</string>
+    <string name="practice_reason_change_title">آپ نے %1$s کیوں خریدا؟</string>
+    <string name="practice_reason_save">محفوظ کریں</string>
+    <string name="practice_reason_failed">وجہ محفوظ نہیں ہو سکی۔ دوبارہ کوشش کریں۔</string>
+    <string name="practice_reason_offline">آپ آف لائن ہیں۔ کنکٹ ہو کر دوبارہ کوشش کریں۔</string>
 </resources>

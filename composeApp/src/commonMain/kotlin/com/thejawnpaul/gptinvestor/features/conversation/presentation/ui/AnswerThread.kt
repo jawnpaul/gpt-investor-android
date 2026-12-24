@@ -44,6 +44,10 @@ import com.thejawnpaul.gptinvestor.features.conversation.domain.model.GenAiMessa
 import com.thejawnpaul.gptinvestor.features.conversation.domain.model.GenAiTextMessage
 import com.thejawnpaul.gptinvestor.features.conversation.domain.model.answerFailed
 import com.thejawnpaul.gptinvestor.features.investor.presentation.ui.component.tickerStock
+import com.thejawnpaul.gptinvestor.features.sections.presentation.state.SectionCardsEvent
+import com.thejawnpaul.gptinvestor.features.sections.presentation.state.SectionCardsUi
+import com.thejawnpaul.gptinvestor.features.sections.presentation.state.SectionStockUi
+import com.thejawnpaul.gptinvestor.features.sections.presentation.ui.SectionCards
 import com.thejawnpaul.gptinvestor.helpful
 import com.thejawnpaul.gptinvestor.inaccurate
 import com.thejawnpaul.gptinvestor.not_actionable
@@ -215,6 +219,8 @@ fun LazyListScope.answerThreadItems(
     listState: LazyListState,
     canGiveFeedback: Boolean,
     offlineAnswerIds: Set<Long>,
+    sectionCards: SectionCardsUi,
+    onSectionEvent: (SectionCardsEvent) -> Unit,
     onCompanyClick: (String) -> Unit,
     onCopy: (String) -> Unit,
     onShare: (String) -> Unit,
@@ -241,6 +247,8 @@ fun LazyListScope.answerThreadItems(
                     modifier = threadItem(thread.itemSpec).padding(top = extraGap),
                     message = message,
                     companies = threadMessage.companies,
+                    sectionStocks = sectionCards.stocksByAnswer[message.id].orEmpty(),
+                    onSectionEvent = onSectionEvent,
                     strings = strings,
                     onCompanyClick = onCompanyClick,
                     collapsed = !(thread.expanded[message.id] ?: isLatest),
@@ -284,6 +292,8 @@ fun LazyListScope.answerThreadItems(
 private fun ThreadAnswer(
     message: GenAiTextMessage,
     companies: List<CompanyDetailRemoteResponse>,
+    sectionStocks: List<SectionStockUi>,
+    onSectionEvent: (SectionCardsEvent) -> Unit,
     strings: AnswerStrings,
     onCompanyClick: (String) -> Unit,
     collapsed: Boolean,
@@ -314,6 +324,18 @@ private fun ThreadAnswer(
             onToggleCollapse = onToggleCollapse.takeUnless { failed },
             showMoreText = strings.showMore,
             showLessText = strings.showLess,
+            attachment = if (sectionStocks.isEmpty()) {
+                null
+            } else {
+                {
+                    SectionCards(
+                        messageId = message.id,
+                        stocks = sectionStocks,
+                        onCompanyClick = onCompanyClick,
+                        onEvent = onSectionEvent
+                    )
+                }
+            },
             actions = {
                 if (response.isNotBlank()) {
                     GiAnswerActions(

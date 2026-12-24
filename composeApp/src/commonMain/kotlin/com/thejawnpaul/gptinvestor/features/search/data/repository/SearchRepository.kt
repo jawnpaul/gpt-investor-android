@@ -3,9 +3,9 @@ package com.thejawnpaul.gptinvestor.features.search.data.repository
 import com.thejawnpaul.gptinvestor.core.api.KtorApiService
 import com.thejawnpaul.gptinvestor.core.functional.Either
 import com.thejawnpaul.gptinvestor.core.functional.Failure
-import com.thejawnpaul.gptinvestor.features.search.data.remote.toDomain
-import com.thejawnpaul.gptinvestor.features.search.domain.model.SearchSection
 import com.thejawnpaul.gptinvestor.features.search.domain.repository.ISearchRepository
+import com.thejawnpaul.gptinvestor.features.sections.data.remote.toDomain
+import com.thejawnpaul.gptinvestor.features.sections.domain.model.Section
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import org.koin.core.annotation.Singleton
@@ -13,7 +13,7 @@ import org.koin.core.annotation.Singleton
 @Singleton(binds = [ISearchRepository::class])
 class SearchRepository(private val apiService: KtorApiService) : ISearchRepository {
 
-    override suspend fun search(query: String?): Flow<Either<Failure, List<SearchSection>>> = flow {
+    override suspend fun search(query: String?): Flow<Either<Failure, List<Section>>> = flow {
         try {
             val response = apiService.getSearchResults(query)
             if (response.isSuccessful) {

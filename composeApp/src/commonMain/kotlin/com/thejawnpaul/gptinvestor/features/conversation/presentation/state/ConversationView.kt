@@ -4,6 +4,7 @@ import com.thejawnpaul.gptinvestor.features.conversation.domain.model.AvailableM
 import com.thejawnpaul.gptinvestor.features.conversation.domain.model.Conversation
 import com.thejawnpaul.gptinvestor.features.conversation.domain.model.DefaultConversation
 import com.thejawnpaul.gptinvestor.features.conversation.domain.model.DefaultModel
+import com.thejawnpaul.gptinvestor.features.sections.presentation.state.SectionCardsUi
 
 data class ConversationView(
     val conversation: Conversation = DefaultConversation(),
@@ -25,7 +26,8 @@ data class ConversationView(
     val showRateLimitBottomSheet: Boolean = false,
     val showSignInBanner: Boolean = false,
     val canGiveFeedback: Boolean = true,
-    val offlineAnswerIds: Set<Long> = emptySet()
+    val offlineAnswerIds: Set<Long> = emptySet(),
+    val sectionCards: SectionCardsUi = SectionCardsUi()
 ) {
     val enableSend = !loading && query.trim().isNotEmpty()
 }

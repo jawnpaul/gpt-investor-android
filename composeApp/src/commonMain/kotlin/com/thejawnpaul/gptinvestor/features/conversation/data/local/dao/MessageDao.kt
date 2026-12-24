@@ -7,6 +7,7 @@ import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Update
 import com.thejawnpaul.gptinvestor.features.conversation.data.local.model.MessageEntity
+import com.thejawnpaul.gptinvestor.features.sections.data.remote.SectionRemote
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -34,4 +35,7 @@ interface MessageDao {
 
     @Update
     suspend fun updateMessage(message: MessageEntity)
+
+    @Query("UPDATE message_table SET sections = :sections WHERE messageId = :id")
+    suspend fun updateSections(id: Long, sections: List<SectionRemote>)
 }

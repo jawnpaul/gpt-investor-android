@@ -20,6 +20,7 @@ import com.thejawnpaul.gptinvestor.features.conversation.data.remote.AiChatReque
 import com.thejawnpaul.gptinvestor.features.conversation.data.remote.ConversationIdResponse
 import com.thejawnpaul.gptinvestor.features.conversation.data.remote.ConversationTitleResponse
 import com.thejawnpaul.gptinvestor.features.conversation.data.remote.ErrorResponse
+import com.thejawnpaul.gptinvestor.features.conversation.data.remote.SectionsResponse
 import com.thejawnpaul.gptinvestor.features.conversation.data.remote.SuggestionRemote
 import com.thejawnpaul.gptinvestor.features.conversation.data.remote.SuggestionResponse
 import com.thejawnpaul.gptinvestor.features.conversation.data.remote.TextStreamResponse
@@ -31,6 +32,7 @@ import com.thejawnpaul.gptinvestor.features.conversation.domain.model.GenAiEntit
 import com.thejawnpaul.gptinvestor.features.conversation.domain.model.GenAiTextMessage
 import com.thejawnpaul.gptinvestor.features.conversation.domain.model.StructuredConversation
 import com.thejawnpaul.gptinvestor.features.conversation.domain.repository.IConversationRepository
+import com.thejawnpaul.gptinvestor.features.sections.data.remote.toDomain
 import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsChannel
 import io.ktor.client.statement.bodyAsText
@@ -451,6 +453,29 @@ class ConversationRepository(
                                 }
                             } catch (e: Exception) {
                                 Logger.e("Error parsing suggestions event")
+                            }
+                        }
+
+                        "sections" -> {
+                            try {
+                                val sections = json.decodeFromString<SectionsResponse>(data).sections
+                                val drawn = sections.mapNotNull { it.toDomain() }
+                                if (drawn.isNotEmpty()) {
+                                    messageDao.updateSections(messageId, sections)
+                                    currentConversation = currentConversation.copy(
+                                        messageList = currentConversation.messageList.map {
+                                            if (it is GenAiTextMessage && it.id == messageId) {
+                                                it.copy(sections = drawn)
+                                            } else {
+                                                it
+                                            }
+                                        }.toMutableList()
+                                    )
+                                    emit(Either.Right(currentConversation))
+                                }
+                            } catch (e: Exception) {
+                                if (e is CancellationException) throw e
+                                Logger.e("Error parsing sections event")
                             }
                         }
 

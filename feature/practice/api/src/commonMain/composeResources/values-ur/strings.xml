@@ -4,6 +4,7 @@
     <string name="practice_trade">ٹریڈ کریں</string>
     <string name="practice_you_hold">آپ کے پاس %1$s شیئرز ہیں</string>
     <string name="practice_buy_waiting">%1$s کا آرڈر زیرِ انتظار</string>
+    <string name="practice_buy_order_waiting">خریداری کا آرڈر زیرِ انتظار</string>
     <string name="practice_sell_waiting">%1$s شیئرز کی فروخت</string>
     <string name="practice_buys_at">خریداری %1$s</string>
     <string name="practice_sells_at">فروخت %1$s</string>

@@ -4,6 +4,7 @@
     <string name="practice_trade">Торгувати</string>
     <string name="practice_you_hold">У вас %1$s акцій</string>
     <string name="practice_buy_waiting">Заявка на %1$s очікує</string>
+    <string name="practice_buy_order_waiting">Заявка на купівлю очікує</string>
     <string name="practice_sell_waiting">Продаж %1$s акцій</string>
     <string name="practice_buys_at">Купівля %1$s</string>
     <string name="practice_sells_at">Продаж %1$s</string>

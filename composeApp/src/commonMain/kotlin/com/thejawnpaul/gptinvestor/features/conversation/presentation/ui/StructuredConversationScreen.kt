@@ -42,6 +42,9 @@ import com.thejawnpaul.gptinvestor.features.conversation.data.remote.SuggestionR
 import com.thejawnpaul.gptinvestor.features.conversation.domain.model.GenAiMessage
 import com.thejawnpaul.gptinvestor.features.conversation.domain.model.GenAiTextMessage
 import com.thejawnpaul.gptinvestor.features.conversation.domain.model.StructuredConversation
+import com.thejawnpaul.gptinvestor.features.sections.presentation.state.SectionCardsEvent
+import com.thejawnpaul.gptinvestor.features.sections.presentation.state.SectionCardsUi
+import com.thejawnpaul.gptinvestor.features.sections.presentation.ui.SectionCardsIntro
 import com.thejawnpaul.gptinvestor.history
 import com.thejawnpaul.gptinvestor.send
 import com.thejawnpaul.gptinvestor.stop_answering
@@ -93,7 +96,9 @@ fun StructuredConversationScreen(
     toastState: GiToastState,
     modifier: Modifier = Modifier,
     composerModifier: Modifier = Modifier,
-    offlineAnswerIds: Set<Long> = emptySet()
+    offlineAnswerIds: Set<Long> = emptySet(),
+    sectionCards: SectionCardsUi = SectionCardsUi(),
+    onSectionEvent: (SectionCardsEvent) -> Unit = {}
 ) {
     val keyboardController = LocalSoftwareKeyboardController.current
     val listState = rememberLazyListState()
@@ -203,6 +208,8 @@ fun StructuredConversationScreen(
                 listState = listState,
                 canGiveFeedback = canGiveFeedback,
                 offlineAnswerIds = offlineAnswerIds,
+                sectionCards = sectionCards,
+                onSectionEvent = onSectionEvent,
                 onCompanyClick = onOpenCompany,
                 onCopy = onCopy,
                 onShare = onShare,
@@ -211,6 +218,8 @@ fun StructuredConversationScreen(
             )
         }
     }
+
+    SectionCardsIntro(cards = sectionCards, onEvent = onSectionEvent)
 }
 
 @Composable

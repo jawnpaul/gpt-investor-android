@@ -79,6 +79,8 @@ fun HistoryDetailScreen(
                 onOpenCompany = { onEvent(HistoryDetailEvent.OpenCompany(it)) },
                 onSignInClick = { onEvent(HistoryDetailEvent.GoToLogin) },
                 offlineAnswerIds = state.offlineAnswerIds,
+                sectionCards = state.sectionCards,
+                onSectionEvent = { onEvent(HistoryDetailEvent.SectionCards(it)) },
                 toastState = toastState
             )
         }

@@ -4,6 +4,7 @@
     <string name="practice_trade">Trade</string>
     <string name="practice_you_hold">You hold %1$s shares</string>
     <string name="practice_buy_waiting">%1$s order waiting</string>
+    <string name="practice_buy_order_waiting">Buy order waiting</string>
     <string name="practice_sell_waiting">Selling %1$s shares</string>
     <string name="practice_buys_at">Buys %1$s</string>
     <string name="practice_sells_at">Sells %1$s</string>

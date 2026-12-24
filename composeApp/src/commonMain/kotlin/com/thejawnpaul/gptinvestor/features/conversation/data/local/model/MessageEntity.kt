@@ -9,6 +9,8 @@ import com.thejawnpaul.gptinvestor.features.company.data.remote.model.CompanyDet
 import com.thejawnpaul.gptinvestor.features.conversation.domain.model.GenAiEntityMessage
 import com.thejawnpaul.gptinvestor.features.conversation.domain.model.GenAiMessage
 import com.thejawnpaul.gptinvestor.features.conversation.domain.model.GenAiTextMessage
+import com.thejawnpaul.gptinvestor.features.sections.data.remote.SectionRemote
+import com.thejawnpaul.gptinvestor.features.sections.data.remote.toDomain
 
 @Entity(
     tableName = "message_table",
@@ -32,7 +34,8 @@ data class MessageEntity(
     val createdAt: Long,
     @ColumnInfo(defaultValue = "0")
     val feedbackStatus: Int = 0,
-    val remoteId: String? = null
+    val remoteId: String? = null,
+    val sections: List<SectionRemote>? = null
 ) {
     fun toGenAiMessage(): GenAiMessage = if (companyDetailRemoteResponse != null) {
         GenAiEntityMessage(id = messageId, entity = companyDetailRemoteResponse)
@@ -41,7 +44,8 @@ data class MessageEntity(
             id = messageId,
             query = query.toString(),
             response = response.toString(),
-            feedbackStatus = feedbackStatus
+            feedbackStatus = feedbackStatus,
+            sections = sections.orEmpty().mapNotNull { it.toDomain() }
         )
     }
 }

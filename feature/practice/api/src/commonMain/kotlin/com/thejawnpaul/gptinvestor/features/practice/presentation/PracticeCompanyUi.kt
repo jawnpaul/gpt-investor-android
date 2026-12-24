@@ -38,6 +38,7 @@ import com.thejawnpaul.gptinvestor.practice.api.practice_add_reason
 import com.thejawnpaul.gptinvestor.practice.api.practice_bought_on
 import com.thejawnpaul.gptinvestor.practice.api.practice_bought_today
 import com.thejawnpaul.gptinvestor.practice.api.practice_buy
+import com.thejawnpaul.gptinvestor.practice.api.practice_buy_order_waiting
 import com.thejawnpaul.gptinvestor.practice.api.practice_buy_waiting
 import com.thejawnpaul.gptinvestor.practice.api.practice_buys_at
 import com.thejawnpaul.gptinvestor.practice.api.practice_sell_waiting
@@ -45,6 +46,7 @@ import com.thejawnpaul.gptinvestor.practice.api.practice_sells_at
 import com.thejawnpaul.gptinvestor.practice.api.practice_share_count
 import com.thejawnpaul.gptinvestor.practice.api.practice_trade
 import com.thejawnpaul.gptinvestor.practice.api.practice_why_bought
+import com.thejawnpaul.gptinvestor.practice.api.practice_you_hold
 import com.thejawnpaul.gptinvestor.practice.api.practice_your_shares
 import com.thejawnpaul.gptinvestor.theme.GiControlHeight
 import com.thejawnpaul.gptinvestor.theme.GiIconSize
@@ -122,6 +124,12 @@ fun PracticePosition(
         }
     }
 }
+
+@Composable
+fun holdingText(shares: String): String = stringResource(Res.string.practice_you_hold, formatShares(shares))
+
+@Composable
+fun buyWaitingText(): String = stringResource(Res.string.practice_buy_order_waiting)
 
 @Composable
 private fun HoldingRow(holding: HeldShares, onClick: () -> Unit) {

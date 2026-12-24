@@ -22,7 +22,11 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import org.koin.compose.viewmodel.koinViewModel
 
-fun NavGraphBuilder.historyNavGraph(navController: NavHostController, platformActions: PlatformActions) {
+internal fun NavGraphBuilder.historyNavGraph(
+    navController: NavHostController,
+    platformActions: PlatformActions,
+    navigator: Navigator
+) {
     composable(Screen.HistoryTabScreen.route) {
         val viewModel = koinViewModel<HistoryViewModel>()
         val state = viewModel.historyScreenViewState.collectAsState()
@@ -61,6 +65,8 @@ fun NavGraphBuilder.historyNavGraph(navController: NavHostController, platformAc
         val state = viewModel.conversation.collectAsState()
         val scope = rememberCoroutineScope()
         val toastState = rememberGiToastState()
+        PracticeResultEffect(toastState)
+        SectionLinkEffect(viewModel.sectionLinks, navigator)
         LaunchedEffect(Unit) {
             viewModel.historyDetailAction.onEach { action ->
                 when (action) {

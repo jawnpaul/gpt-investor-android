@@ -1,6 +1,7 @@
 package com.thejawnpaul.gptinvestor.features.practice
 
 const val EVENT_PRACTICE_ENTRY_TAPPED = "practice-entry-tapped"
+const val EVENT_PRACTICE_OFFER_SHOWN = "practice-offer-shown"
 const val EVENT_PRACTICE_SIGNUP_PROMPTED = "practice-signup-prompted"
 const val EVENT_PRACTICE_PORTFOLIO_VIEWED = "practice-portfolio-viewed"
 const val EVENT_PRACTICE_INTRO_SHOWN = "practice-intro-shown"

@@ -59,6 +59,8 @@ import com.thejawnpaul.gptinvestor.features.premium.domain.PREMIUM_SOURCE_WATCHL
 import com.thejawnpaul.gptinvestor.features.premium.domain.PremiumEventBus
 import com.thejawnpaul.gptinvestor.features.review.domain.ReviewPromptTracker
 import com.thejawnpaul.gptinvestor.features.review.domain.model.ReviewMoment
+import com.thejawnpaul.gptinvestor.features.sections.presentation.SectionCardsController
+import com.thejawnpaul.gptinvestor.features.sections.presentation.state.SectionCardsEvent
 import com.thejawnpaul.gptinvestor.features.watchlist.domain.WatchlistFailure
 import com.thejawnpaul.gptinvestor.features.watchlist.domain.WatchlistRepository
 import kotlin.concurrent.Volatile
@@ -100,7 +102,8 @@ class CompanyViewModel(
     private val lockedActionHandler: LockedActionHandler,
     private val alertsQuestionController: AlertsQuestionController,
     private val reviewPromptTracker: ReviewPromptTracker,
-    private val practiceTrading: PracticeTrading
+    private val practiceTrading: PracticeTrading,
+    private val sectionCardsController: SectionCardsController
 ) : ViewModel() {
 
     val alertsQuestion = alertsQuestionController.state
@@ -145,6 +148,19 @@ class CompanyViewModel(
             started = SharingStarted.WhileSubscribed(5_000),
             initialValue = SingleCompanyView()
         )
+
+    val sectionLinks = sectionCardsController.links
+
+    init {
+        sectionCardsController.bind(
+            scope = viewModelScope,
+            conversation = _selectedCompany.map { it.conversation },
+            pageTicker = _selectedCompany.map { it.brief?.ticker ?: it.ticker }
+        )
+        viewModelScope.launch {
+            sectionCardsController.state.collect { cards -> _selectedCompany.update { it.copy(sectionCards = cards) } }
+        }
+    }
 
     private val _companyDetailAction = MutableSharedFlow<CompanyDetailAction>()
     val companyDetailAction get() = _companyDetailAction
@@ -718,6 +734,8 @@ class CompanyViewModel(
                 }
             }
 
+            is CompanyDetailEvent.SectionCards -> sectionCardsController.handleEvent(event.event)
+
             CompanyDetailEvent.StartPractising -> {
                 _selectedCompany.update { it.copy(showPracticeIntro = false) }
                 viewModelScope.launch { appPreferences.setHasPracticeIntroSeen(true) }
@@ -878,6 +896,7 @@ sealed interface CompanyDetailEvent {
     data object RemoveFromWatchlist : CompanyDetailEvent
     data object DismissSpotlight : CompanyDetailEvent
     data object TradePractice : CompanyDetailEvent
+    data class SectionCards(val event: SectionCardsEvent) : CompanyDetailEvent
     data object OpenPracticePortfolio : CompanyDetailEvent
     data object ChangePracticeReason : CompanyDetailEvent
     data object DismissTradeSpotlight : CompanyDetailEvent

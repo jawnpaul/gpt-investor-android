@@ -4,9 +4,9 @@ import com.google.common.truth.Truth.assertThat
 import com.thejawnpaul.gptinvestor.analytics.AnalyticsLogger
 import com.thejawnpaul.gptinvestor.core.functional.Either
 import com.thejawnpaul.gptinvestor.core.functional.Failure
-import com.thejawnpaul.gptinvestor.features.search.domain.model.SearchSection
 import com.thejawnpaul.gptinvestor.features.search.domain.repository.ISearchRepository
 import com.thejawnpaul.gptinvestor.features.search.presentation.state.SearchEvent
+import com.thejawnpaul.gptinvestor.features.sections.domain.model.Section
 import io.mockk.coEvery
 import io.mockk.mockk
 import kotlinx.coroutines.Dispatchers
@@ -28,7 +28,7 @@ class SearchViewModelTest {
     private val testDispatcher = StandardTestDispatcher()
     private val searchRepository: ISearchRepository = mockk()
     private val recents =
-        SearchSection.RecentList(id = "recent", title = "Recent", clearable = true, items = emptyList())
+        Section.RecentList(id = "recent", title = "Recent", clearable = true, items = emptyList())
 
     @Before
     fun setUp() {

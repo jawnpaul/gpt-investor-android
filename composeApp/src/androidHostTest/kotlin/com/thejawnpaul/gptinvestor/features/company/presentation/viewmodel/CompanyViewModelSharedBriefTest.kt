@@ -26,6 +26,7 @@ import com.thejawnpaul.gptinvestor.features.practice.domain.PracticeStock
 import com.thejawnpaul.gptinvestor.features.practice.domain.PracticeTrading
 import com.thejawnpaul.gptinvestor.features.premium.domain.PremiumEventBus
 import com.thejawnpaul.gptinvestor.features.review.domain.ReviewPromptTracker
+import com.thejawnpaul.gptinvestor.features.sections.presentation.state.SectionCardsUi
 import com.thejawnpaul.gptinvestor.features.watchlist.domain.WatchlistRepository
 import io.mockk.coEvery
 import io.mockk.every
@@ -109,7 +110,10 @@ class CompanyViewModelSharedBriefTest {
             lockedActionHandler = lockedActionHandler,
             alertsQuestionController = mockk<AlertsQuestionController>(relaxed = true),
             reviewPromptTracker = mockk<ReviewPromptTracker>(relaxed = true),
-            practiceTrading = practiceTrading
+            practiceTrading = practiceTrading,
+            sectionCardsController = mockk(relaxed = true) {
+                every { state } returns MutableStateFlow(SectionCardsUi())
+            }
         )
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.selectedCompany.collect { } }
         advanceUntilIdle()

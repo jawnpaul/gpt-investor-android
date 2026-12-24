@@ -20,7 +20,11 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import org.koin.compose.viewmodel.koinViewModel
 
-fun NavGraphBuilder.conversationNavGraph(navController: NavHostController, platformActions: PlatformActions) {
+internal fun NavGraphBuilder.conversationNavGraph(
+    navController: NavHostController,
+    platformActions: PlatformActions,
+    navigator: Navigator
+) {
     composable(
         route = Screen.ConversationScreen.route,
         arguments = listOf(
@@ -46,6 +50,8 @@ fun NavGraphBuilder.conversationNavGraph(navController: NavHostController, platf
         val state = viewModel.conversation.collectAsState()
         val scope = rememberCoroutineScope()
         val toastState = rememberGiToastState()
+        PracticeResultEffect(toastState)
+        SectionLinkEffect(viewModel.sectionLinks, navigator)
         LaunchedEffect(Unit) {
             viewModel.actions.onEach { action ->
                 when (action) {

@@ -10,6 +10,7 @@ import com.thejawnpaul.gptinvestor.features.conversation.domain.model.CompanyDet
 import com.thejawnpaul.gptinvestor.features.conversation.domain.model.Conversation
 import com.thejawnpaul.gptinvestor.features.conversation.domain.model.DefaultModel
 import com.thejawnpaul.gptinvestor.features.practice.domain.PracticeStock
+import com.thejawnpaul.gptinvestor.features.sections.presentation.state.SectionCardsUi
 import org.jetbrains.compose.resources.StringResource
 
 data class SingleCompanyView(
@@ -44,7 +45,8 @@ data class SingleCompanyView(
     val watchlistPending: Boolean = false,
     val practice: PracticeStock = PracticeStock.None,
     val showTradeSpotlight: Boolean = false,
-    val showPracticeIntro: Boolean = false
+    val showPracticeIntro: Boolean = false,
+    val sectionCards: SectionCardsUi = SectionCardsUi()
 ) {
     val enableSend = inputQuery.trim().isNotEmpty()
 

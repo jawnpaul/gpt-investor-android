@@ -55,6 +55,8 @@ interface IPracticeRepository : PracticeAvailability {
 
     suspend fun markRealMoneyAskShown(orderId: String): Either<Failure, Unit>
 
+    suspend fun saveCirclesInterest(optionId: String): Either<Failure, Unit>
+
     suspend fun getRealMoneyCountries(): Either<Failure, List<RealMoneyCountry>>
 
     suspend fun saveRealMoneyAnswer(answer: RealMoneyAnswer): Either<Failure, Unit>

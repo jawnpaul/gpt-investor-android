@@ -9,6 +9,7 @@ import com.thejawnpaul.gptinvestor.core.functional.Failure
 import com.thejawnpaul.gptinvestor.core.preferences.AppPreferences
 import com.thejawnpaul.gptinvestor.features.practice.data.paging.PracticeLeaderboardPagingSource
 import com.thejawnpaul.gptinvestor.features.practice.data.paging.PracticeTradesPagingSource
+import com.thejawnpaul.gptinvestor.features.practice.data.remote.CirclesInterestRequest
 import com.thejawnpaul.gptinvestor.features.practice.data.remote.MoneyRemote
 import com.thejawnpaul.gptinvestor.features.practice.data.remote.OrderRemote
 import com.thejawnpaul.gptinvestor.features.practice.data.remote.OrderResponse
@@ -156,6 +157,20 @@ internal class PracticeRepository(private val apiService: PracticeApiService, pr
 
     override suspend fun markRealMoneyAskShown(orderId: String): Either<Failure, Unit> =
         call({ apiService.markRealMoneyShown(buildJsonObject { put("order_id", orderId) }) }) { }
+
+    override suspend fun saveCirclesInterest(optionId: String): Either<Failure, Unit> {
+        val userId = preferences.userId.first()
+        val result = call({ apiService.saveCirclesInterest(CirclesInterestRequest(optionId)) }) { }
+        if (result is Either.Right) {
+            writes.update { it + 1 }
+            loadedAccount.update { loaded ->
+                loaded?.takeIf { it.userId == userId }
+                    ?.let { it.copy(value = it.value.copy(circlesQuestion = null)) }
+                    ?: loaded
+            }
+        }
+        return result
+    }
 
     override suspend fun getRealMoneyCountries(): Either<Failure, List<RealMoneyCountry>> =
         call({ apiService.getSupportedCountries() }) { it.toDomain() }

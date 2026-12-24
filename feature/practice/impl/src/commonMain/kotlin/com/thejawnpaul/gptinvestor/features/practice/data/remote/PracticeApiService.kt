@@ -73,6 +73,11 @@ internal class PracticeApiService(@Provided private val client: HttpClient) {
             setBody(body)
         }.toKtorResponse()
 
+    suspend fun saveCirclesInterest(request: CirclesInterestRequest): KtorResponse<CirclesInterestResponse> =
+        client.post("v1/practice/circles-interest") {
+            setBody(request)
+        }.toKtorResponse()
+
     suspend fun getSupportedCountries(): KtorResponse<SupportedCountriesResponse> =
         client.get("v1/practice/supported-countries").toKtorResponse()
 

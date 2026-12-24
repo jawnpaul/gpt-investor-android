@@ -139,4 +139,10 @@
     <string name="practice_reason_save">Speichern</string>
     <string name="practice_reason_failed">Dein Grund wurde nicht gespeichert. Versuch es noch einmal.</string>
     <string name="practice_reason_offline">Du bist offline. Stell eine Verbindung her und versuch es noch einmal.</string>
+    <string name="practice_circles_card_title">Würdest du mit Freunden üben?</string>
+    <string name="practice_circles_card_body">Wir denken darüber nach. Sag uns deine Meinung.</string>
+    <string name="practice_circles_who_title">Mit wem würdest du üben?</string>
+    <string name="practice_circles_failed">Deine Antwort wurde nicht gespeichert. Versuch es noch einmal.</string>
+    <string name="practice_circles_thanks_title">Danke, das hilft uns</string>
+    <string name="practice_circles_thanks_body">Circles kommen. Wir sagen dir Bescheid, wenn sie bereit sind.</string>
 </resources>

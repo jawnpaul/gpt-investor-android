@@ -139,4 +139,10 @@
     <string name="practice_reason_save">محفوظ کریں</string>
     <string name="practice_reason_failed">وجہ محفوظ نہیں ہو سکی۔ دوبارہ کوشش کریں۔</string>
     <string name="practice_reason_offline">آپ آف لائن ہیں۔ کنکٹ ہو کر دوبارہ کوشش کریں۔</string>
+    <string name="practice_circles_card_title">کیا آپ دوستوں کے ساتھ مشق کریں گے؟</string>
+    <string name="practice_circles_card_body">ہم اس پر غور کر رہے ہیں۔ ہمیں بتائیں۔</string>
+    <string name="practice_circles_who_title">آپ کس کے ساتھ مشق کریں گے؟</string>
+    <string name="practice_circles_failed">جواب محفوظ نہیں ہو سکا۔ دوبارہ کوشش کریں۔</string>
+    <string name="practice_circles_thanks_title">شکریہ، اس سے مدد ملے گی</string>
+    <string name="practice_circles_thanks_body">سرکلز آ رہے ہیں۔ تیار ہونے پر ہم آپ کو بتائیں گے۔</string>
 </resources>

@@ -139,4 +139,10 @@
     <string name="practice_reason_save">Зберегти</string>
     <string name="practice_reason_failed">Не вдалося зберегти причину. Спробуйте ще раз.</string>
     <string name="practice_reason_offline">Ви офлайн. Підключіться й спробуйте ще раз.</string>
+    <string name="practice_circles_card_title">Ви б практикувалися з друзями?</string>
+    <string name="practice_circles_card_body">Ми думаємо про це. Поділіться думкою.</string>
+    <string name="practice_circles_who_title">З ким би ви практикувалися?</string>
+    <string name="practice_circles_failed">Не вдалося зберегти відповідь. Спробуйте ще раз.</string>
+    <string name="practice_circles_thanks_title">Дякуємо, це допоможе</string>
+    <string name="practice_circles_thanks_body">Кола вже скоро. Ми повідомимо, коли вони будуть готові.</string>
 </resources>

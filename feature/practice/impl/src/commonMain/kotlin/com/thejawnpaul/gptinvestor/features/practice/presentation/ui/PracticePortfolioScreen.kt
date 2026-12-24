@@ -111,6 +111,9 @@ internal fun PracticePortfolioScreen(
     onFindStock: () -> Unit,
     onOpenHistory: () -> Unit,
     onOpenLeaderboard: () -> Unit,
+    showCirclesCard: Boolean,
+    onShowCirclesCard: () -> Unit,
+    onOpenCircles: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val reducedMotion = isReducedMotionEnabled()
@@ -147,7 +150,10 @@ internal fun PracticePortfolioScreen(
                 onEvent = onEvent,
                 onOpenCompany = onOpenCompany,
                 onOpenHistory = onOpenHistory,
-                onOpenLeaderboard = onOpenLeaderboard
+                onOpenLeaderboard = onOpenLeaderboard,
+                showCirclesCard = showCirclesCard,
+                onShowCirclesCard = onShowCirclesCard,
+                onOpenCircles = onOpenCircles
             )
         }
     }
@@ -159,7 +165,10 @@ private fun PortfolioList(
     onEvent: (PracticePortfolioEvent) -> Unit,
     onOpenCompany: (String) -> Unit,
     onOpenHistory: () -> Unit,
-    onOpenLeaderboard: () -> Unit
+    onOpenLeaderboard: () -> Unit,
+    showCirclesCard: Boolean,
+    onShowCirclesCard: () -> Unit,
+    onOpenCircles: () -> Unit
 ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -196,6 +205,15 @@ private fun PortfolioList(
                     valueStyle = GiTextStyle.LabelRegular,
                     valueColor = GiTheme.colors.muted,
                     onClick = onOpenHistory
+                )
+            }
+        }
+        if (showCirclesCard) {
+            item(key = "circles", contentType = "circles") {
+                CirclesQuestionCard(
+                    onShow = onShowCirclesCard,
+                    onClick = onOpenCircles,
+                    modifier = Modifier.animateItem()
                 )
             }
         }

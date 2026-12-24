@@ -27,10 +27,8 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsBottomHeight
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -182,13 +180,9 @@ internal fun PracticeTradeSheet(
             sheet.ticker
         ),
         closeContentDescription = stringResource(GiRes.string.close),
-        modifier = modifier,
-        scrollable = false
+        modifier = modifier
     ) {
-        Column(
-            modifier = Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(GiSpace.x4)
-        ) {
+        Column(verticalArrangement = Arrangement.spacedBy(GiSpace.x4)) {
             if (sheet.canSwitchSide) {
                 GiSegmentedControl(
                     options = listOf(
@@ -241,27 +235,27 @@ internal fun PracticeTradeSheet(
                     }
                 }
             }
-        }
-        Column {
-            Folding(target = sheet.closed, contentKey = { it != null }) { line ->
-                if (line != null) ClosedLineRow(line = line, modifier = Modifier.padding(bottom = GiSpace.x2))
+            Column {
+                Folding(target = sheet.closed, contentKey = { it != null }) { line ->
+                    if (line != null) ClosedLineRow(line = line, modifier = Modifier.padding(bottom = GiSpace.x2))
+                }
+                TradeButton(
+                    text = buttonText(sheet.button),
+                    enabled = sheet.canSubmit,
+                    loading = sheet.placing,
+                    placed = sheet.placed,
+                    onClick = onSubmit
+                )
+                GiText(
+                    text = stringResource(Res.string.practice_not_real),
+                    style = GiTextStyle.Meta,
+                    color = colors.muted,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth().padding(top = GiSpace.x2)
+                )
             }
-            TradeButton(
-                text = buttonText(sheet.button),
-                enabled = sheet.canSubmit,
-                loading = sheet.placing,
-                placed = sheet.placed,
-                onClick = onSubmit
-            )
-            GiText(
-                text = stringResource(Res.string.practice_not_real),
-                style = GiTextStyle.Meta,
-                color = colors.muted,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth().padding(top = GiSpace.x2)
-            )
+            Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.ime.exclude(WindowInsets.navigationBars)))
         }
-        Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.ime.exclude(WindowInsets.navigationBars)))
     }
 }
 

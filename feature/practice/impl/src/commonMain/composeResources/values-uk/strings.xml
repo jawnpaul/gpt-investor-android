@@ -135,4 +135,8 @@
     <string name="practice_real_money_hear_first">Якщо торгівля справжніми грошима стане доступною (%1$s), ви дізнаєтеся першими.</string>
     <string name="practice_real_money_done">Готово</string>
     <string name="practice_real_money_will_tell">Ми повідомимо, якщо там з’явиться торгівля справжніми грошима.</string>
+    <string name="practice_reason_change_title">Чому ви купили %1$s?</string>
+    <string name="practice_reason_save">Зберегти</string>
+    <string name="practice_reason_failed">Не вдалося зберегти причину. Спробуйте ще раз.</string>
+    <string name="practice_reason_offline">Ви офлайн. Підключіться й спробуйте ще раз.</string>
 </resources>

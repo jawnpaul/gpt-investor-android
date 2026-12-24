@@ -36,7 +36,8 @@ data class Holding(
     val costLocal: Money?,
     val gain: Money,
     val gainPct: Double,
-    val reason: PracticeReason? = null
+    val reason: PracticeReason? = null,
+    val boughtAt: Instant? = null
 )
 
 data class ExchangeRate(val nairaPerDollar: String, val asOf: Instant?)

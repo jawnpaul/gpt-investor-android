@@ -135,4 +135,8 @@
     <string name="practice_real_money_hear_first">If real-money trading comes to %1$s, you’ll hear first.</string>
     <string name="practice_real_money_done">Done</string>
     <string name="practice_real_money_will_tell">We’ll tell you if real-money trading comes there.</string>
+    <string name="practice_reason_change_title">Why did you buy %1$s?</string>
+    <string name="practice_reason_save">Save</string>
+    <string name="practice_reason_failed">Couldn’t save your reason. Try again.</string>
+    <string name="practice_reason_offline">You’re offline. Connect and try again.</string>
 </resources>

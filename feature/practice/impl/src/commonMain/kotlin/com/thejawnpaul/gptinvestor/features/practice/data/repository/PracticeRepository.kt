@@ -99,6 +99,23 @@ internal class PracticeRepository(private val apiService: PracticeApiService, pr
         emit(write { apiService.cancelOrder(id) })
     }
 
+    override suspend fun saveReason(ticker: String, reasonId: String?): Either<Failure, Unit> {
+        val userId = preferences.userId.first()
+        val writesBefore = writes.value
+        val result = call({ apiService.saveReason(ticker, buildJsonObject { put("reason", reasonId) }) }) {
+            it.account.toDomain()
+        }
+        return when (result) {
+            is Either.Left -> result
+            is Either.Right -> {
+                val isLatest = writes.value == writesBefore
+                writes.update { it + 1 }
+                if (isLatest) loadedAccount.value = ForUser(userId, result.b) else loadAccount()
+                Either.Right(Unit)
+            }
+        }
+    }
+
     override suspend fun getTrades(side: OrderSide?, cursor: String?): Either<Failure, TradesPage> =
         call({ apiService.getTrades(side?.key, cursor) }) { it.toDomain() }
 

@@ -13,6 +13,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -27,17 +28,24 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import com.thejawnpaul.gptinvestor.features.practice.domain.HeldShares
 import com.thejawnpaul.gptinvestor.features.practice.domain.WaitingOrder
 import com.thejawnpaul.gptinvestor.practice.api.Res
+import com.thejawnpaul.gptinvestor.practice.api.practice_add_reason
+import com.thejawnpaul.gptinvestor.practice.api.practice_bought_on
+import com.thejawnpaul.gptinvestor.practice.api.practice_bought_today
 import com.thejawnpaul.gptinvestor.practice.api.practice_buy
 import com.thejawnpaul.gptinvestor.practice.api.practice_buy_waiting
 import com.thejawnpaul.gptinvestor.practice.api.practice_buys_at
 import com.thejawnpaul.gptinvestor.practice.api.practice_sell_waiting
 import com.thejawnpaul.gptinvestor.practice.api.practice_sells_at
+import com.thejawnpaul.gptinvestor.practice.api.practice_share_count
 import com.thejawnpaul.gptinvestor.practice.api.practice_trade
-import com.thejawnpaul.gptinvestor.practice.api.practice_you_hold
+import com.thejawnpaul.gptinvestor.practice.api.practice_why_bought
+import com.thejawnpaul.gptinvestor.practice.api.practice_your_shares
 import com.thejawnpaul.gptinvestor.theme.GiControlHeight
 import com.thejawnpaul.gptinvestor.theme.GiIconSize
 import com.thejawnpaul.gptinvestor.theme.GiMotion
@@ -52,6 +60,7 @@ import com.thejawnpaul.gptinvestor.theme.components.GiListGroup
 import com.thejawnpaul.gptinvestor.theme.components.GiText
 import com.thejawnpaul.gptinvestor.theme.components.GiTextStyle
 import com.thejawnpaul.gptinvestor.theme.isReducedMotionEnabled
+import kotlin.time.Instant
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -87,13 +96,30 @@ fun PracticePosition(
     holding: HeldShares?,
     waitingOrder: WaitingOrder?,
     onClick: () -> Unit,
+    onReasonClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     if (holding == null && waitingOrder == null) return
-    GiListGroup(modifier = modifier) {
-        holding?.let { HoldingRow(it, onClick) }
-        if (holding != null && waitingOrder != null) GiDivider()
-        waitingOrder?.let { WaitingRow(it, onClick) }
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(GiSpace.x2)) {
+        if (holding != null) {
+            GiText(
+                text = stringResource(Res.string.practice_your_shares),
+                style = GiTextStyle.FieldLabel,
+                color = GiTheme.colors.muted,
+                modifier = Modifier.padding(horizontal = GiSpace.x1).semantics { heading() }
+            )
+        }
+        GiListGroup {
+            holding?.let {
+                HoldingRow(it, onClick)
+                if (it.canGiveReason) {
+                    GiDivider()
+                    ReasonRow(it.reason?.label, onReasonClick)
+                }
+            }
+            if (holding != null && waitingOrder != null) GiDivider()
+            waitingOrder?.let { WaitingRow(it, onClick) }
+        }
     }
 }
 
@@ -101,20 +127,52 @@ fun PracticePosition(
 private fun HoldingRow(holding: HeldShares, onClick: () -> Unit) {
     val colors = GiTheme.colors
     PositionRow(onClick) {
+        Column(modifier = Modifier.weight(1f)) {
+            GiText(
+                text = stringResource(Res.string.practice_share_count, formatShares(holding.shares)),
+                style = GiTextStyle.Label
+            )
+            holding.boughtAt?.let {
+                GiText(text = boughtText(it), style = GiTextStyle.Meta, color = colors.muted)
+            }
+        }
+        Column(horizontalAlignment = Alignment.End) {
+            holding.value?.let { GiText(text = formatMoney(it), style = GiTextStyle.Label, maxLines = 1) }
+            GiText(
+                text = formatPercent(holding.gainPct),
+                style = GiTextStyle.Delta,
+                color = when {
+                    isFlat(holding.gainPct) -> colors.muted
+                    holding.gainPct < 0 -> colors.loss
+                    else -> colors.gain
+                },
+                maxLines = 1
+            )
+        }
+    }
+}
+
+@Composable
+private fun boughtText(at: Instant): String = if (rememberFillTime(at).day == FillDay.Today) {
+    stringResource(Res.string.practice_bought_today)
+} else {
+    stringResource(Res.string.practice_bought_on, remember(at) { formatDayMonth(at) })
+}
+
+@Composable
+private fun ReasonRow(reason: String?, onClick: () -> Unit) {
+    PositionRow(onClick) {
         GiText(
-            text = stringResource(Res.string.practice_you_hold, formatShares(holding.shares)),
+            text = stringResource(Res.string.practice_why_bought),
             style = GiTextStyle.Label,
             modifier = Modifier.weight(1f)
         )
         GiText(
-            text = formatPercent(holding.gainPct),
-            style = GiTextStyle.Delta,
-            color = when {
-                isFlat(holding.gainPct) -> colors.muted
-                holding.gainPct < 0 -> colors.loss
-                else -> colors.gain
-            },
-            maxLines = 1
+            text = reason ?: stringResource(Res.string.practice_add_reason),
+            style = GiTextStyle.LabelRegular,
+            color = GiTheme.colors.muted,
+            textAlign = TextAlign.End,
+            modifier = Modifier.weight(1f)
         )
     }
 }

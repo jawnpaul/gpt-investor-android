@@ -8,6 +8,7 @@ import io.ktor.client.request.get
 import io.ktor.client.request.header
 import io.ktor.client.request.parameter
 import io.ktor.client.request.post
+import io.ktor.client.request.put
 import io.ktor.client.request.setBody
 import kotlinx.serialization.json.JsonObject
 import org.koin.core.annotation.Provided
@@ -33,6 +34,11 @@ internal class PracticeApiService(@Provided private val client: HttpClient) {
 
     suspend fun cancelOrder(id: String): KtorResponse<OrderResponse> =
         client.delete("v1/practice/orders/$id").toKtorResponse()
+
+    suspend fun saveReason(ticker: String, body: JsonObject): KtorResponse<AccountResponse> =
+        client.put("v1/practice/holdings/$ticker/reason") {
+            setBody(body)
+        }.toKtorResponse()
 
     suspend fun getTrades(side: String?, cursor: String?): KtorResponse<TradesResponse> =
         client.get("v1/practice/trades") {

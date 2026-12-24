@@ -288,7 +288,7 @@ private fun availableText(available: TradeAvailable): String = when (available) 
 }
 
 @Composable
-private fun <T> Folding(target: T, contentKey: (T) -> Any?, content: @Composable (T) -> Unit) {
+internal fun <T> Folding(target: T, contentKey: (T) -> Any?, content: @Composable (T) -> Unit) {
     val reducedMotion = isReducedMotionEnabled()
     AnimatedContent(
         targetState = target,
@@ -452,18 +452,29 @@ private fun Reasons(
                 modifier = Modifier.alignByBaseline()
             )
         }
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(GiSpace.x2),
-            verticalArrangement = Arrangement.spacedBy(GiSpace.x2)
-        ) {
-            reasons.forEach { reason ->
-                GiChip(
-                    text = reason.label,
-                    onClick = { onToggle(reason.id) },
-                    selected = reason.selected,
-                    enabled = editable
-                )
-            }
+        ReasonChips(reasons = reasons, enabled = editable, onToggle = onToggle)
+    }
+}
+
+@Composable
+internal fun ReasonChips(
+    reasons: List<ReasonChoice>,
+    enabled: Boolean,
+    onToggle: (String) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    FlowRow(
+        modifier = modifier,
+        horizontalArrangement = Arrangement.spacedBy(GiSpace.x2),
+        verticalArrangement = Arrangement.spacedBy(GiSpace.x2)
+    ) {
+        reasons.forEach { reason ->
+            GiChip(
+                text = reason.label,
+                onClick = { onToggle(reason.id) },
+                selected = reason.selected,
+                enabled = enabled
+            )
         }
     }
 }

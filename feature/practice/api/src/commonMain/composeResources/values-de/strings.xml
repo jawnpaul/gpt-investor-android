@@ -2,7 +2,6 @@
 <resources>
     <string name="practice_buy">Kaufen</string>
     <string name="practice_trade">Handeln</string>
-    <string name="practice_you_hold">Du hältst %1$s Aktien</string>
     <string name="practice_buy_waiting">Auftrag über %1$s wartet</string>
     <string name="practice_sell_waiting">Verkauf von %1$s Aktien</string>
     <string name="practice_buys_at">Kauf %1$s</string>
@@ -13,4 +12,10 @@
     <string name="practice_portfolio">Übungsportfolio</string>
     <string name="practice_card_buys">Kauf über %1$s %2$s</string>
     <string name="practice_card_sells">Verkauf von %1$s Aktien %2$s</string>
+    <string name="practice_your_shares">Deine Übungsaktien</string>
+    <string name="practice_share_count">%1$s Aktien</string>
+    <string name="practice_bought_today">Heute gekauft</string>
+    <string name="practice_bought_on">Gekauft am %1$s</string>
+    <string name="practice_why_bought">Warum du gekauft hast</string>
+    <string name="practice_add_reason">Grund hinzufügen</string>
 </resources>

@@ -23,6 +23,8 @@ internal class PracticeTradingService(private val repository: IPracticeRepositor
 
     private val _requests = MutableSharedFlow<TradeRequest>(extraBufferCapacity = 1)
     val requests: SharedFlow<TradeRequest> = _requests.asSharedFlow()
+    private val _reasonRequests = MutableSharedFlow<String>(extraBufferCapacity = 1)
+    val reasonRequests: SharedFlow<String> = _reasonRequests.asSharedFlow()
     private val _results = Channel<TradeMessage>(Channel.BUFFERED)
     override val results: Flow<TradeMessage> = _results.receiveAsFlow()
     private val _portfolioRequests = Channel<String>(Channel.CONFLATED)
@@ -47,6 +49,10 @@ internal class PracticeTradingService(private val repository: IPracticeRepositor
 
     override fun openTrade(request: TradeRequest) {
         _requests.tryEmit(request)
+    }
+
+    override fun openReason(ticker: String) {
+        _reasonRequests.tryEmit(ticker)
     }
 
     override fun openPortfolio(source: String) {
@@ -74,7 +80,16 @@ internal fun practiceStock(
     }
     return PracticeStock(
         canTrade = true,
-        holding = holding?.let { HeldShares(shares = it.shares, gainPct = it.gainPct) },
+        holding = holding?.let {
+            HeldShares(
+                shares = it.shares,
+                gainPct = it.gainPct,
+                value = it.value,
+                boughtAt = it.boughtAt,
+                reason = it.reason,
+                canGiveReason = access.buyReasons.isNotEmpty()
+            )
+        },
         waitingOrder = waiting?.toWaitingOrder(),
         isNewPractiser = account.holdings.isEmpty() && account.openOrders.isEmpty(),
         startingCash = account.startingCash

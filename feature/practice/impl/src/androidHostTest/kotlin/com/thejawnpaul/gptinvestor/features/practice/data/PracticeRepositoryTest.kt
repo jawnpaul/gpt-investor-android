@@ -30,6 +30,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.SerializationException
+import kotlinx.serialization.json.JsonObject
 import org.junit.Test
 
 class PracticeRepositoryTest {
@@ -40,6 +41,19 @@ class PracticeRepositoryTest {
     }
     private val repository = PracticeRepository(api, preferences)
     private val buy = OrderRequest.Buy("AAPL", 2500)
+
+    @Test
+    fun `should show the account that comes back after saving or clearing a reason`() = runTest {
+        val bodies = mutableListOf<JsonObject>()
+        coEvery { api.saveReason("AAPL", capture(bodies)) } returns ok(AccountResponse(account(900)))
+
+        assertThat(repository.saveReason("AAPL", "dividends")).isEqualTo(Either.Right(Unit))
+        repository.saveReason("AAPL", null)
+
+        assertThat(bodies.map { it.toString() })
+            .containsExactly("""{"reason":"dividends"}""", """{"reason":null}""").inOrder()
+        assertThat(repository.account.first()?.cash?.amount).isEqualTo(900)
+    }
 
     private fun usd(amount: Long) = MoneyRemote(amount, "USD")
 

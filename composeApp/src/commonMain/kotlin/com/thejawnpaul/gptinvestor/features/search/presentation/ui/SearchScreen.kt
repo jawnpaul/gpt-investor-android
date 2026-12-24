@@ -22,12 +22,13 @@ import com.thejawnpaul.gptinvestor.Res
 import com.thejawnpaul.gptinvestor.clear
 import com.thejawnpaul.gptinvestor.discover_no_matches_body
 import com.thejawnpaul.gptinvestor.discover_no_matches_title
-import com.thejawnpaul.gptinvestor.features.search.domain.model.ChipItem
-import com.thejawnpaul.gptinvestor.features.search.domain.model.PromptItem
-import com.thejawnpaul.gptinvestor.features.search.domain.model.SearchSection
-import com.thejawnpaul.gptinvestor.features.search.domain.model.StockItem
 import com.thejawnpaul.gptinvestor.features.search.presentation.state.SearchEvent
 import com.thejawnpaul.gptinvestor.features.search.presentation.state.SearchUiState
+import com.thejawnpaul.gptinvestor.features.sections.domain.model.ChipItem
+import com.thejawnpaul.gptinvestor.features.sections.domain.model.PromptItem
+import com.thejawnpaul.gptinvestor.features.sections.domain.model.Section
+import com.thejawnpaul.gptinvestor.features.sections.domain.model.StockItem
+import com.thejawnpaul.gptinvestor.features.sections.presentation.ui.SectionStockList
 import com.thejawnpaul.gptinvestor.theme.GPTInvestorTheme
 import com.thejawnpaul.gptinvestor.theme.GiSpace
 import com.thejawnpaul.gptinvestor.theme.GiTheme
@@ -76,7 +77,7 @@ fun SearchScreen(state: SearchUiState, onEvent: (SearchEvent) -> Unit, modifier:
 
 @Composable
 private fun SearchSections(state: SearchUiState, onEvent: (SearchEvent) -> Unit) {
-    val isNoResults = state.sections.any { it is SearchSection.EmptyState }
+    val isNoResults = state.sections.any { it is Section.EmptyState }
     val haptics = LocalHapticFeedback.current
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -90,7 +91,7 @@ private fun SearchSections(state: SearchUiState, onEvent: (SearchEvent) -> Unit)
     ) {
         state.sections.forEach { section ->
             when (section) {
-                is SearchSection.RecentList -> if (section.items.isNotEmpty()) {
+                is Section.RecentList -> if (section.items.isNotEmpty()) {
                     item(key = section.id, contentType = "recent") {
                         Column(
                             verticalArrangement = if (section.clearable) {
@@ -107,7 +108,7 @@ private fun SearchSections(state: SearchUiState, onEvent: (SearchEvent) -> Unit)
                                     onEvent(SearchEvent.OnClearHistory)
                                 }
                             )
-                            SearchStockList(
+                            SectionStockList(
                                 stocks = section.items,
                                 onClick = { onEvent(SearchEvent.OnStockClick(it.ticker)) }
                             )
@@ -115,7 +116,7 @@ private fun SearchSections(state: SearchUiState, onEvent: (SearchEvent) -> Unit)
                     }
                 }
 
-                is SearchSection.PromptList -> if (section.items.isNotEmpty()) {
+                is Section.PromptList -> if (section.items.isNotEmpty()) {
                     item(key = section.id, contentType = "prompts") {
                         Column(verticalArrangement = Arrangement.spacedBy(GiSpace.titleToContent)) {
                             SearchSectionHeader(title = section.title)
@@ -131,7 +132,7 @@ private fun SearchSections(state: SearchUiState, onEvent: (SearchEvent) -> Unit)
                     }
                 }
 
-                is SearchSection.ChipList -> if (section.items.isNotEmpty()) {
+                is Section.ChipList -> if (section.items.isNotEmpty()) {
                     item(key = section.id, contentType = "chips") {
                         Column(verticalArrangement = Arrangement.spacedBy(GiSpace.titleToContent)) {
                             SearchSectionHeader(title = section.title)
@@ -143,11 +144,11 @@ private fun SearchSections(state: SearchUiState, onEvent: (SearchEvent) -> Unit)
                     }
                 }
 
-                is SearchSection.StockList -> if (section.items.isNotEmpty()) {
+                is Section.StockList -> if (section.items.isNotEmpty()) {
                     item(key = section.id, contentType = "stocks") {
                         Column(verticalArrangement = Arrangement.spacedBy(GiSpace.titleToContent)) {
                             SearchSectionHeader(title = section.title)
-                            SearchStockList(
+                            SectionStockList(
                                 stocks = section.items,
                                 onClick = { onEvent(SearchEvent.OnStockClick(it.ticker)) }
                             )
@@ -155,14 +156,14 @@ private fun SearchSections(state: SearchUiState, onEvent: (SearchEvent) -> Unit)
                     }
                 }
 
-                is SearchSection.AskGpt -> item(key = section.id, contentType = "askGpt") {
+                is Section.AskGpt -> item(key = section.id, contentType = "askGpt") {
                     SearchAskGptRow(
                         query = section.query,
                         onClick = { onEvent(SearchEvent.OnAskGptClick(section.query)) }
                     )
                 }
 
-                is SearchSection.EmptyState -> item(key = section.id, contentType = "empty") {
+                is Section.EmptyState -> item(key = section.id, contentType = "empty") {
                     val query = state.query.trim()
                     SearchEmptyStateSection(
                         message = if (query.isNotEmpty()) {
@@ -184,7 +185,7 @@ private fun SearchSections(state: SearchUiState, onEvent: (SearchEvent) -> Unit)
 
 private val previewRecentsState = SearchUiState(
     sections = listOf(
-        SearchSection.RecentList(
+        Section.RecentList(
             id = "recent",
             title = "Recent",
             clearable = true,
@@ -194,7 +195,7 @@ private val previewRecentsState = SearchUiState(
                 StockItem("AMZN", "Amazon.com, Inc.", "")
             )
         ),
-        SearchSection.PromptList(
+        Section.PromptList(
             id = "prompts",
             title = "Try asking",
             items = listOf(
@@ -202,7 +203,7 @@ private val previewRecentsState = SearchUiState(
                 PromptItem("Making sense of ESG investing", "Making sense of ESG investing")
             )
         ),
-        SearchSection.ChipList(
+        Section.ChipList(
             id = "sectors",
             title = "Browse by sector",
             items = listOf(ChipItem("healthcare", "Healthcare"), ChipItem("energy", "Energy"))
@@ -227,7 +228,7 @@ private fun SearchScreenResultsPreview() {
             state = SearchUiState(
                 query = "nvi",
                 sections = listOf(
-                    SearchSection.StockList(
+                    Section.StockList(
                         id = "stocks",
                         title = "Stocks",
                         items = listOf(
@@ -235,12 +236,12 @@ private fun SearchScreenResultsPreview() {
                             StockItem("INVH", "Invitation Homes Inc.", "")
                         )
                     ),
-                    SearchSection.ChipList(
+                    Section.ChipList(
                         id = "themes",
                         title = "Sectors and themes",
                         items = listOf(ChipItem("technology", "Technology"), ChipItem("real-estate", "Real estate"))
                     ),
-                    SearchSection.AskGpt(id = "ask_gpt", title = "Ask GPT Investor", query = "nvi")
+                    Section.AskGpt(id = "ask_gpt", title = "Ask GPT Investor", query = "nvi")
                 )
             ),
             onEvent = {}
@@ -256,8 +257,8 @@ private fun SearchScreenNoResultsPreview() {
             state = SearchUiState(
                 query = "zzzzqq",
                 sections = listOf(
-                    SearchSection.EmptyState(id = "empty", message = "No results", subtitle = ""),
-                    SearchSection.AskGpt(id = "ask_gpt", title = "Ask GPT Investor", query = "zzzzqq")
+                    Section.EmptyState(id = "empty", message = "No results", subtitle = ""),
+                    Section.AskGpt(id = "ask_gpt", title = "Ask GPT Investor", query = "zzzzqq")
                 )
             ),
             onEvent = {}

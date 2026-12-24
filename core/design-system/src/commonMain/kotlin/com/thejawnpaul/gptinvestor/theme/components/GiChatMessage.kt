@@ -132,6 +132,7 @@ fun GiAssistantMessage(
     onToggleCollapse: (() -> Unit)? = null,
     showMoreText: String = "",
     showLessText: String = "",
+    attachment: (@Composable () -> Unit)? = null,
     actions: @Composable RowScope.() -> Unit = {},
     content: @Composable () -> Unit
 ) {
@@ -188,6 +189,14 @@ fun GiAssistantMessage(
                 content()
             }
             AnimatedVisibility(
+                visible = attachment != null && !streaming,
+                modifier = Modifier.layoutId(AssistantSlot.Attachment),
+                enter = foldIn(reducedMotion),
+                exit = foldOut(reducedMotion)
+            ) {
+                attachment?.invoke()
+            }
+            AnimatedVisibility(
                 visible = disclaimer != null && !clamped && !streaming,
                 modifier = Modifier.layoutId(AssistantSlot.Disclaimer),
                 enter = foldIn(reducedMotion),
@@ -219,7 +228,8 @@ fun GiAssistantMessage(
         val childConstraints = constraints.copy(minWidth = 0, minHeight = 0)
         val gapPx = gap.roundToPx()
         val placeables = ArrayList<Placeable>(AssistantSlot.entries.size)
-        AssistantSlot.entries.forEach { slot ->
+        val slots = if (attachment == null) AssistantSlot.entries else slotsWithAttachment
+        slots.forEach { slot ->
             val measurable = measurables.firstOrNull { it.layoutId == slot } ?: return@forEach
             val placeable = measurable.measure(childConstraints)
             if (placeable.height > 0 && (slot != AssistantSlot.Toggle || metrics.overflows)) {
@@ -264,7 +274,16 @@ private class CollapseMetrics {
     var overflows = false
 }
 
-private enum class AssistantSlot { Header, Body, Disclaimer, Toggle, Actions }
+private enum class AssistantSlot { Header, Body, Disclaimer, Toggle, Attachment, Actions }
+
+private val slotsWithAttachment = listOf(
+    AssistantSlot.Header,
+    AssistantSlot.Body,
+    AssistantSlot.Toggle,
+    AssistantSlot.Attachment,
+    AssistantSlot.Disclaimer,
+    AssistantSlot.Actions
+)
 
 private fun foldIn(reducedMotion: Boolean): EnterTransition = if (reducedMotion) {
     EnterTransition.None

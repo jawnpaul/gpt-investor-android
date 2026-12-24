@@ -4,6 +4,7 @@
     <string name="practice_trade">Handeln</string>
     <string name="practice_you_hold">Du hältst %1$s Aktien</string>
     <string name="practice_buy_waiting">Auftrag über %1$s wartet</string>
+    <string name="practice_buy_order_waiting">Kaufauftrag wartet</string>
     <string name="practice_sell_waiting">Verkauf von %1$s Aktien</string>
     <string name="practice_buys_at">Kauf %1$s</string>
     <string name="practice_sells_at">Verkauf %1$s</string>

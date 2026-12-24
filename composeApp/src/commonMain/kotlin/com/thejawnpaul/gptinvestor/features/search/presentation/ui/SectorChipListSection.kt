@@ -21,7 +21,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewLightDark
-import com.thejawnpaul.gptinvestor.features.search.domain.model.ChipItem
+import com.thejawnpaul.gptinvestor.features.sections.domain.model.ChipItem
 import com.thejawnpaul.gptinvestor.theme.GPTInvestorTheme
 import com.thejawnpaul.gptinvestor.theme.GiControlHeight
 import com.thejawnpaul.gptinvestor.theme.GiEdge

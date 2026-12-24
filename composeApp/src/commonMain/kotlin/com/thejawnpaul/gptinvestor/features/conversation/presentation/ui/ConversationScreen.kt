@@ -80,6 +80,8 @@ fun ConversationScreen(
                     onSignInClick = { onEvent(ConversationEvent.GoToLogin) },
                     composerModifier = composerModifier,
                     offlineAnswerIds = state.offlineAnswerIds,
+                    sectionCards = state.sectionCards,
+                    onSectionEvent = { onEvent(ConversationEvent.SectionCards(it)) },
                     toastState = toastState
                 )
             }

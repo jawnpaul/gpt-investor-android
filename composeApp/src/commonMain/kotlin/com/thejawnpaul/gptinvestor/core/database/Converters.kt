@@ -7,6 +7,7 @@ import com.thejawnpaul.gptinvestor.features.company.data.remote.model.CompanyNew
 import com.thejawnpaul.gptinvestor.features.company.data.remote.model.HistoricalData
 import com.thejawnpaul.gptinvestor.features.company.data.remote.model.NewsResolution
 import com.thejawnpaul.gptinvestor.features.company.data.remote.model.NewsThumbNail
+import com.thejawnpaul.gptinvestor.features.sections.data.remote.SectionRemote
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
@@ -100,5 +101,17 @@ class Converters {
     fun toStringList(value: String?): List<String>? {
         if (value == null) return null
         return json.decodeFromString<List<String>>(value)
+    }
+
+    @TypeConverter
+    fun fromSectionList(sections: List<SectionRemote>?): String? {
+        if (sections == null) return null
+        return json.encodeToString(sections)
+    }
+
+    @TypeConverter
+    fun toSectionList(value: String?): List<SectionRemote>? {
+        if (value == null) return null
+        return json.decodeFromString<List<SectionRemote>>(value)
     }
 }

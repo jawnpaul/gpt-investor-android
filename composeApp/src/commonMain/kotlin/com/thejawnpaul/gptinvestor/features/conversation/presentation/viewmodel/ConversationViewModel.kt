@@ -37,11 +37,14 @@ import com.thejawnpaul.gptinvestor.features.feedback.FeedbackRepository
 import com.thejawnpaul.gptinvestor.features.premium.domain.PremiumEventBus
 import com.thejawnpaul.gptinvestor.features.review.domain.ReviewPromptTracker
 import com.thejawnpaul.gptinvestor.features.review.domain.model.ReviewMoment
+import com.thejawnpaul.gptinvestor.features.sections.presentation.SectionCardsController
+import com.thejawnpaul.gptinvestor.features.sections.presentation.state.SectionCardsEvent
 import kotlin.time.Clock
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -61,7 +64,8 @@ class ConversationViewModel(
     private val sessionKindProvider: SessionKindProvider,
     @Provided private val analyticsLogger: AnalyticsLogger,
     private val sessionLimitNotifier: SessionLimitNotifier,
-    private val reviewPromptTracker: ReviewPromptTracker
+    private val reviewPromptTracker: ReviewPromptTracker,
+    private val sectionCardsController: SectionCardsController
 ) : ViewModel() {
 
     private val capabilities = capabilityProvider.capabilities
@@ -93,11 +97,23 @@ class ConversationViewModel(
 
     private var answerGeneration = 0
 
+    val sectionLinks = sectionCardsController.links
+
     init {
+        observeSectionCards()
         getDefaultPrompts()
         getAvailableModels()
         startConversation(title = title, chatInput = chatInput)
         observeCapabilities()
+    }
+
+    private fun observeSectionCards() {
+        sectionCardsController.bind(viewModelScope, conversationViewMutableStateFlow.map { it.conversation })
+        viewModelScope.launch {
+            sectionCardsController.state.collect { cards ->
+                conversationViewMutableStateFlow.update { it.copy(sectionCards = cards) }
+            }
+        }
     }
 
     private fun observeCapabilities() {
@@ -454,6 +470,8 @@ class ConversationViewModel(
                 processAction(ConversationAction.OnGoToHistory)
             }
 
+            is ConversationEvent.SectionCards -> sectionCardsController.handleEvent(event.event)
+
             is ConversationEvent.OpenCompany -> {
                 processAction(ConversationAction.OnOpenCompany(event.ticker))
             }
@@ -598,6 +616,7 @@ sealed interface ConversationEvent {
     data class ShareAnswer(val text: String) : ConversationEvent
     data object GoToHistory : ConversationEvent
     data class OpenCompany(val ticker: String) : ConversationEvent
+    data class SectionCards(val event: SectionCardsEvent) : ConversationEvent
 }
 
 sealed interface ConversationAction {

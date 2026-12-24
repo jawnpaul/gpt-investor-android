@@ -22,7 +22,6 @@ import com.thejawnpaul.gptinvestor.features.company.presentation.ui.WebViewScree
 import com.thejawnpaul.gptinvestor.features.company.presentation.viewmodel.CompanyDetailAction
 import com.thejawnpaul.gptinvestor.features.company.presentation.viewmodel.CompanyViewModel
 import com.thejawnpaul.gptinvestor.features.onboarding.presentation.ui.AlertsQuestion
-import com.thejawnpaul.gptinvestor.features.practice.domain.PracticeTrading
 import com.thejawnpaul.gptinvestor.removed_from_watchlist
 import com.thejawnpaul.gptinvestor.share_brief_text
 import com.thejawnpaul.gptinvestor.theme.components.GiHaptics
@@ -32,10 +31,13 @@ import com.thejawnpaul.gptinvestor.theme.components.rememberGiToastState
 import com.thejawnpaul.gptinvestor.view
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.getString
-import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 
-fun NavGraphBuilder.companyNavGraph(navController: NavHostController, platformActions: PlatformActions) {
+internal fun NavGraphBuilder.companyNavGraph(
+    navController: NavHostController,
+    platformActions: PlatformActions,
+    navigator: Navigator
+) {
     composable(
         route = Screen.CompanyDetailScreen.route,
         arguments = listOf(
@@ -46,11 +48,11 @@ fun NavGraphBuilder.companyNavGraph(navController: NavHostController, platformAc
             }
         )
     ) {
-        CompanyDetailDestination(navController, platformActions)
+        CompanyDetailDestination(navController, platformActions, navigator)
     }
 
     composable(route = Screen.SharedBriefScreen.route) {
-        CompanyDetailDestination(navController, platformActions)
+        CompanyDetailDestination(navController, platformActions, navigator)
     }
 
     composable(
@@ -65,23 +67,18 @@ fun NavGraphBuilder.companyNavGraph(navController: NavHostController, platformAc
 }
 
 @Composable
-private fun CompanyDetailDestination(navController: NavHostController, platformActions: PlatformActions) {
+private fun CompanyDetailDestination(
+    navController: NavHostController,
+    platformActions: PlatformActions,
+    navigator: Navigator
+) {
     val parentViewModel = koinViewModel<CompanyViewModel>()
     val state = parentViewModel.selectedCompany.collectAsState()
 
     val haptics = LocalHapticFeedback.current
     val toastState = rememberGiToastState()
-    val practiceTrading = koinInject<PracticeTrading>()
-    LaunchedEffect(practiceTrading) {
-        practiceTrading.results.collect { result ->
-            launch {
-                toastState.show(
-                    message = result.text,
-                    icon = if (result.isQueued) GiIcons.clock else GiIcons.checkCircle
-                )
-            }
-        }
-    }
+    PracticeResultEffect(toastState)
+    SectionLinkEffect(parentViewModel.sectionLinks, navigator)
     LaunchedEffect(Unit) {
         parentViewModel.companyDetailAction.collect { action ->
             when (action) {

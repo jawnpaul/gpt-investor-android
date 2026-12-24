@@ -2,6 +2,7 @@ package com.thejawnpaul.gptinvestor.features.conversation.domain.model
 
 import com.thejawnpaul.gptinvestor.features.company.data.remote.model.CompanyDetailRemoteResponse
 import com.thejawnpaul.gptinvestor.features.conversation.data.remote.SuggestionRemote
+import com.thejawnpaul.gptinvestor.features.sections.domain.model.Section
 
 sealed interface Conversation {
 
@@ -29,7 +30,8 @@ data class GenAiTextMessage(
     val query: String,
     val feedbackStatus: Int,
     override val response: String? = null,
-    override val loading: Boolean = false
+    override val loading: Boolean = false,
+    val sections: List<Section> = emptyList()
 ) : GenAiMessage
 
 const val ANSWER_FAILED_FALLBACK = "Couldn't generate a response"

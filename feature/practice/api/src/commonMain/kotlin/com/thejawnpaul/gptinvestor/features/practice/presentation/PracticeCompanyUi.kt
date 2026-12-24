@@ -32,6 +32,7 @@ import com.thejawnpaul.gptinvestor.features.practice.domain.HeldShares
 import com.thejawnpaul.gptinvestor.features.practice.domain.WaitingOrder
 import com.thejawnpaul.gptinvestor.practice.api.Res
 import com.thejawnpaul.gptinvestor.practice.api.practice_buy
+import com.thejawnpaul.gptinvestor.practice.api.practice_buy_order_waiting
 import com.thejawnpaul.gptinvestor.practice.api.practice_buy_waiting
 import com.thejawnpaul.gptinvestor.practice.api.practice_buys_at
 import com.thejawnpaul.gptinvestor.practice.api.practice_sell_waiting
@@ -98,11 +99,17 @@ fun PracticePosition(
 }
 
 @Composable
+fun holdingText(shares: String): String = stringResource(Res.string.practice_you_hold, formatShares(shares))
+
+@Composable
+fun buyWaitingText(): String = stringResource(Res.string.practice_buy_order_waiting)
+
+@Composable
 private fun HoldingRow(holding: HeldShares, onClick: () -> Unit) {
     val colors = GiTheme.colors
     PositionRow(onClick) {
         GiText(
-            text = stringResource(Res.string.practice_you_hold, formatShares(holding.shares)),
+            text = holdingText(holding.shares),
             style = GiTextStyle.Label,
             modifier = Modifier.weight(1f)
         )

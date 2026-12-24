@@ -25,6 +25,7 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
@@ -44,6 +45,10 @@ import com.thejawnpaul.gptinvestor.features.conversation.domain.model.GenAiMessa
 import com.thejawnpaul.gptinvestor.features.conversation.domain.model.GenAiTextMessage
 import com.thejawnpaul.gptinvestor.features.conversation.domain.model.answerFailed
 import com.thejawnpaul.gptinvestor.features.investor.presentation.ui.component.tickerStock
+import com.thejawnpaul.gptinvestor.features.sections.presentation.state.SectionCardsEvent
+import com.thejawnpaul.gptinvestor.features.sections.presentation.state.SectionCardsUi
+import com.thejawnpaul.gptinvestor.features.sections.presentation.state.SectionStockUi
+import com.thejawnpaul.gptinvestor.features.sections.presentation.ui.SectionCards
 import com.thejawnpaul.gptinvestor.helpful
 import com.thejawnpaul.gptinvestor.inaccurate
 import com.thejawnpaul.gptinvestor.not_actionable
@@ -72,7 +77,10 @@ import com.thejawnpaul.gptinvestor.theme.gpt_investor
 import com.thejawnpaul.gptinvestor.theme.isReducedMotionEnabled
 import com.thejawnpaul.gptinvestor.theme.try_again
 import com.thejawnpaul.gptinvestor.too_complex
+import kotlin.math.exp
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.filterNotNull
 import org.jetbrains.compose.resources.stringResource
 
 class ThreadMessage(val message: GenAiTextMessage, val companies: List<CompanyDetailRemoteResponse>)
@@ -171,6 +179,7 @@ class AnswerThreadState(private val reducedMotion: Boolean) {
     var showReasonsFor by mutableStateOf<Long?>(null)
     var instantCollapseFor by mutableStateOf<Long?>(null)
     var settlingCollapse by mutableStateOf(false)
+    var followsAnswer by mutableStateOf(false)
     val itemSpec by derivedStateOf { ThreadItemSpec(animatePlacement = !reducedMotion && !settlingCollapse) }
 }
 
@@ -206,6 +215,48 @@ fun ScrollToNewQuestionEffect(listState: LazyListState, questionCount: Int) {
     }
 }
 
+@Composable
+fun FollowAnswerEffect(listState: LazyListState, thread: AnswerThreadState, answering: Boolean) {
+    val reducedMotion = isReducedMotionEnabled()
+    var hasAnswered by remember { mutableStateOf(false) }
+    LaunchedEffect(thread, answering) {
+        if (answering) {
+            hasAnswered = true
+            thread.followsAnswer = true
+        }
+    }
+    LaunchedEffect(listState, thread, hasAnswered) {
+        if (!hasAnswered) return@LaunchedEffect
+        snapshotFlow {
+            when {
+                listState.isScrollInProgress && listState.lastScrolledBackward -> false
+                !listState.canScrollForward -> true
+                else -> null
+            }
+        }.filterNotNull().collect { thread.followsAnswer = it }
+    }
+    LaunchedEffect(listState, thread, reducedMotion) {
+        snapshotFlow {
+            thread.followsAnswer && listState.canScrollForward && !listState.isScrollInProgress
+        }.collectLatest { behind ->
+            if (!behind) return@collectLatest
+            var last = withFrameNanos { it }
+            while (true) {
+                val now = withFrameNanos { it }
+                val share = if (reducedMotion) 1f else 1f - exp(-(now - last) / FOLLOW_EASE_NANOS)
+                listState.dispatchRawDelta((listState.distanceToEnd() * share).coerceAtLeast(1f))
+                last = now
+            }
+        }
+    }
+}
+
+private fun LazyListState.distanceToEnd(): Float {
+    val info = layoutInfo
+    val last = info.visibleItemsInfo.lastOrNull() ?: return 0f
+    return (last.offset + last.size + info.afterContentPadding - info.viewportEndOffset).toFloat()
+}
+
 fun LazyListScope.answerThreadItems(
     messages: List<ThreadMessage>,
     pendingQuery: String?,
@@ -215,6 +266,8 @@ fun LazyListScope.answerThreadItems(
     listState: LazyListState,
     canGiveFeedback: Boolean,
     offlineAnswerIds: Set<Long>,
+    sectionCards: SectionCardsUi,
+    onSectionEvent: (SectionCardsEvent) -> Unit,
     onCompanyClick: (String) -> Unit,
     onCopy: (String) -> Unit,
     onShare: (String) -> Unit,
@@ -241,6 +294,8 @@ fun LazyListScope.answerThreadItems(
                     modifier = threadItem(thread.itemSpec).padding(top = extraGap),
                     message = message,
                     companies = threadMessage.companies,
+                    sectionStocks = sectionCards.stocksByAnswer[message.id].orEmpty(),
+                    onSectionEvent = onSectionEvent,
                     strings = strings,
                     onCompanyClick = onCompanyClick,
                     collapsed = !(thread.expanded[message.id] ?: isLatest),
@@ -251,6 +306,7 @@ fun LazyListScope.answerThreadItems(
                         thread.instantCollapseFor = if (instant) message.id else null
                         thread.settlingCollapse = instant
                         thread.expanded[message.id] = !expandedNow
+                        thread.followsAnswer = false
                     },
                     canGiveFeedback = canGiveFeedback,
                     offline = message.id in offlineAnswerIds,
@@ -284,6 +340,8 @@ fun LazyListScope.answerThreadItems(
 private fun ThreadAnswer(
     message: GenAiTextMessage,
     companies: List<CompanyDetailRemoteResponse>,
+    sectionStocks: List<SectionStockUi>,
+    onSectionEvent: (SectionCardsEvent) -> Unit,
     strings: AnswerStrings,
     onCompanyClick: (String) -> Unit,
     collapsed: Boolean,
@@ -314,6 +372,18 @@ private fun ThreadAnswer(
             onToggleCollapse = onToggleCollapse.takeUnless { failed },
             showMoreText = strings.showMore,
             showLessText = strings.showLess,
+            attachment = if (sectionStocks.isEmpty()) {
+                null
+            } else {
+                {
+                    SectionCards(
+                        messageId = message.id,
+                        stocks = sectionStocks,
+                        onCompanyClick = onCompanyClick,
+                        onEvent = onSectionEvent
+                    )
+                }
+            },
             actions = {
                 if (response.isNotBlank()) {
                     GiAnswerActions(
@@ -435,3 +505,4 @@ fun LazyItemScope.threadItem(spec: ThreadItemSpec): Modifier =
 private const val ITEMS_AFTER_BUBBLE = 2
 private const val REASONS_TIMEOUT_MS = 15_000L
 private const val SETTLE_FRAMES = 2
+private const val FOLLOW_EASE_NANOS = 90_000_000f

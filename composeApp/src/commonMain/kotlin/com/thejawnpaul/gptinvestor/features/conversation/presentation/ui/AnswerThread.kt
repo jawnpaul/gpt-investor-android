@@ -25,6 +25,7 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
@@ -76,7 +77,10 @@ import com.thejawnpaul.gptinvestor.theme.gpt_investor
 import com.thejawnpaul.gptinvestor.theme.isReducedMotionEnabled
 import com.thejawnpaul.gptinvestor.theme.try_again
 import com.thejawnpaul.gptinvestor.too_complex
+import kotlin.math.exp
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.filterNotNull
 import org.jetbrains.compose.resources.stringResource
 
 class ThreadMessage(val message: GenAiTextMessage, val companies: List<CompanyDetailRemoteResponse>)
@@ -175,6 +179,7 @@ class AnswerThreadState(private val reducedMotion: Boolean) {
     var showReasonsFor by mutableStateOf<Long?>(null)
     var instantCollapseFor by mutableStateOf<Long?>(null)
     var settlingCollapse by mutableStateOf(false)
+    var followsAnswer by mutableStateOf(false)
     val itemSpec by derivedStateOf { ThreadItemSpec(animatePlacement = !reducedMotion && !settlingCollapse) }
 }
 
@@ -208,6 +213,48 @@ fun ScrollToNewQuestionEffect(listState: LazyListState, questionCount: Int) {
             listState.animateScrollToItem((listState.layoutInfo.totalItemsCount - ITEMS_AFTER_BUBBLE).coerceAtLeast(0))
         }
     }
+}
+
+@Composable
+fun FollowAnswerEffect(listState: LazyListState, thread: AnswerThreadState, answering: Boolean) {
+    val reducedMotion = isReducedMotionEnabled()
+    var hasAnswered by remember { mutableStateOf(false) }
+    LaunchedEffect(thread, answering) {
+        if (answering) {
+            hasAnswered = true
+            thread.followsAnswer = true
+        }
+    }
+    LaunchedEffect(listState, thread, hasAnswered) {
+        if (!hasAnswered) return@LaunchedEffect
+        snapshotFlow {
+            when {
+                listState.isScrollInProgress && listState.lastScrolledBackward -> false
+                !listState.canScrollForward -> true
+                else -> null
+            }
+        }.filterNotNull().collect { thread.followsAnswer = it }
+    }
+    LaunchedEffect(listState, thread, reducedMotion) {
+        snapshotFlow {
+            thread.followsAnswer && listState.canScrollForward && !listState.isScrollInProgress
+        }.collectLatest { behind ->
+            if (!behind) return@collectLatest
+            var last = withFrameNanos { it }
+            while (true) {
+                val now = withFrameNanos { it }
+                val share = if (reducedMotion) 1f else 1f - exp(-(now - last) / FOLLOW_EASE_NANOS)
+                listState.dispatchRawDelta((listState.distanceToEnd() * share).coerceAtLeast(1f))
+                last = now
+            }
+        }
+    }
+}
+
+private fun LazyListState.distanceToEnd(): Float {
+    val info = layoutInfo
+    val last = info.visibleItemsInfo.lastOrNull() ?: return 0f
+    return (last.offset + last.size + info.afterContentPadding - info.viewportEndOffset).toFloat()
 }
 
 fun LazyListScope.answerThreadItems(
@@ -259,6 +306,7 @@ fun LazyListScope.answerThreadItems(
                         thread.instantCollapseFor = if (instant) message.id else null
                         thread.settlingCollapse = instant
                         thread.expanded[message.id] = !expandedNow
+                        thread.followsAnswer = false
                     },
                     canGiveFeedback = canGiveFeedback,
                     offline = message.id in offlineAnswerIds,
@@ -457,3 +505,4 @@ fun LazyItemScope.threadItem(spec: ThreadItemSpec): Modifier =
 private const val ITEMS_AFTER_BUBBLE = 2
 private const val REASONS_TIMEOUT_MS = 15_000L
 private const val SETTLE_FRAMES = 2
+private const val FOLLOW_EASE_NANOS = 90_000_000f

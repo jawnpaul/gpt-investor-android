@@ -84,6 +84,7 @@ import com.thejawnpaul.gptinvestor.features.company.presentation.viewmodel.Compa
 import com.thejawnpaul.gptinvestor.features.company.presentation.viewmodel.CompanyDetailEvent
 import com.thejawnpaul.gptinvestor.features.conversation.domain.model.StructuredConversation
 import com.thejawnpaul.gptinvestor.features.conversation.presentation.ui.AnswerStopSignal
+import com.thejawnpaul.gptinvestor.features.conversation.presentation.ui.FollowAnswerEffect
 import com.thejawnpaul.gptinvestor.features.conversation.presentation.ui.ScrollToNewQuestionEffect
 import com.thejawnpaul.gptinvestor.features.conversation.presentation.ui.ThreadMessage
 import com.thejawnpaul.gptinvestor.features.conversation.presentation.ui.answerStrings
@@ -465,6 +466,7 @@ private fun CompanyDetailBriefContent(
         listState = listState,
         questionCount = messages.size + if (state.pendingQuery != null) 1 else 0
     )
+    FollowAnswerEffect(listState = listState, thread = thread, answering = state.isAnswering)
     LazyColumn(
         state = listState,
         modifier = Modifier.fillMaxSize(),

@@ -111,6 +111,7 @@ fun StructuredConversationScreen(
         questionCount = threadMessages.size + if (pendingQuery != null) 1 else 0
     )
     KeepThreadEndInViewEffect(listState)
+    FollowAnswerEffect(listState = listState, thread = thread, answering = isAnswering)
 
     Scaffold(
         modifier = modifier.fillMaxSize(),

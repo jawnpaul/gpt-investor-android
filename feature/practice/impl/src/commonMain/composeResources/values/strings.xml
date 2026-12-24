@@ -112,4 +112,25 @@
     <string name="practice_leaderboard_empty_body">Make a practice trade to be the first.</string>
     <string name="practice_leaderboard_more_error">Couldn’t load more players.</string>
     <string name="practice_leaderboard_loading">Loading players</string>
+    <string name="practice_real_money_title">Would you do this with real money?</string>
+    <string name="practice_real_money_body">One quick question to help us decide what to build.</string>
+    <string name="practice_real_money_yes">Yes</string>
+    <string name="practice_real_money_no">No</string>
+    <string name="practice_real_money_not_yet">You can’t trade with real money in GPT Investor yet.</string>
+    <string name="practice_real_money_answered">Thanks for answering. Keep practising.</string>
+    <string name="practice_real_money_market">Which market?</string>
+    <string name="practice_real_money_next">Next</string>
+    <string name="practice_real_money_country">Which country?</string>
+    <string name="practice_real_money_country_search">Search countries</string>
+    <string name="practice_real_money_countries_error_title">Couldn’t load countries</string>
+    <string name="practice_real_money_countries_error_body">Check your connection and try again.</string>
+    <string name="practice_real_money_no_countries_title">No countries match “%1$s”</string>
+    <string name="practice_real_money_no_countries_body">Check the spelling, or try another name.</string>
+    <string name="practice_real_money_countries_loading">Loading countries</string>
+    <string name="practice_real_money_amount">About how much would you start with?</string>
+    <string name="practice_real_money_send">Send</string>
+    <string name="practice_real_money_thanks">Thanks, that helps</string>
+    <string name="practice_real_money_hear_first">If real-money trading comes to %1$s, you’ll hear first.</string>
+    <string name="practice_real_money_done">Done</string>
+    <string name="practice_real_money_will_tell">We’ll tell you if real-money trading comes there.</string>
 </resources>

@@ -12,15 +12,16 @@ import com.thejawnpaul.gptinvestor.features.practice.domain.model.OrderPreview
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.OrderRequest
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.OrderSide
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.OrderStatus
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.PlacedOrder
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeAccount
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeFailure
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeMarket
-import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeOrder
 import com.thejawnpaul.gptinvestor.features.practice.domain.repository.IPracticeRepository
 import com.thejawnpaul.gptinvestor.features.practice.presentation.formatShares
 import com.thejawnpaul.gptinvestor.features.practice.presentation.state.ClosedLine
 import com.thejawnpaul.gptinvestor.features.practice.presentation.state.PracticeTradeUiState
 import com.thejawnpaul.gptinvestor.features.practice.presentation.state.QuickAmount
+import com.thejawnpaul.gptinvestor.features.practice.presentation.state.RealMoneyPrompt
 import com.thejawnpaul.gptinvestor.features.practice.presentation.state.TradeAvailable
 import com.thejawnpaul.gptinvestor.features.practice.presentation.state.TradeButtonLabel
 import com.thejawnpaul.gptinvestor.features.practice.presentation.state.TradeHint
@@ -63,7 +64,7 @@ sealed interface PracticeTradeEvent {
 }
 
 sealed interface PracticeTradeAction {
-    data class Done(val outcome: TradeOutcome) : PracticeTradeAction
+    data class Done(val outcome: TradeOutcome, val realMoney: RealMoneyPrompt? = null) : PracticeTradeAction
 }
 
 @OptIn(FlowPreview::class)
@@ -180,7 +181,7 @@ internal class PracticeTradeViewModel(
         viewModelScope.launch {
             repository.placeOrder(order, current.key).collect { result ->
                 when (result) {
-                    is Either.Right -> placed(current, order, result.b.order, firstTrade)
+                    is Either.Right -> placed(current, order, result.b, firstTrade)
                     is Either.Left -> if (result.a == Failure.DataError) {
                         placed(current, order, null, firstTrade)
                     } else {
@@ -191,7 +192,8 @@ internal class PracticeTradeViewModel(
         }
     }
 
-    private suspend fun placed(attempt: Draft, request: OrderRequest, order: PracticeOrder?, firstTrade: Boolean) {
+    private suspend fun placed(attempt: Draft, request: OrderRequest, result: PlacedOrder?, firstTrade: Boolean) {
+        val order = result?.order
         if (order?.status == OrderStatus.Failed || order?.status == OrderStatus.Cancelled) {
             failed(attempt, null, order.failure?.code ?: order.status.name.lowercase(), freshKey = true)
             return
@@ -223,7 +225,8 @@ internal class PracticeTradeViewModel(
         draft.update { d -> if (d?.key == attempt.key) d.copy(placing = false, placed = true) else d }
         delay(PLACED_TICK_MS)
         draft.update { d -> if (d?.key == attempt.key) null else d }
-        _actions.emit(PracticeTradeAction.Done(outcome))
+        val realMoney = result?.realMoneyAsk?.let { RealMoneyPrompt(orderId = result.order.id, ask = it) }
+        _actions.emit(PracticeTradeAction.Done(outcome, realMoney))
     }
 
     private fun failed(

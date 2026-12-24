@@ -57,6 +57,19 @@ internal class PracticeApiService(@Provided private val client: HttpClient) {
         parameter("q", query)
     }.toKtorResponse()
 
+    suspend fun markRealMoneyShown(body: JsonObject): KtorResponse<JsonObject> =
+        client.post("v1/practice/real-money/shown") {
+            setBody(body)
+        }.toKtorResponse()
+
+    suspend fun saveRealMoneyAnswer(body: JsonObject): KtorResponse<JsonObject> =
+        client.post("v1/practice/real-money") {
+            setBody(body)
+        }.toKtorResponse()
+
+    suspend fun getSupportedCountries(): KtorResponse<SupportedCountriesResponse> =
+        client.get("v1/practice/supported-countries").toKtorResponse()
+
     private companion object {
         const val IDEMPOTENCY_KEY = "Idempotency-Key"
     }

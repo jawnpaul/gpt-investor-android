@@ -20,6 +20,11 @@ import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeMarket
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeOrder
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeStockQuote
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeSuggestion
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.RealMoneyAmount
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.RealMoneyAnswer
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.RealMoneyAsk
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.RealMoneyCountry
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.RealMoneyMarket
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.SearchSectionKind
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.StockSearchSection
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.SuggestionReason
@@ -268,4 +273,34 @@ internal fun SearchResponse.toDomain(): List<StockSearchSection> = sections.mapN
         )
     }
     stocks.takeIf { it.isNotEmpty() }?.let { StockSearchSection(kind, it) }
+}
+
+internal fun RealMoneyAskRemote.toDomain(): RealMoneyAsk? = markets.map { market ->
+    RealMoneyMarket(
+        id = market.id,
+        name = market.name,
+        amounts = market.amounts.map { it.toDomain() },
+        place = market.place
+    )
+}.filter { it.needsCountry || it.amounts.isNotEmpty() }
+    .takeIf { it.isNotEmpty() }
+    ?.let { RealMoneyAsk(it) }
+
+private fun RealMoneyAmountRemote.toDomain() = RealMoneyAmount(id = id, label = label)
+
+internal fun SupportedCountriesResponse.toDomain(): List<RealMoneyCountry>? {
+    val amounts = currencies.associate { currency -> currency.code to currency.amounts.map { it.toDomain() } }
+    return countries.mapNotNull { country ->
+        amounts[country.currency]?.takeIf { it.isNotEmpty() }?.let {
+            RealMoneyCountry(code = country.code, name = country.name, amounts = it, place = country.place)
+        }
+    }.takeIf { it.isNotEmpty() }
+}
+
+internal fun RealMoneyAnswer.toBody(): JsonObject = buildJsonObject {
+    wouldTrade?.let { put("answer", if (it) "yes" else "no") }
+    market?.let { put("market", it) }
+    country?.let { put("country", it) }
+    amount?.let { put("amount", it) }
+    notify?.let { put("notify", it) }
 }

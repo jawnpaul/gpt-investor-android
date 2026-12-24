@@ -12,13 +12,17 @@ import com.thejawnpaul.gptinvestor.features.practice.domain.model.OrderStatus
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.PlacedOrder
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeAccess
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeFailure
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.RealMoneyAsk
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.RealMoneyMarket
 import com.thejawnpaul.gptinvestor.features.practice.presentation.FakePracticeRepository.Companion.account
+import com.thejawnpaul.gptinvestor.features.practice.presentation.FakePracticeRepository.Companion.filled
 import com.thejawnpaul.gptinvestor.features.practice.presentation.FakePracticeRepository.Companion.holding
 import com.thejawnpaul.gptinvestor.features.practice.presentation.FakePracticeRepository.Companion.order
 import com.thejawnpaul.gptinvestor.features.practice.presentation.FakePracticeRepository.Companion.preview
 import com.thejawnpaul.gptinvestor.features.practice.presentation.FakePracticeRepository.Companion.usMarket
 import com.thejawnpaul.gptinvestor.features.practice.presentation.FakePracticeRepository.Companion.usd
 import com.thejawnpaul.gptinvestor.features.practice.presentation.state.ClosedLine
+import com.thejawnpaul.gptinvestor.features.practice.presentation.state.RealMoneyPrompt
 import com.thejawnpaul.gptinvestor.features.practice.presentation.state.TradeAvailable
 import com.thejawnpaul.gptinvestor.features.practice.presentation.state.TradeButtonLabel
 import com.thejawnpaul.gptinvestor.features.practice.presentation.state.TradeHint
@@ -494,5 +498,20 @@ class PracticeTradeViewModelTest {
         advanceUntilIdle()
 
         assertThat(vm.sheet.canSubmit).isTrue()
+    }
+
+    @Test
+    fun `should pass on the real money question with the finished trade`() = runTest(testDispatcher) {
+        val ask = RealMoneyAsk(listOf(RealMoneyMarket("other", "Somewhere else", emptyList())))
+        repository.placeResult = { Either.Right(filled(it).copy(realMoneyAsk = ask)) }
+        val vm = openSheet()
+        type(vm, "500")
+
+        vm.actions.test {
+            vm.handleEvent(PracticeTradeEvent.Submit)
+            advanceUntilIdle()
+
+            assertThat((awaitItem() as PracticeTradeAction.Done).realMoney).isEqualTo(RealMoneyPrompt("o1", ask))
+        }
     }
 }

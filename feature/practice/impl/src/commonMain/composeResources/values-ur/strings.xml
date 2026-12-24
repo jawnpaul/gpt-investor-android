@@ -112,4 +112,25 @@
     <string name="practice_leaderboard_empty_body">پہلے بننے کے لیے پریکٹس ٹریڈ کریں۔</string>
     <string name="practice_leaderboard_more_error">مزید کھلاڑی لوڈ نہیں ہو سکے۔</string>
     <string name="practice_leaderboard_loading">کھلاڑی لوڈ ہو رہے ہیں</string>
+    <string name="practice_real_money_title">کیا آپ یہ اصلی پیسوں سے کریں گے؟</string>
+    <string name="practice_real_money_body">ایک چھوٹا سا سوال، تاکہ ہم طے کر سکیں کہ کیا بنانا ہے۔</string>
+    <string name="practice_real_money_yes">ہاں</string>
+    <string name="practice_real_money_no">نہیں</string>
+    <string name="practice_real_money_not_yet">آپ ابھی GPT Investor میں اصلی پیسوں سے ٹریڈ نہیں کر سکتے۔</string>
+    <string name="practice_real_money_answered">جواب کا شکریہ۔ مشق جاری رکھیں۔</string>
+    <string name="practice_real_money_market">کون سی مارکیٹ؟</string>
+    <string name="practice_real_money_next">آگے</string>
+    <string name="practice_real_money_country">کون سا ملک؟</string>
+    <string name="practice_real_money_country_search">ممالک تلاش کریں</string>
+    <string name="practice_real_money_countries_error_title">ممالک لوڈ نہیں ہو سکے</string>
+    <string name="practice_real_money_countries_error_body">اپنا کنکشن چیک کریں اور دوبارہ کوشش کریں۔</string>
+    <string name="practice_real_money_no_countries_title">“%1$s” سے کوئی ملک نہیں ملا</string>
+    <string name="practice_real_money_no_countries_body">ہجے چیک کریں یا کوئی اور نام آزمائیں۔</string>
+    <string name="practice_real_money_countries_loading">ممالک لوڈ ہو رہے ہیں</string>
+    <string name="practice_real_money_amount">آپ تقریباً کتنی رقم سے شروع کریں گے؟</string>
+    <string name="practice_real_money_send">بھیجیں</string>
+    <string name="practice_real_money_thanks">شکریہ، اس سے مدد ملے گی</string>
+    <string name="practice_real_money_hear_first">اگر اصلی پیسوں سے ٹریڈنگ آئی (%1$s) تو سب سے پہلے آپ کو پتا چلے گا۔</string>
+    <string name="practice_real_money_done">ہو گیا</string>
+    <string name="practice_real_money_will_tell">اگر وہاں اصلی پیسوں سے ٹریڈنگ آئی تو ہم آپ کو بتائیں گے۔</string>
 </resources>

@@ -16,6 +16,8 @@ import com.thejawnpaul.gptinvestor.features.practice.domain.model.PlacedOrder
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeAccount
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeOrder
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeSuggestion
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.RealMoneyAnswer
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.RealMoneyCountry
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.StockSearchSection
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.TradesPage
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.TradesSummary
@@ -48,4 +50,10 @@ interface IPracticeRepository : PracticeAvailability {
     suspend fun getSuggestions(): Flow<Either<Failure, List<PracticeSuggestion>>>
 
     suspend fun search(query: String): Either<Failure, List<StockSearchSection>>
+
+    suspend fun markRealMoneyAskShown(orderId: String): Either<Failure, Unit>
+
+    suspend fun getRealMoneyCountries(): Either<Failure, List<RealMoneyCountry>>
+
+    suspend fun saveRealMoneyAnswer(answer: RealMoneyAnswer): Either<Failure, Unit>
 }

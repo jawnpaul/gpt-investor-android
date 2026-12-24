@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -60,6 +61,7 @@ fun GiBottomSheet(
         initialValue = SheetValue.Hidden,
         enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded)
     ),
+    scrollable: Boolean = true,
     content: @Composable ColumnScope.() -> Unit
 ) {
     val colors = GiTheme.colors
@@ -68,7 +70,9 @@ fun GiBottomSheet(
         with(LocalDensity.current) { (LocalWindowInfo.current.containerSize.height * MAX_HEIGHT_FRACTION).toDp() }
     ModalBottomSheet(
         onDismissRequest = onDismissRequest,
-        modifier = modifier.dropShadow(shape = GiRadius.sheet, shadow = GiElevation.overlay(colors.isDark)),
+        modifier = modifier
+            .statusBarsPadding()
+            .dropShadow(shape = GiRadius.sheet, shadow = GiElevation.overlay(colors.isDark)),
         sheetState = sheetState,
         shape = GiRadius.sheet,
         containerColor = colors.raised,
@@ -94,7 +98,7 @@ fun GiBottomSheet(
                 },
                 modifier = Modifier
                     .heightIn(max = maxHeight)
-                    .verticalScroll(rememberScrollState())
+                    .then(if (scrollable) Modifier.verticalScroll(rememberScrollState()) else Modifier)
                     .windowInsetsPadding(WindowInsets.navigationBars),
                 content = content
             )

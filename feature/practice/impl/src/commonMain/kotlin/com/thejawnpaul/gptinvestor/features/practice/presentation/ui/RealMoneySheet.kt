@@ -41,12 +41,16 @@ import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
@@ -124,6 +128,8 @@ internal fun RealMoneySheet(sheet: RealMoneySheetUi, onEvent: (RealMoneyEvent) -
         }
     }
     val step = sheet.step
+    var keyboardOpen by remember { mutableStateOf(false) }
+    val isTypingCountry = keyboardOpen && step is RealMoneyStepUi.Country
     val sharedAxis = rememberGiSharedAxisTransition()
     GiBottomSheet(
         onDismissRequest = { onEvent(RealMoneyEvent.Closed) },
@@ -142,13 +148,18 @@ internal fun RealMoneySheet(sheet: RealMoneySheetUi, onEvent: (RealMoneyEvent) -
             RealMoneyStepUi.Question -> stringResource(Res.string.practice_real_money_body)
             is RealMoneyStepUi.Thanks -> stringResource(Res.string.practice_real_money_hear_first, step.place)
             is RealMoneyStepUi.Market, is RealMoneyStepUi.Country ->
-                stringResource(Res.string.practice_real_money_will_tell)
+                stringResource(Res.string.practice_real_money_will_tell).takeUnless { isTypingCountry }
             is RealMoneyStepUi.Amount -> null
         },
         subtitleStyle = GiSheetSubtitle.Below,
         sheetState = sheetState,
         scrollable = false
     ) {
+        val ime = WindowInsets.ime
+        val density = LocalDensity.current
+        LaunchedEffect(ime, density) {
+            snapshotFlow { ime.getBottom(density) > 0 }.collect { keyboardOpen = it }
+        }
         AnimatedContent(
             targetState = step,
             modifier = Modifier.weight(1f, fill = false),
@@ -163,7 +174,14 @@ internal fun RealMoneySheet(sheet: RealMoneySheetUi, onEvent: (RealMoneyEvent) -
                     label = stringResource(Res.string.practice_real_money_market),
                     onSelect = { onEvent(RealMoneyEvent.Select(it)) }
                 )
-                is RealMoneyStepUi.Country -> CountrySearch(step = shown, onEvent = onEvent)
+                is RealMoneyStepUi.Country -> CountrySearch(
+                    step = shown,
+                    onEvent = onEvent,
+                    onSelect = {
+                        focusManager.clearFocus()
+                        onEvent(RealMoneyEvent.Select(it))
+                    }
+                )
                 is RealMoneyStepUi.Amount -> Options(
                     options = shown.options,
                     label = stringResource(Res.string.practice_real_money_amount),
@@ -176,7 +194,7 @@ internal fun RealMoneySheet(sheet: RealMoneySheetUi, onEvent: (RealMoneyEvent) -
                 )
             }
         }
-        if (step is RealMoneyStepUi.Pick) {
+        if (step is RealMoneyStepUi.Pick && !isTypingCountry) {
             GiButton(
                 text = stringResource(
                     if (step is RealMoneyStepUi.Amount) {
@@ -288,7 +306,11 @@ private fun OptionRow(option: RealMoneyOptionUi, onSelect: (String) -> Unit) {
 }
 
 @Composable
-private fun CountrySearch(step: RealMoneyStepUi.Country, onEvent: (RealMoneyEvent) -> Unit) {
+private fun CountrySearch(
+    step: RealMoneyStepUi.Country,
+    onEvent: (RealMoneyEvent) -> Unit,
+    onSelect: (String) -> Unit
+) {
     Column(modifier = Modifier.fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(GiSpace.x2)) {
         GiSearchField(
             value = step.query,
@@ -315,7 +337,7 @@ private fun CountrySearch(step: RealMoneyStepUi.Country, onEvent: (RealMoneyEven
                 is CountryListUi.Countries -> CountryOptions(
                     options = content.options,
                     query = step.query,
-                    onSelect = { onEvent(RealMoneyEvent.Select(it)) }
+                    onSelect = onSelect
                 )
             }
         }

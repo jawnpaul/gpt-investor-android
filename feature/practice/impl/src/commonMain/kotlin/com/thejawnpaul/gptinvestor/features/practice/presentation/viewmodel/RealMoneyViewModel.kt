@@ -78,7 +78,10 @@ internal class RealMoneyViewModel(
 
     fun handleEvent(event: RealMoneyEvent) {
         when (event) {
-            is RealMoneyEvent.Offer -> ask.value = OpenAsk(event.prompt)
+            is RealMoneyEvent.Offer -> {
+                unsaved = RealMoneyAnswer()
+                ask.value = OpenAsk(event.prompt)
+            }
             RealMoneyEvent.Shown -> shown()
             is RealMoneyEvent.Answer -> answer(event.wouldTrade)
             is RealMoneyEvent.Select -> edit { it.select(event.id) }

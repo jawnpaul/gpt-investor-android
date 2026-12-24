@@ -272,4 +272,17 @@ class RealMoneyViewModelTest {
         val amount = RealMoneyAnswer(amount = "25000-100000")
         assertThat(repository.answers.takeLast(2)).containsExactly(amount, amount)
     }
+
+    @Test
+    fun `should drop answers that never saved when a new question opens`() = runTest(testDispatcher) {
+        val vm = openAsk()
+        repository.answerResult = { Either.Left(Failure.NetworkConnection) }
+        send(vm, RealMoneyEvent.Answer(true), RealMoneyEvent.Closed)
+        repository.answers.clear()
+
+        send(vm, RealMoneyEvent.Offer(prompt.copy(orderId = "o4")))
+        send(vm, RealMoneyEvent.Closed)
+
+        assertThat(repository.answers).isEmpty()
+    }
 }

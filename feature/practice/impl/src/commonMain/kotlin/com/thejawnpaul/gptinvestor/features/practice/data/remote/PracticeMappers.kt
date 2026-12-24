@@ -33,9 +33,6 @@ import com.thejawnpaul.gptinvestor.features.practice.domain.model.TradesPage
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.TradesSummary
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.Valuation
 import kotlin.time.Instant
-import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.buildJsonObject
-import kotlinx.serialization.json.put
 
 private const val MARKET_NG = "NG"
 private const val FILL_PRICE_OPEN = "open"
@@ -252,19 +249,10 @@ internal fun SuggestionsResponse.toDomain(): List<PracticeSuggestion> = stocks.m
     )
 }
 
-internal fun OrderRequest.toBody(): JsonObject = buildJsonObject {
-    put("ticker", ticker)
-    when (this@toBody) {
-        is OrderRequest.Buy -> {
-            put("side", OrderSide.Buy.key)
-            put("amount", amount)
-            reasonId?.let { put("reason", it) }
-        }
-        is OrderRequest.Sell -> {
-            put("side", OrderSide.Sell.key)
-            put("shares", shares)
-        }
-    }
+internal fun OrderRequest.toRemote(): OrderRequestRemote = when (this) {
+    is OrderRequest.Buy ->
+        OrderRequestRemote(ticker = ticker, side = OrderSide.Buy.key, amount = amount, reason = reasonId)
+    is OrderRequest.Sell -> OrderRequestRemote(ticker = ticker, side = OrderSide.Sell.key, shares = shares)
 }
 
 internal fun SearchResponse.toDomain(): List<StockSearchSection> = sections.mapNotNull { section ->
@@ -309,10 +297,10 @@ internal fun SupportedCountriesResponse.toDomain(): List<RealMoneyCountry>? {
     }.takeIf { it.isNotEmpty() }
 }
 
-internal fun RealMoneyAnswer.toBody(): JsonObject = buildJsonObject {
-    wouldTrade?.let { put("answer", if (it) "yes" else "no") }
-    market?.let { put("market", it) }
-    country?.let { put("country", it) }
-    amount?.let { put("amount", it) }
-    notify?.let { put("notify", it) }
-}
+internal fun RealMoneyAnswer.toRemote() = RealMoneyAnswerRequest(
+    answer = wouldTrade?.let { if (it) "yes" else "no" },
+    market = market,
+    country = country,
+    amount = amount,
+    notify = notify
+)

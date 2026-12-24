@@ -7,8 +7,8 @@ import com.thejawnpaul.gptinvestor.core.functional.Failure
 import com.thejawnpaul.gptinvestor.core.preferences.AppPreferences
 import com.thejawnpaul.gptinvestor.features.practice.data.remote.OrderResponse
 import com.thejawnpaul.gptinvestor.features.practice.data.remote.PracticeApiService
+import com.thejawnpaul.gptinvestor.features.practice.data.remote.RealMoneyShownRequest
 import com.thejawnpaul.gptinvestor.features.practice.data.remote.SupportedCountriesResponse
-import com.thejawnpaul.gptinvestor.features.practice.data.remote.toBody
 import com.thejawnpaul.gptinvestor.features.practice.data.remote.toDomain
 import com.thejawnpaul.gptinvestor.features.practice.data.repository.PracticeRepository
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.OrderRequest
@@ -114,19 +114,11 @@ class RealMoneyRemoteTest {
     }
 
     @Test
-    fun `should send only what was answered`() {
-        assertThat(RealMoneyAnswer(wouldTrade = false).toBody().toString()).isEqualTo("""{"answer":"no"}""")
-        assertThat(RealMoneyAnswer(market = "other", country = "UA").toBody().toString())
-            .isEqualTo("""{"market":"other","country":"UA"}""")
-        assertThat(RealMoneyAnswer(notify = true).toBody().toString()).isEqualTo("""{"notify":true}""")
-    }
-
-    @Test
     fun `should send the order id when the question is shown`() = runTest {
-        coEvery { api.markRealMoneyShown(any()) } returns ok(json.decodeFromString("{}"))
+        coEvery { api.markRealMoneyShown(any()) } returns ok(Unit)
 
         assertThat(repository.markRealMoneyAskShown("o3")).isEqualTo(Either.Right(Unit))
-        coVerify { api.markRealMoneyShown(match { it.toString() == """{"order_id":"o3"}""" }) }
+        coVerify { api.markRealMoneyShown(RealMoneyShownRequest("o3")) }
     }
 
     @Test

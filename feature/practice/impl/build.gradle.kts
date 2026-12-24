@@ -18,6 +18,9 @@ kotlin {
         }
         androidHostTest.dependencies {
             implementation(libs.androidx.paging.testing)
+            implementation(libs.ktor.client.content.negotiation)
+            implementation(libs.ktor.client.mock)
+            implementation(libs.ktor.serialization.kotlinx.json)
         }
     }
 }

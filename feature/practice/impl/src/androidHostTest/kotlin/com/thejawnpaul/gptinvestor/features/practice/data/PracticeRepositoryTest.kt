@@ -11,6 +11,7 @@ import com.thejawnpaul.gptinvestor.features.practice.data.remote.MoneyRemote
 import com.thejawnpaul.gptinvestor.features.practice.data.remote.OrderRemote
 import com.thejawnpaul.gptinvestor.features.practice.data.remote.OrderResponse
 import com.thejawnpaul.gptinvestor.features.practice.data.remote.PracticeApiService
+import com.thejawnpaul.gptinvestor.features.practice.data.remote.SaveReasonRequest
 import com.thejawnpaul.gptinvestor.features.practice.data.remote.ValuationRemote
 import com.thejawnpaul.gptinvestor.features.practice.data.repository.PracticeRepository
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.Money
@@ -30,7 +31,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.SerializationException
-import kotlinx.serialization.json.JsonObject
 import org.junit.Test
 
 class PracticeRepositoryTest {
@@ -44,14 +44,13 @@ class PracticeRepositoryTest {
 
     @Test
     fun `should show the account that comes back after saving or clearing a reason`() = runTest {
-        val bodies = mutableListOf<JsonObject>()
+        val bodies = mutableListOf<SaveReasonRequest>()
         coEvery { api.saveReason("AAPL", capture(bodies)) } returns ok(AccountResponse(account(900)))
 
         assertThat(repository.saveReason("AAPL", "dividends")).isEqualTo(Either.Right(Unit))
         repository.saveReason("AAPL", null)
 
-        assertThat(bodies.map { it.toString() })
-            .containsExactly("""{"reason":"dividends"}""", """{"reason":null}""").inOrder()
+        assertThat(bodies).containsExactly(SaveReasonRequest("dividends"), SaveReasonRequest(null)).inOrder()
         assertThat(repository.account.first()?.cash?.amount).isEqualTo(900)
     }
 

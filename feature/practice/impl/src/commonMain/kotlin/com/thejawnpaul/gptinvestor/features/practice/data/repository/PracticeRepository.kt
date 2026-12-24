@@ -15,9 +15,11 @@ import com.thejawnpaul.gptinvestor.features.practice.data.remote.OrderResponse
 import com.thejawnpaul.gptinvestor.features.practice.data.remote.PracticeApiService
 import com.thejawnpaul.gptinvestor.features.practice.data.remote.PracticeErrorRemote
 import com.thejawnpaul.gptinvestor.features.practice.data.remote.RealMoneyAskRemote
+import com.thejawnpaul.gptinvestor.features.practice.data.remote.RealMoneyShownRequest
+import com.thejawnpaul.gptinvestor.features.practice.data.remote.SaveReasonRequest
 import com.thejawnpaul.gptinvestor.features.practice.data.remote.key
-import com.thejawnpaul.gptinvestor.features.practice.data.remote.toBody
 import com.thejawnpaul.gptinvestor.features.practice.data.remote.toDomain
+import com.thejawnpaul.gptinvestor.features.practice.data.remote.toRemote
 import com.thejawnpaul.gptinvestor.features.practice.domain.PracticeAvailability
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.ExchangeRates
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.LeaderboardEntry
@@ -51,8 +53,6 @@ import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
-import kotlinx.serialization.json.buildJsonObject
-import kotlinx.serialization.json.put
 import org.koin.core.annotation.Singleton
 
 @Singleton(binds = [IPracticeRepository::class, PracticeAvailability::class])
@@ -87,12 +87,12 @@ internal class PracticeRepository(private val apiService: PracticeApiService, pr
     }
 
     override suspend fun preview(request: OrderRequest): Flow<Either<Failure, OrderPreview>> = flow {
-        emit(call({ apiService.preview(request.toBody()) }) { it.preview.toDomain() })
+        emit(call({ apiService.preview(request.toRemote()) }) { it.preview.toDomain() })
     }
 
     override suspend fun placeOrder(request: OrderRequest, idempotencyKey: String): Flow<Either<Failure, PlacedOrder>> =
         flow {
-            emit(write { apiService.placeOrder(request.toBody(), idempotencyKey) })
+            emit(write { apiService.placeOrder(request.toRemote(), idempotencyKey) })
         }
 
     override suspend fun cancelOrder(id: String): Flow<Either<Failure, PlacedOrder>> = flow {
@@ -102,7 +102,7 @@ internal class PracticeRepository(private val apiService: PracticeApiService, pr
     override suspend fun saveReason(ticker: String, reasonId: String?): Either<Failure, Unit> {
         val userId = preferences.userId.first()
         val writesBefore = writes.value
-        val result = call({ apiService.saveReason(ticker, buildJsonObject { put("reason", reasonId) }) }) {
+        val result = call({ apiService.saveReason(ticker, SaveReasonRequest(reasonId)) }) {
             it.account.toDomain()
         }
         return when (result) {
@@ -155,13 +155,13 @@ internal class PracticeRepository(private val apiService: PracticeApiService, pr
         call({ apiService.search(query) }) { it.toDomain() }
 
     override suspend fun markRealMoneyAskShown(orderId: String): Either<Failure, Unit> =
-        call({ apiService.markRealMoneyShown(buildJsonObject { put("order_id", orderId) }) }) { }
+        call({ apiService.markRealMoneyShown(RealMoneyShownRequest(orderId)) }) { }
 
     override suspend fun getRealMoneyCountries(): Either<Failure, List<RealMoneyCountry>> =
         call({ apiService.getSupportedCountries() }) { it.toDomain() }
 
     override suspend fun saveRealMoneyAnswer(answer: RealMoneyAnswer): Either<Failure, Unit> =
-        call({ apiService.saveRealMoneyAnswer(answer.toBody()) }) { }
+        call({ apiService.saveRealMoneyAnswer(answer.toRemote()) }) { }
 
     private suspend fun loadAccount(): Either<Failure, PracticeAccount> {
         val userId = preferences.userId.first()

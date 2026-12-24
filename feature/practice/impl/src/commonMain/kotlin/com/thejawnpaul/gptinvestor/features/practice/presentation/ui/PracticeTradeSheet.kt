@@ -27,8 +27,10 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsBottomHeight
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -52,6 +54,7 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
@@ -76,6 +79,7 @@ import com.thejawnpaul.gptinvestor.features.practice.presentation.formatShares
 import com.thejawnpaul.gptinvestor.features.practice.presentation.rememberFillTime
 import com.thejawnpaul.gptinvestor.features.practice.presentation.state.ClosedLine
 import com.thejawnpaul.gptinvestor.features.practice.presentation.state.QuickAmount
+import com.thejawnpaul.gptinvestor.features.practice.presentation.state.ReasonChoice
 import com.thejawnpaul.gptinvestor.features.practice.presentation.state.TradeAvailable
 import com.thejawnpaul.gptinvestor.features.practice.presentation.state.TradeButtonLabel
 import com.thejawnpaul.gptinvestor.features.practice.presentation.state.TradeHint
@@ -122,6 +126,8 @@ import com.thejawnpaul.gptinvestor.practice.practice_not_real
 import com.thejawnpaul.gptinvestor.practice.practice_offline
 import com.thejawnpaul.gptinvestor.practice.practice_over_limit
 import com.thejawnpaul.gptinvestor.practice.practice_per_share
+import com.thejawnpaul.gptinvestor.practice.practice_reason_optional
+import com.thejawnpaul.gptinvestor.practice.practice_reason_title
 import com.thejawnpaul.gptinvestor.practice.practice_sell_shares
 import com.thejawnpaul.gptinvestor.practice.practice_shares
 import com.thejawnpaul.gptinvestor.practice.practice_side_buy
@@ -161,6 +167,7 @@ internal fun PracticeTradeSheet(
     onDismiss: () -> Unit,
     onSelectSide: (TradeSide) -> Unit,
     onInputChange: (String) -> Unit,
+    onToggleReason: (String) -> Unit,
     onSubmit: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -175,9 +182,13 @@ internal fun PracticeTradeSheet(
             sheet.ticker
         ),
         closeContentDescription = stringResource(GiRes.string.close),
-        modifier = modifier
+        modifier = modifier,
+        scrollable = false
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(GiSpace.x4)) {
+        Column(
+            modifier = Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(GiSpace.x4)
+        ) {
             if (sheet.canSwitchSide) {
                 GiSegmentedControl(
                     options = listOf(
@@ -218,28 +229,39 @@ internal fun PracticeTradeSheet(
                         )
                     }
                 }
-            }
-            Column {
-                Folding(target = sheet.closed, contentKey = { it != null }) { line ->
-                    if (line != null) ClosedLineRow(line = line, modifier = Modifier.padding(bottom = GiSpace.x2))
+                Folding(target = sheet.reasons, contentKey = { it.isNotEmpty() }) { reasons ->
+                    if (reasons.isNotEmpty()) {
+                        Reasons(
+                            ticker = sheet.ticker,
+                            reasons = reasons,
+                            editable = editable,
+                            onToggle = onToggleReason,
+                            modifier = Modifier.padding(top = GiSpace.x4)
+                        )
+                    }
                 }
-                TradeButton(
-                    text = buttonText(sheet.button),
-                    enabled = sheet.canSubmit,
-                    loading = sheet.placing,
-                    placed = sheet.placed,
-                    onClick = onSubmit
-                )
-                GiText(
-                    text = stringResource(Res.string.practice_not_real),
-                    style = GiTextStyle.Meta,
-                    color = colors.muted,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth().padding(top = GiSpace.x2)
-                )
             }
-            Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.ime.exclude(WindowInsets.navigationBars)))
         }
+        Column {
+            Folding(target = sheet.closed, contentKey = { it != null }) { line ->
+                if (line != null) ClosedLineRow(line = line, modifier = Modifier.padding(bottom = GiSpace.x2))
+            }
+            TradeButton(
+                text = buttonText(sheet.button),
+                enabled = sheet.canSubmit,
+                loading = sheet.placing,
+                placed = sheet.placed,
+                onClick = onSubmit
+            )
+            GiText(
+                text = stringResource(Res.string.practice_not_real),
+                style = GiTextStyle.Meta,
+                color = colors.muted,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth().padding(top = GiSpace.x2)
+            )
+        }
+        Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.ime.exclude(WindowInsets.navigationBars)))
     }
 }
 
@@ -407,6 +429,47 @@ private fun QuickAmounts(
                 enabled = editable && quick.enabled,
                 singleChoice = true
             )
+        }
+    }
+}
+
+@Composable
+private fun Reasons(
+    ticker: String,
+    reasons: List<ReasonChoice>,
+    editable: Boolean,
+    onToggle: (String) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(GiSpace.x2)) {
+        Row(
+            modifier = Modifier.semantics(mergeDescendants = true) { heading() },
+            horizontalArrangement = Arrangement.spacedBy(GiSpace.x1)
+        ) {
+            GiText(
+                text = stringResource(Res.string.practice_reason_title, ticker),
+                style = GiTextStyle.Label,
+                modifier = Modifier.weight(1f, fill = false).alignByBaseline()
+            )
+            GiText(
+                text = stringResource(Res.string.practice_reason_optional),
+                style = GiTextStyle.Meta,
+                color = GiTheme.colors.muted,
+                modifier = Modifier.alignByBaseline()
+            )
+        }
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(GiSpace.x2),
+            verticalArrangement = Arrangement.spacedBy(GiSpace.x2)
+        ) {
+            reasons.forEach { reason ->
+                GiChip(
+                    text = reason.label,
+                    onClick = { onToggle(reason.id) },
+                    selected = reason.selected,
+                    enabled = editable
+                )
+            }
         }
     }
 }

@@ -18,6 +18,7 @@ import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeAccess
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeAccount
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeMarket
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeOrder
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeReason
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeStockQuote
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeSuggestion
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.RealMoneyAmount
@@ -66,8 +67,15 @@ internal fun MarketsResponse.toDomain() = PracticeAccess(
             }
         )
     },
-    startingCash = startingCash?.toDomain()
+    startingCash = startingCash?.toDomain(),
+    buyReasons = buyReasons.orEmpty().mapNotNull { it.toDomain() }
 )
+
+private fun ReasonRemote.toDomain(): PracticeReason? {
+    val id = id?.takeIf { it.isNotBlank() } ?: return null
+    val label = label?.takeIf { it.isNotBlank() } ?: return null
+    return PracticeReason(id = id, label = label)
+}
 
 internal fun AccountRemote.toDomain() = PracticeAccount(
     openedAt = openedAt?.toInstant(),
@@ -100,7 +108,8 @@ private fun HoldingRemote.toDomain() = Holding(
     cost = cost.toDomain(),
     costLocal = costLocal?.toDomain(),
     gain = gain.toDomain(),
-    gainPct = gainPct
+    gainPct = gainPct,
+    reason = reason?.toDomain()
 )
 
 private fun String.toSide(): OrderSide? = when (this) {
@@ -145,7 +154,8 @@ internal fun OrderRemote.toDomain(): PracticeOrder? {
                 minimum = it.minimum?.toDomain(),
                 sharePrice = it.sharePrice?.toDomain()
             )
-        }
+        },
+        reason = reason?.toDomain()
     )
 }
 
@@ -247,6 +257,7 @@ internal fun OrderRequest.toBody(): JsonObject = buildJsonObject {
         is OrderRequest.Buy -> {
             put("side", OrderSide.Buy.key)
             put("amount", amount)
+            reasonId?.let { put("reason", it) }
         }
         is OrderRequest.Sell -> {
             put("side", OrderSide.Sell.key)

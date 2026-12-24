@@ -38,6 +38,8 @@
     <string name="practice_buy_amount">%1$s %2$s kaufen</string>
     <string name="practice_sell_shares">%1$s %2$s verkaufen</string>
     <string name="practice_max">Max</string>
+    <string name="practice_reason_title">Warum kaufst du %1$s?</string>
+    <string name="practice_reason_optional">Optional</string>
     <string name="practice_not_real">Übungsgeld, kein echtes Geld.</string>
     <string name="practice_failed_buy">Hat nicht geklappt. Nichts wurde gekauft.</string>
     <string name="practice_failed_sell">Hat nicht geklappt. Nichts wurde verkauft.</string>

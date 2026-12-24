@@ -93,6 +93,7 @@ internal class PracticeTradeHost(private val trading: PracticeTradingService) : 
                 onDismiss = { viewModel.handleEvent(PracticeTradeEvent.Dismiss) },
                 onSelectSide = { viewModel.handleEvent(PracticeTradeEvent.SelectSide(it)) },
                 onInputChange = { viewModel.handleEvent(PracticeTradeEvent.InputChanged(it)) },
+                onToggleReason = { viewModel.handleEvent(PracticeTradeEvent.ToggleReason(it)) },
                 onSubmit = { viewModel.handleEvent(PracticeTradeEvent.Submit) }
             )
         }

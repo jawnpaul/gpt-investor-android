@@ -38,6 +38,8 @@
     <string name="practice_buy_amount">Купити %2$s на %1$s</string>
     <string name="practice_sell_shares">Продати %1$s %2$s</string>
     <string name="practice_max">Макс.</string>
+    <string name="practice_reason_title">Чому ви купуєте %1$s?</string>
+    <string name="practice_reason_optional">Необов’язково</string>
     <string name="practice_not_real">Навчальні гроші, не справжні.</string>
     <string name="practice_failed_buy">Не вдалося. Нічого не куплено.</string>
     <string name="practice_failed_sell">Не вдалося. Нічого не продано.</string>

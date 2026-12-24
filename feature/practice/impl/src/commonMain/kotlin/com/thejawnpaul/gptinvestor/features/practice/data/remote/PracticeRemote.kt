@@ -155,7 +155,42 @@ internal data class PreviewRemote(
 )
 
 @Serializable
-internal data class OrderResponse(val order: OrderRemote, val account: AccountRemote? = null)
+internal data class OrderResponse(
+    val order: OrderRemote,
+    val account: AccountRemote? = null,
+    @SerialName("real_money_ask") val realMoneyAsk: JsonElement? = null
+)
+
+@Serializable
+internal data class RealMoneyAskRemote(val markets: List<RealMoneyMarketRemote>)
+
+@Serializable
+internal data class RealMoneyMarketRemote(
+    val id: String,
+    val name: String,
+    val amounts: List<RealMoneyAmountRemote> = emptyList(),
+    val place: String? = null
+)
+
+@Serializable
+internal data class RealMoneyAmountRemote(val id: String, val label: String)
+
+@Serializable
+internal data class SupportedCountriesResponse(
+    val countries: List<SupportedCountryRemote>,
+    val currencies: List<SupportedCurrencyRemote>
+)
+
+@Serializable
+internal data class SupportedCountryRemote(
+    val code: String,
+    val name: String,
+    val currency: String,
+    val place: String? = null
+)
+
+@Serializable
+internal data class SupportedCurrencyRemote(val code: String, val amounts: List<RealMoneyAmountRemote>)
 
 @Serializable
 internal data class TradesResponse(

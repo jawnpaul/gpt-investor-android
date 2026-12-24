@@ -4,22 +4,34 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import com.thejawnpaul.gptinvestor.core.navigation.AppOverlay
 import com.thejawnpaul.gptinvestor.core.navigation.PageScope
 import com.thejawnpaul.gptinvestor.features.practice.domain.PracticeTradingService
 import com.thejawnpaul.gptinvestor.features.practice.domain.TradeMessage
+import com.thejawnpaul.gptinvestor.features.practice.presentation.state.RealMoneyMessage
 import com.thejawnpaul.gptinvestor.features.practice.presentation.state.TradeOutcome
 import com.thejawnpaul.gptinvestor.features.practice.presentation.state.TradeSide
 import com.thejawnpaul.gptinvestor.features.practice.presentation.ui.PracticeTradeSheet
+import com.thejawnpaul.gptinvestor.features.practice.presentation.ui.RealMoneySheet
 import com.thejawnpaul.gptinvestor.features.practice.presentation.viewmodel.PracticeTradeAction
 import com.thejawnpaul.gptinvestor.features.practice.presentation.viewmodel.PracticeTradeEvent
 import com.thejawnpaul.gptinvestor.features.practice.presentation.viewmodel.PracticeTradeViewModel
+import com.thejawnpaul.gptinvestor.features.practice.presentation.viewmodel.RealMoneyAction
+import com.thejawnpaul.gptinvestor.features.practice.presentation.viewmodel.RealMoneyEvent
+import com.thejawnpaul.gptinvestor.features.practice.presentation.viewmodel.RealMoneyViewModel
 import com.thejawnpaul.gptinvestor.practice.Res
 import com.thejawnpaul.gptinvestor.practice.practice_bought
 import com.thejawnpaul.gptinvestor.practice.practice_buys_when
 import com.thejawnpaul.gptinvestor.practice.practice_order_placed
+import com.thejawnpaul.gptinvestor.practice.practice_real_money_answered
+import com.thejawnpaul.gptinvestor.practice.practice_real_money_will_notify
 import com.thejawnpaul.gptinvestor.practice.practice_sells_when
 import com.thejawnpaul.gptinvestor.practice.practice_sold
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.getString
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.annotation.Single
@@ -31,18 +43,54 @@ internal class PracticeTradeHost(private val trading: PracticeTradingService) : 
     override fun PageScope.Content() {
         val viewModel = koinViewModel<PracticeTradeViewModel>()
         val state by viewModel.state.collectAsState()
+        var tradePageId by remember { mutableStateOf<String?>(null) }
+        val realMoneyViewModel = koinViewModel<RealMoneyViewModel>()
+        val realMoneyState by realMoneyViewModel.state.collectAsState()
 
         LaunchedEffect(viewModel) {
-            trading.requests.collect { viewModel.handleEvent(PracticeTradeEvent.Open(it)) }
+            trading.requests.collect {
+                tradePageId = navigator.currentPageId()
+                viewModel.handleEvent(PracticeTradeEvent.Open(it))
+            }
         }
 
         LaunchedEffect(viewModel) {
             viewModel.actions.collect { action ->
                 when (action) {
-                    is PracticeTradeAction.Done -> trading.report(
+                    is PracticeTradeAction.Done -> {
+                        trading.report(
+                            TradeMessage(
+                                text = outcomeMessage(action.outcome),
+                                isQueued = action.outcome is TradeOutcome.Queued
+                            )
+                        )
+                        action.realMoney?.let { prompt ->
+                            val pageId = tradePageId
+                            launch {
+                                delay(TRADE_TOAST_MS)
+                                val stillThere = navigator.currentPageId() == pageId
+                                if (stillThere && viewModel.state.value.sheet == null) {
+                                    realMoneyViewModel.handleEvent(RealMoneyEvent.Offer(prompt))
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        LaunchedEffect(realMoneyViewModel) {
+            realMoneyViewModel.actions.collect { action ->
+                when (action) {
+                    is RealMoneyAction.ShowMessage -> trading.report(
                         TradeMessage(
-                            text = outcomeMessage(action.outcome),
-                            isQueued = action.outcome is TradeOutcome.Queued
+                            text = getString(
+                                when (action.message) {
+                                    RealMoneyMessage.Answered -> Res.string.practice_real_money_answered
+                                    RealMoneyMessage.WillNotify -> Res.string.practice_real_money_will_notify
+                                }
+                            ),
+                            isQueued = false
                         )
                     )
                 }
@@ -57,6 +105,10 @@ internal class PracticeTradeHost(private val trading: PracticeTradingService) : 
                 onInputChange = { viewModel.handleEvent(PracticeTradeEvent.InputChanged(it)) },
                 onSubmit = { viewModel.handleEvent(PracticeTradeEvent.Submit) }
             )
+        }
+
+        realMoneyState.sheet?.let { sheet ->
+            RealMoneySheet(sheet = sheet, onEvent = realMoneyViewModel::handleEvent)
         }
     }
 }
@@ -77,3 +129,5 @@ private suspend fun outcomeMessage(outcome: TradeOutcome): String = when (outcom
     } ?: getString(Res.string.practice_order_placed)
     TradeOutcome.Placed -> getString(Res.string.practice_order_placed)
 }
+
+private const val TRADE_TOAST_MS = 2_000L

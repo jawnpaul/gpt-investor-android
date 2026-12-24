@@ -112,4 +112,27 @@
     <string name="practice_leaderboard_empty_body">Mach einen Übungstrade und sei der Erste.</string>
     <string name="practice_leaderboard_more_error">Weitere Spieler konnten nicht geladen werden.</string>
     <string name="practice_leaderboard_loading">Spieler werden geladen</string>
+    <string name="practice_real_money_title">Würdest du das mit echtem Geld machen?</string>
+    <string name="practice_real_money_body">Eine kurze Frage, die uns bei der Planung hilft.</string>
+    <string name="practice_real_money_yes">Ja</string>
+    <string name="practice_real_money_no">Nein</string>
+    <string name="practice_real_money_not_yet">In GPT Investor kannst du noch nicht mit echtem Geld handeln.</string>
+    <string name="practice_real_money_answered">Danke für die Antwort. Übe weiter.</string>
+    <string name="practice_real_money_market">Welcher Markt?</string>
+    <string name="practice_real_money_next">Weiter</string>
+    <string name="practice_real_money_country">Welches Land?</string>
+    <string name="practice_real_money_country_search">Länder suchen</string>
+    <string name="practice_real_money_countries_error_title">Länder konnten nicht geladen werden</string>
+    <string name="practice_real_money_countries_error_body">Prüfe deine Verbindung und versuche es erneut.</string>
+    <string name="practice_real_money_no_countries_title">Keine Länder passen zu „%1$s“</string>
+    <string name="practice_real_money_no_countries_body">Prüfe die Schreibweise oder versuche einen anderen Namen.</string>
+    <string name="practice_real_money_countries_loading">Länder werden geladen</string>
+    <string name="practice_real_money_amount">Mit wie viel würdest du ungefähr anfangen?</string>
+    <string name="practice_real_money_send">Senden</string>
+    <string name="practice_real_money_thanks">Danke, das hilft uns</string>
+    <string name="practice_real_money_hear_first">Falls der Handel mit echtem Geld kommt (%1$s), erfährst du es zuerst.</string>
+    <string name="practice_real_money_notify">Sag mir Bescheid</string>
+    <string name="practice_real_money_done">Fertig</string>
+    <string name="practice_real_money_save_failed">Konnte nicht gespeichert werden. Versuche es erneut.</string>
+    <string name="practice_real_money_will_notify">Wir sagen dir Bescheid</string>
 </resources>

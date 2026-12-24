@@ -14,6 +14,7 @@ import com.thejawnpaul.gptinvestor.features.practice.data.remote.OrderRemote
 import com.thejawnpaul.gptinvestor.features.practice.data.remote.OrderResponse
 import com.thejawnpaul.gptinvestor.features.practice.data.remote.PracticeApiService
 import com.thejawnpaul.gptinvestor.features.practice.data.remote.PracticeErrorRemote
+import com.thejawnpaul.gptinvestor.features.practice.data.remote.RealMoneyAskRemote
 import com.thejawnpaul.gptinvestor.features.practice.data.remote.key
 import com.thejawnpaul.gptinvestor.features.practice.data.remote.toBody
 import com.thejawnpaul.gptinvestor.features.practice.data.remote.toDomain
@@ -32,6 +33,9 @@ import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeAccoun
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeFailure
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeOrder
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeSuggestion
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.RealMoneyAnswer
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.RealMoneyAsk
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.RealMoneyCountry
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.StockSearchSection
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.TradesPage
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.TradesSummary
@@ -47,6 +51,8 @@ import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
 import org.koin.core.annotation.Singleton
 
 @Singleton(binds = [IPracticeRepository::class, PracticeAvailability::class])
@@ -131,6 +137,15 @@ internal class PracticeRepository(private val apiService: PracticeApiService, pr
     override suspend fun search(query: String): Either<Failure, List<StockSearchSection>> =
         call({ apiService.search(query) }) { it.toDomain() }
 
+    override suspend fun markRealMoneyAskShown(orderId: String): Either<Failure, Unit> =
+        call({ apiService.markRealMoneyShown(buildJsonObject { put("order_id", orderId) }) }) { }
+
+    override suspend fun getRealMoneyCountries(): Either<Failure, List<RealMoneyCountry>> =
+        call({ apiService.getSupportedCountries() }) { it.toDomain() }
+
+    override suspend fun saveRealMoneyAnswer(answer: RealMoneyAnswer): Either<Failure, Unit> =
+        call({ apiService.saveRealMoneyAnswer(answer.toBody()) }) { }
+
     private suspend fun loadAccount(): Either<Failure, PracticeAccount> {
         val userId = preferences.userId.first()
         val writesBefore = writes.value
@@ -149,8 +164,9 @@ internal class PracticeRepository(private val apiService: PracticeApiService, pr
                 ?: (loadAccount() as? Either.Right)?.b
         }
         return when (result) {
-            is WriteResult.Accepted -> result.order?.let { Either.Right(PlacedOrder(order = it, account = account)) }
-                ?: Either.Left(Failure.DataError)
+            is WriteResult.Accepted -> result.order?.let {
+                Either.Right(PlacedOrder(order = it, account = account, realMoneyAsk = result.realMoneyAsk))
+            } ?: Either.Left(Failure.DataError)
             is WriteResult.Failed -> Either.Left(result.failure)
             WriteResult.Busy -> Either.Left(PracticeFailure.Busy)
         }
@@ -160,7 +176,11 @@ internal class PracticeRepository(private val apiService: PracticeApiService, pr
         val response = send()
         val body = response.body
         if (response.isSuccessful) {
-            WriteResult.Accepted(order = body?.order?.toDomain(), account = body?.account?.toDomain())
+            WriteResult.Accepted(
+                order = body?.order?.toDomain(),
+                account = body?.account?.toDomain(),
+                realMoneyAsk = body?.realMoneyAsk()
+            )
         } else {
             val error = parseError(response.errorBody)
             when (error?.error) {
@@ -205,6 +225,10 @@ internal class PracticeRepository(private val apiService: PracticeApiService, pr
         runCatching { errorJson.decodeFromJsonElement(OrderRemote.serializer(), it).toDomain() }.getOrNull()
     }
 
+    private fun OrderResponse.realMoneyAsk(): RealMoneyAsk? = realMoneyAsk?.let {
+        runCatching { errorJson.decodeFromJsonElement(RealMoneyAskRemote.serializer(), it).toDomain() }.getOrNull()
+    }
+
     private fun PracticeErrorRemote?.toFailure(): Failure = when (this?.error) {
         "sign_up_required" -> PracticeFailure.SignUpRequired
         "invalid_order" -> PracticeFailure.InvalidOrder(message)
@@ -222,6 +246,7 @@ internal class PracticeRepository(private val apiService: PracticeApiService, pr
         "rate_unavailable" -> PracticeFailure.RateUnavailable
         "practice_paused" -> PracticeFailure.Paused
         "order_not_cancellable" -> PracticeFailure.NotCancellable(order())
+        "invalid_answer" -> PracticeFailure.InvalidAnswer
         "not_found" -> PracticeFailure.NotFound
         BUSY -> PracticeFailure.Busy
         else -> Failure.ServerError
@@ -230,7 +255,11 @@ internal class PracticeRepository(private val apiService: PracticeApiService, pr
     private data class ForUser<T>(val userId: String?, val value: T)
 
     private sealed interface WriteResult {
-        data class Accepted(val order: PracticeOrder?, val account: PracticeAccount?) : WriteResult
+        data class Accepted(
+            val order: PracticeOrder?,
+            val account: PracticeAccount?,
+            val realMoneyAsk: RealMoneyAsk? = null
+        ) : WriteResult
 
         data class Failed(val failure: Failure) : WriteResult
 

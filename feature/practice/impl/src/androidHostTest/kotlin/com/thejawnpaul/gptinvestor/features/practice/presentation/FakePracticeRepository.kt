@@ -25,6 +25,8 @@ import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeAccoun
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeMarket
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeOrder
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeSuggestion
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.RealMoneyAnswer
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.RealMoneyCountry
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.StockSearchSection
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.TradesPage
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.TradesSummary
@@ -51,6 +53,10 @@ internal class FakePracticeRepository : IPracticeRepository {
     var suggestionsResult: Either<Failure, List<PracticeSuggestion>> = Either.Left(Failure.ServerError)
     var searchResult: (String) -> Either<Failure, List<StockSearchSection>> = { Either.Left(Failure.ServerError) }
     val searches = mutableListOf<String>()
+    val shownOrders = mutableListOf<String>()
+    val answers = mutableListOf<RealMoneyAnswer>()
+    var answerResult: suspend (RealMoneyAnswer) -> Either<Failure, Unit> = { Either.Right(Unit) }
+    var countriesResult: () -> Either<Failure, List<RealMoneyCountry>> = { Either.Left(Failure.ServerError) }
     var tradesResult: (
         OrderSide?,
         String?
@@ -126,6 +132,18 @@ internal class FakePracticeRepository : IPracticeRepository {
     override suspend fun search(query: String): Either<Failure, List<StockSearchSection>> {
         searches += query
         return searchResult(query)
+    }
+
+    override suspend fun markRealMoneyAskShown(orderId: String): Either<Failure, Unit> {
+        shownOrders += orderId
+        return Either.Right(Unit)
+    }
+
+    override suspend fun getRealMoneyCountries(): Either<Failure, List<RealMoneyCountry>> = countriesResult()
+
+    override suspend fun saveRealMoneyAnswer(answer: RealMoneyAnswer): Either<Failure, Unit> {
+        answers += answer
+        return answerResult(answer)
     }
 
     data class Placement(val request: OrderRequest, val key: String)

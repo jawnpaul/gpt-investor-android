@@ -109,7 +109,7 @@ data class OrderPreview(
     val cancellableUntil: Instant?
 )
 
-data class PlacedOrder(val order: PracticeOrder, val account: PracticeAccount?)
+data class PlacedOrder(val order: PracticeOrder, val account: PracticeAccount?, val realMoneyAsk: RealMoneyAsk? = null)
 
 data class TradesPage(val trades: List<PracticeOrder>, val nextCursor: String?, val summary: TradesSummary? = null)
 

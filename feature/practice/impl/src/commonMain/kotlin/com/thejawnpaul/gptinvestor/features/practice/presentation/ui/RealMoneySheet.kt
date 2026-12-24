@@ -5,7 +5,6 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.scaleIn
 import androidx.compose.foundation.background
@@ -50,10 +49,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.thejawnpaul.gptinvestor.features.practice.presentation.state.CountryListUi
@@ -78,11 +75,10 @@ import com.thejawnpaul.gptinvestor.practice.practice_real_money_no
 import com.thejawnpaul.gptinvestor.practice.practice_real_money_no_countries_body
 import com.thejawnpaul.gptinvestor.practice.practice_real_money_no_countries_title
 import com.thejawnpaul.gptinvestor.practice.practice_real_money_not_yet
-import com.thejawnpaul.gptinvestor.practice.practice_real_money_notify
-import com.thejawnpaul.gptinvestor.practice.practice_real_money_save_failed
 import com.thejawnpaul.gptinvestor.practice.practice_real_money_send
 import com.thejawnpaul.gptinvestor.practice.practice_real_money_thanks
 import com.thejawnpaul.gptinvestor.practice.practice_real_money_title
+import com.thejawnpaul.gptinvestor.practice.practice_real_money_will_tell
 import com.thejawnpaul.gptinvestor.practice.practice_real_money_yes
 import com.thejawnpaul.gptinvestor.theme.GiIconSize
 import com.thejawnpaul.gptinvestor.theme.GiMotion
@@ -91,8 +87,6 @@ import com.thejawnpaul.gptinvestor.theme.GiSpace
 import com.thejawnpaul.gptinvestor.theme.GiTheme
 import com.thejawnpaul.gptinvestor.theme.Res as GiRes
 import com.thejawnpaul.gptinvestor.theme.close
-import com.thejawnpaul.gptinvestor.theme.components.GiBanner
-import com.thejawnpaul.gptinvestor.theme.components.GiBannerTone
 import com.thejawnpaul.gptinvestor.theme.components.GiBottomSheet
 import com.thejawnpaul.gptinvestor.theme.components.GiButton
 import com.thejawnpaul.gptinvestor.theme.components.GiButtonVariant
@@ -147,7 +141,9 @@ internal fun RealMoneySheet(sheet: RealMoneySheetUi, onEvent: (RealMoneyEvent) -
         subtitle = when (step) {
             RealMoneyStepUi.Question -> stringResource(Res.string.practice_real_money_body)
             is RealMoneyStepUi.Thanks -> stringResource(Res.string.practice_real_money_hear_first, step.place)
-            is RealMoneyStepUi.Pick -> null
+            is RealMoneyStepUi.Market, is RealMoneyStepUi.Country ->
+                stringResource(Res.string.practice_real_money_will_tell)
+            is RealMoneyStepUi.Amount -> null
         },
         subtitleStyle = GiSheetSubtitle.Below,
         sheetState = sheetState,
@@ -173,10 +169,10 @@ internal fun RealMoneySheet(sheet: RealMoneySheetUi, onEvent: (RealMoneyEvent) -
                     label = stringResource(Res.string.practice_real_money_amount),
                     onSelect = { onEvent(RealMoneyEvent.Select(it)) }
                 )
-                is RealMoneyStepUi.Thanks -> Thanks(
-                    step = shown,
-                    onNotify = { onEvent(RealMoneyEvent.Notify) },
-                    onDone = { onEvent(RealMoneyEvent.Done) }
+                is RealMoneyStepUi.Thanks -> GiButton(
+                    text = stringResource(Res.string.practice_real_money_done),
+                    onClick = { onEvent(RealMoneyEvent.Done) },
+                    modifier = Modifier.fillMaxWidth()
                 )
             }
         }
@@ -349,45 +345,6 @@ private fun CountriesLoading() {
         verticalArrangement = Arrangement.spacedBy(GiSpace.x2)
     ) {
         repeat(LOADING_ROWS) { GiSkeleton(modifier = Modifier.fillMaxWidth().height(GiSpace.x10)) }
-    }
-}
-
-@Composable
-private fun Thanks(step: RealMoneyStepUi.Thanks, onNotify: () -> Unit, onDone: () -> Unit) {
-    Column(
-        modifier = Modifier.verticalScroll(rememberScrollState()),
-        verticalArrangement = Arrangement.spacedBy(GiSpace.x2)
-    ) {
-        AnimatedVisibility(
-            visible = step.failed,
-            enter = if (isReducedMotionEnabled()) {
-                fadeIn(tween(GiMotion.FAST))
-            } else {
-                fadeIn(tween(GiMotion.BASE)) + expandVertically(GiMotion.smooth())
-            },
-            exit = ExitTransition.None
-        ) {
-            GiBanner(
-                title = stringResource(Res.string.practice_real_money_save_failed),
-                modifier = Modifier
-                    .padding(bottom = GiSpace.x2)
-                    .semantics { liveRegion = LiveRegionMode.Polite },
-                icon = GiIcons.warningCircle,
-                tone = GiBannerTone.Error
-            )
-        }
-        GiButton(
-            text = stringResource(Res.string.practice_real_money_notify),
-            onClick = onNotify,
-            modifier = Modifier.fillMaxWidth(),
-            loading = step.saving
-        )
-        GiButton(
-            text = stringResource(Res.string.practice_real_money_done),
-            onClick = onDone,
-            modifier = Modifier.fillMaxWidth(),
-            variant = GiButtonVariant.Secondary
-        )
     }
 }
 

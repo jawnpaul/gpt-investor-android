@@ -11,14 +11,12 @@ import com.thejawnpaul.gptinvestor.features.practice.domain.model.RealMoneyAsk
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.RealMoneyCountry
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.RealMoneyMarket
 import com.thejawnpaul.gptinvestor.features.practice.presentation.state.CountryListUi
-import com.thejawnpaul.gptinvestor.features.practice.presentation.state.RealMoneyMessage
 import com.thejawnpaul.gptinvestor.features.practice.presentation.state.RealMoneyPrompt
 import com.thejawnpaul.gptinvestor.features.practice.presentation.state.RealMoneySheetUi
 import com.thejawnpaul.gptinvestor.features.practice.presentation.state.RealMoneyStepUi
 import com.thejawnpaul.gptinvestor.features.practice.presentation.viewmodel.EVENT_REAL_MONEY_AMOUNT_PICKED
 import com.thejawnpaul.gptinvestor.features.practice.presentation.viewmodel.EVENT_REAL_MONEY_ANSWERED
 import com.thejawnpaul.gptinvestor.features.practice.presentation.viewmodel.EVENT_REAL_MONEY_MARKET_PICKED
-import com.thejawnpaul.gptinvestor.features.practice.presentation.viewmodel.EVENT_REAL_MONEY_NOTIFY_TAPPED
 import com.thejawnpaul.gptinvestor.features.practice.presentation.viewmodel.EVENT_REAL_MONEY_SHOWN
 import com.thejawnpaul.gptinvestor.features.practice.presentation.viewmodel.RealMoneyAction
 import com.thejawnpaul.gptinvestor.features.practice.presentation.viewmodel.RealMoneyEvent
@@ -129,7 +127,7 @@ class RealMoneyViewModelTest {
             send(vm, RealMoneyEvent.Answer(false))
             assertThat(vm.sheet.closing).isTrue()
             send(vm, RealMoneyEvent.Closed)
-            assertThat(awaitItem()).isEqualTo(RealMoneyAction.ShowMessage(RealMoneyMessage.Answered))
+            assertThat(awaitItem()).isEqualTo(RealMoneyAction.ThankForAnswer)
         }
 
         assertThat(vm.state.value.sheet).isNull()
@@ -144,20 +142,18 @@ class RealMoneyViewModelTest {
         assertThat((vm.sheet.step as RealMoneyStepUi.Market).canContinue).isFalse()
         send(vm, RealMoneyEvent.Select("PK"), RealMoneyEvent.Continue)
         send(vm, RealMoneyEvent.Select("25000-100000"), RealMoneyEvent.Continue)
-        assertThat(vm.sheet.step).isEqualTo(RealMoneyStepUi.Thanks("Pakistan", saving = false, failed = false))
-        send(vm, RealMoneyEvent.Notify)
+        assertThat(vm.sheet.step).isEqualTo(RealMoneyStepUi.Thanks("Pakistan"))
+        send(vm, RealMoneyEvent.Done)
 
         assertThat(vm.sheet.closing).isTrue()
         assertThat(repository.answers).containsExactly(
             RealMoneyAnswer(wouldTrade = true),
-            RealMoneyAnswer(market = "PK"),
-            RealMoneyAnswer(amount = "25000-100000"),
-            RealMoneyAnswer(notify = true)
+            RealMoneyAnswer(market = "PK", notify = true),
+            RealMoneyAnswer(amount = "25000-100000")
         ).inOrder()
         val market = mapOf("market" to "PK")
         verify { analyticsLogger.logEvent(EVENT_REAL_MONEY_MARKET_PICKED, market) }
         verify { analyticsLogger.logEvent(EVENT_REAL_MONEY_AMOUNT_PICKED, market + ("amount" to "25000-100000")) }
-        verify { analyticsLogger.logEvent(EVENT_REAL_MONEY_NOTIFY_TAPPED, market) }
     }
 
     @Test
@@ -166,7 +162,8 @@ class RealMoneyViewModelTest {
         assertThat(repository.answers).containsExactly(RealMoneyAnswer(wouldTrade = true))
 
         send(vm, RealMoneyEvent.Select("UA"), RealMoneyEvent.Continue)
-        assertThat(repository.answers.last()).isEqualTo(RealMoneyAnswer(market = "other", country = "UA"))
+        assertThat(repository.answers.last())
+            .isEqualTo(RealMoneyAnswer(market = "other", country = "UA", notify = true))
         assertThat((vm.sheet.step as RealMoneyStepUi.Amount).options.map { it.id }).containsExactly("UA-1")
 
         send(vm, RealMoneyEvent.Select("UA-1"), RealMoneyEvent.Continue)
@@ -248,23 +245,8 @@ class RealMoneyViewModelTest {
         repository.answerResult = { Either.Right(Unit) }
         send(vm, RealMoneyEvent.Select("PK"), RealMoneyEvent.Continue)
 
-        assertThat(repository.answers.last()).isEqualTo(RealMoneyAnswer(wouldTrade = true, market = "PK"))
-    }
-
-    @Test
-    fun `should stay open and allow another try when notify doesn't save`() = runTest(testDispatcher) {
-        val vm = openAsk()
-        send(vm, RealMoneyEvent.Answer(true), RealMoneyEvent.Select("PK"), RealMoneyEvent.Continue)
-        send(vm, RealMoneyEvent.Select("25000-100000"), RealMoneyEvent.Continue)
-        repository.answerResult = { Either.Left(Failure.NetworkConnection) }
-
-        send(vm, RealMoneyEvent.Notify)
-        assertThat(vm.sheet.step).isEqualTo(RealMoneyStepUi.Thanks("Pakistan", saving = false, failed = true))
-        assertThat(vm.sheet.closing).isFalse()
-
-        repository.answerResult = { Either.Right(Unit) }
-        send(vm, RealMoneyEvent.Notify)
-        assertThat(vm.sheet.closing).isTrue()
+        assertThat(repository.answers.last())
+            .isEqualTo(RealMoneyAnswer(wouldTrade = true, market = "PK", notify = true))
     }
 
     @Test

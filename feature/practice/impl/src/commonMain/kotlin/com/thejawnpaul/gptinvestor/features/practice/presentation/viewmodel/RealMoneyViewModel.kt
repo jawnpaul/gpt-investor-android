@@ -12,7 +12,6 @@ import com.thejawnpaul.gptinvestor.features.practice.domain.model.RealMoneyCount
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.RealMoneyMarket
 import com.thejawnpaul.gptinvestor.features.practice.domain.repository.IPracticeRepository
 import com.thejawnpaul.gptinvestor.features.practice.presentation.state.CountryListUi
-import com.thejawnpaul.gptinvestor.features.practice.presentation.state.RealMoneyMessage
 import com.thejawnpaul.gptinvestor.features.practice.presentation.state.RealMoneyOptionUi
 import com.thejawnpaul.gptinvestor.features.practice.presentation.state.RealMoneyPrompt
 import com.thejawnpaul.gptinvestor.features.practice.presentation.state.RealMoneySheetUi
@@ -49,15 +48,13 @@ sealed interface RealMoneyEvent {
 
     data object Continue : RealMoneyEvent
 
-    data object Notify : RealMoneyEvent
-
     data object Done : RealMoneyEvent
 
     data object Closed : RealMoneyEvent
 }
 
 sealed interface RealMoneyAction {
-    data class ShowMessage(val message: RealMoneyMessage) : RealMoneyAction
+    data object ThankForAnswer : RealMoneyAction
 }
 
 @KoinViewModel
@@ -88,7 +85,6 @@ internal class RealMoneyViewModel(
             is RealMoneyEvent.CountryQueryChanged -> edit { it.search(event.query) }
             RealMoneyEvent.RetryCountries -> loadCountries()
             RealMoneyEvent.Continue -> next()
-            RealMoneyEvent.Notify -> notifyWhenReady()
             RealMoneyEvent.Done -> edit { it.copy(closing = true) }
             RealMoneyEvent.Closed -> closed()
         }
@@ -113,7 +109,7 @@ internal class RealMoneyViewModel(
             ask.value = current.copy(step = Step.Market)
             if (countries.value !is CountryLoad.Loaded) loadCountries()
         } else {
-            ask.value = current.copy(closing = true, message = RealMoneyMessage.Answered)
+            ask.value = current.copy(closing = true, declined = true)
         }
     }
 
@@ -126,13 +122,16 @@ internal class RealMoneyViewModel(
                 if (market.needsCountry) {
                     ask.value = current.copy(step = Step.Country)
                 } else {
-                    marketPicked(current, RealMoneyAnswer(market = market.id))
+                    marketPicked(current, RealMoneyAnswer(market = market.id, notify = true))
                 }
             }
             Step.Country -> {
                 val market = current.market ?: return
                 val country = current.country ?: return
-                marketPicked(current, RealMoneyAnswer(market = market.id, country = country.code))
+                marketPicked(
+                    current,
+                    RealMoneyAnswer(market = market.id, country = country.code, notify = true)
+                )
             }
             Step.Amount -> {
                 val amount = current.amount ?: return
@@ -150,31 +149,14 @@ internal class RealMoneyViewModel(
         ask.value = current.copy(step = Step.Amount)
     }
 
-    private fun notifyWhenReady() {
-        val current = ask.value ?: return
-        if (current.closing || current.saving || current.step != Step.Thanks) return
-        log(EVENT_REAL_MONEY_NOTIFY_TAPPED, *current.placeParams())
-        ask.value = current.copy(saving = true, failed = false)
-        viewModelScope.launch {
-            val saved = save(RealMoneyAnswer(notify = true))
-            ask.update { open ->
-                when {
-                    open?.prompt?.orderId != current.prompt.orderId || open.closing -> open
-                    saved -> open.copy(saving = false, closing = true, message = RealMoneyMessage.WillNotify)
-                    else -> open.copy(saving = false, failed = true)
-                }
-            }
-        }
-    }
-
     private fun closed() {
-        val message = ask.value?.message
+        val declined = ask.value?.declined == true
         ask.value = null
         viewModelScope.launch { resendUnsaved() }
-        if (message != null) _actions.tryEmit(RealMoneyAction.ShowMessage(message))
+        if (declined) _actions.tryEmit(RealMoneyAction.ThankForAnswer)
     }
 
-    private suspend fun save(answer: RealMoneyAnswer): Boolean = sending.withLock {
+    private suspend fun save(answer: RealMoneyAnswer) = sending.withLock {
         send(if (answer.wouldTrade != null) answer else unsaved + answer)
     }
 
@@ -182,10 +164,9 @@ internal class RealMoneyViewModel(
         if (unsaved != RealMoneyAnswer()) send(unsaved)
     }
 
-    private suspend fun send(body: RealMoneyAnswer): Boolean {
+    private suspend fun send(body: RealMoneyAnswer) {
         val result = repository.saveRealMoneyAnswer(body)
         unsaved = if (result is Either.Left && result.a != PracticeFailure.InvalidAnswer) body else RealMoneyAnswer()
-        return result is Either.Right
     }
 
     private fun loadCountries() {
@@ -229,7 +210,6 @@ internal const val EVENT_REAL_MONEY_SHOWN = "practice-real-money-shown"
 internal const val EVENT_REAL_MONEY_ANSWERED = "practice-real-money-answered"
 internal const val EVENT_REAL_MONEY_MARKET_PICKED = "practice-real-money-market-picked"
 internal const val EVENT_REAL_MONEY_AMOUNT_PICKED = "practice-real-money-amount-picked"
-internal const val EVENT_REAL_MONEY_NOTIFY_TAPPED = "practice-real-money-notify-tapped"
 
 private enum class Step { Question, Market, Country, Amount, Thanks }
 
@@ -252,11 +232,9 @@ private data class OpenAsk(
     val query: String = "",
     val country: RealMoneyCountry? = null,
     val amount: RealMoneyAmount? = null,
-    val saving: Boolean = false,
-    val failed: Boolean = false,
     val shown: Boolean = false,
     val closing: Boolean = false,
-    val message: RealMoneyMessage? = null
+    val declined: Boolean = false
 ) {
     val amounts: List<RealMoneyAmount>
         get() = if (market?.needsCountry == true) country?.amounts.orEmpty() else market?.amounts.orEmpty()
@@ -285,7 +263,7 @@ private data class OpenAsk(
                 options = amounts.map { RealMoneyOptionUi(it.id, it.label, it.id == amount?.id) },
                 canContinue = amount != null
             )
-            Step.Thanks -> RealMoneyStepUi.Thanks(place = place, saving = saving, failed = failed)
+            Step.Thanks -> RealMoneyStepUi.Thanks(place = place)
         },
         closing = closing
     )

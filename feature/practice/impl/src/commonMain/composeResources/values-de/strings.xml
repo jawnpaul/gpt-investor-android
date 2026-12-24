@@ -131,8 +131,6 @@
     <string name="practice_real_money_send">Senden</string>
     <string name="practice_real_money_thanks">Danke, das hilft uns</string>
     <string name="practice_real_money_hear_first">Falls der Handel mit echtem Geld kommt (%1$s), erfährst du es zuerst.</string>
-    <string name="practice_real_money_notify">Sag mir Bescheid</string>
     <string name="practice_real_money_done">Fertig</string>
-    <string name="practice_real_money_save_failed">Konnte nicht gespeichert werden. Versuche es erneut.</string>
-    <string name="practice_real_money_will_notify">Wir sagen dir Bescheid</string>
+    <string name="practice_real_money_will_tell">Wir sagen dir Bescheid, falls der Handel mit echtem Geld dort startet.</string>
 </resources>

@@ -131,8 +131,6 @@
     <string name="practice_real_money_send">Надіслати</string>
     <string name="practice_real_money_thanks">Дякуємо, це допоможе</string>
     <string name="practice_real_money_hear_first">Якщо торгівля справжніми грошима стане доступною (%1$s), ви дізнаєтеся першими.</string>
-    <string name="practice_real_money_notify">Повідомте, коли буде готово</string>
     <string name="practice_real_money_done">Готово</string>
-    <string name="practice_real_money_save_failed">Не вдалося зберегти. Спробуйте ще раз.</string>
-    <string name="practice_real_money_will_notify">Ми вас повідомимо</string>
+    <string name="practice_real_money_will_tell">Ми повідомимо, якщо там з’явиться торгівля справжніми грошима.</string>
 </resources>

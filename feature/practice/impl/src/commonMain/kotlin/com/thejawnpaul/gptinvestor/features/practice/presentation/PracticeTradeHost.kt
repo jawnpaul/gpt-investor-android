@@ -11,7 +11,6 @@ import com.thejawnpaul.gptinvestor.core.navigation.AppOverlay
 import com.thejawnpaul.gptinvestor.core.navigation.PageScope
 import com.thejawnpaul.gptinvestor.features.practice.domain.PracticeTradingService
 import com.thejawnpaul.gptinvestor.features.practice.domain.TradeMessage
-import com.thejawnpaul.gptinvestor.features.practice.presentation.state.RealMoneyMessage
 import com.thejawnpaul.gptinvestor.features.practice.presentation.state.TradeOutcome
 import com.thejawnpaul.gptinvestor.features.practice.presentation.state.TradeSide
 import com.thejawnpaul.gptinvestor.features.practice.presentation.ui.PracticeTradeSheet
@@ -27,7 +26,6 @@ import com.thejawnpaul.gptinvestor.practice.practice_bought
 import com.thejawnpaul.gptinvestor.practice.practice_buys_when
 import com.thejawnpaul.gptinvestor.practice.practice_order_placed
 import com.thejawnpaul.gptinvestor.practice.practice_real_money_answered
-import com.thejawnpaul.gptinvestor.practice.practice_real_money_will_notify
 import com.thejawnpaul.gptinvestor.practice.practice_sells_when
 import com.thejawnpaul.gptinvestor.practice.practice_sold
 import kotlinx.coroutines.delay
@@ -82,16 +80,8 @@ internal class PracticeTradeHost(private val trading: PracticeTradingService) : 
         LaunchedEffect(realMoneyViewModel) {
             realMoneyViewModel.actions.collect { action ->
                 when (action) {
-                    is RealMoneyAction.ShowMessage -> trading.report(
-                        TradeMessage(
-                            text = getString(
-                                when (action.message) {
-                                    RealMoneyMessage.Answered -> Res.string.practice_real_money_answered
-                                    RealMoneyMessage.WillNotify -> Res.string.practice_real_money_will_notify
-                                }
-                            ),
-                            isQueued = false
-                        )
+                    RealMoneyAction.ThankForAnswer -> trading.report(
+                        TradeMessage(text = getString(Res.string.practice_real_money_answered), isQueued = false)
                     )
                 }
             }

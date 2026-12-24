@@ -131,8 +131,6 @@
     <string name="practice_real_money_send">Send</string>
     <string name="practice_real_money_thanks">Thanks, that helps</string>
     <string name="practice_real_money_hear_first">If real-money trading comes to %1$s, you’ll hear first.</string>
-    <string name="practice_real_money_notify">Tell me when it’s ready</string>
     <string name="practice_real_money_done">Done</string>
-    <string name="practice_real_money_save_failed">Couldn’t save that. Try again.</string>
-    <string name="practice_real_money_will_notify">We’ll tell you when it’s ready</string>
+    <string name="practice_real_money_will_tell">We’ll tell you if real-money trading comes there.</string>
 </resources>

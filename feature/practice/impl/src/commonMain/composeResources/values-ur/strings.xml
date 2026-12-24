@@ -131,8 +131,6 @@
     <string name="practice_real_money_send">بھیجیں</string>
     <string name="practice_real_money_thanks">شکریہ، اس سے مدد ملے گی</string>
     <string name="practice_real_money_hear_first">اگر اصلی پیسوں سے ٹریڈنگ آئی (%1$s) تو سب سے پہلے آپ کو پتا چلے گا۔</string>
-    <string name="practice_real_money_notify">تیار ہونے پر مجھے بتائیں</string>
     <string name="practice_real_money_done">ہو گیا</string>
-    <string name="practice_real_money_save_failed">محفوظ نہیں ہو سکا۔ دوبارہ کوشش کریں۔</string>
-    <string name="practice_real_money_will_notify">تیار ہونے پر ہم آپ کو بتائیں گے</string>
+    <string name="practice_real_money_will_tell">اگر وہاں اصلی پیسوں سے ٹریڈنگ آئی تو ہم آپ کو بتائیں گے۔</string>
 </resources>

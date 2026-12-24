@@ -21,7 +21,7 @@ sealed interface RealMoneyStepUi {
 
     data class Amount(val options: List<RealMoneyOptionUi>, override val canContinue: Boolean) : Pick
 
-    data class Thanks(val place: String, val saving: Boolean, val failed: Boolean) : RealMoneyStepUi
+    data class Thanks(val place: String) : RealMoneyStepUi
 }
 
 data class RealMoneyOptionUi(val id: String, val label: String, val selected: Boolean)
@@ -35,5 +35,3 @@ sealed interface CountryListUi {
 
     data class Countries(val options: List<RealMoneyOptionUi>) : CountryListUi
 }
-
-enum class RealMoneyMessage { Answered, WillNotify }

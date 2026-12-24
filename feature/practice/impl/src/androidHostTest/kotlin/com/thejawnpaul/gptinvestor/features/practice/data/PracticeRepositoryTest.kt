@@ -7,6 +7,10 @@ import com.thejawnpaul.gptinvestor.core.functional.Failure
 import com.thejawnpaul.gptinvestor.core.preferences.AppPreferences
 import com.thejawnpaul.gptinvestor.features.practice.data.remote.AccountRemote
 import com.thejawnpaul.gptinvestor.features.practice.data.remote.AccountResponse
+import com.thejawnpaul.gptinvestor.features.practice.data.remote.CirclesInterestRequest
+import com.thejawnpaul.gptinvestor.features.practice.data.remote.CirclesInterestResponse
+import com.thejawnpaul.gptinvestor.features.practice.data.remote.CirclesOptionRemote
+import com.thejawnpaul.gptinvestor.features.practice.data.remote.CirclesQuestionRemote
 import com.thejawnpaul.gptinvestor.features.practice.data.remote.MoneyRemote
 import com.thejawnpaul.gptinvestor.features.practice.data.remote.OrderRemote
 import com.thejawnpaul.gptinvestor.features.practice.data.remote.OrderResponse
@@ -52,6 +56,26 @@ class PracticeRepositoryTest {
 
         assertThat(bodies.map { it.toString() })
             .containsExactly("""{"reason":"dividends"}""", """{"reason":null}""").inOrder()
+        assertThat(repository.account.first()?.cash?.amount).isEqualTo(900)
+    }
+
+    @Test
+    fun `should drop the circles question only once the answer is saved`() = runTest {
+        val asked = account(900).copy(
+            circlesQuestion = CirclesQuestionRemote(listOf(CirclesOptionRemote("friends", "Friends")))
+        )
+        coEvery { api.getAccount() } returns ok(AccountResponse(asked))
+        coEvery { api.saveCirclesInterest(CirclesInterestRequest("friends")) } returns error(500, "")
+        repository.refreshAccount().first()
+
+        assertThat(repository.saveCirclesInterest("friends")).isInstanceOf(Either.Left::class.java)
+        assertThat(repository.account.first()?.circlesQuestion).isNotNull()
+
+        coEvery { api.saveCirclesInterest(CirclesInterestRequest("friends")) } returns
+            ok(CirclesInterestResponse("friends"))
+        assertThat(repository.saveCirclesInterest("friends")).isEqualTo(Either.Right(Unit))
+
+        assertThat(repository.account.first()?.circlesQuestion).isNull()
         assertThat(repository.account.first()?.cash?.amount).isEqualTo(900)
     }
 

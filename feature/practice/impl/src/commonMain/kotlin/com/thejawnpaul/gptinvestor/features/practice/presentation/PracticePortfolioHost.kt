@@ -7,8 +7,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalHapticFeedback
+import com.thejawnpaul.gptinvestor.features.practice.presentation.ui.CirclesQuestionSheet
 import com.thejawnpaul.gptinvestor.features.practice.presentation.ui.PracticeCancelSheet
 import com.thejawnpaul.gptinvestor.features.practice.presentation.ui.PracticePortfolioScreen
+import com.thejawnpaul.gptinvestor.features.practice.presentation.viewmodel.CirclesQuestionEvent
+import com.thejawnpaul.gptinvestor.features.practice.presentation.viewmodel.CirclesQuestionViewModel
 import com.thejawnpaul.gptinvestor.features.practice.presentation.viewmodel.PracticePortfolioAction
 import com.thejawnpaul.gptinvestor.features.practice.presentation.viewmodel.PracticePortfolioEvent
 import com.thejawnpaul.gptinvestor.features.practice.presentation.viewmodel.PracticePortfolioViewModel
@@ -35,6 +38,8 @@ internal class PracticePortfolioHost : PracticePortfolio {
     ) {
         val viewModel = koinViewModel<PracticePortfolioViewModel>()
         val state by viewModel.state.collectAsState()
+        val circlesViewModel = koinViewModel<CirclesQuestionViewModel>()
+        val circles by circlesViewModel.state.collectAsState()
         val haptics = LocalHapticFeedback.current
         val showMessage by rememberUpdatedState(onMessage)
 
@@ -63,8 +68,19 @@ internal class PracticePortfolioHost : PracticePortfolio {
             onFindStock = onFindStock,
             onOpenHistory = onOpenHistory,
             onOpenLeaderboard = onOpenLeaderboard,
+            showCirclesCard = circles.showCard,
+            onShowCirclesCard = { circlesViewModel.handleEvent(CirclesQuestionEvent.CardShown) },
+            onOpenCircles = { circlesViewModel.handleEvent(CirclesQuestionEvent.Open) },
             modifier = modifier
         )
+
+        circles.sheet?.let { sheet ->
+            CirclesQuestionSheet(
+                sheet = sheet,
+                onChoose = { circlesViewModel.handleEvent(CirclesQuestionEvent.Choose(it)) },
+                onDismiss = { circlesViewModel.handleEvent(CirclesQuestionEvent.Dismiss) }
+            )
+        }
 
         state.cancelSheet?.let { sheet ->
             PracticeCancelSheet(

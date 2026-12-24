@@ -1,5 +1,7 @@
 package com.thejawnpaul.gptinvestor.features.practice.data.remote
 
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.CirclesOption
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.CirclesQuestion
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.ExchangeRate
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.ExchangeRates
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.Holding
@@ -91,8 +93,15 @@ internal fun AccountRemote.toDomain() = PracticeAccount(
     ),
     holdings = holdings.map { it.toDomain() },
     openOrders = openOrders.mapNotNull { it.toDomain() },
-    tradeCount = tradeCount
+    tradeCount = tradeCount,
+    circlesQuestion = circlesQuestion?.toDomain()
 )
+
+private fun CirclesQuestionRemote.toDomain(): CirclesQuestion? = options.orEmpty().mapNotNull { option ->
+    val id = option.id ?: return@mapNotNull null
+    val label = option.label ?: return@mapNotNull null
+    CirclesOption(id = id, label = label)
+}.takeIf { it.isNotEmpty() }?.let { CirclesQuestion(it) }
 
 private fun HoldingRemote.toDomain() = Holding(
     ticker = ticker,

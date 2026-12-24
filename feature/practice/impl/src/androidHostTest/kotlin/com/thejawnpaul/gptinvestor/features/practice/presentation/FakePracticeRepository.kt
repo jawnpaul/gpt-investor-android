@@ -36,6 +36,7 @@ import kotlin.time.Instant
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.update
 
 internal class FakePracticeRepository : IPracticeRepository {
     override val access = MutableStateFlow(PracticeAccess(isOn = true, markets = listOf(usMarket)))
@@ -145,6 +146,17 @@ internal class FakePracticeRepository : IPracticeRepository {
     override suspend fun markRealMoneyAskShown(orderId: String): Either<Failure, Unit> {
         shownOrders += orderId
         return Either.Right(Unit)
+    }
+
+    val circlesAnswers = mutableListOf<String>()
+    var circlesResult: suspend (String) -> Either<Failure, Unit> = {
+        account.update { it?.copy(circlesQuestion = null) }
+        Either.Right(Unit)
+    }
+
+    override suspend fun saveCirclesInterest(optionId: String): Either<Failure, Unit> {
+        circlesAnswers += optionId
+        return circlesResult(optionId)
     }
 
     override suspend fun getRealMoneyCountries(): Either<Failure, List<RealMoneyCountry>> = countriesResult()

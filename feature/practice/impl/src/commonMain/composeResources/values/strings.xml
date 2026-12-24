@@ -139,4 +139,10 @@
     <string name="practice_reason_save">Save</string>
     <string name="practice_reason_failed">Couldn’t save your reason. Try again.</string>
     <string name="practice_reason_offline">You’re offline. Connect and try again.</string>
+    <string name="practice_circles_card_title">Would you practise with friends?</string>
+    <string name="practice_circles_card_body">We’re thinking about it. Tell us.</string>
+    <string name="practice_circles_who_title">Who would you practise with?</string>
+    <string name="practice_circles_failed">Couldn’t save your answer. Try again.</string>
+    <string name="practice_circles_thanks_title">Thanks, that helps</string>
+    <string name="practice_circles_thanks_body">Circles are coming. We’ll tell you when they’re ready.</string>
 </resources>

@@ -11,6 +11,7 @@ import com.thejawnpaul.gptinvestor.features.practice.data.remote.SuggestionsResp
 import com.thejawnpaul.gptinvestor.features.practice.data.remote.TradesResponse
 import com.thejawnpaul.gptinvestor.features.practice.data.remote.toBody
 import com.thejawnpaul.gptinvestor.features.practice.data.remote.toDomain
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.CirclesOption
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.Money
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.OrderRequest
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.OrderSide
@@ -28,6 +29,28 @@ class PracticeRemoteTest {
     private val json = Json {
         ignoreUnknownKeys = true
         isLenient = true
+    }
+
+    @Test
+    fun `should read the circles question only when it has options`() {
+        fun question(field: String) = json.decodeFromString<AccountResponse>(
+            """
+            {"account": {"starting_cash": {"amount": 1, "currency": "USD"}, "cash": {"amount": 1, "currency": "USD"},
+             "held_cash": {"amount": 0, "currency": "USD"},
+             "valuation": {"total": {"amount": 1, "currency": "USD"}, "gain": {"amount": 0, "currency": "USD"}}$field}}
+            """.trimIndent()
+        ).account.toDomain().circlesQuestion
+
+        val asked = question(
+            """, "circles_question": {"options": [{"id": "no_one", "label": "No one yet"}, {"id": "x"},
+             {"id": "friends", "label": "Friends"}]}"""
+        )
+
+        assertThat(asked?.options)
+            .containsExactly(CirclesOption("no_one", "No one yet"), CirclesOption("friends", "Friends")).inOrder()
+        assertThat(question("")).isNull()
+        assertThat(question(""", "circles_question": null""")).isNull()
+        assertThat(question(""", "circles_question": {"options": []}""")).isNull()
     }
 
     @Test

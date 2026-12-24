@@ -10,8 +10,13 @@ data class PracticeAccount(
     val valuation: Valuation,
     val holdings: List<Holding>,
     val openOrders: List<PracticeOrder>,
-    val tradeCount: Int? = null
+    val tradeCount: Int? = null,
+    val circlesQuestion: CirclesQuestion? = null
 )
+
+data class CirclesQuestion(val options: List<CirclesOption>)
+
+data class CirclesOption(val id: String, val label: String)
 
 data class Valuation(
     val total: Money,

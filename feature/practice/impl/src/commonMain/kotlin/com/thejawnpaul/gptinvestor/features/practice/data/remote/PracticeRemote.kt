@@ -64,8 +64,21 @@ internal data class AccountRemote(
     val valuation: ValuationRemote,
     val holdings: List<HoldingRemote> = emptyList(),
     @SerialName("open_orders") val openOrders: List<OrderRemote> = emptyList(),
-    @SerialName("trade_count") val tradeCount: Int? = null
+    @SerialName("trade_count") val tradeCount: Int? = null,
+    @SerialName("circles_question") val circlesQuestion: CirclesQuestionRemote? = null
 )
+
+@Serializable
+internal data class CirclesQuestionRemote(val options: List<CirclesOptionRemote>? = null)
+
+@Serializable
+internal data class CirclesOptionRemote(val id: String? = null, val label: String? = null)
+
+@Serializable
+internal data class CirclesInterestRequest(val who: String)
+
+@Serializable
+internal data class CirclesInterestResponse(val who: String? = null)
 
 @Serializable
 internal data class ValuationRemote(

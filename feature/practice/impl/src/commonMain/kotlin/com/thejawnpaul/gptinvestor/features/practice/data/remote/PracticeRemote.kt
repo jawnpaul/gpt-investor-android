@@ -1,5 +1,7 @@
 package com.thejawnpaul.gptinvestor.features.practice.data.remote
 
+import kotlinx.serialization.EncodeDefault
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -179,6 +181,32 @@ internal data class OrderResponse(
     val order: OrderRemote,
     val account: AccountRemote? = null,
     @SerialName("real_money_ask") val realMoneyAsk: JsonElement? = null
+)
+
+@OptIn(ExperimentalSerializationApi::class)
+@Serializable
+internal data class OrderRequestRemote(
+    val ticker: String,
+    val side: String,
+    @EncodeDefault(EncodeDefault.Mode.NEVER) val amount: Long? = null,
+    @EncodeDefault(EncodeDefault.Mode.NEVER) val shares: String? = null,
+    @EncodeDefault(EncodeDefault.Mode.NEVER) val reason: String? = null
+)
+
+@Serializable
+internal data class SaveReasonRequest(val reason: String?)
+
+@Serializable
+internal data class RealMoneyShownRequest(@SerialName("order_id") val orderId: String)
+
+@OptIn(ExperimentalSerializationApi::class)
+@Serializable
+internal data class RealMoneyAnswerRequest(
+    @EncodeDefault(EncodeDefault.Mode.NEVER) val answer: String? = null,
+    @EncodeDefault(EncodeDefault.Mode.NEVER) val market: String? = null,
+    @EncodeDefault(EncodeDefault.Mode.NEVER) val country: String? = null,
+    @EncodeDefault(EncodeDefault.Mode.NEVER) val amount: String? = null,
+    @EncodeDefault(EncodeDefault.Mode.NEVER) val notify: Boolean? = null
 )
 
 @Serializable

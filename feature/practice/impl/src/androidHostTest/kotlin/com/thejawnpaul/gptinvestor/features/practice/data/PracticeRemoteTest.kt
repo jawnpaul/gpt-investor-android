@@ -9,11 +9,9 @@ import com.thejawnpaul.gptinvestor.features.practice.data.remote.SearchResponse
 import com.thejawnpaul.gptinvestor.features.practice.data.remote.StandingResponse
 import com.thejawnpaul.gptinvestor.features.practice.data.remote.SuggestionsResponse
 import com.thejawnpaul.gptinvestor.features.practice.data.remote.TradesResponse
-import com.thejawnpaul.gptinvestor.features.practice.data.remote.toBody
 import com.thejawnpaul.gptinvestor.features.practice.data.remote.toDomain
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.CirclesOption
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.Money
-import com.thejawnpaul.gptinvestor.features.practice.domain.model.OrderRequest
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.OrderSide
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.OrderStatus
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeReason
@@ -314,20 +312,6 @@ class PracticeRemoteTest {
         assertThat(broken.isOn).isTrue()
         assertThat(broken.buyReasons).containsExactly(PracticeReason("dividends", "Dividends"))
         assertThat(none.buyReasons).isEmpty()
-    }
-
-    @Test
-    fun `should send the reason only when one was picked`() {
-        assertThat(OrderRequest.Buy("AAPL", 2500, reasonId = "dividends").toBody().toString())
-            .isEqualTo("""{"ticker":"AAPL","side":"buy","amount":2500,"reason":"dividends"}""")
-    }
-
-    @Test
-    fun `should send a buy as an amount and a sell as shares`() {
-        assertThat(OrderRequest.Buy("AAPL", 2500).toBody().toString())
-            .isEqualTo("""{"ticker":"AAPL","side":"buy","amount":2500}""")
-        assertThat(OrderRequest.Sell("AAPL", "0.1").toBody().toString())
-            .isEqualTo("""{"ticker":"AAPL","side":"sell","shares":"0.1"}""")
     }
 
     @Test

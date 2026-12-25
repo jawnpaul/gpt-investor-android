@@ -25,6 +25,8 @@ import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeAccoun
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeMarket
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeOrder
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeSuggestion
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.RealMoneyAnswer
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.RealMoneyCountry
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.StockSearchSection
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.TradesPage
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.TradesSummary
@@ -34,6 +36,7 @@ import kotlin.time.Instant
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.update
 
 internal class FakePracticeRepository : IPracticeRepository {
     override val access = MutableStateFlow(PracticeAccess(isOn = true, markets = listOf(usMarket)))
@@ -51,6 +54,10 @@ internal class FakePracticeRepository : IPracticeRepository {
     var suggestionsResult: Either<Failure, List<PracticeSuggestion>> = Either.Left(Failure.ServerError)
     var searchResult: (String) -> Either<Failure, List<StockSearchSection>> = { Either.Left(Failure.ServerError) }
     val searches = mutableListOf<String>()
+    val shownOrders = mutableListOf<String>()
+    val answers = mutableListOf<RealMoneyAnswer>()
+    var answerResult: suspend (RealMoneyAnswer) -> Either<Failure, Unit> = { Either.Right(Unit) }
+    var countriesResult: () -> Either<Failure, List<RealMoneyCountry>> = { Either.Left(Failure.ServerError) }
     var tradesResult: (
         OrderSide?,
         String?
@@ -96,6 +103,14 @@ internal class FakePracticeRepository : IPracticeRepository {
         return flowOf(cancelResult(id))
     }
 
+    val savedReasons = mutableListOf<SavedReason>()
+    var reasonResult: Either<Failure, Unit> = Either.Right(Unit)
+
+    override suspend fun saveReason(ticker: String, reasonId: String?): Either<Failure, Unit> {
+        savedReasons += SavedReason(ticker, reasonId)
+        return reasonResult
+    }
+
     override suspend fun getTrades(side: OrderSide?, cursor: String?): Either<Failure, TradesPage> {
         tradeRequests += TradeRequest(side, cursor)
         return tradesResult(side, cursor)
@@ -127,6 +142,31 @@ internal class FakePracticeRepository : IPracticeRepository {
         searches += query
         return searchResult(query)
     }
+
+    override suspend fun markRealMoneyAskShown(orderId: String): Either<Failure, Unit> {
+        shownOrders += orderId
+        return Either.Right(Unit)
+    }
+
+    val circlesAnswers = mutableListOf<String>()
+    var circlesResult: suspend (String) -> Either<Failure, Unit> = {
+        account.update { it?.copy(circlesQuestion = null) }
+        Either.Right(Unit)
+    }
+
+    override suspend fun saveCirclesInterest(optionId: String): Either<Failure, Unit> {
+        circlesAnswers += optionId
+        return circlesResult(optionId)
+    }
+
+    override suspend fun getRealMoneyCountries(): Either<Failure, List<RealMoneyCountry>> = countriesResult()
+
+    override suspend fun saveRealMoneyAnswer(answer: RealMoneyAnswer): Either<Failure, Unit> {
+        answers += answer
+        return answerResult(answer)
+    }
+
+    data class SavedReason(val ticker: String, val reasonId: String?)
 
     data class Placement(val request: OrderRequest, val key: String)
 

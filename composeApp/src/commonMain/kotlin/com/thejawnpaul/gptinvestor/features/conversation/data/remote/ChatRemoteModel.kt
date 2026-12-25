@@ -1,5 +1,7 @@
 package com.thejawnpaul.gptinvestor.features.conversation.data.remote
 
+import com.thejawnpaul.gptinvestor.features.sections.data.remote.LenientListSerializer
+import com.thejawnpaul.gptinvestor.features.sections.data.remote.SectionRemote
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
@@ -28,6 +30,13 @@ data class SuggestionResponse(@SerialName("suggestions") val suggestions: List<S
 
 @Serializable
 data class SuggestionRemote(@SerialName("label") val label: String?, @SerialName("query") val query: String?)
+
+@Serializable
+data class SectionsResponse(
+    @Serializable(with = LenientListSerializer::class)
+    @SerialName("sections")
+    val sections: List<SectionRemote> = emptyList()
+)
 
 @Serializable
 data class ConversationTitleResponse(@SerialName("title") val title: String)

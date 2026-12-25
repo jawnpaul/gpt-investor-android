@@ -34,6 +34,8 @@ internal class NavControllerNavigator(
 
     override fun previousRoute(): String? = navController.previousBackStackEntry?.destination?.route
 
+    override fun currentPageId(): String? = navController.currentBackStackEntry?.id
+
     override fun openLink(link: String) {
         val isInAppLink = link.startsWith(APP_LINK_PREFIX) || appLinkFromWebLink(link) != null
         if (!isInAppLink) {

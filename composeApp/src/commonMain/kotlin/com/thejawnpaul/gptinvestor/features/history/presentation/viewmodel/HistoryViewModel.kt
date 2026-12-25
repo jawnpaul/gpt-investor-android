@@ -39,11 +39,14 @@ import com.thejawnpaul.gptinvestor.features.history.presentation.viewmodel.Histo
 import com.thejawnpaul.gptinvestor.features.premium.domain.PremiumEventBus
 import com.thejawnpaul.gptinvestor.features.review.domain.ReviewPromptTracker
 import com.thejawnpaul.gptinvestor.features.review.domain.model.ReviewMoment
+import com.thejawnpaul.gptinvestor.features.sections.presentation.SectionCardsController
+import com.thejawnpaul.gptinvestor.features.sections.presentation.state.SectionCardsEvent
 import kotlin.time.Clock
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -64,7 +67,8 @@ class HistoryViewModel(
     private val sessionLimitNotifier: SessionLimitNotifier,
     private val reviewPromptTracker: ReviewPromptTracker,
     private val capabilityProvider: CapabilityProvider,
-    private val sessionKindProvider: SessionKindProvider
+    private val sessionKindProvider: SessionKindProvider,
+    private val sectionCardsController: SectionCardsController
 ) : ViewModel() {
 
     private val capabilities = capabilityProvider.capabilities
@@ -102,7 +106,10 @@ class HistoryViewModel(
             }
         }
 
+    val sectionLinks = sectionCardsController.links
+
     init {
+        observeSectionCards()
         getAllHistory()
         getAvailableModels()
         getConversation()
@@ -115,6 +122,13 @@ class HistoryViewModel(
                     )
                 }
             }
+        }
+    }
+
+    private fun observeSectionCards() {
+        sectionCardsController.bind(viewModelScope, conversationView.map { it.conversation })
+        viewModelScope.launch {
+            sectionCardsController.state.collect { cards -> conversationView.update { it.copy(sectionCards = cards) } }
         }
     }
 
@@ -486,6 +500,8 @@ class HistoryViewModel(
                 processHistoryDetailAction(HistoryDetailAction.OnGoToHistory)
             }
 
+            is HistoryDetailEvent.SectionCards -> sectionCardsController.handleEvent(event.event)
+
             is HistoryDetailEvent.OpenCompany -> {
                 processHistoryDetailAction(HistoryDetailAction.OnOpenCompany(event.ticker))
             }
@@ -591,6 +607,7 @@ sealed interface HistoryDetailEvent {
     data class ShareAnswer(val text: String) : HistoryDetailEvent
     data object GoToHistory : HistoryDetailEvent
     data class OpenCompany(val ticker: String) : HistoryDetailEvent
+    data class SectionCards(val event: SectionCardsEvent) : HistoryDetailEvent
 }
 
 sealed interface HistoryDetailAction {

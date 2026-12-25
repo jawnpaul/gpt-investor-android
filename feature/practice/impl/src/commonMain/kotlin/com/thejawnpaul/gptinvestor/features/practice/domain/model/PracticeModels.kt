@@ -10,8 +10,13 @@ data class PracticeAccount(
     val valuation: Valuation,
     val holdings: List<Holding>,
     val openOrders: List<PracticeOrder>,
-    val tradeCount: Int? = null
+    val tradeCount: Int? = null,
+    val circlesQuestion: CirclesQuestion? = null
 )
+
+data class CirclesQuestion(val options: List<CirclesOption>)
+
+data class CirclesOption(val id: String, val label: String)
 
 data class Valuation(
     val total: Money,
@@ -35,7 +40,9 @@ data class Holding(
     val cost: Money,
     val costLocal: Money?,
     val gain: Money,
-    val gainPct: Double
+    val gainPct: Double,
+    val reason: PracticeReason? = null,
+    val boughtAt: Instant? = null
 )
 
 data class ExchangeRate(val nairaPerDollar: String, val asOf: Instant?)
@@ -68,7 +75,8 @@ data class PracticeOrder(
     val fillsAt: Instant?,
     val cancellableUntil: Instant?,
     val fill: OrderFill?,
-    val failure: OrderFailure?
+    val failure: OrderFailure?,
+    val reason: PracticeReason? = null
 )
 
 data class OrderFill(
@@ -88,7 +96,7 @@ data class OrderFailure(val code: String, val message: String?, val minimum: Mon
 sealed interface OrderRequest {
     val ticker: String
 
-    data class Buy(override val ticker: String, val amount: Long) : OrderRequest
+    data class Buy(override val ticker: String, val amount: Long, val reasonId: String? = null) : OrderRequest
 
     data class Sell(override val ticker: String, val shares: String) : OrderRequest
 }
@@ -109,7 +117,7 @@ data class OrderPreview(
     val cancellableUntil: Instant?
 )
 
-data class PlacedOrder(val order: PracticeOrder, val account: PracticeAccount?)
+data class PlacedOrder(val order: PracticeOrder, val account: PracticeAccount?, val realMoneyAsk: RealMoneyAsk? = null)
 
 data class TradesPage(val trades: List<PracticeOrder>, val nextCursor: String?, val summary: TradesSummary? = null)
 

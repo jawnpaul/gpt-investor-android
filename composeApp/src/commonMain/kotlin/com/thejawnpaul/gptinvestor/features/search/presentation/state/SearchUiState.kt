@@ -1,11 +1,11 @@
 package com.thejawnpaul.gptinvestor.features.search.presentation.state
 
-import com.thejawnpaul.gptinvestor.features.search.domain.model.SearchSection
+import com.thejawnpaul.gptinvestor.features.sections.domain.model.Section
 
 data class SearchUiState(
     val query: String = "",
     val isLoading: Boolean = false,
-    val sections: List<SearchSection> = emptyList(),
+    val sections: List<Section> = emptyList(),
     val error: String? = null
 )
 

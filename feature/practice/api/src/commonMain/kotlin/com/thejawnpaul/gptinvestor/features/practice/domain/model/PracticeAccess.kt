@@ -1,6 +1,11 @@
 package com.thejawnpaul.gptinvestor.features.practice.domain.model
 
-data class PracticeAccess(val isOn: Boolean, val markets: List<PracticeMarket>, val startingCash: Money? = null) {
+data class PracticeAccess(
+    val isOn: Boolean,
+    val markets: List<PracticeMarket>,
+    val startingCash: Money? = null,
+    val buyReasons: List<PracticeReason> = emptyList()
+) {
     companion object {
         val Off = PracticeAccess(isOn = false, markets = emptyList())
     }

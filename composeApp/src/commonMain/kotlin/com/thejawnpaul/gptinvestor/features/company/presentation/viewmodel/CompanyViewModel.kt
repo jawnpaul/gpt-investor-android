@@ -24,6 +24,7 @@ import com.thejawnpaul.gptinvestor.core.session.userType
 import com.thejawnpaul.gptinvestor.features.company.domain.model.KeyNumberType
 import com.thejawnpaul.gptinvestor.features.company.domain.usecases.GetCompanyBriefUseCase
 import com.thejawnpaul.gptinvestor.features.company.domain.usecases.GetCompanyUseCase
+import com.thejawnpaul.gptinvestor.features.company.domain.usecases.GetSharedBriefTickerUseCase
 import com.thejawnpaul.gptinvestor.features.company.presentation.state.CompanyFinancialsView
 import com.thejawnpaul.gptinvestor.features.company.presentation.state.CompanyHeaderPresentation
 import com.thejawnpaul.gptinvestor.features.company.presentation.state.SingleCompanyView
@@ -58,6 +59,8 @@ import com.thejawnpaul.gptinvestor.features.premium.domain.PREMIUM_SOURCE_WATCHL
 import com.thejawnpaul.gptinvestor.features.premium.domain.PremiumEventBus
 import com.thejawnpaul.gptinvestor.features.review.domain.ReviewPromptTracker
 import com.thejawnpaul.gptinvestor.features.review.domain.model.ReviewMoment
+import com.thejawnpaul.gptinvestor.features.sections.presentation.SectionCardsController
+import com.thejawnpaul.gptinvestor.features.sections.presentation.state.SectionCardsEvent
 import com.thejawnpaul.gptinvestor.features.watchlist.domain.WatchlistFailure
 import com.thejawnpaul.gptinvestor.features.watchlist.domain.WatchlistRepository
 import kotlin.concurrent.Volatile
@@ -84,6 +87,7 @@ import org.koin.core.annotation.Provided
 class CompanyViewModel(
     private val getCompanyBriefUseCase: GetCompanyBriefUseCase,
     private val getCompanyUseCase: GetCompanyUseCase,
+    private val getSharedBriefTickerUseCase: GetSharedBriefTickerUseCase,
     private val savedStateHandle: SavedStateHandle,
     private val getInputPromptUseCase: GetInputPromptUseCase,
     private val modelsRepository: ModelsRepository,
@@ -98,7 +102,8 @@ class CompanyViewModel(
     private val lockedActionHandler: LockedActionHandler,
     private val alertsQuestionController: AlertsQuestionController,
     private val reviewPromptTracker: ReviewPromptTracker,
-    private val practiceTrading: PracticeTrading
+    private val practiceTrading: PracticeTrading,
+    private val sectionCardsController: SectionCardsController
 ) : ViewModel() {
 
     val alertsQuestion = alertsQuestionController.state
@@ -144,6 +149,19 @@ class CompanyViewModel(
             initialValue = SingleCompanyView()
         )
 
+    val sectionLinks = sectionCardsController.links
+
+    init {
+        sectionCardsController.bind(
+            scope = viewModelScope,
+            conversation = _selectedCompany.map { it.conversation },
+            pageTicker = _selectedCompany.map { it.brief?.ticker ?: it.ticker }
+        )
+        viewModelScope.launch {
+            sectionCardsController.state.collect { cards -> _selectedCompany.update { it.copy(sectionCards = cards) } }
+        }
+    }
+
     private val _companyDetailAction = MutableSharedFlow<CompanyDetailAction>()
     val companyDetailAction get() = _companyDetailAction
 
@@ -169,7 +187,41 @@ class CompanyViewModel(
     init {
         _selectedCompany.update { it.copy(ticker = selectedCompanyTicker.orEmpty()) }
         getAvailableModels()
-        getCompany()
+        loadCompany()
+    }
+
+    private fun loadCompany() {
+        val briefId = savedStateHandle.get<String>("briefId")
+        if (selectedCompanyTicker == null && briefId != null) {
+            openSharedBrief(briefId)
+        } else {
+            getCompany()
+        }
+    }
+
+    private fun openSharedBrief(briefId: String) {
+        _selectedCompany.update { it.copy(loading = true) }
+        getSharedBriefTickerUseCase(briefId) {
+            it.onFailure(::showLoadFailure)
+            it.onSuccess { ticker ->
+                viewModelScope.launch {
+                    savedStateHandle["ticker"] = ticker
+                    _selectedCompany.update { state -> state.copy(ticker = ticker) }
+                    getCompany()
+                }
+            }
+        }
+    }
+
+    private fun showLoadFailure(failure: Failure) {
+        reviewPromptTracker.onSetback()
+        _selectedCompany.update { state ->
+            state.copy(
+                loading = false,
+                error = "Something went wrong.",
+                isErrorOffline = failure is Failure.NetworkConnection
+            )
+        }
     }
 
     private fun getPriceHistory(ticker: String) {
@@ -186,14 +238,7 @@ class CompanyViewModel(
             _selectedCompany.update { it.copy(loading = true) }
             getCompanyBriefUseCase(ticker) {
                 it.onFailure { failure ->
-                    reviewPromptTracker.onSetback()
-                    _selectedCompany.update { state ->
-                        state.copy(
-                            loading = false,
-                            error = "Something went wrong.",
-                            isErrorOffline = failure is Failure.NetworkConnection
-                        )
-                    }
+                    showLoadFailure(failure)
                     when (failure) {
                         is Failure.SessionExpired -> {
                             // UnauthorizedCallbackImpl already emitted the notifier for 401 path;
@@ -592,7 +637,7 @@ class CompanyViewModel(
 
             CompanyDetailEvent.RetryLoad -> {
                 _selectedCompany.update { it.copy(error = null) }
-                getCompany()
+                loadCompany()
             }
 
             CompanyDetailEvent.ShareBrief -> {
@@ -689,6 +734,8 @@ class CompanyViewModel(
                 }
             }
 
+            is CompanyDetailEvent.SectionCards -> sectionCardsController.handleEvent(event.event)
+
             CompanyDetailEvent.StartPractising -> {
                 _selectedCompany.update { it.copy(showPracticeIntro = false) }
                 viewModelScope.launch { appPreferences.setHasPracticeIntroSeen(true) }
@@ -705,6 +752,9 @@ class CompanyViewModel(
                 _selectedCompany.update { it.copy(showPracticeIntro = false) }
                 viewModelScope.launch { appPreferences.setHasPracticeIntroSeen(true) }
             }
+
+            CompanyDetailEvent.ChangePracticeReason ->
+                _selectedCompany.value.tradeRequest()?.let { practiceTrading.openReason(it.ticker) }
 
             CompanyDetailEvent.OpenPracticePortfolio -> {
                 practiceTrading.openPortfolio(PORTFOLIO_SOURCE_COMPANY)
@@ -846,7 +896,9 @@ sealed interface CompanyDetailEvent {
     data object RemoveFromWatchlist : CompanyDetailEvent
     data object DismissSpotlight : CompanyDetailEvent
     data object TradePractice : CompanyDetailEvent
+    data class SectionCards(val event: SectionCardsEvent) : CompanyDetailEvent
     data object OpenPracticePortfolio : CompanyDetailEvent
+    data object ChangePracticeReason : CompanyDetailEvent
     data object DismissTradeSpotlight : CompanyDetailEvent
     data object StartPractising : CompanyDetailEvent
     data object DismissPracticeIntro : CompanyDetailEvent

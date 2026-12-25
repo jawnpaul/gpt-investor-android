@@ -12,13 +12,18 @@ import com.thejawnpaul.gptinvestor.features.practice.domain.model.OrderStatus
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.PlacedOrder
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeAccess
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeFailure
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeReason
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.RealMoneyAsk
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.RealMoneyMarket
 import com.thejawnpaul.gptinvestor.features.practice.presentation.FakePracticeRepository.Companion.account
+import com.thejawnpaul.gptinvestor.features.practice.presentation.FakePracticeRepository.Companion.filled
 import com.thejawnpaul.gptinvestor.features.practice.presentation.FakePracticeRepository.Companion.holding
 import com.thejawnpaul.gptinvestor.features.practice.presentation.FakePracticeRepository.Companion.order
 import com.thejawnpaul.gptinvestor.features.practice.presentation.FakePracticeRepository.Companion.preview
 import com.thejawnpaul.gptinvestor.features.practice.presentation.FakePracticeRepository.Companion.usMarket
 import com.thejawnpaul.gptinvestor.features.practice.presentation.FakePracticeRepository.Companion.usd
 import com.thejawnpaul.gptinvestor.features.practice.presentation.state.ClosedLine
+import com.thejawnpaul.gptinvestor.features.practice.presentation.state.RealMoneyPrompt
 import com.thejawnpaul.gptinvestor.features.practice.presentation.state.TradeAvailable
 import com.thejawnpaul.gptinvestor.features.practice.presentation.state.TradeButtonLabel
 import com.thejawnpaul.gptinvestor.features.practice.presentation.state.TradeHint
@@ -37,6 +42,7 @@ import java.util.Locale
 import kotlin.time.Instant
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
@@ -320,6 +326,110 @@ class PracticeTradeViewModelTest {
         assertThat(repository.placed[0].key).isEqualTo(repository.placed[1].key)
     }
 
+    private val dividends = PracticeReason("dividends", "Dividends")
+    private val growth = PracticeReason("growth", "Long-term growth")
+
+    private fun offerReasons() = repository.access.update { it.copy(buyReasons = listOf(dividends, growth)) }
+
+    private val PracticeTradeViewModel.pickedReasons get() = sheet.reasons.filter { it.selected }.map { it.id }
+
+    @Test
+    fun `should send the picked reason without asking for another preview`() = runTest(testDispatcher) {
+        offerReasons()
+        repository.placeResult = { request ->
+            Either.Right(filled(request).let { it.copy(order = it.order.copy(reason = growth)) })
+        }
+        val vm = openSheet()
+        type(vm, "500")
+
+        vm.handleEvent(PracticeTradeEvent.ToggleReason("dividends"))
+        vm.handleEvent(PracticeTradeEvent.ToggleReason("growth"))
+        advanceUntilIdle()
+        assertThat(vm.pickedReasons).containsExactly("growth")
+        assertThat(vm.sheet.canSubmit).isTrue()
+
+        vm.handleEvent(PracticeTradeEvent.Submit)
+        advanceUntilIdle()
+
+        assertThat(repository.previews).containsExactly(OrderRequest.Buy("JNJ", 50_000))
+        assertThat(repository.placed.single().request).isEqualTo(OrderRequest.Buy("JNJ", 50_000, "growth"))
+        verify {
+            analyticsLogger.logEvent(EVENT_PRACTICE_ORDER_PLACED, match { it["reason_id"] == "growth" })
+        }
+    }
+
+    @Test
+    fun `should buy without a reason when the picked one is tapped again`() = runTest(testDispatcher) {
+        offerReasons()
+        val vm = openSheet()
+        type(vm, "500")
+        vm.handleEvent(PracticeTradeEvent.ToggleReason("dividends"))
+        vm.handleEvent(PracticeTradeEvent.ToggleReason("dividends"))
+        advanceUntilIdle()
+
+        assertThat(vm.pickedReasons).isEmpty()
+        vm.handleEvent(PracticeTradeEvent.Submit)
+        advanceUntilIdle()
+        assertThat(repository.placed.single().request).isEqualTo(OrderRequest.Buy("JNJ", 50_000))
+    }
+
+    @Test
+    fun `should not ask why when selling`() = runTest(testDispatcher) {
+        offerReasons()
+        repository.account.value = account(holdings = listOf(holding("JNJ", "5")))
+        val vm = openSheet()
+        assertThat(vm.sheet.reasons).hasSize(2)
+
+        vm.handleEvent(PracticeTradeEvent.SelectSide(TradeSide.Sell))
+        advanceUntilIdle()
+
+        assertThat(vm.sheet.reasons).isEmpty()
+    }
+
+    @Test
+    fun `should not ask again when the shares or a waiting buy already have a reason`() = runTest(testDispatcher) {
+        offerReasons()
+        repository.account.value = account(holdings = listOf(holding("JNJ", "5").copy(reason = dividends)))
+        assertThat(openSheet().sheet.reasons).isEmpty()
+
+        val waiting = order(OrderRequest.Buy("JNJ", 50_000), OrderStatus.Queued).copy(reason = dividends)
+        repository.account.value = account(openOrders = listOf(waiting))
+        assertThat(openSheet().sheet.reasons).isEmpty()
+    }
+
+    @Test
+    fun `should stop asking when the refreshed account already has a reason`() = runTest(testDispatcher) {
+        offerReasons()
+        val vm = openSheet()
+        type(vm, "500")
+        vm.handleEvent(PracticeTradeEvent.ToggleReason("growth"))
+        advanceUntilIdle()
+
+        repository.account.value = account(holdings = listOf(holding("JNJ", "5").copy(reason = dividends)))
+        advanceUntilIdle()
+        assertThat(vm.sheet.reasons).isEmpty()
+
+        vm.handleEvent(PracticeTradeEvent.Submit)
+        advanceUntilIdle()
+        assertThat(repository.placed.single().request).isEqualTo(OrderRequest.Buy("JNJ", 50_000))
+    }
+
+    @Test
+    fun `should keep the same key when only the reason changes after a failed buy`() = runTest(testDispatcher) {
+        offerReasons()
+        repository.placeResult = { Either.Left(Failure.NetworkConnection) }
+        val vm = openSheet()
+        type(vm, "500")
+        vm.handleEvent(PracticeTradeEvent.Submit)
+        advanceUntilIdle()
+
+        vm.handleEvent(PracticeTradeEvent.ToggleReason("dividends"))
+        vm.handleEvent(PracticeTradeEvent.Submit)
+        advanceUntilIdle()
+
+        assertThat(repository.placed[0].key).isEqualTo(repository.placed[1].key)
+    }
+
     @Test
     fun `should use a new idempotency key once the order changes`() = runTest(testDispatcher) {
         repository.placeResult = { Either.Left(Failure.ServerError) }
@@ -494,5 +604,20 @@ class PracticeTradeViewModelTest {
         advanceUntilIdle()
 
         assertThat(vm.sheet.canSubmit).isTrue()
+    }
+
+    @Test
+    fun `should pass on the real money question with the finished trade`() = runTest(testDispatcher) {
+        val ask = RealMoneyAsk(listOf(RealMoneyMarket("other", "Somewhere else", emptyList())))
+        repository.placeResult = { Either.Right(filled(it).copy(realMoneyAsk = ask)) }
+        val vm = openSheet()
+        type(vm, "500")
+
+        vm.actions.test {
+            vm.handleEvent(PracticeTradeEvent.Submit)
+            advanceUntilIdle()
+
+            assertThat((awaitItem() as PracticeTradeAction.Done).realMoney).isEqualTo(RealMoneyPrompt("o1", ask))
+        }
     }
 }

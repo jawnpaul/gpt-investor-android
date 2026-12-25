@@ -1,5 +1,7 @@
 package com.thejawnpaul.gptinvestor.features.practice.data.remote
 
+import kotlinx.serialization.EncodeDefault
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -34,8 +36,12 @@ internal data class RateRemote(
 internal data class MarketsResponse(
     val practice: Boolean = false,
     val markets: List<MarketRemote> = emptyList(),
-    @SerialName("starting_cash") val startingCash: MoneyRemote? = null
+    @SerialName("starting_cash") val startingCash: MoneyRemote? = null,
+    @SerialName("buy_reasons") val buyReasons: List<ReasonRemote>? = null
 )
+
+@Serializable
+internal data class ReasonRemote(val id: String? = null, val label: String? = null)
 
 @Serializable
 internal data class MarketRemote(
@@ -60,8 +66,21 @@ internal data class AccountRemote(
     val valuation: ValuationRemote,
     val holdings: List<HoldingRemote> = emptyList(),
     @SerialName("open_orders") val openOrders: List<OrderRemote> = emptyList(),
-    @SerialName("trade_count") val tradeCount: Int? = null
+    @SerialName("trade_count") val tradeCount: Int? = null,
+    @SerialName("circles_question") val circlesQuestion: CirclesQuestionRemote? = null
 )
+
+@Serializable
+internal data class CirclesQuestionRemote(val options: List<CirclesOptionRemote>? = null)
+
+@Serializable
+internal data class CirclesOptionRemote(val id: String? = null, val label: String? = null)
+
+@Serializable
+internal data class CirclesInterestRequest(val who: String)
+
+@Serializable
+internal data class CirclesInterestResponse(val who: String? = null)
 
 @Serializable
 internal data class ValuationRemote(
@@ -87,7 +106,9 @@ internal data class HoldingRemote(
     val cost: MoneyRemote,
     @SerialName("cost_local") val costLocal: MoneyRemote? = null,
     val gain: MoneyRemote,
-    @SerialName("gain_pct") val gainPct: Double = 0.0
+    @SerialName("gain_pct") val gainPct: Double = 0.0,
+    val reason: ReasonRemote? = null,
+    @SerialName("bought_at") val boughtAt: Long? = null
 )
 
 @Serializable
@@ -107,7 +128,8 @@ internal data class OrderRemote(
     @SerialName("fills_at") val fillsAt: Long? = null,
     @SerialName("cancellable_until") val cancellableUntil: Long? = null,
     val fill: FillRemote? = null,
-    val failure: FailureRemote? = null
+    val failure: FailureRemote? = null,
+    val reason: ReasonRemote? = null
 )
 
 @Serializable
@@ -155,7 +177,68 @@ internal data class PreviewRemote(
 )
 
 @Serializable
-internal data class OrderResponse(val order: OrderRemote, val account: AccountRemote? = null)
+internal data class OrderResponse(
+    val order: OrderRemote,
+    val account: AccountRemote? = null,
+    @SerialName("real_money_ask") val realMoneyAsk: JsonElement? = null
+)
+
+@OptIn(ExperimentalSerializationApi::class)
+@Serializable
+internal data class OrderRequestRemote(
+    val ticker: String,
+    val side: String,
+    @EncodeDefault(EncodeDefault.Mode.NEVER) val amount: Long? = null,
+    @EncodeDefault(EncodeDefault.Mode.NEVER) val shares: String? = null,
+    @EncodeDefault(EncodeDefault.Mode.NEVER) val reason: String? = null
+)
+
+@Serializable
+internal data class SaveReasonRequest(val reason: String?)
+
+@Serializable
+internal data class RealMoneyShownRequest(@SerialName("order_id") val orderId: String)
+
+@OptIn(ExperimentalSerializationApi::class)
+@Serializable
+internal data class RealMoneyAnswerRequest(
+    @EncodeDefault(EncodeDefault.Mode.NEVER) val answer: String? = null,
+    @EncodeDefault(EncodeDefault.Mode.NEVER) val market: String? = null,
+    @EncodeDefault(EncodeDefault.Mode.NEVER) val country: String? = null,
+    @EncodeDefault(EncodeDefault.Mode.NEVER) val amount: String? = null,
+    @EncodeDefault(EncodeDefault.Mode.NEVER) val notify: Boolean? = null
+)
+
+@Serializable
+internal data class RealMoneyAskRemote(val markets: List<RealMoneyMarketRemote>)
+
+@Serializable
+internal data class RealMoneyMarketRemote(
+    val id: String,
+    val name: String,
+    val amounts: List<RealMoneyAmountRemote> = emptyList(),
+    val place: String? = null
+)
+
+@Serializable
+internal data class RealMoneyAmountRemote(val id: String, val label: String)
+
+@Serializable
+internal data class SupportedCountriesResponse(
+    val countries: List<SupportedCountryRemote>,
+    val currencies: List<SupportedCurrencyRemote>
+)
+
+@Serializable
+internal data class SupportedCountryRemote(
+    val code: String,
+    val name: String,
+    val currency: String,
+    val place: String? = null
+)
+
+@Serializable
+internal data class SupportedCurrencyRemote(val code: String, val amounts: List<RealMoneyAmountRemote>)
 
 @Serializable
 internal data class TradesResponse(

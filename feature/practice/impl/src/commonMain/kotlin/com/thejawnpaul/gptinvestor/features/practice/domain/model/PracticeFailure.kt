@@ -25,5 +25,7 @@ sealed class PracticeFailure(val code: String) : Failure.FeatureFailure() {
 
     data object NotFound : PracticeFailure("not_found")
 
+    data object InvalidAnswer : PracticeFailure("invalid_answer")
+
     data object Busy : PracticeFailure("busy")
 }

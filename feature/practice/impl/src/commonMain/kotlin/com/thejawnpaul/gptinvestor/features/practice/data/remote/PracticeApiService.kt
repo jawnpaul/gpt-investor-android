@@ -8,8 +8,8 @@ import io.ktor.client.request.get
 import io.ktor.client.request.header
 import io.ktor.client.request.parameter
 import io.ktor.client.request.post
+import io.ktor.client.request.put
 import io.ktor.client.request.setBody
-import kotlinx.serialization.json.JsonObject
 import org.koin.core.annotation.Provided
 import org.koin.core.annotation.Singleton
 
@@ -21,18 +21,24 @@ internal class PracticeApiService(@Provided private val client: HttpClient) {
 
     suspend fun getRates(): KtorResponse<RatesResponse> = client.get("v1/practice/rates").toKtorResponse()
 
-    suspend fun preview(body: JsonObject): KtorResponse<PreviewResponse> = client.post("v1/practice/orders/preview") {
-        setBody(body)
-    }.toKtorResponse()
+    suspend fun preview(request: OrderRequestRemote): KtorResponse<PreviewResponse> =
+        client.post("v1/practice/orders/preview") {
+            setBody(request)
+        }.toKtorResponse()
 
-    suspend fun placeOrder(body: JsonObject, idempotencyKey: String): KtorResponse<OrderResponse> =
+    suspend fun placeOrder(request: OrderRequestRemote, idempotencyKey: String): KtorResponse<OrderResponse> =
         client.post("v1/practice/orders") {
             header(IDEMPOTENCY_KEY, idempotencyKey)
-            setBody(body)
+            setBody(request)
         }.toKtorResponse()
 
     suspend fun cancelOrder(id: String): KtorResponse<OrderResponse> =
         client.delete("v1/practice/orders/$id").toKtorResponse()
+
+    suspend fun saveReason(ticker: String, request: SaveReasonRequest): KtorResponse<AccountResponse> =
+        client.put("v1/practice/holdings/$ticker/reason") {
+            setBody(request)
+        }.toKtorResponse()
 
     suspend fun getTrades(side: String?, cursor: String?): KtorResponse<TradesResponse> =
         client.get("v1/practice/trades") {
@@ -56,6 +62,24 @@ internal class PracticeApiService(@Provided private val client: HttpClient) {
     suspend fun search(query: String): KtorResponse<SearchResponse> = client.get("v1/practice/search") {
         parameter("q", query)
     }.toKtorResponse()
+
+    suspend fun markRealMoneyShown(request: RealMoneyShownRequest): KtorResponse<Unit> =
+        client.post("v1/practice/real-money/shown") {
+            setBody(request)
+        }.toKtorResponse()
+
+    suspend fun saveRealMoneyAnswer(request: RealMoneyAnswerRequest): KtorResponse<Unit> =
+        client.post("v1/practice/real-money") {
+            setBody(request)
+        }.toKtorResponse()
+
+    suspend fun saveCirclesInterest(request: CirclesInterestRequest): KtorResponse<CirclesInterestResponse> =
+        client.post("v1/practice/circles-interest") {
+            setBody(request)
+        }.toKtorResponse()
+
+    suspend fun getSupportedCountries(): KtorResponse<SupportedCountriesResponse> =
+        client.get("v1/practice/supported-countries").toKtorResponse()
 
     private companion object {
         const val IDEMPOTENCY_KEY = "Idempotency-Key"

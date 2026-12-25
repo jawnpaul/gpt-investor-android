@@ -7,10 +7,15 @@ import com.thejawnpaul.gptinvestor.core.functional.Failure
 import com.thejawnpaul.gptinvestor.core.preferences.AppPreferences
 import com.thejawnpaul.gptinvestor.features.practice.data.remote.AccountRemote
 import com.thejawnpaul.gptinvestor.features.practice.data.remote.AccountResponse
+import com.thejawnpaul.gptinvestor.features.practice.data.remote.CirclesInterestRequest
+import com.thejawnpaul.gptinvestor.features.practice.data.remote.CirclesInterestResponse
+import com.thejawnpaul.gptinvestor.features.practice.data.remote.CirclesOptionRemote
+import com.thejawnpaul.gptinvestor.features.practice.data.remote.CirclesQuestionRemote
 import com.thejawnpaul.gptinvestor.features.practice.data.remote.MoneyRemote
 import com.thejawnpaul.gptinvestor.features.practice.data.remote.OrderRemote
 import com.thejawnpaul.gptinvestor.features.practice.data.remote.OrderResponse
 import com.thejawnpaul.gptinvestor.features.practice.data.remote.PracticeApiService
+import com.thejawnpaul.gptinvestor.features.practice.data.remote.SaveReasonRequest
 import com.thejawnpaul.gptinvestor.features.practice.data.remote.ValuationRemote
 import com.thejawnpaul.gptinvestor.features.practice.data.repository.PracticeRepository
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.Money
@@ -40,6 +45,38 @@ class PracticeRepositoryTest {
     }
     private val repository = PracticeRepository(api, preferences)
     private val buy = OrderRequest.Buy("AAPL", 2500)
+
+    @Test
+    fun `should show the account that comes back after saving or clearing a reason`() = runTest {
+        val bodies = mutableListOf<SaveReasonRequest>()
+        coEvery { api.saveReason("AAPL", capture(bodies)) } returns ok(AccountResponse(account(900)))
+
+        assertThat(repository.saveReason("AAPL", "dividends")).isEqualTo(Either.Right(Unit))
+        repository.saveReason("AAPL", null)
+
+        assertThat(bodies).containsExactly(SaveReasonRequest("dividends"), SaveReasonRequest(null)).inOrder()
+        assertThat(repository.account.first()?.cash?.amount).isEqualTo(900)
+    }
+
+    @Test
+    fun `should drop the circles question only once the answer is saved`() = runTest {
+        val asked = account(900).copy(
+            circlesQuestion = CirclesQuestionRemote(listOf(CirclesOptionRemote("friends", "Friends")))
+        )
+        coEvery { api.getAccount() } returns ok(AccountResponse(asked))
+        coEvery { api.saveCirclesInterest(CirclesInterestRequest("friends")) } returns error(500, "")
+        repository.refreshAccount().first()
+
+        assertThat(repository.saveCirclesInterest("friends")).isInstanceOf(Either.Left::class.java)
+        assertThat(repository.account.first()?.circlesQuestion).isNotNull()
+
+        coEvery { api.saveCirclesInterest(CirclesInterestRequest("friends")) } returns
+            ok(CirclesInterestResponse("friends"))
+        assertThat(repository.saveCirclesInterest("friends")).isEqualTo(Either.Right(Unit))
+
+        assertThat(repository.account.first()?.circlesQuestion).isNull()
+        assertThat(repository.account.first()?.cash?.amount).isEqualTo(900)
+    }
 
     private fun usd(amount: Long) = MoneyRemote(amount, "USD")
 

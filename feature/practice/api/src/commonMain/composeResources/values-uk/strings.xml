@@ -2,8 +2,8 @@
 <resources>
     <string name="practice_buy">Купити</string>
     <string name="practice_trade">Торгувати</string>
-    <string name="practice_you_hold">У вас %1$s акцій</string>
     <string name="practice_buy_waiting">Заявка на %1$s очікує</string>
+    <string name="practice_buy_order_waiting">Заявка на купівлю очікує</string>
     <string name="practice_sell_waiting">Продаж %1$s акцій</string>
     <string name="practice_buys_at">Купівля %1$s</string>
     <string name="practice_sells_at">Продаж %1$s</string>
@@ -13,4 +13,11 @@
     <string name="practice_portfolio">Навчальний портфель</string>
     <string name="practice_card_buys">Купівля на %1$s %2$s</string>
     <string name="practice_card_sells">Продаж %1$s акцій %2$s</string>
+    <string name="practice_your_shares">Ваші навчальні акції</string>
+    <string name="practice_share_count">Акцій: %1$s</string>
+    <string name="practice_bought_today">Куплено сьогодні</string>
+    <string name="practice_bought_on">Куплено %1$s</string>
+    <string name="practice_why_bought">Чому ви купили</string>
+    <string name="practice_add_reason">Додати причину</string>
+    <string name="practice_you_hold">У вас %1$s акцій</string>
 </resources>

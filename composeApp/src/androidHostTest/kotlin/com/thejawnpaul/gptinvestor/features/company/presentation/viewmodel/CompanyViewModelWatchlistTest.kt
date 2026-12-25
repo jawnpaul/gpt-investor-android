@@ -23,6 +23,7 @@ import com.thejawnpaul.gptinvestor.features.practice.domain.PracticeStock
 import com.thejawnpaul.gptinvestor.features.practice.domain.PracticeTrading
 import com.thejawnpaul.gptinvestor.features.premium.domain.PremiumEventBus
 import com.thejawnpaul.gptinvestor.features.review.domain.ReviewPromptTracker
+import com.thejawnpaul.gptinvestor.features.sections.presentation.state.SectionCardsUi
 import com.thejawnpaul.gptinvestor.features.watchlist.domain.WatchlistRepository
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -89,6 +90,7 @@ class CompanyViewModelWatchlistTest {
     private fun viewModel() = CompanyViewModel(
         getCompanyBriefUseCase = mockk<GetCompanyBriefUseCase>(relaxed = true),
         getCompanyUseCase = mockk<GetCompanyUseCase>(relaxed = true),
+        getSharedBriefTickerUseCase = mockk(relaxed = true),
         savedStateHandle = SavedStateHandle(mapOf("ticker" to "AAPL")),
         getInputPromptUseCase = mockk<GetInputPromptUseCase>(relaxed = true),
         modelsRepository = modelsRepository,
@@ -103,7 +105,10 @@ class CompanyViewModelWatchlistTest {
         lockedActionHandler = lockedActionHandler,
         alertsQuestionController = mockk<AlertsQuestionController>(relaxed = true),
         reviewPromptTracker = mockk<ReviewPromptTracker>(relaxed = true),
-        practiceTrading = practiceTrading
+        practiceTrading = practiceTrading,
+        sectionCardsController = mockk(relaxed = true) {
+            every { state } returns MutableStateFlow(SectionCardsUi())
+        }
     )
 
     @Test

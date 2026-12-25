@@ -19,6 +19,7 @@ data class TradeSheetUi(
     val overLimit: Boolean,
     val hint: TradeHint,
     val quickAmounts: List<QuickAmount>,
+    val reasons: List<ReasonChoice>,
     val button: TradeButtonLabel,
     val closed: ClosedLine?,
     val canSubmit: Boolean,
@@ -68,6 +69,8 @@ data class QuickAmount(
     val enabled: Boolean,
     val selected: Boolean
 )
+
+data class ReasonChoice(val id: String, val label: String, val selected: Boolean)
 
 data class ClosedLine(val side: TradeSide, val atClose: Boolean, val day: Instant, val time: Instant?)
 

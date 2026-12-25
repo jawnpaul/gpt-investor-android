@@ -11,6 +11,8 @@ interface Navigator {
 
     fun previousRoute(): String?
 
+    fun currentPageId(): String?
+
     fun openLink(link: String)
 }
 

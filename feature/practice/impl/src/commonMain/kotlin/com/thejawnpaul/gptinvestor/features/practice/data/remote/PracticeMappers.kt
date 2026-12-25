@@ -1,5 +1,7 @@
 package com.thejawnpaul.gptinvestor.features.practice.data.remote
 
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.CirclesOption
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.CirclesQuestion
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.ExchangeRate
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.ExchangeRates
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.Holding
@@ -18,8 +20,14 @@ import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeAccess
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeAccount
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeMarket
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeOrder
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeReason
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeStockQuote
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeSuggestion
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.RealMoneyAmount
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.RealMoneyAnswer
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.RealMoneyAsk
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.RealMoneyCountry
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.RealMoneyMarket
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.SearchSectionKind
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.StockSearchSection
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.SuggestionReason
@@ -27,9 +35,6 @@ import com.thejawnpaul.gptinvestor.features.practice.domain.model.TradesPage
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.TradesSummary
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.Valuation
 import kotlin.time.Instant
-import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.buildJsonObject
-import kotlinx.serialization.json.put
 
 private const val MARKET_NG = "NG"
 private const val FILL_PRICE_OPEN = "open"
@@ -61,8 +66,15 @@ internal fun MarketsResponse.toDomain() = PracticeAccess(
             }
         )
     },
-    startingCash = startingCash?.toDomain()
+    startingCash = startingCash?.toDomain(),
+    buyReasons = buyReasons.orEmpty().mapNotNull { it.toDomain() }
 )
+
+private fun ReasonRemote.toDomain(): PracticeReason? {
+    val id = id?.takeIf { it.isNotBlank() } ?: return null
+    val label = label?.takeIf { it.isNotBlank() } ?: return null
+    return PracticeReason(id = id, label = label)
+}
 
 internal fun AccountRemote.toDomain() = PracticeAccount(
     openedAt = openedAt?.toInstant(),
@@ -78,8 +90,15 @@ internal fun AccountRemote.toDomain() = PracticeAccount(
     ),
     holdings = holdings.map { it.toDomain() },
     openOrders = openOrders.mapNotNull { it.toDomain() },
-    tradeCount = tradeCount
+    tradeCount = tradeCount,
+    circlesQuestion = circlesQuestion?.toDomain()
 )
+
+private fun CirclesQuestionRemote.toDomain(): CirclesQuestion? = options.orEmpty().mapNotNull { option ->
+    val id = option.id ?: return@mapNotNull null
+    val label = option.label ?: return@mapNotNull null
+    CirclesOption(id = id, label = label)
+}.takeIf { it.isNotEmpty() }?.let { CirclesQuestion(it) }
 
 private fun HoldingRemote.toDomain() = Holding(
     ticker = ticker,
@@ -95,7 +114,9 @@ private fun HoldingRemote.toDomain() = Holding(
     cost = cost.toDomain(),
     costLocal = costLocal?.toDomain(),
     gain = gain.toDomain(),
-    gainPct = gainPct
+    gainPct = gainPct,
+    reason = reason?.toDomain(),
+    boughtAt = boughtAt?.toInstant()
 )
 
 private fun String.toSide(): OrderSide? = when (this) {
@@ -140,7 +161,8 @@ internal fun OrderRemote.toDomain(): PracticeOrder? {
                 minimum = it.minimum?.toDomain(),
                 sharePrice = it.sharePrice?.toDomain()
             )
-        }
+        },
+        reason = reason?.toDomain()
     )
 }
 
@@ -236,18 +258,10 @@ internal fun SuggestionsResponse.toDomain(): List<PracticeSuggestion> = stocks.m
     )
 }
 
-internal fun OrderRequest.toBody(): JsonObject = buildJsonObject {
-    put("ticker", ticker)
-    when (this@toBody) {
-        is OrderRequest.Buy -> {
-            put("side", OrderSide.Buy.key)
-            put("amount", amount)
-        }
-        is OrderRequest.Sell -> {
-            put("side", OrderSide.Sell.key)
-            put("shares", shares)
-        }
-    }
+internal fun OrderRequest.toRemote(): OrderRequestRemote = when (this) {
+    is OrderRequest.Buy ->
+        OrderRequestRemote(ticker = ticker, side = OrderSide.Buy.key, amount = amount, reason = reasonId)
+    is OrderRequest.Sell -> OrderRequestRemote(ticker = ticker, side = OrderSide.Sell.key, shares = shares)
 }
 
 internal fun SearchResponse.toDomain(): List<StockSearchSection> = sections.mapNotNull { section ->
@@ -269,3 +283,33 @@ internal fun SearchResponse.toDomain(): List<StockSearchSection> = sections.mapN
     }
     stocks.takeIf { it.isNotEmpty() }?.let { StockSearchSection(kind, it) }
 }
+
+internal fun RealMoneyAskRemote.toDomain(): RealMoneyAsk? = markets.map { market ->
+    RealMoneyMarket(
+        id = market.id,
+        name = market.name,
+        amounts = market.amounts.map { it.toDomain() },
+        place = market.place
+    )
+}.filter { it.needsCountry || it.amounts.isNotEmpty() }
+    .takeIf { it.isNotEmpty() }
+    ?.let { RealMoneyAsk(it) }
+
+private fun RealMoneyAmountRemote.toDomain() = RealMoneyAmount(id = id, label = label)
+
+internal fun SupportedCountriesResponse.toDomain(): List<RealMoneyCountry>? {
+    val amounts = currencies.associate { currency -> currency.code to currency.amounts.map { it.toDomain() } }
+    return countries.mapNotNull { country ->
+        amounts[country.currency]?.takeIf { it.isNotEmpty() }?.let {
+            RealMoneyCountry(code = country.code, name = country.name, amounts = it, place = country.place)
+        }
+    }.takeIf { it.isNotEmpty() }
+}
+
+internal fun RealMoneyAnswer.toRemote() = RealMoneyAnswerRequest(
+    answer = wouldTrade?.let { if (it) "yes" else "no" },
+    market = market,
+    country = country,
+    amount = amount,
+    notify = notify
+)

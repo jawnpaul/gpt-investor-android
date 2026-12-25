@@ -12,15 +12,18 @@ import com.thejawnpaul.gptinvestor.features.practice.domain.model.OrderPreview
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.OrderRequest
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.OrderSide
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.OrderStatus
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.PlacedOrder
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeAccount
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeFailure
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeMarket
-import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeOrder
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeReason
 import com.thejawnpaul.gptinvestor.features.practice.domain.repository.IPracticeRepository
 import com.thejawnpaul.gptinvestor.features.practice.presentation.formatShares
 import com.thejawnpaul.gptinvestor.features.practice.presentation.state.ClosedLine
 import com.thejawnpaul.gptinvestor.features.practice.presentation.state.PracticeTradeUiState
 import com.thejawnpaul.gptinvestor.features.practice.presentation.state.QuickAmount
+import com.thejawnpaul.gptinvestor.features.practice.presentation.state.RealMoneyPrompt
+import com.thejawnpaul.gptinvestor.features.practice.presentation.state.ReasonChoice
 import com.thejawnpaul.gptinvestor.features.practice.presentation.state.TradeAvailable
 import com.thejawnpaul.gptinvestor.features.practice.presentation.state.TradeButtonLabel
 import com.thejawnpaul.gptinvestor.features.practice.presentation.state.TradeHint
@@ -59,11 +62,13 @@ sealed interface PracticeTradeEvent {
 
     data class InputChanged(val value: String) : PracticeTradeEvent
 
+    data class ToggleReason(val id: String) : PracticeTradeEvent
+
     data object Submit : PracticeTradeEvent
 }
 
 sealed interface PracticeTradeAction {
-    data class Done(val outcome: TradeOutcome) : PracticeTradeAction
+    data class Done(val outcome: TradeOutcome, val realMoney: RealMoneyPrompt? = null) : PracticeTradeAction
 }
 
 @OptIn(FlowPreview::class)
@@ -105,13 +110,17 @@ internal class PracticeTradeViewModel(
             is PracticeTradeEvent.InputChanged -> edit { d ->
                 d.copy(input = cleanNumberInput(event.value, d.maxDecimals()))
             }
+            is PracticeTradeEvent.ToggleReason -> draft.update { d ->
+                if (d == null || d.placing || d.placed) d else d.copy(reasonId = event.id.takeIf { it != d.reasonId })
+            }
             PracticeTradeEvent.Submit -> submit()
         }
     }
 
     private fun open(request: TradeRequest) {
         viewModelScope.launch {
-            val market = repository.access.first().markets
+            val access = repository.access.first()
+            val market = access.markets
                 .firstOrNull { it.market.equals(request.market, ignoreCase = true) } ?: return@launch
             val cached = account.value
             val account = cached ?: (repository.refreshAccount().first() as? Either.Right)?.b ?: return@launch
@@ -123,7 +132,8 @@ internal class PracticeTradeViewModel(
                 source = request.source,
                 canSwitchSide = holds,
                 side = TradeSide.Buy,
-                key = newKey()
+                key = newKey(),
+                reasons = access.buyReasons
             )
             draft.value = opened
             log(EVENT_PRACTICE_TRADE_OPENED, opened, mapOf("source" to request.source))
@@ -174,13 +184,13 @@ internal class PracticeTradeViewModel(
         val current = draft.value ?: return
         val account = account.value ?: return
         if (!current.canSubmit(account)) return
-        val order = current.order(account) ?: return
+        val order = current.order(account)?.withReason(current.reasonToSend(account)) ?: return
         val firstTrade = account.holdings.isEmpty() && account.openOrders.isEmpty()
         draft.value = current.copy(placing = true, notice = TradeNotice.None)
         viewModelScope.launch {
             repository.placeOrder(order, current.key).collect { result ->
                 when (result) {
-                    is Either.Right -> placed(current, order, result.b.order, firstTrade)
+                    is Either.Right -> placed(current, order, result.b, firstTrade)
                     is Either.Left -> if (result.a == Failure.DataError) {
                         placed(current, order, null, firstTrade)
                     } else {
@@ -191,7 +201,8 @@ internal class PracticeTradeViewModel(
         }
     }
 
-    private suspend fun placed(attempt: Draft, request: OrderRequest, order: PracticeOrder?, firstTrade: Boolean) {
+    private suspend fun placed(attempt: Draft, request: OrderRequest, result: PlacedOrder?, firstTrade: Boolean) {
+        val order = result?.order
         if (order?.status == OrderStatus.Failed || order?.status == OrderStatus.Cancelled) {
             failed(attempt, null, order.failure?.code ?: order.status.name.lowercase(), freshKey = true)
             return
@@ -215,6 +226,7 @@ internal class PracticeTradeViewModel(
                 put("source", attempt.source)
                 put("first_trade", firstTrade)
                 usd?.let { put("amount_usd", it / 100.0) }
+                order?.reason?.takeIf { attempt.side == TradeSide.Buy }?.let { put("reason_id", it.id) }
             }
         )
         if (firstTrade) {
@@ -223,7 +235,8 @@ internal class PracticeTradeViewModel(
         draft.update { d -> if (d?.key == attempt.key) d.copy(placing = false, placed = true) else d }
         delay(PLACED_TICK_MS)
         draft.update { d -> if (d?.key == attempt.key) null else d }
-        _actions.emit(PracticeTradeAction.Done(outcome))
+        val realMoney = result?.realMoneyAsk?.let { RealMoneyPrompt(orderId = result.order.id, ask = it) }
+        _actions.emit(PracticeTradeAction.Done(outcome, realMoney))
     }
 
     private fun failed(
@@ -298,6 +311,8 @@ internal data class Draft(
     val canSwitchSide: Boolean,
     val side: TradeSide,
     val key: String,
+    val reasons: List<PracticeReason> = emptyList(),
+    val reasonId: String? = null,
     val input: String = "",
     val otherInput: String = "",
     val previewing: OrderRequest? = null,
@@ -321,6 +336,8 @@ internal data class Draft(
         }
     }
 
+    fun reasonToSend(account: PracticeAccount): String? = reasonId.takeUnless { account.hasReason(ticker) }
+
     fun canSubmit(account: PracticeAccount): Boolean = order(account) != null &&
         !placing &&
         !placed &&
@@ -343,6 +360,11 @@ internal data class Draft(
             overLimit = (check as? Check.Blocked)?.hint == TradeHint.OverLimit,
             hint = hint(account, order),
             quickAmounts = if (side == TradeSide.Buy) quickAmounts(account.cash, order) else emptyList(),
+            reasons = if (side == TradeSide.Buy && (placing || placed || !account.hasReason(ticker))) {
+                reasons.map { ReasonChoice(id = it.id, label = it.label, selected = it.id == reasonId) }
+            } else {
+                emptyList()
+            },
             button = when (order) {
                 null -> if (side == TradeSide.Buy) TradeButtonLabel.EnterAmount else TradeButtonLabel.EnterShares
                 is OrderRequest.Buy -> TradeButtonLabel.Buy(Money(order.amount, account.cash.currency), ticker)
@@ -413,6 +435,15 @@ internal data class Draft(
 
 internal fun PracticeAccount.holdingShares(ticker: String): String? =
     holdings.firstOrNull { it.ticker.equals(ticker, ignoreCase = true) }?.shares
+
+internal fun PracticeAccount.hasReason(ticker: String): Boolean =
+    holdings.any { it.ticker.equals(ticker, ignoreCase = true) && it.reason != null } ||
+        openOrders.any { it.ticker.equals(ticker, ignoreCase = true) && it.reason != null }
+
+private fun OrderRequest.withReason(reasonId: String?): OrderRequest = when (this) {
+    is OrderRequest.Buy -> copy(reasonId = reasonId)
+    is OrderRequest.Sell -> this
+}
 
 internal fun PracticeAccount.sellableShares(ticker: String): String? {
     val holding = holdings.firstOrNull { it.ticker.equals(ticker, ignoreCase = true) } ?: return null

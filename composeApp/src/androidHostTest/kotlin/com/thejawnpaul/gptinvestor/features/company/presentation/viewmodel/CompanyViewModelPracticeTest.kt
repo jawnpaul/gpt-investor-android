@@ -28,6 +28,7 @@ import com.thejawnpaul.gptinvestor.features.practice.domain.PracticeTrading
 import com.thejawnpaul.gptinvestor.features.practice.domain.TradeRequest
 import com.thejawnpaul.gptinvestor.features.premium.domain.PremiumEventBus
 import com.thejawnpaul.gptinvestor.features.review.domain.ReviewPromptTracker
+import com.thejawnpaul.gptinvestor.features.sections.presentation.state.SectionCardsUi
 import com.thejawnpaul.gptinvestor.features.watchlist.domain.WatchlistRepository
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -94,6 +95,7 @@ class CompanyViewModelPracticeTest {
         val vm = CompanyViewModel(
             getCompanyBriefUseCase = getCompanyBriefUseCase,
             getCompanyUseCase = mockk<GetCompanyUseCase>(relaxed = true),
+            getSharedBriefTickerUseCase = mockk(relaxed = true),
             savedStateHandle = SavedStateHandle(mapOf("ticker" to "JNJ")),
             getInputPromptUseCase = mockk<GetInputPromptUseCase>(relaxed = true),
             modelsRepository = modelsRepository,
@@ -108,7 +110,10 @@ class CompanyViewModelPracticeTest {
             lockedActionHandler = lockedActionHandler,
             alertsQuestionController = mockk<AlertsQuestionController>(relaxed = true),
             reviewPromptTracker = mockk<ReviewPromptTracker>(relaxed = true),
-            practiceTrading = practiceTrading
+            practiceTrading = practiceTrading,
+            sectionCardsController = mockk(relaxed = true) {
+                every { state } returns MutableStateFlow(SectionCardsUi())
+            }
         )
         backgroundScope.launch { vm.selectedCompany.collect { } }
         advanceUntilIdle()
@@ -169,6 +174,17 @@ class CompanyViewModelPracticeTest {
         verify {
             analyticsLogger.logEvent(EVENT_PRACTICE_ENTRY_TAPPED, mapOf("source" to "company", "ticker" to "JNJ"))
         }
+    }
+
+    @Test
+    fun `should open the reason sheet for the page's stock`() = runTest(testDispatcher) {
+        stock.value = tradable.copy(holding = HeldShares("2", 1.5, canGiveReason = true), isNewPractiser = false)
+        val vm = subscribedViewModel()
+
+        vm.handleCompanyDetailEvent(CompanyDetailEvent.ChangePracticeReason)
+        advanceUntilIdle()
+
+        verify { practiceTrading.openReason("JNJ") }
     }
 
     @Test

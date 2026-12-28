@@ -27,7 +27,10 @@ import coil3.SingletonImageLoader
 import coil3.request.crossfade
 import com.thejawnpaul.gptinvestor.core.navigation.Screen
 import com.thejawnpaul.gptinvestor.core.navigation.SetUpNavGraph
+import com.thejawnpaul.gptinvestor.core.platform.AppLanguage
+import com.thejawnpaul.gptinvestor.core.platform.ProvideAppLanguage
 import com.thejawnpaul.gptinvestor.core.platform.ProvideAppNightMode
+import com.thejawnpaul.gptinvestor.core.platform.isIos
 import com.thejawnpaul.gptinvestor.core.preferences.AppPreferences
 import com.thejawnpaul.gptinvestor.core.session.CapabilityProvider
 import com.thejawnpaul.gptinvestor.core.session.SessionKindProvider
@@ -73,6 +76,9 @@ fun App(
     val themePreference by remember(preferences) {
         preferences.themePreference.map { it ?: "System" }
     }.collectAsState(initial = null)
+    val languageChoice by remember(preferences) {
+        preferences.languagePreference.map { LanguageChoice(AppLanguage.fromCode(it)) }
+    }.collectAsState(initial = null)
     val isUserSignedIn by preferences.isUserLoggedIn.collectAsState(initial = false)
     val hasSession by remember(sessionKindProvider) {
         sessionKindProvider.sessionKind.map { it.hasSession }
@@ -97,11 +103,17 @@ fun App(
         if (opensOnHome == null && hasSession != null) opensOnHome = hasSession
     }
 
-    LaunchedEffect(themePreference, opensOnHome) {
-        if (themePreference != null && opensOnHome != null) {
+    LaunchedEffect(themePreference, languageChoice != null, opensOnHome) {
+        if (themePreference != null && languageChoice != null && opensOnHome != null) {
             withFrameNanos { }
             withFrameNanos { }
             currentOnReady()
+        }
+    }
+
+    LaunchedEffect(themePreference) {
+        if (isIos && themePreference == "System") {
+            preferences.setThemePreference(if (systemDark) "Dark" else "Light")
         }
     }
 
@@ -166,62 +178,68 @@ fun App(
             .build()
     }
 
+    val language = languageChoice ?: return
     if (themePreference == null) return
 
-    ProvideAppNightMode(
-        isDark = when (themePreference) {
-            "Light" -> false
-            "Dark" -> true
-            else -> null
-        }
-    ) {
-        val onAuthEntry by remember(navController) {
-            navController.currentBackStackEntryFlow
-                .map { it.destination.route in AuthenticationRoutes.entryRoutes }
-                .distinctUntilChanged()
-        }.collectAsState(initial = false)
-        GPTInvestorTheme(
-            userThemePreference = themePreference,
-            systemBarsDark = when {
-                onAuthEntry -> true
-                startScreenOnTop -> systemDark
+    ProvideAppLanguage(language.language) {
+        ProvideAppNightMode(
+            isDark = when (themePreference) {
+                "Light" -> false
+                "Dark" -> true
                 else -> null
             }
         ) {
-            Box(modifier = modifier.fillMaxSize()) {
-                val session = hasSession
-                val opensOn = opensOnHome
-                if (opensOn == null) {
-                    BlankStartScreen(isDark = systemDark)
-                } else if (session != null && (!opensOn || startScreenDone)) {
-                    SetUpNavGraph(
-                        navController = navController,
-                        hasSession = session,
-                        onAuthEntry = onAuthEntry
-                    )
-
-                    LaunchedEffect(Unit) {
-                        isNavGraphReady = true
-                    }
+            val onAuthEntry by remember(navController) {
+                navController.currentBackStackEntryFlow
+                    .map { it.destination.route in AuthenticationRoutes.entryRoutes }
+                    .distinctUntilChanged()
+            }.collectAsState(initial = false)
+            GPTInvestorTheme(
+                userThemePreference = themePreference,
+                systemBarsDark = when {
+                    onAuthEntry -> true
+                    startScreenOnTop -> systemDark
+                    else -> null
                 }
-
-                if (opensOnHome == true) {
-                    AnimatedVisibility(
-                        visibleState = startScreenState,
-                        enter = EnterTransition.None,
-                        exit = fadeOut(tween(GiMotion.SLOW, easing = GiEasing.standard))
-                    ) {
-                        CoinStartScreen(
-                            isDark = systemDark,
-                            leaving = transition.targetState != EnterExitState.Visible,
-                            onCoinsAppear = { coinsShown = true }
+            ) {
+                Box(modifier = modifier.fillMaxSize()) {
+                    val session = hasSession
+                    val opensOn = opensOnHome
+                    if (opensOn == null) {
+                        BlankStartScreen(isDark = systemDark)
+                    } else if (session != null && (!opensOn || startScreenDone)) {
+                        SetUpNavGraph(
+                            navController = navController,
+                            opensOnHome = opensOn,
+                            hasSession = session,
+                            onAuthEntry = onAuthEntry
                         )
+
+                        LaunchedEffect(Unit) {
+                            isNavGraphReady = true
+                        }
+                    }
+
+                    if (opensOnHome == true) {
+                        AnimatedVisibility(
+                            visibleState = startScreenState,
+                            enter = EnterTransition.None,
+                            exit = fadeOut(tween(GiMotion.SLOW, easing = GiEasing.standard))
+                        ) {
+                            CoinStartScreen(
+                                isDark = systemDark,
+                                leaving = transition.targetState != EnterExitState.Visible,
+                                onCoinsAppear = { coinsShown = true }
+                            )
+                        }
                     }
                 }
             }
         }
     }
 }
+
+private data class LanguageChoice(val language: AppLanguage?)
 
 private const val START_SCREEN_HOLD_MS = 800L
 
@@ -257,10 +275,7 @@ private val WEB_LINK_SCREENS = mapOf(
 )
 
 private fun routeFromAppLink(deepLink: String, capabilities: UserCapabilities): String = when {
-    deepLink.contains("tidbit_detail_screen") -> {
-        val tidbitId = extractIdFromDeepLink(deepLink, screen = "tidbit_detail_screen")
-        if (tidbitId == null) Screen.TidbitScreen.route else Screen.TidbitDetailScreen.createRoute(tidbitId = tidbitId)
-    }
+    deepLink.contains("tidbit_detail_screen") -> Screen.NewsFeedScreen.createRoute()
 
     deepLink.contains("story_screen") -> {
         val storyId = extractIdFromDeepLink(deepLink, screen = "story_screen")

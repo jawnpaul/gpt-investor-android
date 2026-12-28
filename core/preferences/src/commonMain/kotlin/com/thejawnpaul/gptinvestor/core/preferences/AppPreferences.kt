@@ -7,6 +7,9 @@ interface AppPreferences {
     suspend fun setThemePreference(theme: String)
     suspend fun clearThemePreference()
 
+    val languagePreference: Flow<String?>
+    suspend fun setLanguagePreference(code: String)
+
     val queryLastDate: Flow<String?>
     suspend fun setQueryLastDate(date: String)
     suspend fun clearQueryLastDate()

@@ -47,13 +47,11 @@ import com.thejawnpaul.gptinvestor.news_explainer_byline
 import com.thejawnpaul.gptinvestor.news_explainer_disclaimer
 import com.thejawnpaul.gptinvestor.news_explainer_error_title
 import com.thejawnpaul.gptinvestor.news_explainer_label
-import com.thejawnpaul.gptinvestor.news_explainer_save
 import com.thejawnpaul.gptinvestor.news_explainer_share
 import com.thejawnpaul.gptinvestor.news_explainer_stocks
 import com.thejawnpaul.gptinvestor.news_read_story
 import com.thejawnpaul.gptinvestor.news_story_unavailable_body
 import com.thejawnpaul.gptinvestor.news_story_unavailable_title
-import com.thejawnpaul.gptinvestor.remove_from_saved
 import com.thejawnpaul.gptinvestor.sources
 import com.thejawnpaul.gptinvestor.theme.GiEasing
 import com.thejawnpaul.gptinvestor.theme.GiIconSize
@@ -305,15 +303,6 @@ private fun ExplainerActions(state: ExplainerState, onEvent: (ExplainerEvent) ->
                 icon = GiIcons.thumbsUp,
                 checkedIcon = GiIcons.thumbsUpFill,
                 contentDescription = stringResource(Res.string.helpful)
-            )
-            GiIconToggleButton(
-                checked = state.isBookmarked,
-                onCheckedChange = { onEvent(ExplainerEvent.SetSaved(it)) },
-                icon = GiIcons.bookmarkSimple,
-                checkedIcon = GiIcons.bookmarkSimpleFill,
-                contentDescription = stringResource(
-                    if (state.isBookmarked) Res.string.remove_from_saved else Res.string.news_explainer_save
-                )
             )
         }
         GiIconButton(

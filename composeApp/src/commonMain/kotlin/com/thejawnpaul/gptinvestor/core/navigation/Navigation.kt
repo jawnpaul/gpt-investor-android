@@ -47,6 +47,7 @@ import org.koin.compose.viewmodel.koinViewModel
 @Composable
 fun SetUpNavGraph(
     navController: NavHostController,
+    opensOnHome: Boolean,
     modifier: Modifier = Modifier,
     hasSession: Boolean = false,
     onAuthEntry: Boolean = false
@@ -74,8 +75,8 @@ fun SetUpNavGraph(
         }
     }
 
-    val startDestination = remember {
-        if (hasSession) Screen.HomeTabScreen.route else AuthenticationRoutes.LANDING
+    val startDestination = remember(opensOnHome) {
+        if (opensOnHome) Screen.HomeTabScreen.route else AuthenticationRoutes.LANDING
     }
 
     LaunchedEffect(toastMessenger, toastState) {

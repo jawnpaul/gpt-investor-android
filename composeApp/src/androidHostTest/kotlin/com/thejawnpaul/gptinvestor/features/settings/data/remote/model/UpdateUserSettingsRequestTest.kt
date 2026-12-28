@@ -23,4 +23,11 @@ class UpdateUserSettingsRequestTest {
 
         assertThat(json.encodeToString(request)).isEqualTo("""{"digest_delivery_hour":7}""")
     }
+
+    @Test
+    fun `a message switch sends only that setting`() {
+        val request = UpdateUserSettingsRequest(notifEmailMarketing = false)
+
+        assertThat(json.encodeToString(request)).isEqualTo("""{"notif_email_marketing":false}""")
+    }
 }

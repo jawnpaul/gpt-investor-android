@@ -41,9 +41,8 @@ class DeepLinkRoutingTest {
     }
 
     @Test
-    fun `tidbit link still opens tidbit detail`() {
-        assertThat(route("app://gpt-investor/tidbit_detail_screen/42"))
-            .isEqualTo(Screen.TidbitDetailScreen.createRoute(tidbitId = "42"))
+    fun `old tidbit link opens the news feed`() {
+        assertThat(route("app://gpt-investor/tidbit_detail_screen/42")).isEqualTo(Screen.NewsFeedScreen.createRoute())
     }
 
     @Test
@@ -80,8 +79,8 @@ class DeepLinkRoutingTest {
     }
 
     @Test
-    fun `shared tidbit link opens tidbit detail`() {
-        assertThat(route("https://gptinvestorapp.com/tidbit/42")).isEqualTo(Screen.TidbitDetailScreen.createRoute("42"))
+    fun `old shared tidbit link opens the news feed`() {
+        assertThat(route("https://gptinvestorapp.com/tidbit/42")).isEqualTo(Screen.NewsFeedScreen.createRoute())
     }
 
     @Test

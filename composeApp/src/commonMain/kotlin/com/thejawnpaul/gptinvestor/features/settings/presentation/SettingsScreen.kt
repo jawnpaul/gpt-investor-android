@@ -32,6 +32,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
@@ -45,6 +46,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.thejawnpaul.gptinvestor.Res
+import com.thejawnpaul.gptinvestor.check_connection_try_again
 import com.thejawnpaul.gptinvestor.delete_account_body
 import com.thejawnpaul.gptinvestor.delete_account_title
 import com.thejawnpaul.gptinvestor.digest_delivery_time
@@ -55,6 +57,8 @@ import com.thejawnpaul.gptinvestor.digest_picker_minute
 import com.thejawnpaul.gptinvestor.digest_picker_save
 import com.thejawnpaul.gptinvestor.features.profile.presentation.ui.AccountSection
 import com.thejawnpaul.gptinvestor.features.profile.presentation.ui.AccountSettingsRow
+import com.thejawnpaul.gptinvestor.features.profile.presentation.ui.AccountToggleRow
+import com.thejawnpaul.gptinvestor.features.settings.presentation.state.MessageSetting
 import com.thejawnpaul.gptinvestor.features.settings.presentation.state.SettingsView
 import com.thejawnpaul.gptinvestor.keep_my_account
 import com.thejawnpaul.gptinvestor.morning_digest
@@ -63,6 +67,12 @@ import com.thejawnpaul.gptinvestor.settings_account
 import com.thejawnpaul.gptinvestor.settings_delete_account
 import com.thejawnpaul.gptinvestor.settings_delete_footnote
 import com.thejawnpaul.gptinvestor.settings_digest_footnote
+import com.thejawnpaul.gptinvestor.settings_email_section
+import com.thejawnpaul.gptinvestor.settings_news_offers
+import com.thejawnpaul.gptinvestor.settings_push_footnote
+import com.thejawnpaul.gptinvestor.settings_push_section
+import com.thejawnpaul.gptinvestor.settings_reminders
+import com.thejawnpaul.gptinvestor.settings_save_failed
 import com.thejawnpaul.gptinvestor.theme.GPTInvestorTheme
 import com.thejawnpaul.gptinvestor.theme.GiEdge
 import com.thejawnpaul.gptinvestor.theme.GiRadius
@@ -73,13 +83,17 @@ import com.thejawnpaul.gptinvestor.theme.back
 import com.thejawnpaul.gptinvestor.theme.close
 import com.thejawnpaul.gptinvestor.theme.components.GiBottomSheet
 import com.thejawnpaul.gptinvestor.theme.components.GiButton
+import com.thejawnpaul.gptinvestor.theme.components.GiButtonSize
+import com.thejawnpaul.gptinvestor.theme.components.GiButtonVariant
 import com.thejawnpaul.gptinvestor.theme.components.GiDialog
+import com.thejawnpaul.gptinvestor.theme.components.GiDivider
 import com.thejawnpaul.gptinvestor.theme.components.GiHaptics
 import com.thejawnpaul.gptinvestor.theme.components.GiIcons
 import com.thejawnpaul.gptinvestor.theme.components.GiSheetSubtitle
 import com.thejawnpaul.gptinvestor.theme.components.GiText
 import com.thejawnpaul.gptinvestor.theme.components.GiTextStyle
 import com.thejawnpaul.gptinvestor.theme.components.GiTopBar
+import com.thejawnpaul.gptinvestor.theme.try_again
 import kotlin.math.PI
 import kotlin.math.atan2
 import kotlin.math.cos
@@ -127,6 +141,7 @@ fun SettingsScreen(
                     onClick = { onEvent(SettingsEvent.ShowTimePicker) }
                 )
             }
+            MessageSettings(state = state, onEvent = onEvent)
             AccountSection(
                 title = stringResource(Res.string.settings_account),
                 footnote = stringResource(Res.string.settings_delete_footnote)
@@ -404,5 +419,63 @@ private fun SettingsDeleteConfirmPreview() {
             onEvent = {},
             onAction = {}
         )
+    }
+}
+
+@Composable
+private fun MessageSettings(state: SettingsView, onEvent: (SettingsEvent) -> Unit) {
+    @Composable
+    fun Toggle(setting: MessageSetting, icon: ImageVector, label: String) {
+        val switch = state.messages.getValue(setting)
+        AccountToggleRow(
+            icon = icon,
+            label = label,
+            checked = switch.checked,
+            enabled = switch.enabled,
+            onCheckedChange = { onEvent(SettingsEvent.SetMessageSetting(setting, it)) }
+        )
+    }
+    val news = stringResource(Res.string.settings_news_offers)
+    val reminders = stringResource(Res.string.settings_reminders)
+    Column(verticalArrangement = Arrangement.spacedBy(GiSpace.sectionGap)) {
+        AccountSection(
+            title = stringResource(Res.string.settings_push_section),
+            footnote = stringResource(Res.string.settings_push_footnote)
+        ) {
+            Toggle(MessageSetting.PUSH_NEWS, GiIcons.bell, news)
+            GiDivider()
+            Toggle(MessageSetting.PUSH_REMINDERS, GiIcons.bell, reminders)
+        }
+        AccountSection(title = stringResource(Res.string.settings_email_section)) {
+            Toggle(MessageSetting.EMAIL_NEWS, GiIcons.envelopeSimple, news)
+            GiDivider()
+            Toggle(MessageSetting.EMAIL_REMINDERS, GiIcons.envelopeSimple, reminders)
+        }
+        if (state.messagesLoadFailed) {
+            Column(
+                modifier = Modifier.padding(horizontal = GiSpace.x1),
+                verticalArrangement = Arrangement.spacedBy(GiSpace.x2)
+            ) {
+                GiText(
+                    text = stringResource(Res.string.check_connection_try_again),
+                    style = GiTextStyle.Meta,
+                    color = GiTheme.colors.error
+                )
+                GiButton(
+                    text = stringResource(GiRes.string.try_again),
+                    onClick = { onEvent(SettingsEvent.RetryLoad) },
+                    size = GiButtonSize.Small,
+                    variant = GiButtonVariant.Secondary
+                )
+            }
+        }
+        if (state.messageSaveFailed) {
+            GiText(
+                text = stringResource(Res.string.settings_save_failed),
+                modifier = Modifier.padding(horizontal = GiSpace.x1),
+                style = GiTextStyle.Meta,
+                color = GiTheme.colors.error
+            )
+        }
     }
 }

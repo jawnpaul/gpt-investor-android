@@ -50,7 +50,7 @@ internal fun NavGraphBuilder.conversationNavGraph(
         val state = viewModel.conversation.collectAsState()
         val scope = rememberCoroutineScope()
         val toastState = rememberGiToastState()
-        PracticeResultEffect(toastState)
+        PracticeResultEffect(toastState, navController)
         SectionLinkEffect(viewModel.sectionLinks, navigator)
         LaunchedEffect(Unit) {
             viewModel.actions.onEach { action ->

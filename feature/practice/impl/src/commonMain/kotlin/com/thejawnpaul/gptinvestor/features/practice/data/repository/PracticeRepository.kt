@@ -9,10 +9,12 @@ import com.thejawnpaul.gptinvestor.core.functional.Failure
 import com.thejawnpaul.gptinvestor.core.preferences.AppPreferences
 import com.thejawnpaul.gptinvestor.features.practice.data.paging.PracticeLeaderboardPagingSource
 import com.thejawnpaul.gptinvestor.features.practice.data.paging.PracticeTradesPagingSource
+import com.thejawnpaul.gptinvestor.features.practice.data.remote.AccountResponse
 import com.thejawnpaul.gptinvestor.features.practice.data.remote.CirclesInterestRequest
 import com.thejawnpaul.gptinvestor.features.practice.data.remote.MoneyRemote
 import com.thejawnpaul.gptinvestor.features.practice.data.remote.OrderRemote
 import com.thejawnpaul.gptinvestor.features.practice.data.remote.OrderResponse
+import com.thejawnpaul.gptinvestor.features.practice.data.remote.PickStartingCashRequest
 import com.thejawnpaul.gptinvestor.features.practice.data.remote.PracticeApiService
 import com.thejawnpaul.gptinvestor.features.practice.data.remote.PracticeErrorRemote
 import com.thejawnpaul.gptinvestor.features.practice.data.remote.RealMoneyAskRemote
@@ -23,10 +25,12 @@ import com.thejawnpaul.gptinvestor.features.practice.data.remote.toDomain
 import com.thejawnpaul.gptinvestor.features.practice.data.remote.toRemote
 import com.thejawnpaul.gptinvestor.features.practice.domain.PracticeAvailability
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.ExchangeRates
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.InvestorHolding
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.LeaderboardEntry
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.LeaderboardPage
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.LeaderboardPeriod
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.LeaderboardStanding
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.Money
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.OrderPreview
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.OrderRequest
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.OrderSide
@@ -39,6 +43,7 @@ import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeSugges
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.RealMoneyAnswer
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.RealMoneyAsk
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.RealMoneyCountry
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.ShareCard
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.StockSearchSection
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.TradesPage
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.TradesSummary
@@ -100,12 +105,16 @@ internal class PracticeRepository(private val apiService: PracticeApiService, pr
         emit(write { apiService.cancelOrder(id) })
     }
 
-    override suspend fun saveReason(ticker: String, reasonId: String?): Either<Failure, Unit> {
+    override suspend fun pickStartingCash(amount: Money): Either<Failure, Unit> =
+        writeAccount { apiService.pickStartingCash(PickStartingCashRequest(amount.amount)) }
+
+    override suspend fun saveReason(ticker: String, reasonId: String?): Either<Failure, Unit> =
+        writeAccount { apiService.saveReason(ticker, SaveReasonRequest(reasonId)) }
+
+    private suspend fun writeAccount(send: suspend () -> KtorResponse<AccountResponse>): Either<Failure, Unit> {
         val userId = preferences.userId.first()
         val writesBefore = writes.value
-        val result = call({ apiService.saveReason(ticker, SaveReasonRequest(reasonId)) }) {
-            it.account.toDomain()
-        }
+        val result = call(send) { it.account.toDomain() }
         return when (result) {
             is Either.Left -> result
             is Either.Right -> {
@@ -147,6 +156,19 @@ internal class PracticeRepository(private val apiService: PracticeApiService, pr
     override suspend fun getStanding(period: LeaderboardPeriod): Flow<Either<Failure, LeaderboardStanding>> = flow {
         emit(call({ apiService.getStanding(period.key) }) { it.toDomain() })
     }
+
+    override suspend fun getInvestorHoldings(investorNumber: Long): Either<Failure, List<InvestorHolding>> =
+        call({ apiService.getInvestorHoldings(investorNumber) }) { it.toDomain() }
+
+    override suspend fun getShareCard(card: ShareCard): Either<Failure, ByteArray> = call(
+        {
+            when (card) {
+                is ShareCard.Holding -> apiService.getHoldingShareCard(card.ticker)
+                is ShareCard.Sale -> apiService.getSaleShareCard(card.orderId)
+                is ShareCard.Results -> apiService.getResultsShareCard(card.period.key)
+            }
+        }
+    ) { image -> image.takeIf { it.isNotEmpty() } }
 
     override suspend fun getSuggestions(): Flow<Either<Failure, List<PracticeSuggestion>>> = flow {
         emit(call({ apiService.getSuggestions() }) { it.toDomain() })

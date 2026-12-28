@@ -38,8 +38,10 @@
     <string name="practice_buy_amount">%1$s کے %2$s خریدیں</string>
     <string name="practice_sell_shares">%1$s %2$s بیچیں</string>
     <string name="practice_max">زیادہ سے زیادہ</string>
-    <string name="practice_reason_title">آپ %1$s کیوں خرید رہے ہیں؟</string>
-    <string name="practice_reason_optional">اختیاری</string>
+    <string name="practice_pick_cash_title">اپنی مشقی رقم چنیں</string>
+    <string name="practice_pick_cash_start">%1$s سے شروع کریں</string>
+    <string name="practice_pick_cash_final">یہ بعد میں تبدیل نہیں ہو سکتا۔</string>
+    <string name="practice_pick_cash_failed">شروع نہیں ہو سکا۔ دوبارہ کوشش کریں۔</string>
     <string name="practice_not_real">مشق کی رقم، اصلی نہیں۔</string>
     <string name="practice_failed_buy">مکمل نہیں ہوا۔ کچھ نہیں خریدا گیا۔</string>
     <string name="practice_failed_sell">مکمل نہیں ہوا۔ کچھ نہیں بیچا گیا۔</string>
@@ -87,9 +89,6 @@
     <string name="practice_history_gain_from_sales">فروخت سے منافع</string>
     <string name="practice_history_bought">%1$s خریدا</string>
     <string name="practice_history_sold">%1$s بیچا</string>
-    <string name="practice_history_detail">%1$s · %2$s بحساب %3$s</string>
-    <string name="practice_history_gain">%1$s منافع</string>
-    <string name="practice_history_loss">%1$s نقصان</string>
     <string name="practice_history_opened">اکاؤنٹ کھلا</string>
     <string name="practice_history_opened_detail">%1$s · مشق کی رقم</string>
     <string name="practice_history_today">آج</string>
@@ -114,6 +113,13 @@
     <string name="practice_leaderboard_empty_body">پہلے بننے کے لیے پریکٹس ٹریڈ کریں۔</string>
     <string name="practice_leaderboard_more_error">مزید کھلاڑی لوڈ نہیں ہو سکے۔</string>
     <string name="practice_leaderboard_loading">کھلاڑی لوڈ ہو رہے ہیں</string>
+    <string name="practice_investor_you_title">دوسرے کیا دیکھتے ہیں</string>
+    <string name="practice_investor_add_reason">وجہ شامل کریں</string>
+    <string name="practice_investor_error">ان کے اسٹاکس لوڈ نہیں ہو سکے۔</string>
+    <string name="practice_investor_error_you">آپ کے اسٹاکس لوڈ نہیں ہو سکے۔</string>
+    <string name="practice_investor_empty">ان کے پاس ابھی کوئی اسٹاک نہیں ہے۔</string>
+    <string name="practice_investor_empty_you">آپ کے پاس ابھی کوئی اسٹاک نہیں ہے۔</string>
+    <string name="practice_investor_loading">اسٹاکس لوڈ ہو رہے ہیں</string>
     <string name="practice_real_money_title">کیا آپ یہ اصلی پیسوں سے کریں گے؟</string>
     <string name="practice_real_money_body">ایک چھوٹا سا سوال، تاکہ ہم طے کر سکیں کہ کیا بنانا ہے۔</string>
     <string name="practice_real_money_yes">ہاں</string>
@@ -132,9 +138,9 @@
     <string name="practice_real_money_amount">آپ تقریباً کتنی رقم سے شروع کریں گے؟</string>
     <string name="practice_real_money_send">بھیجیں</string>
     <string name="practice_real_money_thanks">شکریہ، اس سے مدد ملے گی</string>
-    <string name="practice_real_money_hear_first">اگر اصلی پیسوں سے ٹریڈنگ آئی (%1$s) تو سب سے پہلے آپ کو پتا چلے گا۔</string>
+    <string name="practice_real_money_hear_first">کیا آپ سب سے پہلے جاننا چاہتے ہیں اگر اصلی پیسوں سے ٹریڈنگ آئے (%1$s)؟</string>
     <string name="practice_real_money_done">ہو گیا</string>
-    <string name="practice_real_money_will_tell">اگر وہاں اصلی پیسوں سے ٹریڈنگ آئی تو ہم آپ کو بتائیں گے۔</string>
+    <string name="practice_real_money_tell_me">تیار ہونے پر مجھے بتائیں</string>
     <string name="practice_reason_change_title">آپ نے %1$s کیوں خریدا؟</string>
     <string name="practice_reason_save">محفوظ کریں</string>
     <string name="practice_reason_failed">وجہ محفوظ نہیں ہو سکی۔ دوبارہ کوشش کریں۔</string>
@@ -145,4 +151,22 @@
     <string name="practice_circles_failed">جواب محفوظ نہیں ہو سکا۔ دوبارہ کوشش کریں۔</string>
     <string name="practice_circles_thanks_title">شکریہ، اس سے مدد ملے گی</string>
     <string name="practice_circles_thanks_body">سرکلز آ رہے ہیں۔ تیار ہونے پر ہم آپ کو بتائیں گے۔</string>
+    <string name="practice_details_title">آپ کے %1$s</string>
+    <string name="practice_details_bought_today">آج خریدے</string>
+    <string name="practice_sold_on">%1$s کو بیچے</string>
+    <string name="practice_bought_at">خرید قیمت</string>
+    <string name="practice_sold_at">فروخت قیمت</string>
+    <string name="practice_now">ابھی</string>
+    <string name="practice_gain">منافع</string>
+    <string name="practice_loss">نقصان</string>
+    <string name="practice_share">شیئر کریں</string>
+    <string name="practice_share_title">اپنے نتائج شیئر کریں</string>
+    <string name="practice_share_preview_description">اس تصویر کا پیش منظر جو آپ شیئر کریں گے</string>
+    <string name="practice_share_error_title">تصویر لوڈ نہیں ہو سکی</string>
+    <string name="practice_share_error_body">اپنا کنکشن چیک کریں اور دوبارہ کوشش کریں۔</string>
+    <string name="practice_share_rank">میرا درجہ شیئر کریں</string>
+    <plurals name="practice_held_days">
+        <item quantity="one">%1$d دن سے پاس</item>
+        <item quantity="other">%1$d دن سے پاس</item>
+    </plurals>
 </resources>

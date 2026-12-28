@@ -24,7 +24,8 @@ sealed interface PortfolioContent {
         val waitingOrders: List<WaitingOrderUi>,
         val holdings: List<PortfolioStockUi>,
         val tradeCount: Int?,
-        val leaderboardRank: Int? = null
+        val leaderboardRank: Int? = null,
+        val canShare: Boolean = false
     ) : PortfolioContent
 }
 

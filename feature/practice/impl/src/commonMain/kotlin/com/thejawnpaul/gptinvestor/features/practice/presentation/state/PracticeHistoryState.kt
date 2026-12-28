@@ -2,6 +2,7 @@ package com.thejawnpaul.gptinvestor.features.practice.presentation.state
 
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.Money
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.OrderSide
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.TradeDetails
 import kotlin.time.Instant
 
 enum class HistoryFilter(val side: OrderSide?) { All(null), Buys(OrderSide.Buy), Sells(OrderSide.Sell) }
@@ -30,7 +31,8 @@ sealed interface HistoryItem {
         val shares: String,
         val price: Money,
         val total: Money,
-        val gain: Money?
+        val gain: Money?,
+        val sale: TradeDetails? = null
     ) : HistoryItem {
         override val key: String = id
     }

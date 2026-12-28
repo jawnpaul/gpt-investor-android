@@ -80,9 +80,9 @@ import com.thejawnpaul.gptinvestor.practice.practice_real_money_no_countries_bod
 import com.thejawnpaul.gptinvestor.practice.practice_real_money_no_countries_title
 import com.thejawnpaul.gptinvestor.practice.practice_real_money_not_yet
 import com.thejawnpaul.gptinvestor.practice.practice_real_money_send
+import com.thejawnpaul.gptinvestor.practice.practice_real_money_tell_me
 import com.thejawnpaul.gptinvestor.practice.practice_real_money_thanks
 import com.thejawnpaul.gptinvestor.practice.practice_real_money_title
-import com.thejawnpaul.gptinvestor.practice.practice_real_money_will_tell
 import com.thejawnpaul.gptinvestor.practice.practice_real_money_yes
 import com.thejawnpaul.gptinvestor.theme.GiIconSize
 import com.thejawnpaul.gptinvestor.theme.GiMotion
@@ -147,9 +147,7 @@ internal fun RealMoneySheet(sheet: RealMoneySheetUi, onEvent: (RealMoneyEvent) -
         subtitle = when (step) {
             RealMoneyStepUi.Question -> stringResource(Res.string.practice_real_money_body)
             is RealMoneyStepUi.Thanks -> stringResource(Res.string.practice_real_money_hear_first, step.place)
-            is RealMoneyStepUi.Market, is RealMoneyStepUi.Country ->
-                stringResource(Res.string.practice_real_money_will_tell).takeUnless { isTypingCountry }
-            is RealMoneyStepUi.Amount -> null
+            is RealMoneyStepUi.Pick -> null
         },
         subtitleStyle = GiSheetSubtitle.Below,
         sheetState = sheetState,
@@ -187,11 +185,19 @@ internal fun RealMoneySheet(sheet: RealMoneySheetUi, onEvent: (RealMoneyEvent) -
                     label = stringResource(Res.string.practice_real_money_amount),
                     onSelect = { onEvent(RealMoneyEvent.Select(it)) }
                 )
-                is RealMoneyStepUi.Thanks -> GiButton(
-                    text = stringResource(Res.string.practice_real_money_done),
-                    onClick = { onEvent(RealMoneyEvent.Done) },
-                    modifier = Modifier.fillMaxWidth()
-                )
+                is RealMoneyStepUi.Thanks -> Column(verticalArrangement = Arrangement.spacedBy(GiSpace.x2)) {
+                    GiButton(
+                        text = stringResource(Res.string.practice_real_money_tell_me),
+                        onClick = { onEvent(RealMoneyEvent.TellMe) },
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    GiButton(
+                        text = stringResource(Res.string.practice_real_money_done),
+                        onClick = { onEvent(RealMoneyEvent.Done) },
+                        modifier = Modifier.fillMaxWidth(),
+                        variant = GiButtonVariant.Secondary
+                    )
+                }
             }
         }
         if (step is RealMoneyStepUi.Pick && !isTypingCountry) {

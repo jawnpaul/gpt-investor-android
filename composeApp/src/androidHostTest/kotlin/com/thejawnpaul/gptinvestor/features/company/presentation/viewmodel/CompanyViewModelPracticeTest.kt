@@ -177,6 +177,28 @@ class CompanyViewModelPracticeTest {
     }
 
     @Test
+    fun `should skip the intro when the starting amount can still be picked`() = runTest(testDispatcher) {
+        stock.value = tradable.copy(canPickStartingCash = true)
+        val vm = subscribedViewModel()
+
+        vm.handleCompanyDetailEvent(CompanyDetailEvent.TradePractice)
+        advanceUntilIdle()
+
+        assertThat(vm.selectedCompany.value.showPracticeIntro).isFalse()
+        verify { practiceTrading.openTrade(any()) }
+    }
+
+    @Test
+    fun `should open the shares sheet for the page's stock`() = runTest(testDispatcher) {
+        stock.value = tradable.copy(holding = HeldShares("2", 1.5), isNewPractiser = false)
+        val vm = subscribedViewModel()
+
+        vm.handleCompanyDetailEvent(CompanyDetailEvent.OpenPracticeHolding)
+
+        verify { practiceTrading.openHolding("JNJ", "company") }
+    }
+
+    @Test
     fun `should open the reason sheet for the page's stock`() = runTest(testDispatcher) {
         stock.value = tradable.copy(holding = HeldShares("2", 1.5, canGiveReason = true), isNewPractiser = false)
         val vm = subscribedViewModel()
@@ -184,7 +206,7 @@ class CompanyViewModelPracticeTest {
         vm.handleCompanyDetailEvent(CompanyDetailEvent.ChangePracticeReason)
         advanceUntilIdle()
 
-        verify { practiceTrading.openReason("JNJ") }
+        verify { practiceTrading.openReason("JNJ", "company") }
     }
 
     @Test

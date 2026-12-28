@@ -122,7 +122,9 @@ class SectionCardsController(
             !stock.canTrade || stock.startingCash == null ->
                 _links.trySend(action.deepLink ?: "$COMPANY_LINK${action.ticker}")
 
-            stock.isNewPractiser && appPreferences.hasPracticeIntroSeen.first() != true -> {
+            stock.isNewPractiser &&
+                !stock.canPickStartingCash &&
+                appPreferences.hasPracticeIntroSeen.first() != true -> {
                 log(EVENT_PRACTICE_INTRO_SHOWN, request.ticker)
                 _state.update { it.copy(intro = PracticeIntroUi(request, stock.startingCash)) }
             }

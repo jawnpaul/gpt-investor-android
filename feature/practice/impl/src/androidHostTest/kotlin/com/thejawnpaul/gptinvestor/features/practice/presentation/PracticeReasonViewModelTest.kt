@@ -6,15 +6,18 @@ import com.thejawnpaul.gptinvestor.core.functional.Either
 import com.thejawnpaul.gptinvestor.core.functional.Failure
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeFailure
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeReason
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.ReasonRequest
 import com.thejawnpaul.gptinvestor.features.practice.presentation.FakePracticeRepository.Companion.account
 import com.thejawnpaul.gptinvestor.features.practice.presentation.FakePracticeRepository.Companion.holding
 import com.thejawnpaul.gptinvestor.features.practice.presentation.FakePracticeRepository.SavedReason
 import com.thejawnpaul.gptinvestor.features.practice.presentation.state.TradeNotice
+import com.thejawnpaul.gptinvestor.features.practice.presentation.viewmodel.EVENT_PRACTICE_REASON_ASKED
 import com.thejawnpaul.gptinvestor.features.practice.presentation.viewmodel.EVENT_PRACTICE_REASON_SAVED
 import com.thejawnpaul.gptinvestor.features.practice.presentation.viewmodel.PracticeReasonEvent
 import com.thejawnpaul.gptinvestor.features.practice.presentation.viewmodel.PracticeReasonViewModel
 import io.mockk.mockk
 import io.mockk.verify
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.update
@@ -50,10 +53,10 @@ class PracticeReasonViewModelTest {
         Dispatchers.resetMain()
     }
 
-    private fun TestScope.open(ticker: String = "JNJ"): PracticeReasonViewModel {
+    private fun TestScope.open(ticker: String = "JNJ", source: String = "company"): PracticeReasonViewModel {
         val vm = PracticeReasonViewModel(repository, analyticsLogger)
         backgroundScope.launch { vm.state.collect { } }
-        send(vm, PracticeReasonEvent.Open(ticker))
+        send(vm, PracticeReasonEvent.Open(ReasonRequest(ticker, source)))
         return vm
     }
 
@@ -90,7 +93,24 @@ class PracticeReasonViewModelTest {
         assertThat(repository.savedReasons).containsExactly(SavedReason("JNJ", "growth"))
         assertThat(vm.state.value.sheet).isNull()
         verify {
-            analyticsLogger.logEvent(EVENT_PRACTICE_REASON_SAVED, mapOf("ticker" to "JNJ", "reason_id" to "growth"))
+            analyticsLogger.logEvent(
+                EVENT_PRACTICE_REASON_SAVED,
+                mapOf("ticker" to "JNJ", "source" to "company", "reason_id" to "growth")
+            )
+        }
+    }
+
+    @Test
+    fun `should log where the sheet was opened from`() = runTest(testDispatcher) {
+        val vm = open(source = "leaderboard")
+        send(vm, PracticeReasonEvent.Toggle("growth"))
+        send(vm, PracticeReasonEvent.Save)
+
+        verify {
+            analyticsLogger.logEvent(
+                EVENT_PRACTICE_REASON_SAVED,
+                mapOf("ticker" to "JNJ", "source" to "leaderboard", "reason_id" to "growth")
+            )
         }
     }
 
@@ -133,6 +153,61 @@ class PracticeReasonViewModelTest {
         assertThat(vm.sheet.notice).isEqualTo(TradeNotice.Offline)
         assertThat(vm.picked).containsExactly("growth")
         assertThat(vm.sheet.canSave).isTrue()
+        verify(exactly = 0) { analyticsLogger.logEvent(any(), any()) }
+    }
+
+    private data class Asked(val vm: PracticeReasonViewModel, val done: CompletableDeferred<Unit>)
+
+    private fun TestScope.askAfterBuying(): Asked {
+        val vm = PracticeReasonViewModel(repository, analyticsLogger)
+        backgroundScope.launch { vm.state.collect { } }
+        val done = CompletableDeferred<Unit>()
+        vm.askAfterBuying("JNJ") { done.complete(Unit) }
+        advanceUntilIdle()
+        return Asked(vm, done)
+    }
+
+    @Test
+    fun `should ask after buying and wait until the sheet closes`() = runTest(testDispatcher) {
+        repository.account.value = account(holdings = listOf(holding("JNJ", "2")))
+        val (vm, asking) = askAfterBuying()
+
+        assertThat(vm.picked).isEmpty()
+        assertThat(asking.isCompleted).isFalse()
+        verify { analyticsLogger.logEvent(EVENT_PRACTICE_REASON_ASKED, mapOf("ticker" to "JNJ")) }
+
+        send(vm, PracticeReasonEvent.Dismiss)
+        assertThat(asking.isCompleted).isTrue()
+        assertThat(repository.savedReasons).isEmpty()
+    }
+
+    @Test
+    fun `should finish asking once the reason is saved`() = runTest(testDispatcher) {
+        repository.account.value = account(holdings = listOf(holding("JNJ", "2")))
+        val (vm, asking) = askAfterBuying()
+        send(vm, PracticeReasonEvent.Toggle("growth"))
+        send(vm, PracticeReasonEvent.Save)
+
+        assertThat(asking.isCompleted).isTrue()
+        verify {
+            analyticsLogger.logEvent(
+                EVENT_PRACTICE_REASON_SAVED,
+                mapOf("ticker" to "JNJ", "source" to "after_buy", "reason_id" to "growth")
+            )
+        }
+    }
+
+    @Test
+    fun `should not ask after buying when a reason is saved or none are offered`() = runTest(testDispatcher) {
+        val (saved, first) = askAfterBuying()
+        assertThat(saved.state.value.sheet).isNull()
+        assertThat(first.isCompleted).isTrue()
+
+        repository.account.value = account(holdings = listOf(holding("JNJ", "2")))
+        repository.access.update { it.copy(buyReasons = emptyList()) }
+        val (none, second) = askAfterBuying()
+        assertThat(none.state.value.sheet).isNull()
+        assertThat(second.isCompleted).isTrue()
         verify(exactly = 0) { analyticsLogger.logEvent(any(), any()) }
     }
 }

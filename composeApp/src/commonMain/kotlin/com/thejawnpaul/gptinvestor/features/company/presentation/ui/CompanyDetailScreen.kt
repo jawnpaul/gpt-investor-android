@@ -489,7 +489,8 @@ private fun CompanyDetailBriefContent(
                         PracticePosition(
                             holding = practice.holding,
                             waitingOrder = practice.waitingOrder,
-                            onClick = { onEvent(CompanyDetailEvent.OpenPracticePortfolio) },
+                            onHoldingClick = { onEvent(CompanyDetailEvent.OpenPracticeHolding) },
+                            onWaitingClick = { onEvent(CompanyDetailEvent.OpenPracticePortfolio) },
                             onReasonClick = { onEvent(CompanyDetailEvent.ChangePracticeReason) },
                             modifier = practiceItemMotion()
                         )

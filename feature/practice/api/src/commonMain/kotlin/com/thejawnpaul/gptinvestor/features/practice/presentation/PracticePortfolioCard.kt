@@ -30,6 +30,7 @@ import com.thejawnpaul.gptinvestor.practice.api.practice_card_sells
 import com.thejawnpaul.gptinvestor.practice.api.practice_portfolio
 import com.thejawnpaul.gptinvestor.practice.api.practice_portfolio_metal
 import com.thejawnpaul.gptinvestor.practice.api.practice_sell_waiting
+import com.thejawnpaul.gptinvestor.practice.api.practice_share_results
 import com.thejawnpaul.gptinvestor.theme.GiMotion
 import com.thejawnpaul.gptinvestor.theme.GiRadius
 import com.thejawnpaul.gptinvestor.theme.GiSpace
@@ -49,7 +50,8 @@ fun PracticePortfolioCard(
     returnPct: Double,
     modifier: Modifier = Modifier,
     waitingOrder: WaitingOrder? = null,
-    onClick: (() -> Unit)? = null
+    onClick: (() -> Unit)? = null,
+    onShare: (() -> Unit)? = null
 ) {
     val colors = GiTheme.colors
     val interactionSource = remember { MutableInteractionSource() }
@@ -77,11 +79,23 @@ fun PracticePortfolioCard(
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(GiSpace.x1)) {
-            GiText(
-                text = stringResource(Res.string.practice_portfolio),
-                style = GiTextStyle.MetaRelaxed,
-                color = colors.body
-            )
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(GiSpace.x3),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                GiText(
+                    text = stringResource(Res.string.practice_portfolio),
+                    style = GiTextStyle.MetaRelaxed,
+                    color = colors.body
+                )
+                if (onShare != null) {
+                    PracticeShareIcon(
+                        contentDescription = stringResource(Res.string.practice_share_results),
+                        onClick = onShare,
+                        tint = colors.body
+                    )
+                }
+            }
             GiText(text = formatMoney(total), style = GiTextStyle.PageTitle, maxLines = 1)
             if (waitingOrder != null) {
                 WaitingLine(waitingOrder)

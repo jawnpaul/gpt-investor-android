@@ -38,8 +38,10 @@
     <string name="practice_buy_amount">Buy %1$s of %2$s</string>
     <string name="practice_sell_shares">Sell %1$s %2$s</string>
     <string name="practice_max">Max</string>
-    <string name="practice_reason_title">Why are you buying %1$s?</string>
-    <string name="practice_reason_optional">Optional</string>
+    <string name="practice_pick_cash_title">Pick your practice money</string>
+    <string name="practice_pick_cash_start">Start with %1$s</string>
+    <string name="practice_pick_cash_final">You can’t change this later.</string>
+    <string name="practice_pick_cash_failed">Couldn’t start. Try again.</string>
     <string name="practice_not_real">Practice money, not real.</string>
     <string name="practice_failed_buy">Didn’t go through. Nothing was bought.</string>
     <string name="practice_failed_sell">Didn’t go through. Nothing was sold.</string>
@@ -87,9 +89,6 @@
     <string name="practice_history_gain_from_sales">Gain from sales</string>
     <string name="practice_history_bought">Bought %1$s</string>
     <string name="practice_history_sold">Sold %1$s</string>
-    <string name="practice_history_detail">%1$s · %2$s at %3$s</string>
-    <string name="practice_history_gain">%1$s gain</string>
-    <string name="practice_history_loss">%1$s loss</string>
     <string name="practice_history_opened">Account opened</string>
     <string name="practice_history_opened_detail">%1$s · Practice cash</string>
     <string name="practice_history_today">Today</string>
@@ -114,6 +113,13 @@
     <string name="practice_leaderboard_empty_body">Make a practice trade to be the first.</string>
     <string name="practice_leaderboard_more_error">Couldn’t load more players.</string>
     <string name="practice_leaderboard_loading">Loading players</string>
+    <string name="practice_investor_you_title">What others see</string>
+    <string name="practice_investor_add_reason">Add a reason</string>
+    <string name="practice_investor_error">Couldn’t load their stocks.</string>
+    <string name="practice_investor_error_you">Couldn’t load your stocks.</string>
+    <string name="practice_investor_empty">They hold no stocks right now.</string>
+    <string name="practice_investor_empty_you">You hold no stocks right now.</string>
+    <string name="practice_investor_loading">Loading stocks</string>
     <string name="practice_real_money_title">Would you do this with real money?</string>
     <string name="practice_real_money_body">One quick question to help us decide what to build.</string>
     <string name="practice_real_money_yes">Yes</string>
@@ -132,9 +138,9 @@
     <string name="practice_real_money_amount">About how much would you start with?</string>
     <string name="practice_real_money_send">Send</string>
     <string name="practice_real_money_thanks">Thanks, that helps</string>
-    <string name="practice_real_money_hear_first">If real-money trading comes to %1$s, you’ll hear first.</string>
+    <string name="practice_real_money_hear_first">Want to hear first if real-money trading comes to %1$s?</string>
     <string name="practice_real_money_done">Done</string>
-    <string name="practice_real_money_will_tell">We’ll tell you if real-money trading comes there.</string>
+    <string name="practice_real_money_tell_me">Tell me when it’s ready</string>
     <string name="practice_reason_change_title">Why did you buy %1$s?</string>
     <string name="practice_reason_save">Save</string>
     <string name="practice_reason_failed">Couldn’t save your reason. Try again.</string>
@@ -145,4 +151,22 @@
     <string name="practice_circles_failed">Couldn’t save your answer. Try again.</string>
     <string name="practice_circles_thanks_title">Thanks, that helps</string>
     <string name="practice_circles_thanks_body">Circles are coming. We’ll tell you when they’re ready.</string>
+    <string name="practice_details_title">Your %1$s</string>
+    <string name="practice_details_bought_today">Bought today</string>
+    <string name="practice_sold_on">Sold %1$s</string>
+    <string name="practice_bought_at">Bought at</string>
+    <string name="practice_sold_at">Sold at</string>
+    <string name="practice_now">Now</string>
+    <string name="practice_gain">Gain</string>
+    <string name="practice_loss">Loss</string>
+    <string name="practice_share">Share</string>
+    <string name="practice_share_title">Share your results</string>
+    <string name="practice_share_preview_description">Preview of the image you’ll share</string>
+    <string name="practice_share_error_title">Couldn’t load the image</string>
+    <string name="practice_share_error_body">Check your connection and try again.</string>
+    <string name="practice_share_rank">Share my rank</string>
+    <plurals name="practice_held_days">
+        <item quantity="one">Held %1$d day</item>
+        <item quantity="other">Held %1$d days</item>
+    </plurals>
 </resources>

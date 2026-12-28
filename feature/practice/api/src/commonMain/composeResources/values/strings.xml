@@ -20,4 +20,5 @@
     <string name="practice_why_bought">Why you bought</string>
     <string name="practice_add_reason">Add a reason</string>
     <string name="practice_you_hold">You hold %1$s shares</string>
+    <string name="practice_share_results">Share my results</string>
 </resources>

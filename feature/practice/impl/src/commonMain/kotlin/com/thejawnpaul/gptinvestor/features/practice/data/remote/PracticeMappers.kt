@@ -5,6 +5,7 @@ import com.thejawnpaul.gptinvestor.features.practice.domain.model.CirclesQuestio
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.ExchangeRate
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.ExchangeRates
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.Holding
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.InvestorHolding
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.LeaderboardEntry
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.LeaderboardPage
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.LeaderboardPeriod
@@ -29,6 +30,7 @@ import com.thejawnpaul.gptinvestor.features.practice.domain.model.RealMoneyAsk
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.RealMoneyCountry
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.RealMoneyMarket
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.SearchSectionKind
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.StartingCashChoice
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.StockSearchSection
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.SuggestionReason
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.TradesPage
@@ -67,7 +69,9 @@ internal fun MarketsResponse.toDomain() = PracticeAccess(
         )
     },
     startingCash = startingCash?.toDomain(),
-    buyReasons = buyReasons.orEmpty().mapNotNull { it.toDomain() }
+    buyReasons = buyReasons.orEmpty().mapNotNull { it.toDomain() },
+    leaderboardHoldings = leaderboardHoldings,
+    shareCards = shareCards
 )
 
 private fun ReasonRemote.toDomain(): PracticeReason? {
@@ -91,8 +95,24 @@ internal fun AccountRemote.toDomain() = PracticeAccount(
     holdings = holdings.map { it.toDomain() },
     openOrders = openOrders.mapNotNull { it.toDomain() },
     tradeCount = tradeCount,
-    circlesQuestion = circlesQuestion?.toDomain()
+    circlesQuestion = circlesQuestion?.toDomain(),
+    startingCashChoice = startingCashChoice?.toDomain()
 )
+
+private fun StartingCashChoiceRemote.toDomain(): StartingCashChoice? {
+    val min = min?.toDomain() ?: return null
+    val max = max?.toDomain() ?: return null
+    val step = step?.toDomain() ?: return null
+    if (min.amount >= max.amount || step.amount <= 0) return null
+    val range = min.amount..max.amount
+    return StartingCashChoice(
+        min = min,
+        max = max,
+        step = step,
+        suggested = suggested?.toDomain()?.takeIf { it.amount in range } ?: min,
+        quickPicks = quickPicks.orEmpty().map { it.toDomain() }.filter { it.amount in range }
+    )
+}
 
 private fun CirclesQuestionRemote.toDomain(): CirclesQuestion? = options.orEmpty().mapNotNull { option ->
     val id = option.id ?: return@mapNotNull null
@@ -222,6 +242,16 @@ internal fun LeaderboardResponse.toDomain(): LeaderboardPage? {
                 countryFlag = it.countryFlag
             )
         }
+    )
+}
+
+internal fun InvestorHoldingsResponse.toDomain(): List<InvestorHolding> = holdings.map {
+    InvestorHolding(
+        ticker = it.ticker,
+        name = it.name,
+        logoUrl = it.logoUrl?.takeIf { url -> url.isNotBlank() },
+        gainPct = it.gainPct,
+        reason = it.reason?.toDomain()
     )
 }
 

@@ -13,7 +13,9 @@ interface PracticeTrading {
 
     fun openTrade(request: TradeRequest)
 
-    fun openReason(ticker: String)
+    fun openReason(ticker: String, source: String)
+
+    fun openHolding(ticker: String, source: String)
 
     val results: Flow<TradeMessage>
 
@@ -26,16 +28,23 @@ interface PracticeTrading {
 
 data class PortfolioSummary(val total: Money, val returnPct: Double, val waitingOrder: WaitingOrder?)
 
-data class TradeMessage(val text: String, val isQueued: Boolean)
+data class TradeMessage(val text: String, val isQueued: Boolean, val action: TradeMessageAction? = null)
 
-data class TradeRequest(val ticker: String, val market: String, val source: String)
+sealed interface TradeMessageAction {
+    data object ViewPortfolio : TradeMessageAction
+
+    data class Share(val run: () -> Unit) : TradeMessageAction
+}
+
+data class TradeRequest(val ticker: String, val market: String, val source: String, val sell: Boolean = false)
 
 data class PracticeStock(
     val canTrade: Boolean,
     val holding: HeldShares?,
     val waitingOrder: WaitingOrder?,
     val isNewPractiser: Boolean,
-    val startingCash: Money? = null
+    val startingCash: Money? = null,
+    val canPickStartingCash: Boolean = false
 ) {
     companion object {
         val None = PracticeStock(canTrade = false, holding = null, waitingOrder = null, isNewPractiser = false)

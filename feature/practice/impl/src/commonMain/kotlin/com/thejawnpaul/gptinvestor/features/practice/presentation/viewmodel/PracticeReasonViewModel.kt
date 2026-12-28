@@ -7,6 +7,7 @@ import com.thejawnpaul.gptinvestor.core.functional.Either
 import com.thejawnpaul.gptinvestor.core.functional.Failure
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeFailure
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeReason
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.ReasonRequest
 import com.thejawnpaul.gptinvestor.features.practice.domain.repository.IPracticeRepository
 import com.thejawnpaul.gptinvestor.features.practice.presentation.state.PracticeReasonUiState
 import com.thejawnpaul.gptinvestor.features.practice.presentation.state.ReasonChoice
@@ -24,7 +25,7 @@ import org.koin.core.annotation.KoinViewModel
 import org.koin.core.annotation.Provided
 
 sealed interface PracticeReasonEvent {
-    data class Open(val ticker: String) : PracticeReasonEvent
+    data class Open(val request: ReasonRequest) : PracticeReasonEvent
 
     data class Toggle(val id: String) : PracticeReasonEvent
 
@@ -47,7 +48,7 @@ internal class PracticeReasonViewModel(
 
     fun handleEvent(event: PracticeReasonEvent) {
         when (event) {
-            is PracticeReasonEvent.Open -> open(event.ticker)
+            is PracticeReasonEvent.Open -> viewModelScope.launch { open(event.request.ticker, event.request.source) }
             is PracticeReasonEvent.Toggle -> draft.update { d ->
                 if (d == null || d.saving) d else d.copy(picked = event.id.takeIf { it != d.picked })
             }
@@ -56,19 +57,34 @@ internal class PracticeReasonViewModel(
         }
     }
 
-    private fun open(ticker: String) {
+    fun askAfterBuying(ticker: String, onDone: () -> Unit) {
         viewModelScope.launch {
-            val holding = repository.account.first()?.holdings
-                ?.firstOrNull { it.ticker.equals(ticker, ignoreCase = true) } ?: return@launch
-            val reasons = repository.access.first().buyReasons
-            if (reasons.isEmpty()) return@launch
-            draft.value = ReasonDraft(
-                ticker = holding.ticker,
-                reasons = reasons,
-                saved = holding.reason?.id,
-                picked = holding.reason?.id
-            )
+            askAndWait(ticker)
+            onDone()
         }
+    }
+
+    private suspend fun askAndWait(ticker: String) {
+        if (holding(ticker)?.reason != null || !open(ticker, SOURCE_AFTER_BUY)) return
+        analyticsLogger.logEvent(eventName = EVENT_PRACTICE_REASON_ASKED, params = mapOf("ticker" to ticker))
+        draft.first { it == null }
+    }
+
+    private suspend fun holding(ticker: String) = repository.account.first()?.holdings
+        ?.firstOrNull { it.ticker.equals(ticker, ignoreCase = true) }
+
+    private suspend fun open(ticker: String, source: String): Boolean {
+        val holding = holding(ticker) ?: return false
+        val reasons = repository.access.first().buyReasons
+        if (reasons.isEmpty()) return false
+        draft.value = ReasonDraft(
+            ticker = holding.ticker,
+            source = source,
+            reasons = reasons,
+            saved = holding.reason?.id,
+            picked = holding.reason?.id
+        )
+        return true
     }
 
     private fun save() {
@@ -83,6 +99,7 @@ internal class PracticeReasonViewModel(
                     eventName = EVENT_PRACTICE_REASON_SAVED,
                     params = buildMap {
                         put("ticker", current.ticker)
+                        put("source", current.source)
                         current.picked?.let { put("reason_id", it) }
                     }
                 )
@@ -103,6 +120,7 @@ internal class PracticeReasonViewModel(
 
     private data class ReasonDraft(
         val ticker: String,
+        val source: String,
         val reasons: List<PracticeReason>,
         val saved: String?,
         val picked: String?,
@@ -122,7 +140,9 @@ internal class PracticeReasonViewModel(
 
     private companion object {
         const val STOP_TIMEOUT_MS = 5_000L
+        const val SOURCE_AFTER_BUY = "after_buy"
     }
 }
 
+internal const val EVENT_PRACTICE_REASON_ASKED = "practice-reason-asked"
 internal const val EVENT_PRACTICE_REASON_SAVED = "practice-reason-saved"

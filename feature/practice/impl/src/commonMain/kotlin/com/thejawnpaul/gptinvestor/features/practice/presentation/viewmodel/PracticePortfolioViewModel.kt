@@ -70,6 +70,7 @@ internal class PracticePortfolioViewModel(
     private val suggestions = MutableStateFlow<List<PracticeSuggestion>>(emptyList())
     private val cancel = MutableStateFlow<CancelDraft?>(null)
     private val rank = MutableStateFlow<Int?>(null)
+    private val hero = combine(rank, repository.access) { rank, access -> HeroExtras(rank, access.shareCards) }
     private var refreshJob: Job? = null
     private var cancelJob: Job? = null
     private var rankJob: Job? = null
@@ -87,11 +88,11 @@ internal class PracticePortfolioViewModel(
     }
 
     val state: StateFlow<PracticePortfolioUiState> =
-        combine(repository.account, load, suggestions, cancel, rank) { account, load, suggestions, cancel, rank ->
+        combine(repository.account, load, suggestions, cancel, hero) { account, load, suggestions, cancel, hero ->
             val now = Clock.System.now()
             PracticePortfolioUiState(
                 content = when {
-                    account != null -> account.toContent(suggestions, now, rank)
+                    account != null -> account.toContent(suggestions, now, hero)
                     load == Load.Failed -> PortfolioContent.Error
                     else -> PortfolioContent.Loading
                 },
@@ -171,9 +172,9 @@ internal class PracticePortfolioViewModel(
         }
     }
 
-    private data class CancelDraft(val id: String, val isCancelling: Boolean)
-
     private enum class Load { Loading, Loaded, Failed }
+
+    private data class CancelDraft(val id: String, val isCancelling: Boolean)
 
     private companion object {
         const val STOP_TIMEOUT_MS = 5_000L
@@ -181,9 +182,11 @@ internal class PracticePortfolioViewModel(
     }
 }
 
+private data class HeroExtras(val rank: Int?, val canShare: Boolean)
+
 private fun PracticeAccount.isEmpty() = holdings.isEmpty() && openOrders.none { it.status == OrderStatus.Queued }
 
-private fun PracticeAccount.toContent(suggestions: List<PracticeSuggestion>, now: Instant, rank: Int?) =
+private fun PracticeAccount.toContent(suggestions: List<PracticeSuggestion>, now: Instant, hero: HeroExtras) =
     if (isEmpty()) {
         PortfolioContent.Empty(
             cash = cash,
@@ -205,7 +208,8 @@ private fun PracticeAccount.toContent(suggestions: List<PracticeSuggestion>, now
             returnPct = valuation.returnPct,
             cash = cash,
             tradeCount = tradeCount,
-            leaderboardRank = rank,
+            leaderboardRank = hero.rank,
+            canShare = hero.canShare,
             waitingOrders = openOrders.filter { it.status == OrderStatus.Queued }.map { it.toUi(now) },
             holdings = holdings.sortedByDescending { it.value.amount }.map {
                 PortfolioStockUi(

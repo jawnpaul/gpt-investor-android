@@ -11,6 +11,10 @@ import com.thejawnpaul.gptinvestor.core.navigation.Navigator
 import com.thejawnpaul.gptinvestor.core.navigation.Page
 import com.thejawnpaul.gptinvestor.core.navigation.PageProvider
 import com.thejawnpaul.gptinvestor.features.practice.PracticeRoutes
+import com.thejawnpaul.gptinvestor.features.practice.domain.PracticeTradingService
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.DetailsRequest
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.ShareCard
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.ShareRequest
 import com.thejawnpaul.gptinvestor.features.practice.presentation.ui.PracticeFindStockScreen
 import com.thejawnpaul.gptinvestor.features.practice.presentation.ui.PracticeHistoryScreen
 import com.thejawnpaul.gptinvestor.features.practice.presentation.ui.PracticeLeaderboardScreen
@@ -20,6 +24,7 @@ import com.thejawnpaul.gptinvestor.features.practice.presentation.viewmodel.Prac
 import com.thejawnpaul.gptinvestor.features.practice.presentation.viewmodel.PracticeHistoryViewModel
 import com.thejawnpaul.gptinvestor.features.practice.presentation.viewmodel.PracticeLeaderboardAction
 import com.thejawnpaul.gptinvestor.features.practice.presentation.viewmodel.PracticeLeaderboardViewModel
+import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.annotation.Single
 
@@ -50,6 +55,7 @@ private fun FindStockPage(navigator: Navigator) {
 @Composable
 private fun HistoryPage(navigator: Navigator) {
     val viewModel = koinViewModel<PracticeHistoryViewModel>()
+    val trading = koinInject<PracticeTradingService>()
     val state by viewModel.state.collectAsState()
     val trades = state.openedFilters.associateWith { filter ->
         key(filter) { viewModel.trades.getValue(filter).collectAsLazyPagingItems() }
@@ -57,6 +63,7 @@ private fun HistoryPage(navigator: Navigator) {
     LaunchedEffect(viewModel) {
         viewModel.actions.collect { action ->
             when (action) {
+                is PracticeHistoryAction.OpenDetails -> trading.openDetails(action.request)
                 is PracticeHistoryAction.OpenCompany -> navigator.navigate(CompanyRoutes.detail(action.ticker))
                 PracticeHistoryAction.GoBack -> navigator.popBackStack()
             }
@@ -73,6 +80,7 @@ private fun HistoryPage(navigator: Navigator) {
 @Composable
 private fun LeaderboardPage(navigator: Navigator) {
     val viewModel = koinViewModel<PracticeLeaderboardViewModel>()
+    val trading = koinInject<PracticeTradingService>()
     val state by viewModel.state.collectAsState()
     val players = state.openedPeriods.associateWith { period ->
         key(period) { viewModel.players.getValue(period).collectAsLazyPagingItems() }
@@ -80,6 +88,10 @@ private fun LeaderboardPage(navigator: Navigator) {
     LaunchedEffect(viewModel) {
         viewModel.actions.collect { action ->
             when (action) {
+                is PracticeLeaderboardAction.OpenCompany -> navigator.navigate(CompanyRoutes.detail(action.ticker))
+                is PracticeLeaderboardAction.OpenHolding ->
+                    trading.openDetails(DetailsRequest.Holding(action.ticker, SOURCE_LEADERBOARD))
+                is PracticeLeaderboardAction.OpenReason -> trading.openReason(action.ticker, SOURCE_LEADERBOARD)
                 PracticeLeaderboardAction.GoBack -> navigator.popBackStack()
             }
         }
@@ -87,6 +99,9 @@ private fun LeaderboardPage(navigator: Navigator) {
     PracticeLeaderboardScreen(
         state = state,
         players = players[state.period] ?: return,
-        onEvent = viewModel::handleEvent
+        onEvent = viewModel::handleEvent,
+        onShare = { trading.share(ShareRequest(ShareCard.Results(state.period), SOURCE_LEADERBOARD)) }
     )
 }
+
+private const val SOURCE_LEADERBOARD = "leaderboard"

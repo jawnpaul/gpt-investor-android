@@ -69,6 +69,8 @@ fun SetUpNavGraph(
             override val navigator: Navigator = navigator
 
             override fun showMessage(message: String) = platformActions.showMessage(message)
+
+            override suspend fun shareImage(png: ByteArray, text: String) = platformActions.shareImage(png, text)
         }
     }
 
@@ -128,6 +130,7 @@ fun SetUpNavGraph(
                         profileNavGraph(navController, platformActions)
                         pages.forEach { page ->
                             composable(page.route, page.arguments, page.deepLinks) { entry ->
+                                PracticeResultEffect(toastState, navController)
                                 page.content(pageScope, entry)
                             }
                         }

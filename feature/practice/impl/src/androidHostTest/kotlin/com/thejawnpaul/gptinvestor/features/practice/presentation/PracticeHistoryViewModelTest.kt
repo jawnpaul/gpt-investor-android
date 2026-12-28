@@ -5,6 +5,7 @@ import app.cash.turbine.test
 import com.google.common.truth.Truth.assertThat
 import com.thejawnpaul.gptinvestor.analytics.AnalyticsLogger
 import com.thejawnpaul.gptinvestor.core.functional.Either
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.DetailsRequest
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.Money
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.OrderFill
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.OrderSide
@@ -13,11 +14,13 @@ import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeOrder
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.TradesPage
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.TradesSummary
 import com.thejawnpaul.gptinvestor.features.practice.presentation.FakePracticeRepository.Companion.account
+import com.thejawnpaul.gptinvestor.features.practice.presentation.FakePracticeRepository.Companion.holding
 import com.thejawnpaul.gptinvestor.features.practice.presentation.FakePracticeRepository.Companion.usd
 import com.thejawnpaul.gptinvestor.features.practice.presentation.FakePracticeRepository.TradeRequest
 import com.thejawnpaul.gptinvestor.features.practice.presentation.state.HistoryFilter
 import com.thejawnpaul.gptinvestor.features.practice.presentation.state.HistoryItem
 import com.thejawnpaul.gptinvestor.features.practice.presentation.state.HistorySummaryUi
+import com.thejawnpaul.gptinvestor.features.practice.presentation.state.toSaleDetails
 import com.thejawnpaul.gptinvestor.features.practice.presentation.viewmodel.PracticeHistoryAction
 import com.thejawnpaul.gptinvestor.features.practice.presentation.viewmodel.PracticeHistoryEvent
 import com.thejawnpaul.gptinvestor.features.practice.presentation.viewmodel.PracticeHistoryViewModel
@@ -264,13 +267,26 @@ class PracticeHistoryViewModelTest {
     }
 
     @Test
-    fun `should open the company for a tapped trade and log the screen view`() = runTest(testDispatcher) {
+    fun `should open the result of a sale, the shares still held, or else the company`() = runTest(testDispatcher) {
+        val sale = trade("s1", OrderSide.Sell, at(thisYear, 1, 18), gain = usd(7_930))
+        val buy = trade("b1", OrderSide.Buy, at(thisYear, 1, 12))
+        repository.tradesResult = { _, _ -> Either.Right(TradesPage(listOf(sale, buy), nextCursor = null)) }
         val vm = PracticeHistoryViewModel(repository, analyticsLogger)
+        val rows = vm.trades.getValue(HistoryFilter.All).asSnapshot().filterIsInstance<HistoryItem.Trade>()
 
         vm.actions.test {
-            vm.handleEvent(PracticeHistoryEvent.OpenTrade("TSLA"))
-            advanceUntilIdle()
+            vm.handleEvent(PracticeHistoryEvent.OpenTrade(rows[0]))
+            assertThat(awaitItem()).isEqualTo(
+                PracticeHistoryAction.OpenDetails(DetailsRequest.Sale(checkNotNull(sale.toSaleDetails()), "trades"))
+            )
+
+            vm.handleEvent(PracticeHistoryEvent.OpenTrade(rows[1]))
             assertThat(awaitItem()).isEqualTo(PracticeHistoryAction.OpenCompany("TSLA"))
+
+            repository.account.value = account(holdings = listOf(holding("TSLA", "2")))
+            vm.handleEvent(PracticeHistoryEvent.OpenTrade(rows[1]))
+            assertThat(awaitItem())
+                .isEqualTo(PracticeHistoryAction.OpenDetails(DetailsRequest.Holding("TSLA", "trades")))
         }
         verify { analyticsLogger.logEvent("practice-history-viewed", emptyMap()) }
     }

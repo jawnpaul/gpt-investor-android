@@ -1,6 +1,7 @@
 package com.thejawnpaul.gptinvestor.features.practice.presentation.state
 
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.Money
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.ShareCard
 import kotlin.time.Instant
 
 data class PracticeTradeUiState(val sheet: TradeSheetUi? = null)
@@ -19,7 +20,6 @@ data class TradeSheetUi(
     val overLimit: Boolean,
     val hint: TradeHint,
     val quickAmounts: List<QuickAmount>,
-    val reasons: List<ReasonChoice>,
     val button: TradeButtonLabel,
     val closed: ClosedLine?,
     val canSubmit: Boolean,
@@ -87,7 +87,8 @@ sealed interface TradeButtonLabel {
 sealed interface TradeOutcome {
     data class Bought(val shares: String, val ticker: String) : TradeOutcome
 
-    data class Sold(val shares: String, val ticker: String, val total: Money) : TradeOutcome
+    data class Sold(val shares: String, val ticker: String, val total: Money, val shareCard: ShareCard? = null) :
+        TradeOutcome
 
     data class Queued(val side: TradeSide, val fillsAt: Instant?) : TradeOutcome
 

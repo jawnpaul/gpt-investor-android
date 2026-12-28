@@ -2,6 +2,7 @@ package com.thejawnpaul.gptinvestor.features.practice.data
 
 import com.google.common.truth.Truth.assertThat
 import com.thejawnpaul.gptinvestor.features.practice.data.remote.AccountResponse
+import com.thejawnpaul.gptinvestor.features.practice.data.remote.InvestorHoldingsResponse
 import com.thejawnpaul.gptinvestor.features.practice.data.remote.MarketsResponse
 import com.thejawnpaul.gptinvestor.features.practice.data.remote.OrderResponse
 import com.thejawnpaul.gptinvestor.features.practice.data.remote.PreviewResponse
@@ -11,6 +12,7 @@ import com.thejawnpaul.gptinvestor.features.practice.data.remote.SuggestionsResp
 import com.thejawnpaul.gptinvestor.features.practice.data.remote.TradesResponse
 import com.thejawnpaul.gptinvestor.features.practice.data.remote.toDomain
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.CirclesOption
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.InvestorHolding
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.Money
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.OrderSide
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.OrderStatus
@@ -300,6 +302,43 @@ class PracticeRemoteTest {
             PracticeReason("dividends", "Dividends")
         ).inOrder()
         assertThat(missing.buyReasons).isEmpty()
+    }
+
+    @Test
+    fun `should only open investors' stocks when the server says it can`() {
+        val on = json.decodeFromString<MarketsResponse>(
+            """{"practice": true, "leaderboard_holdings": true}"""
+        ).toDomain()
+        val old = json.decodeFromString<MarketsResponse>("""{"practice": true}""").toDomain()
+
+        assertThat(on.leaderboardHoldings).isTrue()
+        assertThat(old.leaderboardHoldings).isFalse()
+    }
+
+    @Test
+    fun `should read an investor's stocks with a reason, without one and with one it can't show`() {
+        val stocks = json.decodeFromString<InvestorHoldingsResponse>(
+            """
+            {"investor_number": 4821, "holdings": [
+              {"ticker": "NVDA", "name": "Nvidia", "logo_url": "https://logo/nvda.png", "gain_pct": 38.1,
+               "reason": {"id": "growth", "label": "Long-term growth"}},
+              {"ticker": "ZENITHBANK.NG", "name": "Zenith Bank", "logo_url": " ", "gain_pct": -2.4, "reason": null},
+              {"ticker": "AAPL", "name": "Apple", "gain_pct": 0.0, "reason": {"id": "old", "label": null}}
+            ]}
+            """.trimIndent()
+        ).toDomain()
+
+        assertThat(stocks).containsExactly(
+            InvestorHolding(
+                "NVDA",
+                "Nvidia",
+                "https://logo/nvda.png",
+                38.1,
+                PracticeReason("growth", "Long-term growth")
+            ),
+            InvestorHolding("ZENITHBANK.NG", "Zenith Bank", null, -2.4, null),
+            InvestorHolding("AAPL", "Apple", null, 0.0, null)
+        ).inOrder()
     }
 
     @Test

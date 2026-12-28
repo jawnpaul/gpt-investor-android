@@ -65,7 +65,7 @@ internal fun NavGraphBuilder.historyNavGraph(
         val state = viewModel.conversation.collectAsState()
         val scope = rememberCoroutineScope()
         val toastState = rememberGiToastState()
-        PracticeResultEffect(toastState)
+        PracticeResultEffect(toastState, navController)
         SectionLinkEffect(viewModel.sectionLinks, navigator)
         LaunchedEffect(Unit) {
             viewModel.historyDetailAction.onEach { action ->

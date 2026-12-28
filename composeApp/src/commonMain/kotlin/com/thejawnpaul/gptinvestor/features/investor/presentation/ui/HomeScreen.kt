@@ -54,6 +54,7 @@ import com.thejawnpaul.gptinvestor.features.investor.presentation.ui.component.H
 import com.thejawnpaul.gptinvestor.features.investor.presentation.ui.component.homeGreeting
 import com.thejawnpaul.gptinvestor.features.investor.presentation.viewmodel.HomeEvent
 import com.thejawnpaul.gptinvestor.features.investor.presentation.viewmodel.HomeUiState
+import com.thejawnpaul.gptinvestor.features.investor.presentation.viewmodel.formatTodayLabel
 import com.thejawnpaul.gptinvestor.features.news.presentation.StoryCardUi
 import com.thejawnpaul.gptinvestor.features.news.presentation.ui.HomeTopStoryRow
 import com.thejawnpaul.gptinvestor.features.notification.presentation.ui.NotificationBell
@@ -185,7 +186,7 @@ private fun HomeScreenContent(
                     avatarContentDescription = stringResource(Res.string.profile),
                     onAvatarClick = { onEvent(HomeEvent.GoToProfile) },
                     modifier = gutter,
-                    overline = state.todayLabel,
+                    overline = state.today?.let { formatTodayLabel(it) },
                     titleStyle = GiTextStyle.StatNumber,
                     titleWeight = FontWeight.Medium,
                     actions = if (state.canUseNotifications) {

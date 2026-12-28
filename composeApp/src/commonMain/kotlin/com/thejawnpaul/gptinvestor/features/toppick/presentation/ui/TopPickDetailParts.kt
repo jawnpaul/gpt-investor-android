@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -48,6 +49,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onVisibilityChanged
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -55,6 +57,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.thejawnpaul.gptinvestor.Res
 import com.thejawnpaul.gptinvestor.chart_description
@@ -70,6 +73,7 @@ import com.thejawnpaul.gptinvestor.chart_range_3m_long
 import com.thejawnpaul.gptinvestor.chart_trend_falling
 import com.thejawnpaul.gptinvestor.chart_trend_flat
 import com.thejawnpaul.gptinvestor.chart_trend_rising
+import com.thejawnpaul.gptinvestor.core.format.currentDateWords
 import com.thejawnpaul.gptinvestor.core.format.currentNumberStyle
 import com.thejawnpaul.gptinvestor.features.company.data.remote.model.CompanyDetailRemoteResponse
 import com.thejawnpaul.gptinvestor.features.company.data.remote.model.HistoricalData
@@ -366,14 +370,16 @@ internal fun PriceChartSection(companyName: String, history: List<HistoricalData
                     direction
                 )
             )
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clearAndSetSemantics { },
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                listOf(points.first(), points[points.size / 2], points.last()).forEach {
-                    GiText(text = shortDate(it.date), style = GiTextStyle.Meta)
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clearAndSetSemantics { },
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    listOf(points.first(), points[points.size / 2], points.last()).forEach {
+                        GiText(text = shortDate(it.date), style = GiTextStyle.Meta)
+                    }
                 }
             }
         }
@@ -513,15 +519,13 @@ private const val CHART_FILL_LIGHT = 0.14f
 private const val CHART_FILL_DARK = 0.2f
 private val GRID_LINES = listOf(0.25f, 0.5625f)
 
-private val MONTHS = listOf("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
-
 private val ISO_DATE = Regex("(\\d{4})-(\\d{2})-(\\d{2})")
 
 internal fun shortDate(raw: String): String {
     val match = ISO_DATE.find(raw) ?: return raw
-    val month = match.groupValues[2].toIntOrNull()?.takeIf { it in 1..MONTHS.size } ?: return raw
+    val month = match.groupValues[2].toIntOrNull()?.takeIf { it in 1..12 } ?: return raw
     val day = match.groupValues[3].toIntOrNull() ?: return raw
-    return "$day ${MONTHS[month - 1]}"
+    return currentDateWords().dayMonth(day, month - 1)
 }
 
 @Composable

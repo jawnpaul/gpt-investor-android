@@ -10,7 +10,7 @@ data class DailyDigestView(
     val stocks: List<StockDigestPresentation> = emptyList(),
     val suggestedStocks: List<RecommendedDigestCompany> = emptyList(),
     val isStale: Boolean = false,
-    val briefDateLabel: String? = null,
+    val briefDate: String? = null,
     val updatedLabel: String? = null,
     val nextDigestLabel: String? = null,
     val lockedStocksCount: Int = 0,

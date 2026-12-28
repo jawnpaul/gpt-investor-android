@@ -26,6 +26,7 @@ internal fun styleFor(locale: Locale): NumberStyle {
         currencyBefore = currency?.positivePrefix ?: NumberStyle.English.currencyBefore,
         currencyAfter = currency?.positiveSuffix ?: NumberStyle.English.currencyAfter,
         percentBefore = percent?.positivePrefix ?: NumberStyle.English.percentBefore,
-        percentAfter = percent?.positiveSuffix ?: NumberStyle.English.percentAfter
+        percentAfter = percent?.positiveSuffix ?: NumberStyle.English.percentAfter,
+        rightToLeft = locale.language in RIGHT_TO_LEFT
     )
 }

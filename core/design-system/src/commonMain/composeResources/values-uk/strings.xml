@@ -12,4 +12,7 @@
     <string name="sign_in_to_save_stocks">Увійдіть, щоб зберігати акції та відстежувати їхню ефективність</string>
     <string name="sign_in_action">Sign in</string>
     <string name="continue_">Продовжити</string>
+    <string name="delta_up">зростання на %1$s відсотка</string>
+    <string name="delta_down">зниження на %1$s відсотка</string>
+    <string name="delta_unchanged">без змін</string>
 </resources>

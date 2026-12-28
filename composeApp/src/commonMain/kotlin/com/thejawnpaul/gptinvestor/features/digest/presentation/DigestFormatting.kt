@@ -1,6 +1,7 @@
 package com.thejawnpaul.gptinvestor.features.digest.presentation
 
 import com.thejawnpaul.gptinvestor.core.format.NumberStyle
+import com.thejawnpaul.gptinvestor.core.format.currentDateWords
 import com.thejawnpaul.gptinvestor.core.format.currentNumberStyle
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -19,13 +20,11 @@ internal fun digestSentimentOf(value: String?): DigestSentiment? = when (value?.
     else -> null
 }
 
-private val DAY_NAMES = listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
-private val MONTH_NAMES = listOf("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
-
 /** "2026-10-09" (the trading day a brief covers) -> "Fri 9 Oct". */
 internal fun formatMarketDate(marketDate: String?): String? {
     val date = marketDate?.let { runCatching { LocalDate.parse(it) }.getOrNull() } ?: return null
-    return "${DAY_NAMES[date.dayOfWeek.ordinal]} ${date.day} ${MONTH_NAMES[date.month.ordinal]}"
+    val words = currentDateWords()
+    return words.shortDays[date.dayOfWeek.ordinal] + " " + words.dayMonth(date.day, date.month.ordinal)
 }
 
 /** ISO-8601 UTC instant -> local "Sat 19:01"; null when missing or in the old RFC 1123 format. */
@@ -33,7 +32,7 @@ internal fun formatUpdatedAt(generatedAt: String?, timeZone: TimeZone): String? 
     val instant = generatedAt?.let { runCatching { Instant.parse(it) }.getOrNull() } ?: return null
     val local = instant.toLocalDateTime(timeZone)
     val time = "${local.hour.toString().padStart(2, '0')}:${local.minute.toString().padStart(2, '0')}"
-    return "${DAY_NAMES[local.dayOfWeek.ordinal]} $time"
+    return "${currentDateWords().shortDays[local.dayOfWeek.ordinal]} $time"
 }
 
 /** 1.5 -> "+1.5%", -1.11 -> "-1.1%", 0.0 -> "0.0%". */
@@ -44,7 +43,7 @@ internal fun formatPriceChange(percent: Double, style: NumberStyle = currentNumb
         tenths < 0 -> "-"
         else -> ""
     }
-    return sign + style.percent(style.minor(abs(tenths).toLong(), 1))
+    return style.signed(sign, style.percent(style.minor(abs(tenths).toLong(), 1)))
 }
 
 /** ["TSLA"] -> "TSLA", ["TSLA", "MOH"] -> "TSLA & MOH", ["A", "B", "C"] -> "A, B & C". */

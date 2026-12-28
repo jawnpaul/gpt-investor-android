@@ -154,6 +154,8 @@
     <string name="practice_details_title">Your %1$s</string>
     <string name="practice_details_bought_today">Bought today</string>
     <string name="practice_sold_on">Sold %1$s</string>
+    <string name="practice_return_in_dollars">Return in dollars</string>
+    <string name="practice_held_return_in_dollars">%1$s · return in dollars</string>
     <string name="practice_bought_at">Bought at</string>
     <string name="practice_sold_at">Sold at</string>
     <string name="practice_now">Now</string>

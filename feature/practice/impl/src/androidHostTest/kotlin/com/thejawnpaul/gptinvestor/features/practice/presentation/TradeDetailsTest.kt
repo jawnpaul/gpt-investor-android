@@ -62,6 +62,14 @@ class TradeDetailsTest {
     }
 
     @Test
+    fun `should say the return is in dollars only when prices aren't`() {
+        val mtn = holding("MTNN", "200").copy(price = naira(26_000), costLocal = naira(5_000_000))
+
+        assertThat(mtn.toDetails().pricedOutsideDollars).isTrue()
+        assertThat(holding("JNJ", "2").toDetails().pricedOutsideDollars).isFalse()
+    }
+
+    @Test
     fun `should work out the return and buying price of a sale`() {
         val details = checkNotNull(sale().toSaleDetails())
 

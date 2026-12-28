@@ -154,6 +154,8 @@
     <string name="practice_details_title">Ваші %1$s</string>
     <string name="practice_details_bought_today">Куплено сьогодні</string>
     <string name="practice_sold_on">Продано %1$s</string>
+    <string name="practice_return_in_dollars">Дохідність у доларах</string>
+    <string name="practice_held_return_in_dollars">%1$s · дохідність у доларах</string>
     <string name="practice_bought_at">Ціна купівлі</string>
     <string name="practice_sold_at">Ціна продажу</string>
     <string name="practice_now">Зараз</string>

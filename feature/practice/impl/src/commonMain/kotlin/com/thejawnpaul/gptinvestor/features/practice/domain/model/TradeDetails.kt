@@ -17,6 +17,12 @@ data class TradeDetails(
 
     val shareCard: ShareCard
         get() = sale?.let { ShareCard.Sale(it.orderId, ticker) } ?: ShareCard.Holding(ticker)
+
+    val pricedOutsideDollars: Boolean get() = price.currency != RETURN_CURRENCY
+
+    private companion object {
+        const val RETURN_CURRENCY = "USD"
+    }
 }
 
 sealed interface DetailsRequest {

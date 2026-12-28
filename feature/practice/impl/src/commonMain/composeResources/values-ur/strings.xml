@@ -154,6 +154,8 @@
     <string name="practice_details_title">آپ کے %1$s</string>
     <string name="practice_details_bought_today">آج خریدے</string>
     <string name="practice_sold_on">%1$s کو بیچے</string>
+    <string name="practice_return_in_dollars">منافع ڈالر میں</string>
+    <string name="practice_held_return_in_dollars">%1$s · منافع ڈالر میں</string>
     <string name="practice_bought_at">خرید قیمت</string>
     <string name="practice_sold_at">فروخت قیمت</string>
     <string name="practice_now">ابھی</string>

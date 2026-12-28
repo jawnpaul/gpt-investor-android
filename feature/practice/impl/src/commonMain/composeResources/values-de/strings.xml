@@ -154,6 +154,8 @@
     <string name="practice_details_title">Deine %1$s</string>
     <string name="practice_details_bought_today">Heute gekauft</string>
     <string name="practice_sold_on">Verkauft am %1$s</string>
+    <string name="practice_return_in_dollars">Rendite in Dollar</string>
+    <string name="practice_held_return_in_dollars">%1$s · Rendite in Dollar</string>
     <string name="practice_bought_at">Kaufkurs</string>
     <string name="practice_sold_at">Verkaufskurs</string>
     <string name="practice_now">Jetzt</string>

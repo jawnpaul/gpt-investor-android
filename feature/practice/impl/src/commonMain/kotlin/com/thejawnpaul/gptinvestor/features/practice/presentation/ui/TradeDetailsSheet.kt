@@ -27,9 +27,11 @@ import com.thejawnpaul.gptinvestor.practice.practice_details_bought_today
 import com.thejawnpaul.gptinvestor.practice.practice_details_title
 import com.thejawnpaul.gptinvestor.practice.practice_gain
 import com.thejawnpaul.gptinvestor.practice.practice_held_days
+import com.thejawnpaul.gptinvestor.practice.practice_held_return_in_dollars
 import com.thejawnpaul.gptinvestor.practice.practice_history_sold
 import com.thejawnpaul.gptinvestor.practice.practice_loss
 import com.thejawnpaul.gptinvestor.practice.practice_now
+import com.thejawnpaul.gptinvestor.practice.practice_return_in_dollars
 import com.thejawnpaul.gptinvestor.practice.practice_share
 import com.thejawnpaul.gptinvestor.practice.practice_shares
 import com.thejawnpaul.gptinvestor.practice.practice_side_sell
@@ -101,7 +103,7 @@ internal fun TradeDetailsSheet(
                         )
                     }
                 }
-                heldText(details)?.let {
+                returnCaption(details)?.let {
                     GiText(text = it, style = GiTextStyle.MetaRelaxed, color = GiTheme.colors.muted)
                 }
             }
@@ -154,6 +156,16 @@ private fun DetailRow(label: String, value: String) {
             modifier = Modifier.weight(1f)
         )
         GiText(text = value, style = GiTextStyle.Label, maxLines = 1)
+    }
+}
+
+@Composable
+private fun returnCaption(details: TradeDetails): String? {
+    val held = heldText(details)
+    return when {
+        !details.pricedOutsideDollars -> held
+        held == null -> stringResource(Res.string.practice_return_in_dollars)
+        else -> stringResource(Res.string.practice_held_return_in_dollars, held)
     }
 }
 

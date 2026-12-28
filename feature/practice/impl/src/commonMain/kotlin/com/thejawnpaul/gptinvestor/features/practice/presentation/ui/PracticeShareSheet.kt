@@ -56,36 +56,42 @@ internal fun PracticeShareSheet(
         closeContentDescription = stringResource(GiRes.string.close),
         sheetState = sheetState
     ) {
-        if (state == PracticeShareUi.Failed) {
-            GiEmptyState(
-                icon = GiIcons.warningCircle,
-                title = stringResource(Res.string.practice_share_error_title),
-                body = stringResource(Res.string.practice_share_error_body),
-                actionText = stringResource(GiRes.string.try_again),
-                onAction = onRetry
-            )
-        } else {
-            Column(verticalArrangement = Arrangement.spacedBy(GiSpace.x4)) {
-                GiImage(
-                    bytes = (state as? PracticeShareUi.Ready)?.image,
-                    modifier = Modifier.fillMaxWidth().aspectRatio(4f / 5f),
-                    contentDescription = stringResource(Res.string.practice_share_preview_description),
-                    shape = GiRadius.md
-                ) {
-                    GiSkeleton(modifier = Modifier.fillMaxSize(), shape = GiRadius.md)
-                }
-                GiButton(
-                    text = stringResource(Res.string.practice_share),
-                    onClick = {
-                        if (!leaving) {
-                            leaving = true
-                            scope.launch { sheetState.hide() }.invokeOnCompletion { onShare() }
-                        }
-                    },
-                    leadingIcon = GiIcons.shareNetwork,
-                    loading = state == PracticeShareUi.Loading,
-                    modifier = Modifier.fillMaxWidth()
+        Folding(
+            target = state,
+            contentKey = { it == PracticeShareUi.Failed },
+            isSettled = { sheetState.currentValue == SheetValue.Expanded && !sheetState.isAnimationRunning }
+        ) { shown ->
+            if (shown == PracticeShareUi.Failed) {
+                GiEmptyState(
+                    icon = GiIcons.warningCircle,
+                    title = stringResource(Res.string.practice_share_error_title),
+                    body = stringResource(Res.string.practice_share_error_body),
+                    actionText = stringResource(GiRes.string.try_again),
+                    onAction = onRetry
                 )
+            } else {
+                Column(verticalArrangement = Arrangement.spacedBy(GiSpace.x4)) {
+                    GiImage(
+                        bytes = (shown as? PracticeShareUi.Ready)?.image,
+                        modifier = Modifier.fillMaxWidth().aspectRatio(4f / 5f),
+                        contentDescription = stringResource(Res.string.practice_share_preview_description),
+                        shape = GiRadius.md
+                    ) {
+                        GiSkeleton(modifier = Modifier.fillMaxSize(), shape = GiRadius.md)
+                    }
+                    GiButton(
+                        text = stringResource(Res.string.practice_share),
+                        onClick = {
+                            if (!leaving) {
+                                leaving = true
+                                scope.launch { sheetState.hide() }.invokeOnCompletion { onShare() }
+                            }
+                        },
+                        leadingIcon = GiIcons.shareNetwork,
+                        loading = shown == PracticeShareUi.Loading,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
             }
         }
     }

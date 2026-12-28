@@ -7,7 +7,6 @@ import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -17,7 +16,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -76,6 +77,10 @@ internal fun InvestorHoldingsSheet(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val sheetState = rememberBottomSheetState(
+        initialValue = SheetValue.Hidden,
+        enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded)
+    )
     GiBottomSheet(
         onDismissRequest = onDismiss,
         title = if (sheet.isYou) {
@@ -85,42 +90,49 @@ internal fun InvestorHoldingsSheet(
         },
         closeContentDescription = stringResource(GiRes.string.close),
         modifier = modifier,
+        sheetState = sheetState,
         scrollable = false
     ) {
-        when (val content = sheet.content) {
-            InvestorHoldingsContent.Loading -> HoldingsLoading()
+        Folding(
+            target = sheet.content,
+            contentKey = { it::class },
+            modifier = Modifier.weight(1f, fill = false),
+            isSettled = { sheetState.currentValue == SheetValue.Expanded && !sheetState.isAnimationRunning }
+        ) { content ->
+            when (content) {
+                InvestorHoldingsContent.Loading -> HoldingsLoading()
 
-            InvestorHoldingsContent.Failed -> {
-                Message(
-                    stringResource(
-                        if (sheet.isYou) {
-                            Res.string.practice_investor_error_you
-                        } else {
-                            Res.string.practice_investor_error
-                        }
-                    )
-                )
-                GiButton(
-                    text = stringResource(GiRes.string.try_again),
-                    onClick = onRetry,
-                    modifier = Modifier.fillMaxWidth()
-                )
-            }
+                InvestorHoldingsContent.Failed -> HoldingsFailed(isYou = sheet.isYou, onRetry = onRetry)
 
-            is InvestorHoldingsContent.Loaded -> if (content.stocks.isEmpty()) {
-                Message(
-                    stringResource(
-                        if (sheet.isYou) {
-                            Res.string.practice_investor_empty_you
-                        } else {
-                            Res.string.practice_investor_empty
-                        }
+                is InvestorHoldingsContent.Loaded -> if (content.stocks.isEmpty()) {
+                    Message(
+                        stringResource(
+                            if (sheet.isYou) {
+                                Res.string.practice_investor_empty_you
+                            } else {
+                                Res.string.practice_investor_empty
+                            }
+                        )
                     )
-                )
-            } else {
-                HoldingsList(stocks = content.stocks, onOpenStock = onOpenStock)
+                } else {
+                    HoldingsList(stocks = content.stocks, onOpenStock = onOpenStock)
+                }
             }
         }
+    }
+}
+
+@Composable
+private fun HoldingsFailed(isYou: Boolean, onRetry: () -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(GiSpace.x4)) {
+        Message(
+            stringResource(if (isYou) Res.string.practice_investor_error_you else Res.string.practice_investor_error)
+        )
+        GiButton(
+            text = stringResource(GiRes.string.try_again),
+            onClick = onRetry,
+            modifier = Modifier.fillMaxWidth()
+        )
     }
 }
 
@@ -135,8 +147,8 @@ private fun Message(text: String) {
 }
 
 @Composable
-private fun ColumnScope.HoldingsList(stocks: List<InvestorStockUi>, onOpenStock: (String) -> Unit) {
-    Column(modifier = Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
+private fun HoldingsList(stocks: List<InvestorStockUi>, onOpenStock: (String) -> Unit) {
+    Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
         GiListGroup {
             stocks.forEachIndexed { index, stock ->
                 if (index > 0) GiDivider()

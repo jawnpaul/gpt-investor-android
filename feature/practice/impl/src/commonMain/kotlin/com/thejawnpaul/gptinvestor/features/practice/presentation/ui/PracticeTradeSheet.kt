@@ -273,13 +273,20 @@ private fun availableText(available: TradeAvailable): String = when (available) 
 }
 
 @Composable
-internal fun <T> Folding(target: T, contentKey: (T) -> Any?, content: @Composable (T) -> Unit) {
+internal fun <T> Folding(
+    target: T,
+    contentKey: (T) -> Any?,
+    modifier: Modifier = Modifier,
+    isSettled: () -> Boolean = { true },
+    content: @Composable (T) -> Unit
+) {
     val reducedMotion = isReducedMotionEnabled()
     AnimatedContent(
         targetState = target,
+        modifier = modifier,
         contentKey = contentKey,
         transitionSpec = {
-            if (reducedMotion) {
+            if (reducedMotion || !isSettled()) {
                 EnterTransition.None togetherWith ExitTransition.None using SizeTransform { _, _ -> snap() }
             } else {
                 fadeIn(tween(GiMotion.BASE, delayMillis = GiMotion.INSTANT)) togetherWith

@@ -80,18 +80,24 @@ internal fun StartingCashSheet(
 private fun StartingCashContent(sheet: StartingCashUi, onMove: (Long) -> Unit, onStart: () -> Unit) {
     val amount = formatMoney(sheet.amount, dropWholeCents = true)
     Column(verticalArrangement = Arrangement.spacedBy(GiSpace.x4)) {
-        if (sheet.notice != TradeNotice.None) {
-            val offline = sheet.notice == TradeNotice.Offline
-            GiBanner(
-                title = stringResource(
-                    if (offline) Res.string.practice_offline else Res.string.practice_pick_cash_failed
-                ),
-                icon = if (offline) GiIcons.wifiSlash else GiIcons.warningCircle,
-                tone = if (offline) GiBannerTone.Caution else GiBannerTone.Error,
-                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
-            )
+        Column {
+            Folding(target = sheet.notice, contentKey = { it }) { notice ->
+                if (notice != TradeNotice.None) {
+                    val offline = notice == TradeNotice.Offline
+                    GiBanner(
+                        title = stringResource(
+                            if (offline) Res.string.practice_offline else Res.string.practice_pick_cash_failed
+                        ),
+                        icon = if (offline) GiIcons.wifiSlash else GiIcons.warningCircle,
+                        tone = if (offline) GiBannerTone.Caution else GiBannerTone.Error,
+                        modifier = Modifier
+                            .padding(bottom = GiSpace.x4)
+                            .semantics { liveRegion = LiveRegionMode.Polite }
+                    )
+                }
+            }
+            GiText(text = amount, style = GiTextStyle.Hero, maxLines = 1)
         }
-        GiText(text = amount, style = GiTextStyle.Hero, maxLines = 1)
         Column {
             AmountSlider(sheet = sheet, amountText = amount, onMove = onMove)
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {

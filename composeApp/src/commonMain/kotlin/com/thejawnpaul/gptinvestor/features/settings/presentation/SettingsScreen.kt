@@ -1,5 +1,6 @@
 package com.thejawnpaul.gptinvestor.features.settings.presentation
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -35,9 +36,11 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.tooling.preview.Preview
@@ -60,6 +63,8 @@ import com.thejawnpaul.gptinvestor.features.profile.presentation.ui.AccountSetti
 import com.thejawnpaul.gptinvestor.features.profile.presentation.ui.AccountToggleRow
 import com.thejawnpaul.gptinvestor.features.settings.presentation.state.MessageSetting
 import com.thejawnpaul.gptinvestor.features.settings.presentation.state.SettingsView
+import com.thejawnpaul.gptinvestor.features.toppick.presentation.ui.revealEnter
+import com.thejawnpaul.gptinvestor.features.toppick.presentation.ui.revealExit
 import com.thejawnpaul.gptinvestor.keep_my_account
 import com.thejawnpaul.gptinvestor.morning_digest
 import com.thejawnpaul.gptinvestor.settings
@@ -93,6 +98,7 @@ import com.thejawnpaul.gptinvestor.theme.components.GiSheetSubtitle
 import com.thejawnpaul.gptinvestor.theme.components.GiText
 import com.thejawnpaul.gptinvestor.theme.components.GiTextStyle
 import com.thejawnpaul.gptinvestor.theme.components.GiTopBar
+import com.thejawnpaul.gptinvestor.theme.isReducedMotionEnabled
 import com.thejawnpaul.gptinvestor.theme.try_again
 import kotlin.math.PI
 import kotlin.math.atan2
@@ -437,30 +443,33 @@ private fun MessageSettings(state: SettingsView, onEvent: (SettingsEvent) -> Uni
     }
     val news = stringResource(Res.string.settings_news_offers)
     val reminders = stringResource(Res.string.settings_reminders)
-    Column(verticalArrangement = Arrangement.spacedBy(GiSpace.sectionGap)) {
-        AccountSection(
-            title = stringResource(Res.string.settings_push_section),
-            footnote = stringResource(Res.string.settings_push_footnote)
+    val reducedMotion = isReducedMotionEnabled()
+    Column {
+        Column(verticalArrangement = Arrangement.spacedBy(GiSpace.sectionGap)) {
+            AccountSection(
+                title = stringResource(Res.string.settings_push_section),
+                footnote = stringResource(Res.string.settings_push_footnote)
+            ) {
+                Toggle(MessageSetting.PUSH_NEWS, GiIcons.bell, news)
+                GiDivider()
+                Toggle(MessageSetting.PUSH_REMINDERS, GiIcons.bell, reminders)
+            }
+            AccountSection(title = stringResource(Res.string.settings_email_section)) {
+                Toggle(MessageSetting.EMAIL_NEWS, GiIcons.envelopeSimple, news)
+                GiDivider()
+                Toggle(MessageSetting.EMAIL_REMINDERS, GiIcons.envelopeSimple, reminders)
+            }
+        }
+        AnimatedVisibility(
+            visible = state.messagesLoadFailed,
+            enter = revealEnter(reducedMotion),
+            exit = revealExit(reducedMotion)
         ) {
-            Toggle(MessageSetting.PUSH_NEWS, GiIcons.bell, news)
-            GiDivider()
-            Toggle(MessageSetting.PUSH_REMINDERS, GiIcons.bell, reminders)
-        }
-        AccountSection(title = stringResource(Res.string.settings_email_section)) {
-            Toggle(MessageSetting.EMAIL_NEWS, GiIcons.envelopeSimple, news)
-            GiDivider()
-            Toggle(MessageSetting.EMAIL_REMINDERS, GiIcons.envelopeSimple, reminders)
-        }
-        if (state.messagesLoadFailed) {
             Column(
-                modifier = Modifier.padding(horizontal = GiSpace.x1),
+                modifier = Modifier.padding(start = GiSpace.x1, end = GiSpace.x1, top = GiSpace.sectionGap),
                 verticalArrangement = Arrangement.spacedBy(GiSpace.x2)
             ) {
-                GiText(
-                    text = stringResource(Res.string.check_connection_try_again),
-                    style = GiTextStyle.Meta,
-                    color = GiTheme.colors.error
-                )
+                MessageError(stringResource(Res.string.check_connection_try_again))
                 GiButton(
                     text = stringResource(GiRes.string.try_again),
                     onClick = { onEvent(SettingsEvent.RetryLoad) },
@@ -469,13 +478,25 @@ private fun MessageSettings(state: SettingsView, onEvent: (SettingsEvent) -> Uni
                 )
             }
         }
-        if (state.messageSaveFailed) {
-            GiText(
+        AnimatedVisibility(
+            visible = state.messageSaveFailed,
+            enter = revealEnter(reducedMotion),
+            exit = revealExit(reducedMotion)
+        ) {
+            MessageError(
                 text = stringResource(Res.string.settings_save_failed),
-                modifier = Modifier.padding(horizontal = GiSpace.x1),
-                style = GiTextStyle.Meta,
-                color = GiTheme.colors.error
+                modifier = Modifier.padding(start = GiSpace.x1, end = GiSpace.x1, top = GiSpace.sectionGap)
             )
         }
     }
+}
+
+@Composable
+private fun MessageError(text: String, modifier: Modifier = Modifier) {
+    GiText(
+        text = text,
+        modifier = modifier.semantics { liveRegion = LiveRegionMode.Polite },
+        style = GiTextStyle.Meta,
+        color = GiTheme.colors.error
+    )
 }

@@ -9,6 +9,8 @@ import androidx.paging.insertSeparators
 import androidx.paging.map
 import com.thejawnpaul.gptinvestor.analytics.AnalyticsLogger
 import com.thejawnpaul.gptinvestor.core.functional.Either
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.DetailsRequest
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.OrderSide
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeAccount
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeOrder
 import com.thejawnpaul.gptinvestor.features.practice.domain.repository.IPracticeRepository
@@ -16,6 +18,7 @@ import com.thejawnpaul.gptinvestor.features.practice.presentation.state.HistoryF
 import com.thejawnpaul.gptinvestor.features.practice.presentation.state.HistoryItem
 import com.thejawnpaul.gptinvestor.features.practice.presentation.state.HistorySummaryUi
 import com.thejawnpaul.gptinvestor.features.practice.presentation.state.PracticeHistoryUiState
+import com.thejawnpaul.gptinvestor.features.practice.presentation.state.toSaleDetails
 import kotlin.time.Clock
 import kotlin.time.Instant
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -47,12 +50,14 @@ import org.koin.core.annotation.Provided
 sealed interface PracticeHistoryEvent {
     data class SelectFilter(val filter: HistoryFilter) : PracticeHistoryEvent
 
-    data class OpenTrade(val ticker: String) : PracticeHistoryEvent
+    data class OpenTrade(val trade: HistoryItem.Trade) : PracticeHistoryEvent
 
     data object Back : PracticeHistoryEvent
 }
 
 sealed interface PracticeHistoryAction {
+    data class OpenDetails(val request: DetailsRequest) : PracticeHistoryAction
+
     data class OpenCompany(val ticker: String) : PracticeHistoryAction
 
     data object GoBack : PracticeHistoryAction
@@ -115,10 +120,17 @@ internal class PracticeHistoryViewModel(
                 filter.value = event.filter
             }
             is PracticeHistoryEvent.OpenTrade -> viewModelScope.launch {
-                _actions.emit(PracticeHistoryAction.OpenCompany(event.ticker))
+                _actions.emit(open(event.trade))
             }
             PracticeHistoryEvent.Back -> viewModelScope.launch { _actions.emit(PracticeHistoryAction.GoBack) }
         }
+    }
+
+    private suspend fun open(trade: HistoryItem.Trade): PracticeHistoryAction = when {
+        trade.sale != null -> PracticeHistoryAction.OpenDetails(DetailsRequest.Sale(trade.sale, SOURCE_TRADES))
+        trade.side == OrderSide.Buy && repository.account.first()?.holdingShares(trade.ticker) != null ->
+            PracticeHistoryAction.OpenDetails(DetailsRequest.Holding(trade.ticker, SOURCE_TRADES))
+        else -> PracticeHistoryAction.OpenCompany(trade.ticker)
     }
 
     private fun PagingData<PracticeOrder>.toItems(opened: HistoryItem.AccountOpened?): PagingData<HistoryItem> {
@@ -161,7 +173,8 @@ internal class PracticeHistoryViewModel(
             shares = fill.shares,
             price = fill.price,
             total = fill.total,
-            gain = fill.gain
+            gain = fill.gain,
+            sale = toSaleDetails()
         )
     }
 
@@ -175,6 +188,7 @@ internal class PracticeHistoryViewModel(
 
     private companion object {
         const val STOP_TIMEOUT_MS = 5_000L
+        const val SOURCE_TRADES = "trades"
         const val EVENT_HISTORY_VIEWED = "practice-history-viewed"
     }
 }

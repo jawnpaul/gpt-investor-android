@@ -1,11 +1,14 @@
 package com.thejawnpaul.gptinvestor.features.practice.domain
 
 import com.thejawnpaul.gptinvestor.core.functional.Either
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.DetailsRequest
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.OrderSide
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.OrderStatus
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeAccess
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeAccount
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeOrder
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.ReasonRequest
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.ShareRequest
 import com.thejawnpaul.gptinvestor.features.practice.domain.repository.IPracticeRepository
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -23,8 +26,12 @@ internal class PracticeTradingService(private val repository: IPracticeRepositor
 
     private val _requests = MutableSharedFlow<TradeRequest>(extraBufferCapacity = 1)
     val requests: SharedFlow<TradeRequest> = _requests.asSharedFlow()
-    private val _reasonRequests = MutableSharedFlow<String>(extraBufferCapacity = 1)
-    val reasonRequests: SharedFlow<String> = _reasonRequests.asSharedFlow()
+    private val _reasonRequests = MutableSharedFlow<ReasonRequest>(extraBufferCapacity = 1)
+    val reasonRequests: SharedFlow<ReasonRequest> = _reasonRequests.asSharedFlow()
+    private val _detailsRequests = MutableSharedFlow<DetailsRequest>(extraBufferCapacity = 1)
+    val detailsRequests: SharedFlow<DetailsRequest> = _detailsRequests.asSharedFlow()
+    private val _shareRequests = MutableSharedFlow<ShareRequest>(extraBufferCapacity = 1)
+    val shareRequests: SharedFlow<ShareRequest> = _shareRequests.asSharedFlow()
     private val _results = Channel<TradeMessage>(Channel.BUFFERED)
     override val results: Flow<TradeMessage> = _results.receiveAsFlow()
     private val _portfolioRequests = Channel<String>(Channel.CONFLATED)
@@ -51,8 +58,18 @@ internal class PracticeTradingService(private val repository: IPracticeRepositor
         _requests.tryEmit(request)
     }
 
-    override fun openReason(ticker: String) {
-        _reasonRequests.tryEmit(ticker)
+    override fun openReason(ticker: String, source: String) {
+        _reasonRequests.tryEmit(ReasonRequest(ticker, source))
+    }
+
+    override fun openHolding(ticker: String, source: String) = openDetails(DetailsRequest.Holding(ticker, source))
+
+    fun openDetails(request: DetailsRequest) {
+        _detailsRequests.tryEmit(request)
+    }
+
+    fun share(request: ShareRequest) {
+        _shareRequests.tryEmit(request)
     }
 
     override fun openPortfolio(source: String) {
@@ -92,7 +109,8 @@ internal fun practiceStock(
         },
         waitingOrder = waiting?.toWaitingOrder(),
         isNewPractiser = account.holdings.isEmpty() && account.openOrders.isEmpty(),
-        startingCash = account.startingCash
+        startingCash = account.startingCash,
+        canPickStartingCash = account.startingCashChoice != null
     )
 }
 

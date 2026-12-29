@@ -77,7 +77,7 @@ private fun CompanyDetailDestination(
 
     val haptics = LocalHapticFeedback.current
     val toastState = rememberGiToastState()
-    PracticeResultEffect(toastState)
+    PracticeResultEffect(toastState, navController)
     SectionLinkEffect(parentViewModel.sectionLinks, navigator)
     LaunchedEffect(Unit) {
         parentViewModel.companyDetailAction.collect { action ->

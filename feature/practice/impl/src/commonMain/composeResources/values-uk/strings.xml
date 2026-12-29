@@ -38,8 +38,10 @@
     <string name="practice_buy_amount">Купити %2$s на %1$s</string>
     <string name="practice_sell_shares">Продати %1$s %2$s</string>
     <string name="practice_max">Макс.</string>
-    <string name="practice_reason_title">Чому ви купуєте %1$s?</string>
-    <string name="practice_reason_optional">Необов’язково</string>
+    <string name="practice_pick_cash_title">Оберіть суму навчальних грошей</string>
+    <string name="practice_pick_cash_start">Почати з %1$s</string>
+    <string name="practice_pick_cash_final">Змінити це пізніше не можна.</string>
+    <string name="practice_pick_cash_failed">Не вдалося почати. Спробуйте ще раз.</string>
     <string name="practice_not_real">Навчальні гроші, не справжні.</string>
     <string name="practice_failed_buy">Не вдалося. Нічого не куплено.</string>
     <string name="practice_failed_sell">Не вдалося. Нічого не продано.</string>
@@ -87,9 +89,6 @@
     <string name="practice_history_gain_from_sales">Прибуток від продажів</string>
     <string name="practice_history_bought">Куплено %1$s</string>
     <string name="practice_history_sold">Продано %1$s</string>
-    <string name="practice_history_detail">%1$s · %2$s по %3$s</string>
-    <string name="practice_history_gain">%1$s прибутку</string>
-    <string name="practice_history_loss">%1$s збитку</string>
     <string name="practice_history_opened">Рахунок відкрито</string>
     <string name="practice_history_opened_detail">%1$s · Навчальні гроші</string>
     <string name="practice_history_today">Сьогодні</string>
@@ -114,6 +113,13 @@
     <string name="practice_leaderboard_empty_body">Здійсніть тренувальну угоду й станьте першим.</string>
     <string name="practice_leaderboard_more_error">Не вдалося завантажити більше учасників.</string>
     <string name="practice_leaderboard_loading">Завантаження учасників</string>
+    <string name="practice_investor_you_title">Що бачать інші</string>
+    <string name="practice_investor_add_reason">Додати причину</string>
+    <string name="practice_investor_error">Не вдалося завантажити їхні акції.</string>
+    <string name="practice_investor_error_you">Не вдалося завантажити ваші акції.</string>
+    <string name="practice_investor_empty">Зараз у них немає акцій.</string>
+    <string name="practice_investor_empty_you">Зараз у вас немає акцій.</string>
+    <string name="practice_investor_loading">Завантаження акцій</string>
     <string name="practice_real_money_title">Чи зробили б ви це зі справжніми грошима?</string>
     <string name="practice_real_money_body">Одне коротке запитання, щоб ми вирішили, що створювати.</string>
     <string name="practice_real_money_yes">Так</string>
@@ -132,9 +138,9 @@
     <string name="practice_real_money_amount">Зі скількох грошей ви б приблизно почали?</string>
     <string name="practice_real_money_send">Надіслати</string>
     <string name="practice_real_money_thanks">Дякуємо, це допоможе</string>
-    <string name="practice_real_money_hear_first">Якщо торгівля справжніми грошима стане доступною (%1$s), ви дізнаєтеся першими.</string>
+    <string name="practice_real_money_hear_first">Хочете дізнатися першими, якщо торгівля справжніми грошима стане доступною (%1$s)?</string>
     <string name="practice_real_money_done">Готово</string>
-    <string name="practice_real_money_will_tell">Ми повідомимо, якщо там з’явиться торгівля справжніми грошима.</string>
+    <string name="practice_real_money_tell_me">Повідомте мене, коли буде готово</string>
     <string name="practice_reason_change_title">Чому ви купили %1$s?</string>
     <string name="practice_reason_save">Зберегти</string>
     <string name="practice_reason_failed">Не вдалося зберегти причину. Спробуйте ще раз.</string>
@@ -145,4 +151,26 @@
     <string name="practice_circles_failed">Не вдалося зберегти відповідь. Спробуйте ще раз.</string>
     <string name="practice_circles_thanks_title">Дякуємо, це допоможе</string>
     <string name="practice_circles_thanks_body">Кола вже скоро. Ми повідомимо, коли вони будуть готові.</string>
+    <string name="practice_details_title">Ваші %1$s</string>
+    <string name="practice_details_bought_today">Куплено сьогодні</string>
+    <string name="practice_sold_on">Продано %1$s</string>
+    <string name="practice_return_in_dollars">Дохідність у доларах</string>
+    <string name="practice_held_return_in_dollars">%1$s · дохідність у доларах</string>
+    <string name="practice_bought_at">Ціна купівлі</string>
+    <string name="practice_sold_at">Ціна продажу</string>
+    <string name="practice_now">Зараз</string>
+    <string name="practice_gain">Прибуток</string>
+    <string name="practice_loss">Збиток</string>
+    <string name="practice_share">Поділитися</string>
+    <string name="practice_share_title">Поділитися результатом</string>
+    <string name="practice_share_preview_description">Попередній перегляд зображення, яким ви поділитеся</string>
+    <string name="practice_share_error_title">Не вдалося завантажити зображення</string>
+    <string name="practice_share_error_body">Перевірте з’єднання та спробуйте ще раз.</string>
+    <string name="practice_share_rank">Поділитися моїм місцем</string>
+    <plurals name="practice_held_days">
+        <item quantity="one">У портфелі %1$d день</item>
+        <item quantity="few">У портфелі %1$d дні</item>
+        <item quantity="many">У портфелі %1$d днів</item>
+        <item quantity="other">У портфелі %1$d дня</item>
+    </plurals>
 </resources>

@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -29,6 +30,7 @@ import com.thejawnpaul.gptinvestor.theme.GiSpace
 import com.thejawnpaul.gptinvestor.theme.GiTheme
 import com.thejawnpaul.gptinvestor.theme.components.GiIcons
 import com.thejawnpaul.gptinvestor.theme.components.GiListGroup
+import com.thejawnpaul.gptinvestor.theme.components.GiSwitch
 import com.thejawnpaul.gptinvestor.theme.components.GiText
 import com.thejawnpaul.gptinvestor.theme.components.GiTextStyle
 
@@ -94,5 +96,48 @@ internal fun AccountSettingsRow(
                 tint = colors.muted
             )
         }
+    }
+}
+
+@Composable
+internal fun AccountToggleRow(
+    icon: ImageVector,
+    label: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true
+) {
+    val colors = GiTheme.colors
+    val interactionSource = remember { MutableInteractionSource() }
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .toggleable(
+                value = checked,
+                interactionSource = interactionSource,
+                indication = null,
+                enabled = enabled,
+                role = Role.Switch,
+                onValueChange = onCheckedChange
+            )
+            .heightIn(min = GiSpace.settingsRow)
+            .padding(horizontal = GiSpace.x4, vertical = GiSpace.x2),
+        horizontalArrangement = Arrangement.spacedBy(GiSpace.x3),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            modifier = Modifier.size(GiIconSize.md),
+            tint = colors.muted
+        )
+        GiText(text = label, modifier = Modifier.weight(1f), style = GiTextStyle.LabelRegular, color = colors.ink)
+        GiSwitch(
+            checked = checked,
+            onCheckedChange = null,
+            enabled = enabled,
+            interactionSource = interactionSource
+        )
     }
 }

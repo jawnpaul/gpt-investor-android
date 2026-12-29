@@ -84,7 +84,7 @@ private fun Float.formatSignedPercent(): String {
         else -> ""
     }
     val style = currentNumberStyle()
-    return sign + style.percent(style.localize(abs(rounded).toString()))
+    return style.signed(sign, style.percent(style.localize(abs(rounded).toString())))
 }
 
 private fun Float.formatPercent(): String {

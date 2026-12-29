@@ -28,6 +28,7 @@ import com.thejawnpaul.gptinvestor.digest_detail_empty_action
 import com.thejawnpaul.gptinvestor.digest_detail_empty_body
 import com.thejawnpaul.gptinvestor.digest_detail_empty_title
 import com.thejawnpaul.gptinvestor.features.digest.presentation.DigestSentiment
+import com.thejawnpaul.gptinvestor.features.digest.presentation.formatMarketDate
 import com.thejawnpaul.gptinvestor.features.investor.presentation.ui.component.DigestSkeleton
 import com.thejawnpaul.gptinvestor.latest_digest
 import com.thejawnpaul.gptinvestor.retry
@@ -69,7 +70,7 @@ fun DigestDetailScreen(
             title = stringResource(if (digestView.isStale) Res.string.latest_digest else Res.string.today_s_digest),
             onBack = onBack,
             backContentDescription = stringResource(GiRes.string.back),
-            subtitle = digestView.briefDateLabel,
+            subtitle = formatMarketDate(digestView.briefDate),
             scrolled = scrolled
         )
         if (!digestView.error && deckCards.isNotEmpty()) {
@@ -174,7 +175,7 @@ private fun DigestDetailLockedPreview() {
     DigestDetailPreviewHost(
         DailyDigestView(
             stocks = listOf(previewStock),
-            briefDateLabel = "Tue 13 Oct",
+            briefDate = "2026-10-13",
             lockedStocks = previewLockedStocks
         )
     )
@@ -188,7 +189,7 @@ private fun DigestDetailStalePreview() {
         DailyDigestView(
             stocks = listOf(previewStock),
             isStale = true,
-            briefDateLabel = "Mon 12 Oct",
+            briefDate = "2026-10-12",
             lockedStocks = previewLockedStocks
         )
     )
@@ -201,7 +202,7 @@ private fun DigestDetailUnlockedPreview() {
     DigestDetailPreviewHost(
         DailyDigestView(
             stocks = listOf(previewStock, previewStock.copy(ticker = "TSLA", name = "Tesla, Inc.", priceChange = -1.2)),
-            briefDateLabel = "Tue 13 Oct"
+            briefDate = "2026-10-13"
         )
     )
 }

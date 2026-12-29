@@ -46,12 +46,12 @@ import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.itemContentType
 import androidx.paging.compose.itemKey
+import com.thejawnpaul.gptinvestor.core.format.currentNumberStyle
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.Money
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.OrderSide
 import com.thejawnpaul.gptinvestor.features.practice.presentation.formatDayMonth
 import com.thejawnpaul.gptinvestor.features.practice.presentation.formatMoney
 import com.thejawnpaul.gptinvestor.features.practice.presentation.formatMonth
-import com.thejawnpaul.gptinvestor.features.practice.presentation.formatShares
 import com.thejawnpaul.gptinvestor.features.practice.presentation.state.HistoryFilter
 import com.thejawnpaul.gptinvestor.features.practice.presentation.state.HistoryItem
 import com.thejawnpaul.gptinvestor.features.practice.presentation.state.HistorySummaryUi
@@ -63,14 +63,11 @@ import com.thejawnpaul.gptinvestor.practice.practice_history
 import com.thejawnpaul.gptinvestor.practice.practice_history_all
 import com.thejawnpaul.gptinvestor.practice.practice_history_bought
 import com.thejawnpaul.gptinvestor.practice.practice_history_buys
-import com.thejawnpaul.gptinvestor.practice.practice_history_detail
 import com.thejawnpaul.gptinvestor.practice.practice_history_empty_body
 import com.thejawnpaul.gptinvestor.practice.practice_history_empty_title
 import com.thejawnpaul.gptinvestor.practice.practice_history_error_title
-import com.thejawnpaul.gptinvestor.practice.practice_history_gain
 import com.thejawnpaul.gptinvestor.practice.practice_history_gain_from_sales
 import com.thejawnpaul.gptinvestor.practice.practice_history_loading
-import com.thejawnpaul.gptinvestor.practice.practice_history_loss
 import com.thejawnpaul.gptinvestor.practice.practice_history_more_error
 import com.thejawnpaul.gptinvestor.practice.practice_history_no_buys_body
 import com.thejawnpaul.gptinvestor.practice.practice_history_no_buys_title
@@ -213,7 +210,7 @@ internal fun PracticeHistoryScreen(
                         is HistoryItem.Month -> MonthHeader(month = item)
                         is HistoryItem.Trade -> TradeRow(
                             trade = item,
-                            onClick = { onEvent(PracticeHistoryEvent.OpenTrade(item.ticker)) },
+                            onClick = { onEvent(PracticeHistoryEvent.OpenTrade(item)) },
                             modifier = Modifier.padding(horizontal = GiSpace.gutter)
                         )
                         is HistoryItem.AccountOpened -> AccountOpenedRow(
@@ -364,12 +361,7 @@ private fun TradeRow(trade: HistoryItem.Trade, onClick: () -> Unit, modifier: Mo
             if (isSell) Res.string.practice_history_sold else Res.string.practice_history_bought,
             trade.ticker
         ),
-        subtitle = stringResource(
-            Res.string.practice_history_detail,
-            day,
-            formatShares(trade.shares),
-            formatMoney(trade.price)
-        ),
+        subtitle = day,
         leading = {
             GiLogoTile(
                 initials = if (trade.ticker.length <= 3) trade.ticker else trade.ticker.take(2),
@@ -379,28 +371,17 @@ private fun TradeRow(trade: HistoryItem.Trade, onClick: () -> Unit, modifier: Mo
         onClick = onClick,
         modifier = modifier
     ) {
-        Column(
-            horizontalAlignment = if (isLargeText()) Alignment.Start else Alignment.End,
-            verticalArrangement = Arrangement.spacedBy(2.dp)
-        ) {
-            GiText(
-                text = (if (isSell) "+" else "−") + formatMoney(trade.total),
-                style = GiTextStyle.Label,
-                maxLines = 1
-            )
-            val gain = trade.gain
-            if (isSell && gain != null) {
-                GiText(
-                    text = stringResource(
-                        if (gain.amount < 0) Res.string.practice_history_loss else Res.string.practice_history_gain,
-                        signedMoney(gain)
-                    ),
-                    style = GiTextStyle.Meta,
-                    color = gainColor(gain),
-                    maxLines = 1
-                )
-            }
-        }
+        val gain = trade.gain?.takeIf { isSell }
+        GiText(
+            text = when {
+                gain != null -> signedMoney(gain)
+                isSell -> currentNumberStyle().signed("+", formatMoney(trade.total))
+                else -> currentNumberStyle().signed("−", formatMoney(trade.total))
+            },
+            style = GiTextStyle.LabelRegular,
+            color = gain?.let { gainColor(it) } ?: GiTheme.colors.ink,
+            maxLines = 1
+        )
     }
 }
 
@@ -426,7 +407,11 @@ private fun AccountOpenedRow(opened: HistoryItem.AccountOpened, modifier: Modifi
         },
         modifier = modifier
     ) {
-        GiText(text = "+" + formatMoney(opened.cash), style = GiTextStyle.Label, maxLines = 1)
+        GiText(
+            text = currentNumberStyle().signed("+", formatMoney(opened.cash)),
+            style = GiTextStyle.LabelRegular,
+            maxLines = 1
+        )
     }
 }
 
@@ -460,7 +445,12 @@ private fun HistoryRow(
             )
             .background(if (isPressed) GiTheme.colors.ink.copy(alpha = GiMotion.PRESSED_ALPHA) else Color.Transparent)
             .heightIn(min = GiSpace.stockRow)
-            .padding(horizontal = GiSpace.x4, vertical = GiSpace.x3),
+            .padding(
+                start = GiSpace.x4,
+                end = if (onClick != null) GiSpace.x3 else GiSpace.x3 + GiSpace.x4,
+                top = GiSpace.x3,
+                bottom = GiSpace.x3
+            ),
         horizontalArrangement = Arrangement.spacedBy(GiSpace.x3),
         verticalAlignment = if (largeText) Alignment.Top else Alignment.CenterVertically
     ) {
@@ -486,6 +476,7 @@ private fun HistoryRow(
             if (largeText) end()
         }
         if (!largeText) end()
+        if (onClick != null) RowDots(modifier = Modifier.align(Alignment.CenterVertically))
     }
 }
 
@@ -557,5 +548,3 @@ private fun gainColor(money: Money) = when {
     money.amount < 0 -> GiTheme.colors.loss
     else -> GiTheme.colors.ink
 }
-
-private fun signedMoney(money: Money): String = if (money.amount > 0) "+" + formatMoney(money) else formatMoney(money)

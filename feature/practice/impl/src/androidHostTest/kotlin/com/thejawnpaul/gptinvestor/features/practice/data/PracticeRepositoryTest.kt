@@ -14,6 +14,7 @@ import com.thejawnpaul.gptinvestor.features.practice.data.remote.CirclesQuestion
 import com.thejawnpaul.gptinvestor.features.practice.data.remote.MoneyRemote
 import com.thejawnpaul.gptinvestor.features.practice.data.remote.OrderRemote
 import com.thejawnpaul.gptinvestor.features.practice.data.remote.OrderResponse
+import com.thejawnpaul.gptinvestor.features.practice.data.remote.PickStartingCashRequest
 import com.thejawnpaul.gptinvestor.features.practice.data.remote.PracticeApiService
 import com.thejawnpaul.gptinvestor.features.practice.data.remote.SaveReasonRequest
 import com.thejawnpaul.gptinvestor.features.practice.data.remote.ValuationRemote
@@ -56,6 +57,16 @@ class PracticeRepositoryTest {
 
         assertThat(bodies).containsExactly(SaveReasonRequest("dividends"), SaveReasonRequest(null)).inOrder()
         assertThat(repository.account.first()?.cash?.amount).isEqualTo(900)
+    }
+
+    @Test
+    fun `should show the account that comes back after picking the starting amount`() = runTest {
+        coEvery { api.pickStartingCash(PickStartingCashRequest(230_000)) } returns
+            ok(AccountResponse(account(230_000)))
+
+        assertThat(repository.pickStartingCash(Money(230_000, "USD"))).isEqualTo(Either.Right(Unit))
+
+        assertThat(repository.account.first()?.cash?.amount).isEqualTo(230_000)
     }
 
     @Test

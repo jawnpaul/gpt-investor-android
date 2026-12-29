@@ -6,6 +6,8 @@ import co.touchlab.kermit.Logger
 import com.thejawnpaul.gptinvestor.Res
 import com.thejawnpaul.gptinvestor.added_to_watchlist
 import com.thejawnpaul.gptinvestor.analytics.AnalyticsLogger
+import com.thejawnpaul.gptinvestor.core.format.DateWords
+import com.thejawnpaul.gptinvestor.core.format.currentDateWords
 import com.thejawnpaul.gptinvestor.core.functional.Either
 import com.thejawnpaul.gptinvestor.core.functional.Failure
 import com.thejawnpaul.gptinvestor.core.functional.onFailure
@@ -30,7 +32,6 @@ import com.thejawnpaul.gptinvestor.features.conversation.domain.model.DefaultPro
 import com.thejawnpaul.gptinvestor.features.conversation.domain.repository.ModelsRepository
 import com.thejawnpaul.gptinvestor.features.digest.domain.DigestRepository
 import com.thejawnpaul.gptinvestor.features.digest.presentation.digestSentimentOf
-import com.thejawnpaul.gptinvestor.features.digest.presentation.formatMarketDate
 import com.thejawnpaul.gptinvestor.features.digest.presentation.formatTickerList
 import com.thejawnpaul.gptinvestor.features.digest.presentation.formatUpdatedAt
 import com.thejawnpaul.gptinvestor.features.digest.presentation.ui.DailyDigestStatus
@@ -136,7 +137,7 @@ class HomeViewModel(
     private val _uiState = MutableStateFlow(
         HomeUiState(
             timePeriod = computeTimePeriod(),
-            todayLabel = formatTodayLabel(Clock.System.todayIn(TimeZone.currentSystemDefault()))
+            today = Clock.System.todayIn(TimeZone.currentSystemDefault())
         )
     )
     private val trendingToShow = combine(
@@ -840,7 +841,7 @@ class HomeViewModel(
                             suggestedStocks = digest.recommendations ?: emptyList(),
                             isStale = digest.isStale == true,
                             // Older backends only send digest_date (the UTC generation date); close enough as a label.
-                            briefDateLabel = formatMarketDate(digest.marketDate ?: digest.digestDate),
+                            briefDate = digest.marketDate ?: digest.digestDate,
                             updatedLabel = formatUpdatedAt(digest.generatedAt, timeZone),
                             lockedStocksCount = lockedItems.size,
                             lockedStocksSummary = formatTickerList(lockedItems.map { it.ticker }).ifEmpty { null },
@@ -911,25 +912,10 @@ class HomeViewModel(
 
 enum class TimePeriod { MORNING, AFTERNOON, EVENING }
 
-private val FULL_DAY_NAMES = listOf("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
-private val FULL_MONTH_NAMES = listOf(
-    "January",
-    "February",
-    "March",
-    "April",
-    "May",
-    "June",
-    "July",
-    "August",
-    "September",
-    "October",
-    "November",
-    "December"
-)
-
 // "Wednesday, 14 October", shown above the greeting.
-internal fun formatTodayLabel(date: LocalDate): String =
-    "${FULL_DAY_NAMES[date.dayOfWeek.ordinal]}, ${date.day} ${FULL_MONTH_NAMES[date.month.ordinal]}"
+internal fun formatTodayLabel(date: LocalDate, words: DateWords = currentDateWords()): String =
+    "${words.days[date.dayOfWeek.ordinal]}, ${words.dayMonth(date.day, date.month.ordinal, short = false)}"
+        .replaceFirstChar { it.uppercase() }
 
 internal fun extractFirstName(userName: String?): String? =
     userName?.trim()?.split("\\s+".toRegex())?.firstOrNull()?.takeIf { it.isNotBlank() }
@@ -975,7 +961,7 @@ data class HomeUiState(
     val showSignInBanner: Boolean = false,
     val canUseNotifications: Boolean = true,
     val timePeriod: TimePeriod = TimePeriod.MORNING,
-    val todayLabel: String? = null,
+    val today: LocalDate? = null,
     val firstName: String? = null,
     val dailyDigestView: DailyDigestView = DailyDigestView(loading = true),
     val topStory: StoryCardUi? = null,

@@ -16,8 +16,6 @@ import com.thejawnpaul.gptinvestor.features.onboarding.domain.repository.IOnboar
 import com.thejawnpaul.gptinvestor.features.onboarding.domain.usecases.SaveAnswerUseCase
 import com.thejawnpaul.gptinvestor.features.premium.domain.PremiumEventBus
 import com.thejawnpaul.gptinvestor.features.settings.domain.SettingsRepository
-import com.thejawnpaul.gptinvestor.features.tidbit.domain.TidbitRepository
-import com.thejawnpaul.gptinvestor.features.toppick.domain.repository.ITopPickRepository
 import com.thejawnpaul.gptinvestor.features.watchlist.domain.WatchlistRepository
 import com.thejawnpaul.gptinvestor.features.watchlist.domain.model.WatchlistData
 import com.thejawnpaul.gptinvestor.features.watchlist.domain.model.WatchlistItem
@@ -47,8 +45,6 @@ class ProfileViewModelTest {
     private val appPreferences: AppPreferences = mockk()
     private val authRepository: AuthenticationRepository = mockk()
     private val conversationRepository: IConversationRepository = mockk()
-    private val topPickRepository: ITopPickRepository = mockk()
-    private val tidbitRepository: TidbitRepository = mockk()
     private val settingsRepository: SettingsRepository = mockk()
     private val isPremium = MutableStateFlow(false)
     private val premiumEventBus: PremiumEventBus = mockk(relaxed = true)
@@ -75,8 +71,6 @@ class ProfileViewModelTest {
         every { conversationRepository.getQueryCount() } returns flowOf(0)
         every { appPreferences.notificationPermission } returns flowOf(false)
         every { settingsRepository.isPremium } returns isPremium
-        every { topPickRepository.getSavedTopPicksCount() } returns flowOf(0)
-        every { tidbitRepository.getSavedTidbitsCount() } returns flowOf(0)
         every { appPreferences.themePreference } returns flowOf("System")
         coEvery { notificationPermissionController.areNotificationsEnabled() } returns false
         coEvery { watchlistRepository.getWatchlist() } returns
@@ -94,8 +88,6 @@ class ProfileViewModelTest {
         appPreferences,
         authRepository,
         conversationRepository,
-        topPickRepository,
-        tidbitRepository,
         settingsRepository,
         premiumEventBus,
         watchlistRepository,
@@ -235,19 +227,6 @@ class ProfileViewModelTest {
         advanceUntilIdle()
 
         assertThat(vm.state.value.isPremiumUser).isTrue()
-    }
-
-    @Test
-    fun `state reflects saved items counts`() = runTest(testDispatcher) {
-        every { topPickRepository.getSavedTopPicksCount() } returns flowOf(5)
-        every { tidbitRepository.getSavedTidbitsCount() } returns flowOf(12)
-
-        val vm = buildViewModel()
-        backgroundScope.launch { vm.state.collect { } }
-        advanceUntilIdle()
-
-        assertThat(vm.state.value.savedPicksCount).isEqualTo(5)
-        assertThat(vm.state.value.savedTidbitsCount).isEqualTo(12)
     }
 
     @Test

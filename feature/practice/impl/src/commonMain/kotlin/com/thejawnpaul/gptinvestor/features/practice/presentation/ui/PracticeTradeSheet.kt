@@ -52,7 +52,6 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
@@ -124,8 +123,6 @@ import com.thejawnpaul.gptinvestor.practice.practice_not_real
 import com.thejawnpaul.gptinvestor.practice.practice_offline
 import com.thejawnpaul.gptinvestor.practice.practice_over_limit
 import com.thejawnpaul.gptinvestor.practice.practice_per_share
-import com.thejawnpaul.gptinvestor.practice.practice_reason_optional
-import com.thejawnpaul.gptinvestor.practice.practice_reason_title
 import com.thejawnpaul.gptinvestor.practice.practice_sell_shares
 import com.thejawnpaul.gptinvestor.practice.practice_shares
 import com.thejawnpaul.gptinvestor.practice.practice_side_buy
@@ -165,7 +162,6 @@ internal fun PracticeTradeSheet(
     onDismiss: () -> Unit,
     onSelectSide: (TradeSide) -> Unit,
     onInputChange: (String) -> Unit,
-    onToggleReason: (String) -> Unit,
     onSubmit: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -219,17 +215,6 @@ internal fun PracticeTradeSheet(
                             amounts = amounts,
                             editable = editable,
                             onPick = onInputChange,
-                            modifier = Modifier.padding(top = GiSpace.x4)
-                        )
-                    }
-                }
-                Folding(target = sheet.reasons, contentKey = { it.isNotEmpty() }) { reasons ->
-                    if (reasons.isNotEmpty()) {
-                        Reasons(
-                            ticker = sheet.ticker,
-                            reasons = reasons,
-                            editable = editable,
-                            onToggle = onToggleReason,
                             modifier = Modifier.padding(top = GiSpace.x4)
                         )
                     }
@@ -288,13 +273,20 @@ private fun availableText(available: TradeAvailable): String = when (available) 
 }
 
 @Composable
-internal fun <T> Folding(target: T, contentKey: (T) -> Any?, content: @Composable (T) -> Unit) {
+internal fun <T> Folding(
+    target: T,
+    contentKey: (T) -> Any?,
+    modifier: Modifier = Modifier,
+    isSettled: () -> Boolean = { true },
+    content: @Composable (T) -> Unit
+) {
     val reducedMotion = isReducedMotionEnabled()
     AnimatedContent(
         targetState = target,
+        modifier = modifier,
         contentKey = contentKey,
         transitionSpec = {
-            if (reducedMotion) {
+            if (reducedMotion || !isSettled()) {
                 EnterTransition.None togetherWith ExitTransition.None using SizeTransform { _, _ -> snap() }
             } else {
                 fadeIn(tween(GiMotion.BASE, delayMillis = GiMotion.INSTANT)) togetherWith
@@ -424,35 +416,6 @@ private fun QuickAmounts(
                 singleChoice = true
             )
         }
-    }
-}
-
-@Composable
-private fun Reasons(
-    ticker: String,
-    reasons: List<ReasonChoice>,
-    editable: Boolean,
-    onToggle: (String) -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(GiSpace.x2)) {
-        Row(
-            modifier = Modifier.semantics(mergeDescendants = true) { heading() },
-            horizontalArrangement = Arrangement.spacedBy(GiSpace.x1)
-        ) {
-            GiText(
-                text = stringResource(Res.string.practice_reason_title, ticker),
-                style = GiTextStyle.Label,
-                modifier = Modifier.weight(1f, fill = false).alignByBaseline()
-            )
-            GiText(
-                text = stringResource(Res.string.practice_reason_optional),
-                style = GiTextStyle.Meta,
-                color = GiTheme.colors.muted,
-                modifier = Modifier.alignByBaseline()
-            )
-        }
-        ReasonChips(reasons = reasons, enabled = editable, onToggle = onToggle)
     }
 }
 

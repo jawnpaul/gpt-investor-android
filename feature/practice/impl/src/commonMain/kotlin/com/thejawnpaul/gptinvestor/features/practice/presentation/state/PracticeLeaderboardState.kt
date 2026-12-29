@@ -5,7 +5,29 @@ import com.thejawnpaul.gptinvestor.features.practice.domain.model.LeaderboardPer
 data class PracticeLeaderboardUiState(
     val period: LeaderboardPeriod = LeaderboardPeriod.Week,
     val you: LeaderboardYouUi = LeaderboardYouUi.Loading,
-    val openedPeriods: List<LeaderboardPeriod> = listOf(LeaderboardPeriod.Week)
+    val openedPeriods: List<LeaderboardPeriod> = listOf(LeaderboardPeriod.Week),
+    val canOpenHoldings: Boolean = false,
+    val canShare: Boolean = false,
+    val holdings: InvestorHoldingsUi? = null
+)
+
+data class InvestorHoldingsUi(val investorNumber: Long, val isYou: Boolean, val content: InvestorHoldingsContent)
+
+sealed interface InvestorHoldingsContent {
+    data object Loading : InvestorHoldingsContent
+
+    data object Failed : InvestorHoldingsContent
+
+    data class Loaded(val stocks: List<InvestorStockUi>) : InvestorHoldingsContent
+}
+
+data class InvestorStockUi(
+    val ticker: String,
+    val name: String,
+    val logoUrl: String?,
+    val gainPct: Double,
+    val reason: String?,
+    val canAddReason: Boolean = false
 )
 
 sealed interface LeaderboardYouUi {

@@ -44,6 +44,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
+import com.thejawnpaul.gptinvestor.core.format.currentNumberStyle
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.OrderSide
 import com.thejawnpaul.gptinvestor.features.practice.presentation.PracticePortfolioCard
 import com.thejawnpaul.gptinvestor.features.practice.presentation.fillTimeText
@@ -114,6 +115,7 @@ internal fun PracticePortfolioScreen(
     showCirclesCard: Boolean,
     onShowCirclesCard: () -> Unit,
     onOpenCircles: () -> Unit,
+    onShare: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val reducedMotion = isReducedMotionEnabled()
@@ -153,7 +155,8 @@ internal fun PracticePortfolioScreen(
                 onOpenLeaderboard = onOpenLeaderboard,
                 showCirclesCard = showCirclesCard,
                 onShowCirclesCard = onShowCirclesCard,
-                onOpenCircles = onOpenCircles
+                onOpenCircles = onOpenCircles,
+                onShare = onShare
             )
         }
     }
@@ -168,7 +171,8 @@ private fun PortfolioList(
     onOpenLeaderboard: () -> Unit,
     showCirclesCard: Boolean,
     onShowCirclesCard: () -> Unit,
-    onOpenCircles: () -> Unit
+    onOpenCircles: () -> Unit,
+    onShare: () -> Unit
 ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -184,14 +188,15 @@ private fun PortfolioList(
             PracticePortfolioCard(
                 total = content.total,
                 returnPct = content.returnPct,
-                modifier = Modifier.animateItem()
+                modifier = Modifier.animateItem(),
+                onShare = onShare.takeIf { content.canShare }
             )
         }
         item(key = "cash", contentType = "cash") {
             GiListGroup(modifier = Modifier.animateItem()) {
                 EntryRow(
                     label = stringResource(Res.string.practice_leaderboard),
-                    value = content.leaderboardRank?.let { formatOrdinal(it) },
+                    value = content.leaderboardRank?.let { currentNumberStyle().leftToRight(formatOrdinal(it)) },
                     valueStyle = GiTextStyle.Label,
                     valueColor = GiTheme.colors.ink,
                     onClick = onOpenLeaderboard
@@ -271,7 +276,8 @@ internal fun LazyItemScope.StockSection(
                     }
                 ),
                 price = formatMoney(stock.value),
-                onClick = { onOpen(stock) }
+                onClick = { onOpen(stock) },
+                trailing = { RowDots(modifier = Modifier.padding(end = GiSpace.x2)) }
             )
         }
     }

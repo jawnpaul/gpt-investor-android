@@ -6,7 +6,7 @@ import kotlin.math.abs
 fun Float.toCurrency(currencySymbol: String): String {
     val style = currentNumberStyle()
     val sign = if (this < 0 && style.fixed(toDouble(), 2).any { it in '1'..'9' }) "-" else ""
-    return sign + style.currency(style.fixed(toDouble(), 2), currencySymbol)
+    return style.signed(sign, style.currency(style.fixed(toDouble(), 2), currencySymbol))
 }
 
 /** Upgrades an HTTP image URL to HTTPS. Required for iOS ATS compliance. No-op if already HTTPS. */

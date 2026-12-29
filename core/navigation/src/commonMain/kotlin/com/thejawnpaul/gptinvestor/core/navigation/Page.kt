@@ -20,4 +20,6 @@ interface PageScope {
     val navigator: Navigator
 
     fun showMessage(message: String)
+
+    suspend fun shareImage(png: ByteArray, text: String)
 }

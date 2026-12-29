@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableDoubleStateOf
@@ -19,11 +20,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewLightDark
+import androidx.compose.ui.unit.LayoutDirection
 import com.thejawnpaul.gptinvestor.core.format.NumberStyle
 import com.thejawnpaul.gptinvestor.core.format.currentNumberStyle
 import com.thejawnpaul.gptinvestor.theme.GiEasing
@@ -80,19 +83,23 @@ fun GiPriceDisplay(
     val integerSpan = integerStyle.copy(fontFeatureSettings = "tnum", color = colors.ink)
     val decimalSpan = decimalStyle.copy(fontFeatureSettings = "tnum", color = colors.muted)
     val old = previous
-    Row(modifier = modifier.clearAndSetSemantics { contentDescription = text }) {
-        val width = maxOf(text.length, old?.length ?: 0)
-        val newPadded = text.padStart(width)
-        val oldPadded = old?.padStart(width)
-        val decimalStart = width - decimalText.length
-        for (index in 0 until width) {
-            val style = if (index >= decimalStart) decimalSpan else integerSpan
-            val now = newPadded[index].toString()
-            val before = oldPadded?.get(index)?.toString()
-            if (before == null || before == now) {
-                Text(text = now, modifier = Modifier.alignByBaseline(), style = style, softWrap = false)
-            } else {
-                PriceDigitRoll(before = before, now = now, rising = rising, progress = { roll.value }, style = style)
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        Row(modifier = modifier.clearAndSetSemantics { contentDescription = text }) {
+            val width = maxOf(text.length, old?.length ?: 0)
+            val newPadded = text.padStart(width)
+            val oldPadded = old?.padStart(width)
+            val decimalStart = width - decimalText.length
+            for (index in 0 until width) {
+                val style = if (index >= decimalStart) decimalSpan else integerSpan
+                val now = newPadded[index].toString()
+                val before = oldPadded?.get(index)?.toString()
+                if (before == null || before == now) {
+                    Text(text = now, modifier = Modifier.alignByBaseline(), style = style, softWrap = false)
+                } else {
+                    PriceDigitRoll(before = before, now = now, rising = rising, progress = {
+                        roll.value
+                    }, style = style)
+                }
             }
         }
     }

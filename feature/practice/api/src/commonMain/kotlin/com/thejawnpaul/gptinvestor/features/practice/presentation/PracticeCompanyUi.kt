@@ -97,7 +97,8 @@ fun PracticeTradePill(holds: Boolean, onClick: () -> Unit, modifier: Modifier = 
 fun PracticePosition(
     holding: HeldShares?,
     waitingOrder: WaitingOrder?,
-    onClick: () -> Unit,
+    onHoldingClick: () -> Unit,
+    onWaitingClick: () -> Unit,
     onReasonClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -113,14 +114,14 @@ fun PracticePosition(
         }
         GiListGroup {
             holding?.let {
-                HoldingRow(it, onClick)
+                HoldingRow(it, onHoldingClick)
                 if (it.canGiveReason) {
                     GiDivider()
                     ReasonRow(it.reason?.label, onReasonClick)
                 }
             }
             if (holding != null && waitingOrder != null) GiDivider()
-            waitingOrder?.let { WaitingRow(it, onClick) }
+            waitingOrder?.let { WaitingRow(it, onWaitingClick) }
         }
     }
 }

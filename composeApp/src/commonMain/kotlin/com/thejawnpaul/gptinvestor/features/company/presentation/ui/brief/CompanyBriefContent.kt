@@ -580,11 +580,13 @@ internal fun BriefTone.toGi(): GiSentiment = when (this) {
     BriefTone.Negative -> GiSentiment.Negative
 }
 
-internal fun signOf(value: String): GiSentiment = when {
-    value.startsWith("-") || value.startsWith("−") -> GiSentiment.Negative
-    value.startsWith("+") -> GiSentiment.Positive
+internal fun signOf(value: String): GiSentiment = when (value.firstOrNull { it != LEFT_TO_RIGHT_MARK }) {
+    '-', '−' -> GiSentiment.Negative
+    '+' -> GiSentiment.Positive
     else -> GiSentiment.Neutral
 }
+
+private const val LEFT_TO_RIGHT_MARK = '\u2066'
 
 internal val previewCompanyBrief = CompanyBrief(
     id = "tsla",

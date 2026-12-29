@@ -29,7 +29,7 @@ fun formatMoney(money: Money, dropWholeCents: Boolean = false, style: NumberStyl
     } else {
         style.minor(minor, 2)
     }
-    return sign + style.currency(number, currencySymbol(money.currency))
+    return style.signed(sign, style.currency(number, currencySymbol(money.currency)))
 }
 
 fun currencySymbol(currency: String): String = when (currency.uppercase()) {
@@ -54,7 +54,7 @@ fun formatPercent(percent: Double, style: NumberStyle = currentNumberStyle()): S
         percent < 0 -> "−"
         else -> "+"
     }
-    return sign + style.percent(style.minor(hundredths, 2))
+    return style.signed(sign, style.percent(style.minor(hundredths, 2)))
 }
 
 fun formatCount(count: Int, style: NumberStyle = currentNumberStyle()): String = style.group(count.toString())

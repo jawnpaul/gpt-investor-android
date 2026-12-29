@@ -12,4 +12,7 @@
     <string name="sign_in_to_save_stocks">Melden Sie sich an, um Aktien zu speichern und die Performance zu verfolgen</string>
     <string name="sign_in_action">Anmelden</string>
     <string name="continue_">Weiter</string>
+    <string name="delta_up">%1$s Prozent im Plus</string>
+    <string name="delta_down">%1$s Prozent im Minus</string>
+    <string name="delta_unchanged">unverändert</string>
 </resources>

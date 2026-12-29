@@ -17,5 +17,17 @@ data class UpdateUserSettingsRequest(
     val timezoneIana: String? = null,
     @EncodeDefault(EncodeDefault.Mode.NEVER)
     @SerialName("utc_offset_minutes")
-    val utcOffsetMinutes: Int? = null
+    val utcOffsetMinutes: Int? = null,
+    @EncodeDefault(EncodeDefault.Mode.NEVER)
+    @SerialName("notif_push_marketing")
+    val notifPushMarketing: Boolean? = null,
+    @EncodeDefault(EncodeDefault.Mode.NEVER)
+    @SerialName("notif_push_reminder")
+    val notifPushReminder: Boolean? = null,
+    @EncodeDefault(EncodeDefault.Mode.NEVER)
+    @SerialName("notif_email_marketing")
+    val notifEmailMarketing: Boolean? = null,
+    @EncodeDefault(EncodeDefault.Mode.NEVER)
+    @SerialName("notif_email_reminder")
+    val notifEmailReminder: Boolean? = null
 )

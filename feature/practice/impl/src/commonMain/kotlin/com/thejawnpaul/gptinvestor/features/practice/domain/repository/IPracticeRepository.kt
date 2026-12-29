@@ -5,10 +5,12 @@ import com.thejawnpaul.gptinvestor.core.functional.Either
 import com.thejawnpaul.gptinvestor.core.functional.Failure
 import com.thejawnpaul.gptinvestor.features.practice.domain.PracticeAvailability
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.ExchangeRates
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.InvestorHolding
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.LeaderboardEntry
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.LeaderboardPage
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.LeaderboardPeriod
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.LeaderboardStanding
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.Money
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.OrderPreview
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.OrderRequest
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.OrderSide
@@ -18,6 +20,7 @@ import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeOrder
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeSuggestion
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.RealMoneyAnswer
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.RealMoneyCountry
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.ShareCard
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.StockSearchSection
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.TradesPage
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.TradesSummary
@@ -37,6 +40,8 @@ interface IPracticeRepository : PracticeAvailability {
 
     suspend fun cancelOrder(id: String): Flow<Either<Failure, PlacedOrder>>
 
+    suspend fun pickStartingCash(amount: Money): Either<Failure, Unit>
+
     suspend fun saveReason(ticker: String, reasonId: String?): Either<Failure, Unit>
 
     suspend fun getTrades(side: OrderSide?, cursor: String?): Either<Failure, TradesPage>
@@ -48,6 +53,10 @@ interface IPracticeRepository : PracticeAvailability {
     fun leaderboardPaged(period: LeaderboardPeriod): Flow<PagingData<LeaderboardEntry>>
 
     suspend fun getStanding(period: LeaderboardPeriod): Flow<Either<Failure, LeaderboardStanding>>
+
+    suspend fun getInvestorHoldings(investorNumber: Long): Either<Failure, List<InvestorHolding>>
+
+    suspend fun getShareCard(card: ShareCard): Either<Failure, ByteArray>
 
     suspend fun getSuggestions(): Flow<Either<Failure, List<PracticeSuggestion>>>
 

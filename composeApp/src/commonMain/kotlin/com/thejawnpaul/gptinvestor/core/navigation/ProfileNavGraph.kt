@@ -37,6 +37,9 @@ fun NavGraphBuilder.profileNavGraph(navController: NavHostController, platformAc
                 when (action) {
                     ProfileAction.NavigateToAppearance -> {
                     }
+                    ProfileAction.NavigateToLanguage -> {
+                        navController.navigate(route = Screen.LanguageScreen.route)
+                    }
                     ProfileAction.NavigateToHistory -> {
                         navController.navigate(
                             route = Screen.HistoryTabScreen.route
@@ -55,16 +58,6 @@ fun NavGraphBuilder.profileNavGraph(navController: NavHostController, platformAc
                     }
                     ProfileAction.NavigateToPrivacy -> {
                         platformActions.openUrl(LegalUrls.PRIVACY_POLICY)
-                    }
-                    ProfileAction.NavigateToSavedPicks -> {
-                        navController.navigate(
-                            route = Screen.SavedTopPicksScreen.route
-                        )
-                    }
-                    ProfileAction.NavigateToSavedTidbits -> {
-                        navController.navigate(
-                            route = Screen.SavedTidbitScreen.route
-                        )
                     }
                     ProfileAction.NavigateToUpgrade -> {
                     }

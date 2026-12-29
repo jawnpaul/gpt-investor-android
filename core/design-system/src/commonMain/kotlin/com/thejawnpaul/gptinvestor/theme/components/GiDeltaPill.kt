@@ -35,9 +35,14 @@ import com.thejawnpaul.gptinvestor.theme.GiMotion
 import com.thejawnpaul.gptinvestor.theme.GiRadius
 import com.thejawnpaul.gptinvestor.theme.GiSpace
 import com.thejawnpaul.gptinvestor.theme.GiTheme
+import com.thejawnpaul.gptinvestor.theme.Res
+import com.thejawnpaul.gptinvestor.theme.delta_down
+import com.thejawnpaul.gptinvestor.theme.delta_unchanged
+import com.thejawnpaul.gptinvestor.theme.delta_up
 import com.thejawnpaul.gptinvestor.theme.isReducedMotionEnabled
 import kotlin.math.abs
 import kotlin.math.roundToLong
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun GiDeltaPill(percent: Double, modifier: Modifier = Modifier, suffix: String? = null) {
@@ -73,8 +78,8 @@ fun GiDeltaPill(percent: Double, modifier: Modifier = Modifier, suffix: String? 
         else -> "+"
     }
     val description = deltaDescription(percent, suffix)
-    val label =
-        sign + currentNumberStyle().percent(formatAbsolutePercent(percent)) + suffix?.let { " $it" }.orEmpty()
+    val style = currentNumberStyle()
+    val label = style.signed(sign, style.percent(formatAbsolutePercent(percent))) + suffix?.let { " $it" }.orEmpty()
     Layout(
         content = {
             if (!isUnchanged) GiDeltaTriangle(up = !isLoss, color = content)
@@ -138,11 +143,15 @@ internal fun GiDeltaTriangle(up: Boolean, color: Color, modifier: Modifier = Mod
     )
 }
 
+@Composable
 internal fun deltaDescription(percent: Double, suffix: String? = null): String {
-    if (toHundredths(percent) == 0L) return "unchanged" + suffix?.let { " $it" }.orEmpty()
-    val isLoss = percent < 0 && toHundredths(percent) > 0
-    return "${if (isLoss) "down" else "up"} ${formatAbsolutePercent(percent)} percent" +
-        suffix?.let { " $it" }.orEmpty()
+    val amount = formatAbsolutePercent(percent)
+    val change = when {
+        toHundredths(percent) == 0L -> stringResource(Res.string.delta_unchanged)
+        percent < 0 -> stringResource(Res.string.delta_down, amount)
+        else -> stringResource(Res.string.delta_up, amount)
+    }
+    return change + suffix?.let { " $it" }.orEmpty()
 }
 
 private fun toHundredths(percent: Double): Long = (abs(percent) * 100).roundToLong()

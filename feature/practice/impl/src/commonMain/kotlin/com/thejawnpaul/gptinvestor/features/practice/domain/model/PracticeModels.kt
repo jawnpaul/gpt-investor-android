@@ -11,7 +11,16 @@ data class PracticeAccount(
     val holdings: List<Holding>,
     val openOrders: List<PracticeOrder>,
     val tradeCount: Int? = null,
-    val circlesQuestion: CirclesQuestion? = null
+    val circlesQuestion: CirclesQuestion? = null,
+    val startingCashChoice: StartingCashChoice? = null
+)
+
+data class StartingCashChoice(
+    val min: Money,
+    val max: Money,
+    val step: Money,
+    val suggested: Money,
+    val quickPicks: List<Money>
 )
 
 data class CirclesQuestion(val options: List<CirclesOption>)
@@ -118,6 +127,14 @@ data class OrderPreview(
 )
 
 data class PlacedOrder(val order: PracticeOrder, val account: PracticeAccount?, val realMoneyAsk: RealMoneyAsk? = null)
+
+data class InvestorHolding(
+    val ticker: String,
+    val name: String,
+    val logoUrl: String?,
+    val gainPct: Double,
+    val reason: PracticeReason?
+)
 
 data class TradesPage(val trades: List<PracticeOrder>, val nextCursor: String?, val summary: TradesSummary? = null)
 

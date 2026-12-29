@@ -1,7 +1,6 @@
-package com.thejawnpaul.gptinvestor
+package com.thejawnpaul.gptinvestor.core.navigation
 
 import com.google.common.truth.Truth.assertThat
-import com.thejawnpaul.gptinvestor.core.navigation.Screen
 import com.thejawnpaul.gptinvestor.core.session.UserCapabilities
 import com.thejawnpaul.gptinvestor.features.notification.NotificationRoutes
 import org.junit.Test

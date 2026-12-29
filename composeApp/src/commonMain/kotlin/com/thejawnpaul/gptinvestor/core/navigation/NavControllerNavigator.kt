@@ -1,10 +1,8 @@
 package com.thejawnpaul.gptinvestor.core.navigation
 
 import androidx.navigation.NavHostController
-import com.thejawnpaul.gptinvestor.appLinkFromWebLink
 import com.thejawnpaul.gptinvestor.core.platform.PlatformActions
 import com.thejawnpaul.gptinvestor.core.session.UserCapabilities
-import com.thejawnpaul.gptinvestor.getNavigationRouteFromDeepLink
 import org.koin.core.Koin
 
 internal class NavControllerNavigator(

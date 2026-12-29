@@ -3,11 +3,11 @@ package com.thejawnpaul.gptinvestor.features.settings.presentation
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.thejawnpaul.gptinvestor.analytics.AnalyticsLogger
-import com.thejawnpaul.gptinvestor.currentTimezoneSettings
 import com.thejawnpaul.gptinvestor.features.authentication.domain.AuthenticationRepository
 import com.thejawnpaul.gptinvestor.features.settings.data.remote.model.TIER_PREMIUM
 import com.thejawnpaul.gptinvestor.features.settings.data.remote.model.UpdateUserSettingsRequest
 import com.thejawnpaul.gptinvestor.features.settings.data.remote.model.UserSettingsResponse
+import com.thejawnpaul.gptinvestor.features.settings.data.remote.model.currentTimezoneSettings
 import com.thejawnpaul.gptinvestor.features.settings.domain.SettingsRepository
 import com.thejawnpaul.gptinvestor.features.settings.presentation.state.MessageSetting
 import com.thejawnpaul.gptinvestor.features.settings.presentation.state.MessageSwitch

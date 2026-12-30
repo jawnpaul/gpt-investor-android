@@ -108,6 +108,7 @@ private val INFO_ICON_PULL = 10.dp
 internal fun PracticePortfolioScreen(
     state: PracticePortfolioUiState,
     onEvent: (PracticePortfolioEvent) -> Unit,
+    onOpenHolding: (String) -> Unit,
     onOpenCompany: (String) -> Unit,
     onFindStock: () -> Unit,
     onOpenHistory: () -> Unit,
@@ -150,7 +151,7 @@ internal fun PracticePortfolioScreen(
             is PortfolioContent.Portfolio -> PortfolioList(
                 content = content,
                 onEvent = onEvent,
-                onOpenCompany = onOpenCompany,
+                onOpenHolding = onOpenHolding,
                 onOpenHistory = onOpenHistory,
                 onOpenLeaderboard = onOpenLeaderboard,
                 showCirclesCard = showCirclesCard,
@@ -166,7 +167,7 @@ internal fun PracticePortfolioScreen(
 private fun PortfolioList(
     content: PortfolioContent.Portfolio,
     onEvent: (PracticePortfolioEvent) -> Unit,
-    onOpenCompany: (String) -> Unit,
+    onOpenHolding: (String) -> Unit,
     onOpenHistory: () -> Unit,
     onOpenLeaderboard: () -> Unit,
     showCirclesCard: Boolean,
@@ -249,7 +250,7 @@ private fun PortfolioList(
                 StockSection(
                     title = stringResource(Res.string.practice_holdings),
                     stocks = content.holdings,
-                    onOpen = { onOpenCompany(it.ticker) }
+                    onOpen = { onOpenHolding(it.ticker) }
                 )
             }
         }

@@ -34,7 +34,7 @@ class PracticeShareViewModelTest {
     private val repository = FakePracticeRepository()
     private val analyticsLogger: AnalyticsLogger = mockk(relaxed = true)
     private val png = byteArrayOf(1, 2, 3)
-    private val results = ShareRequest(ShareCard.Results(LeaderboardPeriod.Week), "portfolio")
+    private val results = ShareRequest(ShareCard.Results(LeaderboardPeriod.All), "portfolio")
 
     @Before
     fun setUp() = Dispatchers.setMain(testDispatcher)
@@ -64,7 +64,7 @@ class PracticeShareViewModelTest {
         verify(exactly = 1) {
             analyticsLogger.logEvent(
                 EVENT_PRACTICE_SHARED,
-                mapOf("kind" to "results", "period" to "week", "source" to "portfolio")
+                mapOf("kind" to "results", "period" to "all", "source" to "portfolio")
             )
         }
     }

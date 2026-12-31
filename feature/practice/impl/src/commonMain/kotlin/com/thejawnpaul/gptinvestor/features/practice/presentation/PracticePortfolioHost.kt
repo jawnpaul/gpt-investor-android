@@ -68,6 +68,7 @@ internal class PracticePortfolioHost(private val trading: PracticeTradingService
         PracticePortfolioScreen(
             state = state,
             onEvent = viewModel::handleEvent,
+            onOpenHolding = { trading.openHolding(it, SOURCE_PORTFOLIO) },
             onOpenCompany = onOpenCompany,
             onFindStock = onFindStock,
             onOpenHistory = onOpenHistory,
@@ -75,7 +76,7 @@ internal class PracticePortfolioHost(private val trading: PracticeTradingService
             showCirclesCard = circles.showCard,
             onShowCirclesCard = { circlesViewModel.handleEvent(CirclesQuestionEvent.CardShown) },
             onOpenCircles = { circlesViewModel.handleEvent(CirclesQuestionEvent.Open) },
-            onShare = { trading.share(ShareRequest(ShareCard.Results(LeaderboardPeriod.Week), SOURCE_PORTFOLIO)) },
+            onShare = { trading.share(ShareRequest(ShareCard.Results(LeaderboardPeriod.All), SOURCE_PORTFOLIO)) },
             modifier = modifier
         )
 

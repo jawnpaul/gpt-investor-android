@@ -15,6 +15,7 @@ import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -67,6 +68,7 @@ import com.thejawnpaul.gptinvestor.practice.practice_find_stock
 import com.thejawnpaul.gptinvestor.practice.practice_history
 import com.thejawnpaul.gptinvestor.practice.practice_holdings
 import com.thejawnpaul.gptinvestor.practice.practice_leaderboard
+import com.thejawnpaul.gptinvestor.practice.practice_leaderboard_week
 import com.thejawnpaul.gptinvestor.practice.practice_portfolio_error_body
 import com.thejawnpaul.gptinvestor.practice.practice_portfolio_error_title
 import com.thejawnpaul.gptinvestor.practice.practice_portfolio_loading
@@ -200,7 +202,8 @@ private fun PortfolioList(
                     value = content.leaderboardRank?.let { currentNumberStyle().leftToRight(formatOrdinal(it)) },
                     valueStyle = GiTextStyle.Label,
                     valueColor = GiTheme.colors.ink,
-                    onClick = onOpenLeaderboard
+                    onClick = onOpenLeaderboard,
+                    labelNote = content.leaderboardRank?.let { stringResource(Res.string.practice_leaderboard_week) }
                 )
                 GiDivider()
                 ValueRow(label = stringResource(Res.string.practice_cash), value = formatMoney(content.cash))
@@ -346,7 +349,14 @@ private fun Section(
 }
 
 @Composable
-private fun EntryRow(label: String, value: String?, valueStyle: GiTextStyle, valueColor: Color, onClick: () -> Unit) {
+private fun EntryRow(
+    label: String,
+    value: String?,
+    valueStyle: GiTextStyle,
+    valueColor: Color,
+    onClick: () -> Unit,
+    labelNote: String? = null
+) {
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
     Row(
@@ -359,7 +369,12 @@ private fun EntryRow(label: String, value: String?, valueStyle: GiTextStyle, val
         horizontalArrangement = Arrangement.spacedBy(GiSpace.x2),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        GiText(text = label, style = GiTextStyle.LabelRegular, modifier = Modifier.weight(1f))
+        FlowRow(modifier = Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(GiSpace.x2)) {
+            GiText(text = label, style = GiTextStyle.LabelRegular)
+            if (labelNote != null) {
+                GiText(text = labelNote, style = GiTextStyle.LabelRegular, color = GiTheme.colors.muted)
+            }
+        }
         if (value != null) {
             GiText(text = value, style = valueStyle, color = valueColor, maxLines = 1)
         }

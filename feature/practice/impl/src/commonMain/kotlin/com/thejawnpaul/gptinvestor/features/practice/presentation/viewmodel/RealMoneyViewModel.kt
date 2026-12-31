@@ -48,6 +48,8 @@ sealed interface RealMoneyEvent {
 
     data object Continue : RealMoneyEvent
 
+    data object TellMe : RealMoneyEvent
+
     data object Done : RealMoneyEvent
 
     data object Closed : RealMoneyEvent
@@ -88,6 +90,7 @@ internal class RealMoneyViewModel(
             is RealMoneyEvent.CountryQueryChanged -> edit { it.search(event.query) }
             RealMoneyEvent.RetryCountries -> loadCountries()
             RealMoneyEvent.Continue -> next()
+            RealMoneyEvent.TellMe -> tellMe()
             RealMoneyEvent.Done -> edit { it.copy(closing = true) }
             RealMoneyEvent.Closed -> closed()
         }
@@ -125,16 +128,13 @@ internal class RealMoneyViewModel(
                 if (market.needsCountry) {
                     ask.value = current.copy(step = Step.Country)
                 } else {
-                    marketPicked(current, RealMoneyAnswer(market = market.id, notify = true))
+                    marketPicked(current, RealMoneyAnswer(market = market.id))
                 }
             }
             Step.Country -> {
                 val market = current.market ?: return
                 val country = current.country ?: return
-                marketPicked(
-                    current,
-                    RealMoneyAnswer(market = market.id, country = country.code, notify = true)
-                )
+                marketPicked(current, RealMoneyAnswer(market = market.id, country = country.code))
             }
             Step.Amount -> {
                 val amount = current.amount ?: return
@@ -150,6 +150,14 @@ internal class RealMoneyViewModel(
         log(EVENT_REAL_MONEY_MARKET_PICKED, *current.placeParams())
         viewModelScope.launch { save(answer) }
         ask.value = current.copy(step = Step.Amount)
+    }
+
+    private fun tellMe() {
+        val current = ask.value ?: return
+        if (current.closing || current.step != Step.Thanks) return
+        log(EVENT_REAL_MONEY_TELL_ME, *current.placeParams())
+        viewModelScope.launch { save(RealMoneyAnswer(notify = true)) }
+        ask.value = current.copy(closing = true)
     }
 
     private fun closed() {
@@ -213,6 +221,7 @@ internal const val EVENT_REAL_MONEY_SHOWN = "practice-real-money-shown"
 internal const val EVENT_REAL_MONEY_ANSWERED = "practice-real-money-answered"
 internal const val EVENT_REAL_MONEY_MARKET_PICKED = "practice-real-money-market-picked"
 internal const val EVENT_REAL_MONEY_AMOUNT_PICKED = "practice-real-money-amount-picked"
+internal const val EVENT_REAL_MONEY_TELL_ME = "practice-real-money-tell-me"
 
 private enum class Step { Question, Market, Country, Amount, Thanks }
 

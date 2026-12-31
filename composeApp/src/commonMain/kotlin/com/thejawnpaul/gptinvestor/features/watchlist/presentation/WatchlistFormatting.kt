@@ -8,5 +8,5 @@ import kotlin.math.roundToLong
 internal fun formatPrice(price: Double, currencySymbol: String, style: NumberStyle = currentNumberStyle()): String {
     val cents = (abs(price) * 100).roundToLong()
     val sign = if (price < 0 && cents != 0L) "-" else ""
-    return sign + style.currency(style.minor(cents, 2), currencySymbol)
+    return style.signed(sign, style.currency(style.minor(cents, 2), currencySymbol))
 }

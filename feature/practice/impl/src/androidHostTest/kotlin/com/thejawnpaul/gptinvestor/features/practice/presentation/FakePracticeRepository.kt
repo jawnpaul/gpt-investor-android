@@ -9,6 +9,7 @@ import com.thejawnpaul.gptinvestor.features.practice.data.paging.PracticeLeaderb
 import com.thejawnpaul.gptinvestor.features.practice.data.paging.PracticeTradesPagingSource
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.ExchangeRates
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.Holding
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.InvestorHolding
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.LeaderboardEntry
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.LeaderboardPage
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.LeaderboardPeriod
@@ -27,6 +28,7 @@ import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeOrder
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeSuggestion
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.RealMoneyAnswer
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.RealMoneyCountry
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.ShareCard
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.StockSearchSection
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.TradesPage
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.TradesSummary
@@ -103,6 +105,15 @@ internal class FakePracticeRepository : IPracticeRepository {
         return flowOf(cancelResult(id))
     }
 
+    val pickedCash = mutableListOf<Money>()
+    var pickCashResult: Either<Failure, Unit> = Either.Right(Unit)
+
+    override suspend fun pickStartingCash(amount: Money): Either<Failure, Unit> {
+        pickedCash += amount
+        if (pickCashResult is Either.Right) account.update { it?.copy(startingCashChoice = null) }
+        return pickCashResult
+    }
+
     val savedReasons = mutableListOf<SavedReason>()
     var reasonResult: Either<Failure, Unit> = Either.Right(Unit)
 
@@ -134,6 +145,22 @@ internal class FakePracticeRepository : IPracticeRepository {
     override suspend fun getStanding(period: LeaderboardPeriod): Flow<Either<Failure, LeaderboardStanding>> {
         standingRequests += period
         return flowOf(standingResult(period))
+    }
+
+    var holdingsResult: suspend (Long) -> Either<Failure, List<InvestorHolding>> = { Either.Left(Failure.ServerError) }
+    val holdingsRequests = mutableListOf<Long>()
+
+    override suspend fun getInvestorHoldings(investorNumber: Long): Either<Failure, List<InvestorHolding>> {
+        holdingsRequests += investorNumber
+        return holdingsResult(investorNumber)
+    }
+
+    var shareCardResult: suspend (ShareCard) -> Either<Failure, ByteArray> = { Either.Left(Failure.ServerError) }
+    val shareCardRequests = mutableListOf<ShareCard>()
+
+    override suspend fun getShareCard(card: ShareCard): Either<Failure, ByteArray> {
+        shareCardRequests += card
+        return shareCardResult(card)
     }
 
     override suspend fun getSuggestions(): Flow<Either<Failure, List<PracticeSuggestion>>> = flowOf(suggestionsResult)

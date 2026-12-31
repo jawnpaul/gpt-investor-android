@@ -10,8 +10,13 @@ data class NumberStyle(
     val currencyBefore: String,
     val currencyAfter: String,
     val percentBefore: String,
-    val percentAfter: String
+    val percentAfter: String,
+    val rightToLeft: Boolean = false
 ) {
+    fun signed(sign: String, number: String): String = if (sign.isEmpty()) number else leftToRight(sign + number)
+
+    fun leftToRight(text: String): String = if (rightToLeft) "\u2066$text\u2069" else text
+
     val symbolAfterNumber: Boolean get() = CURRENCY_MARK in currencyAfter
 
     fun group(digits: String): String {

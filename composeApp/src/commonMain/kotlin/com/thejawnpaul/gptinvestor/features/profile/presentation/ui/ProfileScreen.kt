@@ -30,6 +30,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.intl.Locale
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewLightDark
@@ -37,11 +38,13 @@ import com.thejawnpaul.gptinvestor.Res
 import com.thejawnpaul.gptinvestor.activity
 import com.thejawnpaul.gptinvestor.appearance
 import com.thejawnpaul.gptinvestor.cancel
+import com.thejawnpaul.gptinvestor.core.platform.AppLanguage
 import com.thejawnpaul.gptinvestor.create_an_account
 import com.thejawnpaul.gptinvestor.features.investor.presentation.ui.AppearanceMenu
 import com.thejawnpaul.gptinvestor.features.profile.presentation.state.ProfileUiState
 import com.thejawnpaul.gptinvestor.features.profile.presentation.viewmodel.ProfileEvent
 import com.thejawnpaul.gptinvestor.history
+import com.thejawnpaul.gptinvestor.language
 import com.thejawnpaul.gptinvestor.preferences
 import com.thejawnpaul.gptinvestor.privacy
 import com.thejawnpaul.gptinvestor.profile
@@ -54,9 +57,6 @@ import com.thejawnpaul.gptinvestor.profile_see_premium
 import com.thejawnpaul.gptinvestor.profile_upgrade_body
 import com.thejawnpaul.gptinvestor.profile_upgrade_title
 import com.thejawnpaul.gptinvestor.questions_count
-import com.thejawnpaul.gptinvestor.saved
-import com.thejawnpaul.gptinvestor.saved_picks
-import com.thejawnpaul.gptinvestor.saved_tidbits
 import com.thejawnpaul.gptinvestor.settings
 import com.thejawnpaul.gptinvestor.settings_off
 import com.thejawnpaul.gptinvestor.settings_on
@@ -180,20 +180,6 @@ private fun ActivitySection(state: ProfileUiState, onEvent: (ProfileEvent) -> Un
             value = pluralStringResource(Res.plurals.questions_count, state.queryCount, state.queryCount),
             onClick = { onEvent(ProfileEvent.HistoryClicked) }
         )
-        GiDivider()
-        AccountSettingsRow(
-            icon = GiIcons.bookmarkSimple,
-            label = stringResource(Res.string.saved_picks),
-            value = state.savedPicksCountString,
-            onClick = { onEvent(ProfileEvent.SavedPicksClicked) }
-        )
-        GiDivider()
-        AccountSettingsRow(
-            icon = GiIcons.fileText,
-            label = stringResource(Res.string.saved_tidbits),
-            value = state.savedTidbitsCountString,
-            onClick = { onEvent(ProfileEvent.SavedTidbitsClicked) }
-        )
     }
 }
 
@@ -227,6 +213,13 @@ private fun PreferencesSection(state: ProfileUiState, onEvent: (ProfileEvent) ->
                 onDismiss = { appearanceExpanded = false }
             )
         }
+        GiDivider()
+        AccountSettingsRow(
+            icon = GiIcons.globe,
+            label = stringResource(Res.string.language),
+            value = AppLanguage.shownFor(Locale.current.language).ownName,
+            onClick = { onEvent(ProfileEvent.LanguageClicked) }
+        )
         GiDivider()
         AccountSettingsRow(
             icon = GiIcons.shieldCheck,
@@ -291,12 +284,6 @@ private fun StatsRow(state: ProfileUiState, onEvent: (ProfileEvent) -> Unit) {
             label = stringResource(Res.string.watching),
             count = state.watchingCount,
             onClick = { onEvent(ProfileEvent.WatchingClicked) },
-            modifier = tileModifier
-        )
-        StatTile(
-            label = stringResource(Res.string.saved),
-            count = state.savedTidbitsCount,
-            onClick = { onEvent(ProfileEvent.SavedTidbitsClicked) },
             modifier = tileModifier
         )
         StatTile(
@@ -402,7 +389,6 @@ private fun ProfileScreenPreview() {
             state = ProfileUiState(
                 userName = "Diogo",
                 queryCount = 3,
-                savedTidbitsCount = 2,
                 isNotificationsEnabled = true,
                 appVersion = "1.2.6"
             ),

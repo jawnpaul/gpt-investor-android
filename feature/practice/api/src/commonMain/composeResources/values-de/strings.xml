@@ -20,4 +20,5 @@
     <string name="practice_why_bought">Warum du gekauft hast</string>
     <string name="practice_add_reason">Grund hinzufügen</string>
     <string name="practice_you_hold">Du hältst %1$s Aktien</string>
+    <string name="practice_share_results">Meine Ergebnisse teilen</string>
 </resources>

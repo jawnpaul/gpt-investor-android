@@ -570,7 +570,7 @@ private fun formatSignedChange(percent: Double): String {
         else -> "" to ""
     }
     val style = currentNumberStyle()
-    return arrow + sign + style.percent(style.minor(abs(tenths).toLong(), 1))
+    return arrow + style.signed(sign, style.percent(style.minor(abs(tenths).toLong(), 1)))
 }
 
 private val STATUS_DOT = GiSpace.x1_5

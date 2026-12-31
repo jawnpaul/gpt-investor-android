@@ -7,6 +7,7 @@ import com.thejawnpaul.gptinvestor.analytics.AnalyticsLogger
 import com.thejawnpaul.gptinvestor.core.functional.onSuccess
 import com.thejawnpaul.gptinvestor.core.platform.AppInfo
 import com.thejawnpaul.gptinvestor.core.platform.NotificationPermissionController
+import com.thejawnpaul.gptinvestor.core.platform.isIos
 import com.thejawnpaul.gptinvestor.core.preferences.AppPreferences
 import com.thejawnpaul.gptinvestor.core.session.CapabilityProvider
 import com.thejawnpaul.gptinvestor.core.session.UserCapabilities
@@ -23,8 +24,6 @@ import com.thejawnpaul.gptinvestor.features.onboarding.presentation.EVENT_QUESTI
 import com.thejawnpaul.gptinvestor.features.premium.domain.PremiumEventBus
 import com.thejawnpaul.gptinvestor.features.profile.presentation.state.ProfileUiState
 import com.thejawnpaul.gptinvestor.features.settings.domain.SettingsRepository
-import com.thejawnpaul.gptinvestor.features.tidbit.domain.TidbitRepository
-import com.thejawnpaul.gptinvestor.features.toppick.domain.repository.ITopPickRepository
 import com.thejawnpaul.gptinvestor.features.watchlist.domain.WatchlistRepository
 import com.thejawnpaul.gptinvestor.light
 import com.thejawnpaul.gptinvestor.system
@@ -35,7 +34,6 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -48,8 +46,6 @@ class ProfileViewModel(
     private val appPreferences: AppPreferences,
     private val authenticationRepository: AuthenticationRepository,
     private val conversationRepository: IConversationRepository,
-    private val topPickRepository: ITopPickRepository,
-    private val tidbitRepository: TidbitRepository,
     private val settingsRepository: SettingsRepository,
     private val premiumEventBus: PremiumEventBus,
     private val watchlistRepository: WatchlistRepository,
@@ -62,8 +58,11 @@ class ProfileViewModel(
     @Provided private val analyticsLogger: AnalyticsLogger
 ) : ViewModel() {
 
-    val themeMap =
-        mapOf(Res.string.light to "Light", Res.string.dark to "Dark", Res.string.system to "System")
+    val themeMap = buildMap {
+        put(Res.string.light, "Light")
+        put(Res.string.dark, "Dark")
+        if (!isIos) put(Res.string.system, "System")
+    }
 
     private val _state = MutableStateFlow(
         ProfileUiState(themeList = themeMap.keys.toList(), appVersion = appInfo.versionName)
@@ -77,8 +76,6 @@ class ProfileViewModel(
         conversationRepository.getQueryCount(),
         appPreferences.notificationPermission,
         settingsRepository.isPremium,
-        topPickRepository.getSavedTopPicksCount(),
-        tidbitRepository.getSavedTidbitsCount().onStart { emit(0) },
         capabilityProvider.capabilities,
         onboardingQuestionRepository.getQuestionState(OnboardingQuestion.EXPERIENCE),
         _state
@@ -87,19 +84,15 @@ class ProfileViewModel(
         val queryCount = args[1] as Int
         val notificationPermission = args[2] as Boolean?
         val isPremium = args[3] as Boolean
-        val savedPicksCount = args[4] as Int
-        val savedTidbitsCount = args[5] as Int
-        val capabilities = args[6] as UserCapabilities
-        val experience = args[7] as QuestionState?
-        val currentState = args[8] as ProfileUiState
+        val capabilities = args[4] as UserCapabilities
+        val experience = args[5] as QuestionState?
+        val currentState = args[6] as ProfileUiState
 
         currentState.copy(
             userName = userName.orEmpty(),
             queryCount = queryCount,
             isNotificationsEnabled = notificationPermission ?: false,
             isPremiumUser = isPremium,
-            savedPicksCount = savedPicksCount,
-            savedTidbitsCount = savedTidbitsCount,
             hasAccount = capabilities.hasAccount,
             canUseNotifications = capabilities.canUseNotifications,
             experience = InvestingExperience.fromAnswer(experience?.answer)
@@ -135,6 +128,14 @@ class ProfileViewModel(
                     params = mapOf("source" to "profile_screen")
                 )
                 processAction(ProfileAction.NavigateToAppearance)
+            }
+
+            ProfileEvent.LanguageClicked -> {
+                analyticsLogger.logEvent(
+                    eventName = "language-clicked",
+                    params = mapOf("source" to "profile_screen")
+                )
+                processAction(ProfileAction.NavigateToLanguage)
             }
 
             ProfileEvent.HistoryClicked -> {
@@ -188,22 +189,6 @@ class ProfileViewModel(
                     params = mapOf("source" to "profile_screen")
                 )
                 processAction(ProfileAction.NavigateToPrivacy)
-            }
-
-            ProfileEvent.SavedPicksClicked -> {
-                analyticsLogger.logEvent(
-                    eventName = "saved-top-picks-clicked",
-                    params = mapOf("source" to "profile_screen")
-                )
-                processAction(ProfileAction.NavigateToSavedPicks)
-            }
-
-            ProfileEvent.SavedTidbitsClicked -> {
-                analyticsLogger.logEvent(
-                    eventName = "saved-tidbits-clicked",
-                    params = mapOf("source" to "profile_screen")
-                )
-                processAction(ProfileAction.NavigateToSavedTidbits)
             }
 
             ProfileEvent.UpgradeToPremiumClicked -> {

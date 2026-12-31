@@ -5,24 +5,32 @@ import com.google.common.truth.Truth.assertThat
 import com.thejawnpaul.gptinvestor.analytics.AnalyticsLogger
 import com.thejawnpaul.gptinvestor.core.functional.Either
 import com.thejawnpaul.gptinvestor.core.functional.Failure
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.InvestorHolding
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.LeaderboardEntry
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.LeaderboardPage
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.LeaderboardPeriod
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.LeaderboardStanding
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeReason
 import com.thejawnpaul.gptinvestor.features.practice.presentation.FakePracticeRepository.BoardRequest
+import com.thejawnpaul.gptinvestor.features.practice.presentation.state.InvestorHoldingsContent
+import com.thejawnpaul.gptinvestor.features.practice.presentation.state.InvestorHoldingsUi
+import com.thejawnpaul.gptinvestor.features.practice.presentation.state.InvestorStockUi
 import com.thejawnpaul.gptinvestor.features.practice.presentation.state.LeaderboardRowUi
 import com.thejawnpaul.gptinvestor.features.practice.presentation.state.LeaderboardYouUi
+import com.thejawnpaul.gptinvestor.features.practice.presentation.viewmodel.PracticeLeaderboardAction
 import com.thejawnpaul.gptinvestor.features.practice.presentation.viewmodel.PracticeLeaderboardEvent
 import com.thejawnpaul.gptinvestor.features.practice.presentation.viewmodel.PracticeLeaderboardViewModel
 import io.mockk.mockk
 import io.mockk.verify
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
@@ -168,6 +176,180 @@ class PracticeLeaderboardViewModelTest {
         assertThat(rows.none { it.isYou }).isTrue()
         verify { analyticsLogger.logEvent("practice-leaderboard-viewed", mapOf("period" to "week")) }
     }
+
+    @Test
+    fun `should keep investors closed until the server can show their stocks`() = runTest(testDispatcher) {
+        val vm = openBoard()
+
+        vm.handleEvent(PracticeLeaderboardEvent.OpenHoldings(4821))
+        advanceUntilIdle()
+
+        assertThat(vm.state.value.canOpenHoldings).isFalse()
+        assertThat(vm.state.value.holdings).isNull()
+        assertThat(repository.holdingsRequests).isEmpty()
+    }
+
+    @Test
+    fun `should show an investor's stocks in the server's order, with why they bought`() = runTest(testDispatcher) {
+        showHoldings()
+        repository.holdingsResult = {
+            Either.Right(
+                listOf(stock("NVDA", 38.1, growth), stock("AAPL", 4.0, null), stock("ZENITHBANK.NG", -2.4, null))
+            )
+        }
+        val vm = openBoard()
+
+        repository.holdingsResult = repository.holdingsResult.let { answer ->
+            {
+                delay(1_000)
+                answer(it)
+            }
+        }
+        vm.handleEvent(PracticeLeaderboardEvent.OpenHoldings(4821))
+        runCurrent()
+        assertThat(vm.state.value.holdings).isEqualTo(
+            InvestorHoldingsUi(investorNumber = 4821, isYou = false, content = InvestorHoldingsContent.Loading)
+        )
+        advanceUntilIdle()
+
+        assertThat(vm.state.value.holdings).isEqualTo(
+            InvestorHoldingsUi(
+                investorNumber = 4821,
+                isYou = false,
+                content = InvestorHoldingsContent.Loaded(
+                    listOf(
+                        InvestorStockUi("NVDA", "NVDA", null, 38.1, "Long-term growth"),
+                        InvestorStockUi("AAPL", "AAPL", null, 4.0, null),
+                        InvestorStockUi("ZENITHBANK.NG", "ZENITHBANK.NG", null, -2.4, null)
+                    )
+                )
+            )
+        )
+        verify {
+            analyticsLogger.logEvent("practice-leaderboard-investor-opened", mapOf("period" to "week", "own" to false))
+        }
+    }
+
+    @Test
+    fun `should open the company from another investor's stock and close their sheet`() = runTest(testDispatcher) {
+        showHoldings()
+        repository.holdingsResult = { Either.Right(listOf(stock("NVDA", 38.1, growth))) }
+        val vm = openBoard()
+        val actions = mutableListOf<PracticeLeaderboardAction>()
+        backgroundScope.launch { vm.actions.collect { actions += it } }
+        vm.handleEvent(PracticeLeaderboardEvent.OpenHoldings(4821))
+        advanceUntilIdle()
+
+        vm.handleEvent(PracticeLeaderboardEvent.OpenStock("NVDA"))
+        runCurrent()
+
+        assertThat(actions).containsExactly(PracticeLeaderboardAction.OpenCompany("NVDA"))
+        assertThat(vm.state.value.holdings).isNull()
+    }
+
+    @Test
+    fun `should say it failed and load again on retry`() = runTest(testDispatcher) {
+        showHoldings()
+        val vm = openBoard()
+
+        vm.handleEvent(PracticeLeaderboardEvent.OpenHoldings(4821))
+        advanceUntilIdle()
+        assertThat(vm.state.value.holdings?.content).isEqualTo(InvestorHoldingsContent.Failed)
+
+        repository.holdingsResult = { Either.Right(emptyList()) }
+        vm.handleEvent(PracticeLeaderboardEvent.RetryHoldings)
+        advanceUntilIdle()
+
+        assertThat(vm.state.value.holdings?.content).isEqualTo(InvestorHoldingsContent.Loaded(emptyList()))
+        assertThat(repository.holdingsRequests).containsExactly(4821L, 4821L)
+    }
+
+    @Test
+    fun `should drop a slow answer once the sheet is closed`() = runTest(testDispatcher) {
+        showHoldings()
+        repository.holdingsResult = {
+            delay(1_000)
+            Either.Right(listOf(stock("NVDA", 38.1, growth)))
+        }
+        val vm = openBoard()
+
+        vm.handleEvent(PracticeLeaderboardEvent.OpenHoldings(4821))
+        vm.handleEvent(PracticeLeaderboardEvent.DismissHoldings)
+        advanceUntilIdle()
+
+        assertThat(vm.state.value.holdings).isNull()
+    }
+
+    @Test
+    fun `should show your own stocks as others see them and offer to add a missing reason`() = runTest(testDispatcher) {
+        showHoldings(reasons = listOf(growth))
+        repository.account.value = FakePracticeRepository.account(
+            holdings = listOf(
+                FakePracticeRepository.holding("TSLA", "2"),
+                FakePracticeRepository.holding("NVDA", "1").copy(reason = growth)
+            )
+        )
+        repository.holdingsResult = { Either.Right(listOf(stock("NVDA", 38.1, growth), stock("TSLA", -1.4, null))) }
+        val vm = openBoard()
+        val actions = mutableListOf<PracticeLeaderboardAction>()
+        backgroundScope.launch { vm.actions.collect { actions += it } }
+
+        vm.handleEvent(PracticeLeaderboardEvent.OpenHoldings(7048))
+        advanceUntilIdle()
+
+        assertThat(vm.state.value.holdings).isEqualTo(
+            InvestorHoldingsUi(
+                investorNumber = 7048,
+                isYou = true,
+                content = InvestorHoldingsContent.Loaded(
+                    listOf(
+                        InvestorStockUi("NVDA", "NVDA", null, 38.1, "Long-term growth"),
+                        InvestorStockUi("TSLA", "TSLA", null, -1.4, null, canAddReason = true)
+                    )
+                )
+            )
+        )
+
+        vm.handleEvent(PracticeLeaderboardEvent.OpenStock("TSLA"))
+        runCurrent()
+        vm.handleEvent(PracticeLeaderboardEvent.OpenStock("NVDA"))
+        runCurrent()
+
+        assertThat(actions).containsExactly(
+            PracticeLeaderboardAction.OpenReason("TSLA"),
+            PracticeLeaderboardAction.OpenHolding("NVDA")
+        ).inOrder()
+        assertThat(vm.state.value.holdings).isNotNull()
+    }
+
+    @Test
+    fun `should show a reason on your own sheet as soon as you add it`() = runTest(testDispatcher) {
+        showHoldings(reasons = listOf(growth))
+        repository.account.value =
+            FakePracticeRepository.account(holdings = listOf(FakePracticeRepository.holding("TSLA", "2")))
+        repository.holdingsResult = { Either.Right(listOf(stock("TSLA", -1.4, null))) }
+        val vm = openBoard()
+        vm.handleEvent(PracticeLeaderboardEvent.OpenHoldings(7048))
+        advanceUntilIdle()
+
+        repository.account.value = FakePracticeRepository.account(
+            holdings = listOf(FakePracticeRepository.holding("TSLA", "2").copy(reason = growth))
+        )
+        advanceUntilIdle()
+
+        assertThat(vm.state.value.holdings?.content).isEqualTo(
+            InvestorHoldingsContent.Loaded(listOf(InvestorStockUi("TSLA", "TSLA", null, -1.4, "Long-term growth")))
+        )
+    }
+
+    private val growth = PracticeReason("growth", "Long-term growth")
+
+    private fun showHoldings(reasons: List<PracticeReason> = emptyList()) {
+        repository.access.value = repository.access.value.copy(leaderboardHoldings = true, buyReasons = reasons)
+    }
+
+    private fun stock(ticker: String, gainPct: Double, reason: PracticeReason?) =
+        InvestorHolding(ticker = ticker, name = ticker, logoUrl = null, gainPct = gainPct, reason = reason)
 
     private fun entry(rank: Int, investor: Long, returnPct: Double) =
         LeaderboardEntry(rank, investor, returnPct, countryCode = "NG", countryFlag = null)

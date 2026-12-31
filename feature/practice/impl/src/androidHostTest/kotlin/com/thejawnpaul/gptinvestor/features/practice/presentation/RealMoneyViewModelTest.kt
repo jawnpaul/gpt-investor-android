@@ -18,6 +18,7 @@ import com.thejawnpaul.gptinvestor.features.practice.presentation.viewmodel.EVEN
 import com.thejawnpaul.gptinvestor.features.practice.presentation.viewmodel.EVENT_REAL_MONEY_ANSWERED
 import com.thejawnpaul.gptinvestor.features.practice.presentation.viewmodel.EVENT_REAL_MONEY_MARKET_PICKED
 import com.thejawnpaul.gptinvestor.features.practice.presentation.viewmodel.EVENT_REAL_MONEY_SHOWN
+import com.thejawnpaul.gptinvestor.features.practice.presentation.viewmodel.EVENT_REAL_MONEY_TELL_ME
 import com.thejawnpaul.gptinvestor.features.practice.presentation.viewmodel.RealMoneyAction
 import com.thejawnpaul.gptinvestor.features.practice.presentation.viewmodel.RealMoneyEvent
 import com.thejawnpaul.gptinvestor.features.practice.presentation.viewmodel.RealMoneyViewModel
@@ -148,12 +149,26 @@ class RealMoneyViewModelTest {
         assertThat(vm.sheet.closing).isTrue()
         assertThat(repository.answers).containsExactly(
             RealMoneyAnswer(wouldTrade = true),
-            RealMoneyAnswer(market = "PK", notify = true),
+            RealMoneyAnswer(market = "PK"),
             RealMoneyAnswer(amount = "25000-100000")
         ).inOrder()
         val market = mapOf("market" to "PK")
         verify { analyticsLogger.logEvent(EVENT_REAL_MONEY_MARKET_PICKED, market) }
         verify { analyticsLogger.logEvent(EVENT_REAL_MONEY_AMOUNT_PICKED, market + ("amount" to "25000-100000")) }
+    }
+
+    @Test
+    fun `should only promise to tell them when they ask for it`() = runTest(testDispatcher) {
+        val vm = openAsk()
+        send(vm, RealMoneyEvent.Answer(true), RealMoneyEvent.Select("PK"), RealMoneyEvent.Continue)
+        send(vm, RealMoneyEvent.TellMe)
+        assertThat(vm.sheet.closing).isFalse()
+
+        send(vm, RealMoneyEvent.Select("25000-100000"), RealMoneyEvent.Continue, RealMoneyEvent.TellMe)
+
+        assertThat(vm.sheet.closing).isTrue()
+        assertThat(repository.answers.last()).isEqualTo(RealMoneyAnswer(notify = true))
+        verify { analyticsLogger.logEvent(EVENT_REAL_MONEY_TELL_ME, mapOf("market" to "PK")) }
     }
 
     @Test
@@ -163,7 +178,7 @@ class RealMoneyViewModelTest {
 
         send(vm, RealMoneyEvent.Select("UA"), RealMoneyEvent.Continue)
         assertThat(repository.answers.last())
-            .isEqualTo(RealMoneyAnswer(market = "other", country = "UA", notify = true))
+            .isEqualTo(RealMoneyAnswer(market = "other", country = "UA"))
         assertThat((vm.sheet.step as RealMoneyStepUi.Amount).options.map { it.id }).containsExactly("UA-1")
 
         send(vm, RealMoneyEvent.Select("UA-1"), RealMoneyEvent.Continue)
@@ -246,7 +261,7 @@ class RealMoneyViewModelTest {
         send(vm, RealMoneyEvent.Select("PK"), RealMoneyEvent.Continue)
 
         assertThat(repository.answers.last())
-            .isEqualTo(RealMoneyAnswer(wouldTrade = true, market = "PK", notify = true))
+            .isEqualTo(RealMoneyAnswer(wouldTrade = true, market = "PK"))
     }
 
     @Test

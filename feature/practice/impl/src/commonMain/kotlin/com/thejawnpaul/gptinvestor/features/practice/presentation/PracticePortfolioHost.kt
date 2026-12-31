@@ -7,6 +7,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalHapticFeedback
+import com.thejawnpaul.gptinvestor.features.practice.domain.PracticeTradingService
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.LeaderboardPeriod
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.ShareCard
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.ShareRequest
 import com.thejawnpaul.gptinvestor.features.practice.presentation.ui.CirclesQuestionSheet
 import com.thejawnpaul.gptinvestor.features.practice.presentation.ui.PracticeCancelSheet
 import com.thejawnpaul.gptinvestor.features.practice.presentation.ui.PracticePortfolioScreen
@@ -25,7 +29,7 @@ import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.annotation.Single
 
 @Single(binds = [PracticePortfolio::class])
-internal class PracticePortfolioHost : PracticePortfolio {
+internal class PracticePortfolioHost(private val trading: PracticeTradingService) : PracticePortfolio {
 
     @Composable
     override fun Content(
@@ -64,6 +68,7 @@ internal class PracticePortfolioHost : PracticePortfolio {
         PracticePortfolioScreen(
             state = state,
             onEvent = viewModel::handleEvent,
+            onOpenHolding = { trading.openHolding(it, SOURCE_PORTFOLIO) },
             onOpenCompany = onOpenCompany,
             onFindStock = onFindStock,
             onOpenHistory = onOpenHistory,
@@ -71,6 +76,7 @@ internal class PracticePortfolioHost : PracticePortfolio {
             showCirclesCard = circles.showCard,
             onShowCirclesCard = { circlesViewModel.handleEvent(CirclesQuestionEvent.CardShown) },
             onOpenCircles = { circlesViewModel.handleEvent(CirclesQuestionEvent.Open) },
+            onShare = { trading.share(ShareRequest(ShareCard.Results(LeaderboardPeriod.All), SOURCE_PORTFOLIO)) },
             modifier = modifier
         )
 
@@ -91,3 +97,5 @@ internal class PracticePortfolioHost : PracticePortfolio {
         }
     }
 }
+
+private const val SOURCE_PORTFOLIO = "portfolio"

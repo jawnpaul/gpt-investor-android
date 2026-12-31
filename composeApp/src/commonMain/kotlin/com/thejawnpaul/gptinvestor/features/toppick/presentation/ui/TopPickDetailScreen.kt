@@ -61,7 +61,6 @@ import com.thejawnpaul.gptinvestor.features.company.presentation.ui.brief.briefC
 import com.thejawnpaul.gptinvestor.features.company.presentation.ui.brief.briefItemMotion
 import com.thejawnpaul.gptinvestor.features.company.presentation.ui.brief.companyBriefItems
 import com.thejawnpaul.gptinvestor.features.company.presentation.ui.brief.questionRes
-import com.thejawnpaul.gptinvestor.features.tidbit.presentation.ui.ContentBookmarkFill
 import com.thejawnpaul.gptinvestor.features.toppick.presentation.TopPickAction
 import com.thejawnpaul.gptinvestor.features.toppick.presentation.TopPickEvent
 import com.thejawnpaul.gptinvestor.features.toppick.presentation.model.TopPickPresentation
@@ -115,7 +114,6 @@ import com.thejawnpaul.gptinvestor.top_pick_disclaimer
 import com.thejawnpaul.gptinvestor.top_pick_error_title
 import com.thejawnpaul.gptinvestor.top_pick_label
 import com.thejawnpaul.gptinvestor.top_pick_loading
-import com.thejawnpaul.gptinvestor.top_pick_save
 import com.thejawnpaul.gptinvestor.top_pick_score
 import com.thejawnpaul.gptinvestor.top_pick_share
 import com.thejawnpaul.gptinvestor.top_pick_sources_subtitle
@@ -255,14 +253,6 @@ fun TopPickDetailScreen(
                                     onLike = {
                                         onEvent(if (it) TopPickEvent.LikeTopPick else TopPickEvent.RemoveLikeTopPick)
                                         isLiked = it
-                                    },
-                                    onSave = { save ->
-                                        val event = if (save) {
-                                            TopPickEvent.BookmarkTopPick
-                                        } else {
-                                            TopPickEvent.RemoveBookmarkTopPick
-                                        }
-                                        onEvent(event)
                                     },
                                     onReadMore = if (state.isLoggedIn) {
                                         null
@@ -420,7 +410,6 @@ private fun PickCard(
     isLiked: Boolean,
     showActions: Boolean,
     onLike: (Boolean) -> Unit,
-    onSave: (Boolean) -> Unit,
     onReadMore: (() -> Unit)?,
     modifier: Modifier = Modifier
 ) {
@@ -460,29 +449,16 @@ private fun PickCard(
             onReadMore = onReadMore,
             trailing = if (showActions) {
                 {
-                    Row(
+                    GiIconToggleButton(
+                        checked = isLiked,
+                        onCheckedChange = onLike,
+                        icon = GiIcons.thumbsUp,
                         modifier = Modifier.offset(x = GiSpace.x3),
-                        horizontalArrangement = Arrangement.spacedBy(GiSpace.x1)
-                    ) {
-                        GiIconToggleButton(
-                            checked = isLiked,
-                            onCheckedChange = onLike,
-                            icon = GiIcons.thumbsUp,
-                            checkedIcon = GiIcons.thumbsUpFill,
-                            contentDescription = stringResource(Res.string.helpful),
-                            variant = GiIconButtonVariant.Ghost,
-                            iconColor = colors.ink
-                        )
-                        GiIconToggleButton(
-                            checked = pick.isSaved,
-                            onCheckedChange = onSave,
-                            icon = GiIcons.bookmarkSimple,
-                            checkedIcon = ContentBookmarkFill,
-                            contentDescription = stringResource(Res.string.top_pick_save),
-                            variant = GiIconButtonVariant.Ghost,
-                            iconColor = colors.ink
-                        )
-                    }
+                        checkedIcon = GiIcons.thumbsUpFill,
+                        contentDescription = stringResource(Res.string.helpful),
+                        variant = GiIconButtonVariant.Ghost,
+                        iconColor = colors.ink
+                    )
                 }
             } else {
                 null

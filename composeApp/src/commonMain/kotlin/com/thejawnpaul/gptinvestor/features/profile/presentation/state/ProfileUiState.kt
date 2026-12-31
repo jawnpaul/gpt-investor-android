@@ -10,8 +10,6 @@ data class ProfileUiState(
     val queryCount: Int = 0,
     val watchingCount: Int = 0,
     val savedCompaniesCount: Int = 0,
-    val savedPicksCount: Int = 0,
-    val savedTidbitsCount: Int = 0,
     val showSignOutConfirmation: Boolean = false,
     val isPremiumUser: Boolean = false,
     val hasAccount: Boolean = true,
@@ -24,7 +22,5 @@ data class ProfileUiState(
     val experience: InvestingExperience? = null,
     val showExperienceSheet: Boolean = false
 ) {
-    val savedPicksCountString: String = savedPicksCount.toString()
-    val savedTidbitsCountString: String = savedTidbitsCount.toString()
     val canTurnOnNotifications: Boolean get() = !isNotificationsEnabled && canUseNotifications
 }

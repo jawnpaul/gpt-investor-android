@@ -12,4 +12,7 @@
     <string name="sign_in_to_save_stocks">Sign in to save stocks and track performance</string>
     <string name="sign_in_action">Sign in</string>
     <string name="continue_">Continue</string>
+    <string name="delta_up">up %1$s percent</string>
+    <string name="delta_down">down %1$s percent</string>
+    <string name="delta_unchanged">unchanged</string>
 </resources>

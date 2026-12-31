@@ -12,4 +12,7 @@
     <string name="sign_in_to_save_stocks">اسٹاکس محفوظ کرنے اور کارکردگی کو ٹریک کرنے کے لیے سائن اِن کریں</string>
     <string name="sign_in_action">سائن اِن</string>
     <string name="continue_">جاری رکھیں</string>
+    <string name="delta_up">%1$s فیصد اضافہ</string>
+    <string name="delta_down">%1$s فیصد کمی</string>
+    <string name="delta_unchanged">کوئی تبدیلی نہیں</string>
 </resources>

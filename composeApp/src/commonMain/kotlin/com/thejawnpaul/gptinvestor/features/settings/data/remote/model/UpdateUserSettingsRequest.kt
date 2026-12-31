@@ -1,5 +1,8 @@
 package com.thejawnpaul.gptinvestor.features.settings.data.remote.model
 
+import kotlin.time.Clock
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.offsetAt
 import kotlinx.serialization.EncodeDefault
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.SerialName
@@ -17,5 +20,25 @@ data class UpdateUserSettingsRequest(
     val timezoneIana: String? = null,
     @EncodeDefault(EncodeDefault.Mode.NEVER)
     @SerialName("utc_offset_minutes")
-    val utcOffsetMinutes: Int? = null
+    val utcOffsetMinutes: Int? = null,
+    @EncodeDefault(EncodeDefault.Mode.NEVER)
+    @SerialName("notif_push_marketing")
+    val notifPushMarketing: Boolean? = null,
+    @EncodeDefault(EncodeDefault.Mode.NEVER)
+    @SerialName("notif_push_reminder")
+    val notifPushReminder: Boolean? = null,
+    @EncodeDefault(EncodeDefault.Mode.NEVER)
+    @SerialName("notif_email_marketing")
+    val notifEmailMarketing: Boolean? = null,
+    @EncodeDefault(EncodeDefault.Mode.NEVER)
+    @SerialName("notif_email_reminder")
+    val notifEmailReminder: Boolean? = null
 )
+
+internal fun currentTimezoneSettings(): UpdateUserSettingsRequest {
+    val timeZone = TimeZone.currentSystemDefault()
+    return UpdateUserSettingsRequest(
+        timezoneIana = timeZone.id,
+        utcOffsetMinutes = timeZone.offsetAt(Clock.System.now()).totalSeconds / 60
+    )
+}

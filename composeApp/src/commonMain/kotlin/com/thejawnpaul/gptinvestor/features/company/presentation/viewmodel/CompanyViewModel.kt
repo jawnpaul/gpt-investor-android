@@ -724,8 +724,9 @@ class CompanyViewModel(
                 }
                 analyticsLogger.logEvent(EVENT_PRACTICE_ENTRY_TAPPED, params)
                 viewModelScope.launch {
-                    val isNew = selectedCompany.value.practice.isNewPractiser
-                    if (isNew && appPreferences.hasPracticeIntroSeen.first() != true) {
+                    val practice = selectedCompany.value.practice
+                    val introduce = practice.isNewPractiser && !practice.canPickStartingCash
+                    if (introduce && appPreferences.hasPracticeIntroSeen.first() != true) {
                         analyticsLogger.logEvent(EVENT_PRACTICE_INTRO_SHOWN, params)
                         _selectedCompany.update { it.copy(showPracticeIntro = true) }
                     } else {
@@ -754,7 +755,11 @@ class CompanyViewModel(
             }
 
             CompanyDetailEvent.ChangePracticeReason ->
-                _selectedCompany.value.tradeRequest()?.let { practiceTrading.openReason(it.ticker) }
+                _selectedCompany.value.tradeRequest()?.let { practiceTrading.openReason(it.ticker, it.source) }
+
+            CompanyDetailEvent.OpenPracticeHolding -> _selectedCompany.value.tradeRequest()?.let {
+                practiceTrading.openHolding(it.ticker, it.source)
+            }
 
             CompanyDetailEvent.OpenPracticePortfolio -> {
                 practiceTrading.openPortfolio(PORTFOLIO_SOURCE_COMPANY)
@@ -897,6 +902,8 @@ sealed interface CompanyDetailEvent {
     data object DismissSpotlight : CompanyDetailEvent
     data object TradePractice : CompanyDetailEvent
     data class SectionCards(val event: SectionCardsEvent) : CompanyDetailEvent
+    data object OpenPracticeHolding : CompanyDetailEvent
+
     data object OpenPracticePortfolio : CompanyDetailEvent
     data object ChangePracticeReason : CompanyDetailEvent
     data object DismissTradeSpotlight : CompanyDetailEvent

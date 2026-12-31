@@ -15,6 +15,7 @@ import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -44,6 +45,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
+import com.thejawnpaul.gptinvestor.core.format.currentNumberStyle
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.OrderSide
 import com.thejawnpaul.gptinvestor.features.practice.presentation.PracticePortfolioCard
 import com.thejawnpaul.gptinvestor.features.practice.presentation.fillTimeText
@@ -66,6 +68,7 @@ import com.thejawnpaul.gptinvestor.practice.practice_find_stock
 import com.thejawnpaul.gptinvestor.practice.practice_history
 import com.thejawnpaul.gptinvestor.practice.practice_holdings
 import com.thejawnpaul.gptinvestor.practice.practice_leaderboard
+import com.thejawnpaul.gptinvestor.practice.practice_leaderboard_week
 import com.thejawnpaul.gptinvestor.practice.practice_portfolio_error_body
 import com.thejawnpaul.gptinvestor.practice.practice_portfolio_error_title
 import com.thejawnpaul.gptinvestor.practice.practice_portfolio_loading
@@ -107,6 +110,7 @@ private val INFO_ICON_PULL = 10.dp
 internal fun PracticePortfolioScreen(
     state: PracticePortfolioUiState,
     onEvent: (PracticePortfolioEvent) -> Unit,
+    onOpenHolding: (String) -> Unit,
     onOpenCompany: (String) -> Unit,
     onFindStock: () -> Unit,
     onOpenHistory: () -> Unit,
@@ -114,6 +118,7 @@ internal fun PracticePortfolioScreen(
     showCirclesCard: Boolean,
     onShowCirclesCard: () -> Unit,
     onOpenCircles: () -> Unit,
+    onShare: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val reducedMotion = isReducedMotionEnabled()
@@ -148,12 +153,13 @@ internal fun PracticePortfolioScreen(
             is PortfolioContent.Portfolio -> PortfolioList(
                 content = content,
                 onEvent = onEvent,
-                onOpenCompany = onOpenCompany,
+                onOpenHolding = onOpenHolding,
                 onOpenHistory = onOpenHistory,
                 onOpenLeaderboard = onOpenLeaderboard,
                 showCirclesCard = showCirclesCard,
                 onShowCirclesCard = onShowCirclesCard,
-                onOpenCircles = onOpenCircles
+                onOpenCircles = onOpenCircles,
+                onShare = onShare
             )
         }
     }
@@ -163,12 +169,13 @@ internal fun PracticePortfolioScreen(
 private fun PortfolioList(
     content: PortfolioContent.Portfolio,
     onEvent: (PracticePortfolioEvent) -> Unit,
-    onOpenCompany: (String) -> Unit,
+    onOpenHolding: (String) -> Unit,
     onOpenHistory: () -> Unit,
     onOpenLeaderboard: () -> Unit,
     showCirclesCard: Boolean,
     onShowCirclesCard: () -> Unit,
-    onOpenCircles: () -> Unit
+    onOpenCircles: () -> Unit,
+    onShare: () -> Unit
 ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -184,17 +191,19 @@ private fun PortfolioList(
             PracticePortfolioCard(
                 total = content.total,
                 returnPct = content.returnPct,
-                modifier = Modifier.animateItem()
+                modifier = Modifier.animateItem(),
+                onShare = onShare.takeIf { content.canShare }
             )
         }
         item(key = "cash", contentType = "cash") {
             GiListGroup(modifier = Modifier.animateItem()) {
                 EntryRow(
                     label = stringResource(Res.string.practice_leaderboard),
-                    value = content.leaderboardRank?.let { formatOrdinal(it) },
+                    value = content.leaderboardRank?.let { currentNumberStyle().leftToRight(formatOrdinal(it)) },
                     valueStyle = GiTextStyle.Label,
                     valueColor = GiTheme.colors.ink,
-                    onClick = onOpenLeaderboard
+                    onClick = onOpenLeaderboard,
+                    labelNote = content.leaderboardRank?.let { stringResource(Res.string.practice_leaderboard_week) }
                 )
                 GiDivider()
                 ValueRow(label = stringResource(Res.string.practice_cash), value = formatMoney(content.cash))
@@ -244,7 +253,7 @@ private fun PortfolioList(
                 StockSection(
                     title = stringResource(Res.string.practice_holdings),
                     stocks = content.holdings,
-                    onOpen = { onOpenCompany(it.ticker) }
+                    onOpen = { onOpenHolding(it.ticker) }
                 )
             }
         }
@@ -271,7 +280,8 @@ internal fun LazyItemScope.StockSection(
                     }
                 ),
                 price = formatMoney(stock.value),
-                onClick = { onOpen(stock) }
+                onClick = { onOpen(stock) },
+                trailing = { RowDots(modifier = Modifier.padding(end = GiSpace.x2)) }
             )
         }
     }
@@ -339,7 +349,14 @@ private fun Section(
 }
 
 @Composable
-private fun EntryRow(label: String, value: String?, valueStyle: GiTextStyle, valueColor: Color, onClick: () -> Unit) {
+private fun EntryRow(
+    label: String,
+    value: String?,
+    valueStyle: GiTextStyle,
+    valueColor: Color,
+    onClick: () -> Unit,
+    labelNote: String? = null
+) {
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
     Row(
@@ -352,7 +369,12 @@ private fun EntryRow(label: String, value: String?, valueStyle: GiTextStyle, val
         horizontalArrangement = Arrangement.spacedBy(GiSpace.x2),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        GiText(text = label, style = GiTextStyle.LabelRegular, modifier = Modifier.weight(1f))
+        FlowRow(modifier = Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(GiSpace.x2)) {
+            GiText(text = label, style = GiTextStyle.LabelRegular)
+            if (labelNote != null) {
+                GiText(text = labelNote, style = GiTextStyle.LabelRegular, color = GiTheme.colors.muted)
+            }
+        }
         if (value != null) {
             GiText(text = value, style = valueStyle, color = valueColor, maxLines = 1)
         }

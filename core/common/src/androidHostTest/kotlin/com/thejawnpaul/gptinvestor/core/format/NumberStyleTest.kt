@@ -47,4 +47,16 @@ class NumberStyleTest {
         assertThat(NumberStyle.English.currency("12.00", "EUR")).isEqualTo("EUR\u00a012.00")
         assertThat(styleFor(Locale.GERMANY).currency("12,00", "EUR")).isEqualTo("12,00\u00a0EUR")
     }
+
+    @Test
+    fun `should hold the sign in front of the number in Urdu`() {
+        assertThat(styleFor(Locale.forLanguageTag("ur-NG")).signed("−", "0.06%")).isEqualTo("\u2066−0.06%\u2069")
+        assertThat(styleFor(Locale.US).signed("−", "0.06%")).isEqualTo("−0.06%")
+    }
+
+    @Test
+    fun `should keep a rank's dot after the number in Urdu`() {
+        assertThat(styleFor(Locale.forLanguageTag("ur-NG")).leftToRight("5.")).isEqualTo("\u20665.\u2069")
+        assertThat(styleFor(Locale.US).leftToRight("5th")).isEqualTo("5th")
+    }
 }

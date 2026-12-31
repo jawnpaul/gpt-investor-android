@@ -16,5 +16,9 @@ data class UserSettingsResponse(
     @SerialName("utc_offset_minutes") val utcOffsetMinutes: Int? = null,
     @SerialName("tier") val tier: String? = null,
     @SerialName("is_trial") val isTrial: Boolean? = null,
-    @SerialName("trial_expires_at") val trialExpiresAt: String? = null
+    @SerialName("trial_expires_at") val trialExpiresAt: String? = null,
+    @SerialName("notif_push_marketing") val notifPushMarketing: Boolean? = null,
+    @SerialName("notif_push_reminder") val notifPushReminder: Boolean? = null,
+    @SerialName("notif_email_marketing") val notifEmailMarketing: Boolean? = null,
+    @SerialName("notif_email_reminder") val notifEmailReminder: Boolean? = null
 )

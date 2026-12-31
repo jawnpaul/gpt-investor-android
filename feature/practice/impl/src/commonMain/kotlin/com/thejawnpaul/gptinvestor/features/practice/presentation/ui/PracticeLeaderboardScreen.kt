@@ -9,6 +9,9 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -30,11 +33,15 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -45,6 +52,7 @@ import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.itemContentType
 import androidx.paging.compose.itemKey
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.LeaderboardPeriod
+import com.thejawnpaul.gptinvestor.features.practice.presentation.PracticeShareIcon
 import com.thejawnpaul.gptinvestor.features.practice.presentation.countryName
 import com.thejawnpaul.gptinvestor.features.practice.presentation.formatCount
 import com.thejawnpaul.gptinvestor.features.practice.presentation.state.LeaderboardRowUi
@@ -65,7 +73,9 @@ import com.thejawnpaul.gptinvestor.practice.practice_leaderboard_of
 import com.thejawnpaul.gptinvestor.practice.practice_leaderboard_week
 import com.thejawnpaul.gptinvestor.practice.practice_leaderboard_you
 import com.thejawnpaul.gptinvestor.practice.practice_search_error_body
+import com.thejawnpaul.gptinvestor.practice.practice_share_rank
 import com.thejawnpaul.gptinvestor.theme.GiEasing
+import com.thejawnpaul.gptinvestor.theme.GiIconSize
 import com.thejawnpaul.gptinvestor.theme.GiMotion
 import com.thejawnpaul.gptinvestor.theme.GiSpace
 import com.thejawnpaul.gptinvestor.theme.GiTheme
@@ -102,6 +112,7 @@ internal fun PracticeLeaderboardScreen(
     state: PracticeLeaderboardUiState,
     players: LazyPagingItems<LeaderboardRowUi>,
     onEvent: (PracticeLeaderboardEvent) -> Unit,
+    onShare: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val refresh = players.loadState.refresh
@@ -171,7 +182,15 @@ internal fun PracticeLeaderboardScreen(
                     contentType = players.itemContentType { ROW_CONTENT_TYPE }
                 ) { index ->
                     players[index]?.let { row ->
-                        PlayerRow(row = row, modifier = Modifier.padding(horizontal = GiSpace.gutter))
+                        PlayerRow(
+                            row = row,
+                            onOpen = if (state.canOpenHoldings) {
+                                { onEvent(PracticeLeaderboardEvent.OpenHoldings(row.investorNumber)) }
+                            } else {
+                                null
+                            },
+                            modifier = Modifier.padding(horizontal = GiSpace.gutter)
+                        )
                     }
                 }
             }
@@ -206,12 +225,28 @@ internal fun PracticeLeaderboardScreen(
                 }
             }
         }
-        YouBar(you = state.you)
+        YouBar(
+            you = state.you,
+            onShare = onShare.takeIf { state.canShare },
+            onOpen = if (state.canOpenHoldings) {
+                { number -> onEvent(PracticeLeaderboardEvent.OpenHoldings(number)) }
+            } else {
+                null
+            }
+        )
+    }
+    state.holdings?.let { sheet ->
+        InvestorHoldingsSheet(
+            sheet = sheet,
+            onOpenStock = { onEvent(PracticeLeaderboardEvent.OpenStock(it)) },
+            onRetry = { onEvent(PracticeLeaderboardEvent.RetryHoldings) },
+            onDismiss = { onEvent(PracticeLeaderboardEvent.DismissHoldings) }
+        )
     }
 }
 
 @Composable
-private fun YouBar(you: LeaderboardYouUi) {
+private fun YouBar(you: LeaderboardYouUi, onShare: (() -> Unit)?, onOpen: ((Long) -> Unit)?) {
     val reducedMotion = isReducedMotionEnabled()
     AnimatedContent(
         targetState = you,
@@ -247,7 +282,13 @@ private fun YouBar(you: LeaderboardYouUi) {
                                 formatCount(target.players)
                             ),
                             returnPct = target.returnPct,
-                            highlighted = true
+                            highlighted = true,
+                            onShare = onShare,
+                            onClick = if (onOpen != null && target.investorNumber != null) {
+                                { onOpen(target.investorNumber) }
+                            } else {
+                                null
+                            }
                         )
                     }
                 }
@@ -257,7 +298,7 @@ private fun YouBar(you: LeaderboardYouUi) {
 }
 
 @Composable
-private fun PlayerRow(row: LeaderboardRowUi, modifier: Modifier = Modifier) {
+private fun PlayerRow(row: LeaderboardRowUi, onOpen: (() -> Unit)?, modifier: Modifier = Modifier) {
     val investor = stringResource(Res.string.practice_leaderboard_investor, row.investorNumber.toString())
     BoardRow(
         rank = row.rank,
@@ -266,7 +307,8 @@ private fun PlayerRow(row: LeaderboardRowUi, modifier: Modifier = Modifier) {
         flagUrl = row.countryFlag,
         returnPct = row.returnPct,
         highlighted = row.isYou,
-        modifier = modifier
+        modifier = modifier,
+        onClick = onOpen
     )
 }
 
@@ -278,16 +320,47 @@ private fun BoardRow(
     returnPct: Double,
     highlighted: Boolean,
     modifier: Modifier = Modifier,
-    flagUrl: String? = null
+    flagUrl: String? = null,
+    onShare: (() -> Unit)? = null,
+    onClick: (() -> Unit)? = null
 ) {
     val largeText = isLargeText()
+    val interactionSource = remember { MutableInteractionSource() }
+    val isPressed by interactionSource.collectIsPressedAsState()
     Row(
         modifier = modifier
             .fillMaxWidth()
             .background(if (highlighted) GiTheme.colors.violetSoft else Color.Transparent)
+            .then(
+                if (onClick != null) {
+                    Modifier
+                        .clickable(
+                            interactionSource = interactionSource,
+                            indication = null,
+                            role = Role.Button,
+                            onClick = onClick
+                        )
+                        .background(
+                            if (isPressed) {
+                                GiTheme.colors.ink.copy(
+                                    alpha = GiMotion.PRESSED_ALPHA
+                                )
+                            } else {
+                                Color.Transparent
+                            }
+                        )
+                } else {
+                    Modifier
+                }
+            )
             .semantics(mergeDescendants = true) {}
             .heightIn(min = 64.dp)
-            .padding(horizontal = GiSpace.x4, vertical = GiSpace.x3),
+            .padding(
+                start = GiSpace.x4,
+                end = if (onClick != null) GiSpace.x3 else GiSpace.x4,
+                top = GiSpace.x3,
+                bottom = GiSpace.x3
+            ),
         horizontalArrangement = Arrangement.spacedBy(GiSpace.x3),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -299,13 +372,26 @@ private fun BoardRow(
             maxLines = 1
         )
         Column(modifier = Modifier.weight(1f)) {
-            GiText(
-                text = title,
-                style = GiTextStyle.Label,
-                color = if (highlighted) GiTheme.colors.violet else GiTheme.colors.ink,
-                maxLines = if (largeText) Int.MAX_VALUE else 1,
-                overflow = TextOverflow.Ellipsis
-            )
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(GiSpace.x3),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                GiText(
+                    text = title,
+                    style = GiTextStyle.Label,
+                    color = if (highlighted) GiTheme.colors.violet else GiTheme.colors.ink,
+                    maxLines = if (largeText) Int.MAX_VALUE else 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f, fill = false)
+                )
+                if (onShare != null) {
+                    PracticeShareIcon(
+                        contentDescription = stringResource(Res.string.practice_share_rank),
+                        onClick = onShare,
+                        tint = GiTheme.colors.muted
+                    )
+                }
+            }
             if (subtitle != null) {
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(GiSpace.x2),
@@ -331,6 +417,14 @@ private fun BoardRow(
             }
         }
         GiDeltaPill(percent = returnPct)
+        if (onClick != null) {
+            Icon(
+                imageVector = GiIcons.caretRight,
+                contentDescription = null,
+                modifier = Modifier.size(GiIconSize.sm),
+                tint = GiTheme.colors.muted
+            )
+        }
     }
 }
 

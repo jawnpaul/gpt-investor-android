@@ -4,9 +4,13 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.intl.Locale
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
+import com.thejawnpaul.gptinvestor.core.platform.AppLanguage
+import com.thejawnpaul.gptinvestor.features.settings.presentation.LanguageScreen
+import com.thejawnpaul.gptinvestor.features.settings.presentation.LanguageViewModel
 import com.thejawnpaul.gptinvestor.features.settings.presentation.SettingsAction
 import com.thejawnpaul.gptinvestor.features.settings.presentation.SettingsScreen
 import com.thejawnpaul.gptinvestor.features.settings.presentation.SettingsViewModel
@@ -34,6 +38,15 @@ fun NavGraphBuilder.settingsNavGraph(navController: NavHostController) {
             state = state.value,
             onEvent = viewModel::handleEvent,
             onAction = viewModel::processAction
+        )
+    }
+    composable(route = Screen.LanguageScreen.route) {
+        val viewModel = koinViewModel<LanguageViewModel>()
+        val current = AppLanguage.shownFor(Locale.current.language)
+        LanguageScreen(
+            selected = current,
+            onPick = { viewModel.pick(it, current) },
+            onBack = { navController.navigateUp() }
         )
     }
 }

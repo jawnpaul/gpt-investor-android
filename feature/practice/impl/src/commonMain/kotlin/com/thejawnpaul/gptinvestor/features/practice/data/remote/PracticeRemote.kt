@@ -37,7 +37,9 @@ internal data class MarketsResponse(
     val practice: Boolean = false,
     val markets: List<MarketRemote> = emptyList(),
     @SerialName("starting_cash") val startingCash: MoneyRemote? = null,
-    @SerialName("buy_reasons") val buyReasons: List<ReasonRemote>? = null
+    @SerialName("buy_reasons") val buyReasons: List<ReasonRemote>? = null,
+    @SerialName("leaderboard_holdings") val leaderboardHoldings: Boolean = false,
+    @SerialName("share_cards") val shareCards: Boolean = false
 )
 
 @Serializable
@@ -67,8 +69,21 @@ internal data class AccountRemote(
     val holdings: List<HoldingRemote> = emptyList(),
     @SerialName("open_orders") val openOrders: List<OrderRemote> = emptyList(),
     @SerialName("trade_count") val tradeCount: Int? = null,
-    @SerialName("circles_question") val circlesQuestion: CirclesQuestionRemote? = null
+    @SerialName("circles_question") val circlesQuestion: CirclesQuestionRemote? = null,
+    @SerialName("starting_cash_choice") val startingCashChoice: StartingCashChoiceRemote? = null
 )
+
+@Serializable
+internal data class StartingCashChoiceRemote(
+    val min: MoneyRemote? = null,
+    val max: MoneyRemote? = null,
+    val step: MoneyRemote? = null,
+    val suggested: MoneyRemote? = null,
+    @SerialName("quick_picks") val quickPicks: List<MoneyRemote>? = null
+)
+
+@Serializable
+internal data class PickStartingCashRequest(val amount: Long)
 
 @Serializable
 internal data class CirclesQuestionRemote(val options: List<CirclesOptionRemote>? = null)
@@ -283,6 +298,18 @@ internal data class StandingResponse(
     @SerialName("return_pct") val returnPct: Double? = null,
     @SerialName("country_code") val countryCode: String? = null,
     @SerialName("country_flag") val countryFlag: String? = null
+)
+
+@Serializable
+internal data class InvestorHoldingsResponse(val holdings: List<InvestorHoldingRemote> = emptyList())
+
+@Serializable
+internal data class InvestorHoldingRemote(
+    val ticker: String,
+    val name: String,
+    @SerialName("logo_url") val logoUrl: String? = null,
+    @SerialName("gain_pct") val gainPct: Double,
+    val reason: ReasonRemote? = null
 )
 
 @Serializable

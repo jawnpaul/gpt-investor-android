@@ -16,6 +16,7 @@ class DataStoreAppPreferences(private val dataStore: DataStore<Preferences>) : A
 
     companion object {
         private val THEME_KEY = stringPreferencesKey("theme_preference")
+        private val LANGUAGE_KEY = stringPreferencesKey("language_preference")
         private val QUERY_LAST_DATE_KEY = stringPreferencesKey("query_last_day_preference")
         private val QUERY_USAGE_COUNT_KEY = intPreferencesKey("query_usage_count_preference")
         private val NOTIFICATION_PERMISSION_KEY =
@@ -55,6 +56,16 @@ class DataStoreAppPreferences(private val dataStore: DataStore<Preferences>) : A
     override suspend fun clearThemePreference() {
         dataStore.edit { preferences ->
             preferences.remove(THEME_KEY)
+        }
+    }
+
+    override val languagePreference: Flow<String?> = dataStore.data.map { preferences ->
+        preferences[LANGUAGE_KEY]
+    }
+
+    override suspend fun setLanguagePreference(code: String) {
+        dataStore.edit { preferences ->
+            preferences[LANGUAGE_KEY] = code
         }
     }
 

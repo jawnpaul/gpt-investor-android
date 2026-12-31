@@ -123,20 +123,6 @@ class ExplainerViewModel(
                 }
             }
 
-            is ExplainerEvent.SetSaved -> explainer?.let {
-                _state.update { s -> s.copy(isBookmarked = event.saved) }
-                viewModelScope.launch {
-                    val result = if (event.saved) {
-                        tidbitRepository.bookmarkTidbit(
-                            it.id
-                        )
-                    } else {
-                        tidbitRepository.removeBookmark(it.id)
-                    }
-                    if (result.isFailure) _state.update { s -> s.copy(isBookmarked = !event.saved) }
-                }
-            }
-
             ExplainerEvent.Share -> explainer?.let {
                 analyticsLogger.logEvent("explainer-shared", mapOf("explainer_id" to it.id, "story_id" to storyId))
                 reviewPromptTracker.onMoment(ReviewMoment.ContentShared)
@@ -164,8 +150,7 @@ class ExplainerViewModel(
                             sections = explainer.sections.map { section -> section.toUi() },
                             updatedTime = newsClock(explainer.updatedAt),
                             loading = false,
-                            isLiked = explainer.isLiked,
-                            isBookmarked = explainer.isBookmarked
+                            isLiked = explainer.isLiked
                         )
                     }
                 }
@@ -194,7 +179,6 @@ data class ExplainerState(
     val error: Boolean = false,
     val unavailable: Boolean = false,
     val isLiked: Boolean = false,
-    val isBookmarked: Boolean = false,
     val canGiveFeedback: Boolean = true,
     val watch: StockWatchState = StockWatchState()
 ) {
@@ -223,7 +207,6 @@ sealed interface ExplainerEvent {
     data class OpenStock(val ticker: String) : ExplainerEvent
     data class OpenSource(val url: String) : ExplainerEvent
     data class SetHelpful(val helpful: Boolean) : ExplainerEvent
-    data class SetSaved(val saved: Boolean) : ExplainerEvent
     data object Share : ExplainerEvent
 }
 

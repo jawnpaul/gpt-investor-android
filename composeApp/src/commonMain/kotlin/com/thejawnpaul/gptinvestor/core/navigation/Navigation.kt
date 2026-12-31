@@ -47,6 +47,7 @@ import org.koin.compose.viewmodel.koinViewModel
 @Composable
 fun SetUpNavGraph(
     navController: NavHostController,
+    opensOnHome: Boolean,
     modifier: Modifier = Modifier,
     hasSession: Boolean = false,
     onAuthEntry: Boolean = false
@@ -69,11 +70,13 @@ fun SetUpNavGraph(
             override val navigator: Navigator = navigator
 
             override fun showMessage(message: String) = platformActions.showMessage(message)
+
+            override suspend fun shareImage(png: ByteArray, text: String) = platformActions.shareImage(png, text)
         }
     }
 
-    val startDestination = remember {
-        if (hasSession) Screen.HomeTabScreen.route else AuthenticationRoutes.LANDING
+    val startDestination = remember(opensOnHome) {
+        if (opensOnHome) Screen.HomeTabScreen.route else AuthenticationRoutes.LANDING
     }
 
     LaunchedEffect(toastMessenger, toastState) {
@@ -128,6 +131,7 @@ fun SetUpNavGraph(
                         profileNavGraph(navController, platformActions)
                         pages.forEach { page ->
                             composable(page.route, page.arguments, page.deepLinks) { entry ->
+                                PracticeResultEffect(toastState, navController)
                                 page.content(pageScope, entry)
                             }
                         }

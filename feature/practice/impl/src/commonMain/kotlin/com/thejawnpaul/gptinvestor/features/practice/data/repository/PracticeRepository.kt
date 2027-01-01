@@ -132,6 +132,7 @@ internal class PracticeRepository(private val apiService: PracticeApiService, pr
                 loaded?.takeIf { it.userId == userId }?.let { it.copy(value = it.value.withAnswered(result.b)) }
                     ?: loaded
             }
+            if (loadedAccount.value?.userId != userId) loadAccount()
         }
         return result
     }

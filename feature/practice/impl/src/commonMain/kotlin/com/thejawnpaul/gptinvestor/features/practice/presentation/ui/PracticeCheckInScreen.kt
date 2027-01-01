@@ -207,7 +207,8 @@ private fun Review(state: PracticeCheckInUiState.Review, onEvent: (PracticeCheck
         if (state.step !is CheckInStep.PickReason) {
             TextAction(
                 text = stringResource(Res.string.practice_check_in_ask),
-                onClick = { onEvent(PracticeCheckInEvent.AskWhatChanged) }
+                onClick = { onEvent(PracticeCheckInEvent.AskWhatChanged) },
+                enabled = (state.step as? CheckInStep.Question)?.enabled != false
             )
         }
         if (state.step == CheckInStep.StillTrue || state.step == CheckInStep.Saved) {
@@ -232,7 +233,8 @@ private fun NewReason(state: PracticeCheckInUiState.NewReason, onEvent: (Practic
         )
         TextAction(
             text = stringResource(Res.string.practice_check_in_see_company, state.name),
-            onClick = { onEvent(PracticeCheckInEvent.OpenCompany) }
+            onClick = { onEvent(PracticeCheckInEvent.OpenCompany) },
+            enabled = !state.picker.saving
         )
     }
 }
@@ -422,8 +424,14 @@ private fun Explained(title: String, body: String, modifier: Modifier = Modifier
 }
 
 @Composable
-private fun TextAction(text: String, onClick: () -> Unit) {
-    GiButton(text = text, onClick = onClick, size = GiButtonSize.Medium, variant = GiButtonVariant.Text)
+private fun TextAction(text: String, onClick: () -> Unit, enabled: Boolean = true) {
+    GiButton(
+        text = text,
+        onClick = onClick,
+        enabled = enabled,
+        size = GiButtonSize.Medium,
+        variant = GiButtonVariant.Text
+    )
 }
 
 @Composable

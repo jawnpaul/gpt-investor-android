@@ -1,6 +1,7 @@
 package com.thejawnpaul.gptinvestor.features.practice.presentation
 
 import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.viewModelScope
 import com.google.common.truth.Truth.assertThat
 import com.thejawnpaul.gptinvestor.analytics.AnalyticsLogger
 import com.thejawnpaul.gptinvestor.core.functional.Either
@@ -11,6 +12,8 @@ import com.thejawnpaul.gptinvestor.features.practice.domain.model.CheckInAnswer
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.CheckInStatus
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeFailure
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeReason
+import com.thejawnpaul.gptinvestor.features.practice.presentation.FakePracticeRepository.Companion.account
+import com.thejawnpaul.gptinvestor.features.practice.presentation.FakePracticeRepository.Companion.holding
 import com.thejawnpaul.gptinvestor.features.practice.presentation.FakePracticeRepository.Companion.usd
 import com.thejawnpaul.gptinvestor.features.practice.presentation.FakePracticeRepository.SavedCheckIn
 import com.thejawnpaul.gptinvestor.features.practice.presentation.state.CheckInStep
@@ -25,6 +28,7 @@ import io.mockk.verify
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -224,6 +228,65 @@ class PracticeCheckInViewModelTest {
         val answered = due.copy(status = CheckInStatus.Answered, answer = CheckInAnswer.Changed, reason = growth)
 
         assertThat(open(Either.Right(answered)).review.step).isEqualTo(CheckInStep.Saved)
+    }
+
+    @Test
+    fun `should not open anything else while an answer is saving`() = runTest(testDispatcher) {
+        val reply = CompletableDeferred<Either<Failure, CheckIn>>()
+        repository.checkInAnswerResult = { reply.await() }
+        val vm = open()
+
+        send(vm, PracticeCheckInEvent.Answer(CheckInAnswer.NotSure))
+        send(vm, PracticeCheckInEvent.AskWhatChanged)
+        send(vm, PracticeCheckInEvent.OpenCompany)
+        assertThat(actions).isEmpty()
+
+        reply.complete(Either.Right(due.copy(status = CheckInStatus.Answered, answer = CheckInAnswer.NotSure)))
+        advanceUntilIdle()
+
+        assertThat(actions).containsExactly(PracticeCheckInAction.AskWhatChanged("JNJ", "Johnson & Johnson"))
+    }
+
+    @Test
+    fun `should finish saving after leaving, without opening chat`() = runTest(testDispatcher) {
+        val reply = CompletableDeferred<Either<Failure, CheckIn>>()
+        repository.checkInAnswerResult = { reply.await() }
+        val vm = open()
+        send(vm, PracticeCheckInEvent.Answer(CheckInAnswer.NotSure))
+
+        send(vm, PracticeCheckInEvent.Back)
+        vm.viewModelScope.cancel()
+        reply.complete(Either.Right(due.copy(status = CheckInStatus.Answered, answer = CheckInAnswer.NotSure)))
+        advanceUntilIdle()
+
+        assertThat(actions).containsExactly(PracticeCheckInAction.GoBack)
+        verify { analyticsLogger.logEvent(EVENT_PRACTICE_CHECK_IN_ANSWERED, any()) }
+    }
+
+    @Test
+    fun `should need the list of reasons only to pick one`() = runTest(testDispatcher) {
+        repository.access.update { it.copy(buyReasons = emptyList()) }
+        val vm = open()
+
+        send(vm, PracticeCheckInEvent.Answer(CheckInAnswer.Changed))
+        assertThat(vm.question.enabled).isTrue()
+        assertThat(vm.review.notice).isEqualTo(TradeNotice.Failed)
+
+        send(vm, PracticeCheckInEvent.Answer(CheckInAnswer.StillTrue))
+        assertThat(vm.review.step).isEqualTo(CheckInStep.StillTrue)
+        assertThat(open(Either.Right(due.copy(reason = null))).state.value).isEqualTo(PracticeCheckInUiState.Error)
+    }
+
+    @Test
+    fun `should show a reason changed on the company page`() = runTest(testDispatcher) {
+        repository.account.value = account(holdings = listOf(holding("JNJ", "2").copy(reason = dividends)))
+        val vm = open()
+        send(vm, PracticeCheckInEvent.Answer(CheckInAnswer.Changed))
+
+        repository.account.value = account(holdings = listOf(holding("JNJ", "2").copy(reason = growth)))
+        advanceUntilIdle()
+
+        assertThat(vm.review.reason).isEqualTo("Long-term growth")
     }
 
     @Test

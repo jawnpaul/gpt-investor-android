@@ -18,17 +18,24 @@ import com.thejawnpaul.gptinvestor.features.practice.presentation.state.CheckInS
 import com.thejawnpaul.gptinvestor.features.practice.presentation.state.PracticeCheckInUiState
 import com.thejawnpaul.gptinvestor.features.practice.presentation.state.ReasonChoice
 import com.thejawnpaul.gptinvestor.features.practice.presentation.state.TradeNotice
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.koin.core.annotation.KoinViewModel
 import org.koin.core.annotation.Provided
 
@@ -76,14 +83,22 @@ internal class PracticeCheckInViewModel(
     private var closed = false
     private val draft = MutableStateFlow<Draft>(Draft.Loading)
 
-    val state: StateFlow<PracticeCheckInUiState> = draft.map { it.toUi() }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), PracticeCheckInUiState.Loading)
+    val state: StateFlow<PracticeCheckInUiState> = combine(draft, repository.access) { draft, access ->
+        draft.toUi(access.buyReasons)
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), PracticeCheckInUiState.Loading)
 
     private val _actions = Channel<PracticeCheckInAction>(Channel.BUFFERED)
     val actions: Flow<PracticeCheckInAction> = _actions.receiveAsFlow()
 
     init {
         load()
+        viewModelScope.launch {
+            repository.account.map { account -> account?.holdings?.firstOrNull { it.ticker == ticker }?.reason }
+                .distinctUntilChanged()
+                .drop(1)
+                .filterNotNull()
+                .collect(::showReason)
+        }
     }
 
     fun handleEvent(event: PracticeCheckInEvent) {
@@ -95,19 +110,39 @@ internal class PracticeCheckInViewModel(
                 if (open.sending != null) open else open.copy(picked = event.id.takeIf { it != open.picked })
             }
             PracticeCheckInEvent.SaveReason -> saveReason()
-            PracticeCheckInEvent.AskWhatChanged -> askWhatChanged()
-            PracticeCheckInEvent.OpenCompany -> _actions.trySend(PracticeCheckInAction.OpenCompany(ticker))
+            PracticeCheckInEvent.AskWhatChanged -> if (!isSending()) askWhatChanged()
+            PracticeCheckInEvent.OpenCompany -> if (!isSending()) {
+                _actions.trySend(
+                    PracticeCheckInAction.OpenCompany(ticker)
+                )
+            }
             PracticeCheckInEvent.Done -> close(PracticeCheckInAction.GoBack)
         }
     }
 
     private fun goBack() {
         val open = draft.value as? Draft.Open
-        when {
-            open?.choosing != true -> close(PracticeCheckInAction.GoBack)
-            open.sending == null -> updateOpen { it.copy(choosing = false, picked = null, notice = TradeNotice.None) }
+        if (open?.choosing == true && open.sending == null) {
+            updateOpen { it.copy(choosing = false, picked = null, notice = TradeNotice.None) }
+        } else {
+            close(PracticeCheckInAction.GoBack)
         }
     }
+
+    private fun showReason(reason: PracticeReason) = updateOpen { open ->
+        if (open.sending != null || open.checkIn.reason == reason) {
+            open
+        } else {
+            open.copy(
+                checkIn = open.checkIn.copy(reason = reason),
+                choosing = false,
+                picked = null,
+                notice = TradeNotice.None
+            )
+        }
+    }
+
+    private fun isSending() = (draft.value as? Draft.Open)?.sending != null
 
     private fun load() {
         draft.value = Draft.Loading
@@ -124,20 +159,23 @@ internal class PracticeCheckInViewModel(
             leave()
             return
         }
-        val reasons = loadReasons()
-        if (reasons.isEmpty()) {
+        if (checkIn.reason == null && loadReasons() != null) {
             draft.value = Draft.Failed
             return
         }
-        draft.value = Draft.Open(checkIn = checkIn, reasons = reasons)
+        draft.value = Draft.Open(checkIn = checkIn)
         analyticsLogger.logEvent(
             eventName = EVENT_PRACTICE_CHECK_IN_VIEWED,
             params = mapOf("ticker" to checkIn.ticker, "source" to source)
         )
     }
 
-    private suspend fun loadReasons(): List<PracticeReason> = repository.access.first().buyReasons.ifEmpty {
-        (repository.refreshAccess().first() as? Either.Right)?.b?.buyReasons.orEmpty()
+    private suspend fun loadReasons(): Failure? {
+        if (repository.access.first().buyReasons.isNotEmpty()) return null
+        return when (val result = repository.refreshAccess().first()) {
+            is Either.Right -> Failure.DataError.takeIf { result.b.buyReasons.isEmpty() }
+            is Either.Left -> result.a
+        }
     }
 
     private fun leave() {
@@ -152,13 +190,26 @@ internal class PracticeCheckInViewModel(
 
     private fun answer(answer: CheckInAnswer) {
         when (answer) {
-            CheckInAnswer.Changed -> updateOpen { open ->
-                if (open.sending != null) open else open.copy(choosing = true, notice = TradeNotice.None)
-            }
+            CheckInAnswer.Changed -> chooseReason()
             CheckInAnswer.StillTrue -> send(answer) { }
             CheckInAnswer.NotSure -> send(answer) { askWhatChanged() }
             CheckInAnswer.ReasonGiven -> Unit
         }
+    }
+
+    private fun chooseReason() {
+        if (isSending()) return
+        updateOpen { it.copy(sending = CheckInAnswer.Changed, notice = TradeNotice.None) }
+        viewModelScope.launch {
+            val failure = loadReasons()
+            if (failure == null) updateOpen { it.copy(choosing = true, sending = null) } else showFailure(failure)
+        }
+    }
+
+    private fun showFailure(failure: Failure) {
+        val notice = if (failure == Failure.NetworkConnection) TradeNotice.Offline else TradeNotice.Failed
+        updateOpen { it.copy(sending = null, notice = notice) }
+        if (!closed) _actions.trySend(PracticeCheckInAction.SaveFailed)
     }
 
     private fun saveReason() {
@@ -173,34 +224,36 @@ internal class PracticeCheckInViewModel(
         if (open.sending != null) return
         draft.value = open.copy(sending = answer, notice = TradeNotice.None)
         viewModelScope.launch {
-            when (val result = repository.answerCheckIn(ticker, answer, reasonId)) {
+            val result = withContext(NonCancellable) {
+                repository.answerCheckIn(ticker, answer, reasonId).also {
+                    if (it is Either.Right) logAnswer(answer, it.b)
+                }
+            }
+            ensureActive()
+            when (result) {
                 is Either.Right -> {
-                    analyticsLogger.logEvent(
-                        eventName = EVENT_PRACTICE_CHECK_IN_ANSWERED,
-                        params = buildMap {
-                            put("ticker", ticker)
-                            put("source", source)
-                            put("answer", answer.key)
-                            result.b.reason?.let { put("reason_id", it.id) }
-                        }
-                    )
                     if (reasonId == null) updateOpen { it.copy(checkIn = result.b, sending = null) }
                     onSaved()
                 }
-                is Either.Left -> if (result.a in NO_CHECK_IN) {
-                    leave()
-                } else {
-                    val offline = result.a == Failure.NetworkConnection
-                    updateOpen {
-                        it.copy(sending = null, notice = if (offline) TradeNotice.Offline else TradeNotice.Failed)
-                    }
-                    _actions.trySend(PracticeCheckInAction.SaveFailed)
-                }
+                is Either.Left -> if (result.a in NO_CHECK_IN) leave() else showFailure(result.a)
             }
         }
     }
 
+    private fun logAnswer(answer: CheckInAnswer, saved: CheckIn) {
+        analyticsLogger.logEvent(
+            eventName = EVENT_PRACTICE_CHECK_IN_ANSWERED,
+            params = buildMap {
+                put("ticker", ticker)
+                put("source", source)
+                put("answer", answer.key)
+                saved.reason?.let { put("reason_id", it.id) }
+            }
+        )
+    }
+
     private fun askWhatChanged() {
+        if (closed) return
         val open = draft.value as? Draft.Open ?: return
         analyticsLogger.logEvent(
             eventName = EVENT_PRACTICE_CHECK_IN_ASKED,
@@ -214,19 +267,18 @@ internal class PracticeCheckInViewModel(
     }
 
     private sealed interface Draft {
-        fun toUi(): PracticeCheckInUiState
+        fun toUi(reasons: List<PracticeReason>): PracticeCheckInUiState
 
         data object Loading : Draft {
-            override fun toUi() = PracticeCheckInUiState.Loading
+            override fun toUi(reasons: List<PracticeReason>) = PracticeCheckInUiState.Loading
         }
 
         data object Failed : Draft {
-            override fun toUi() = PracticeCheckInUiState.Error
+            override fun toUi(reasons: List<PracticeReason>) = PracticeCheckInUiState.Error
         }
 
         data class Open(
             val checkIn: CheckIn,
-            val reasons: List<PracticeReason>,
             val choosing: Boolean = false,
             val picked: String? = null,
             val sending: CheckInAnswer? = null,
@@ -234,13 +286,13 @@ internal class PracticeCheckInViewModel(
         ) : Draft {
             val canSave: Boolean get() = sending == null && picked != null
 
-            override fun toUi(): PracticeCheckInUiState {
+            override fun toUi(reasons: List<PracticeReason>): PracticeCheckInUiState {
                 val reason = checkIn.reason
                 if (choosing && reason != null) {
                     return PracticeCheckInUiState.NewReason(
                         name = checkIn.name,
                         reason = reason.label,
-                        picker = picker(),
+                        picker = picker(reasons),
                         notice = notice
                     )
                 }
@@ -253,13 +305,13 @@ internal class PracticeCheckInViewModel(
                         returnInDollars = checkIn.market != MARKET_US,
                         benchmark = checkIn.benchmark
                     ),
-                    step = step(),
+                    step = step(reasons),
                     notice = notice
                 )
             }
 
-            private fun step(): CheckInStep = when {
-                checkIn.reason == null -> picker()
+            private fun step(reasons: List<PracticeReason>): CheckInStep = when {
+                checkIn.reason == null -> picker(reasons)
                 checkIn.answer == CheckInAnswer.StillTrue -> CheckInStep.StillTrue
                 checkIn.answer == CheckInAnswer.Changed || checkIn.answer == CheckInAnswer.ReasonGiven ->
                     CheckInStep.Saved
@@ -270,7 +322,7 @@ internal class PracticeCheckInViewModel(
                 )
             }
 
-            private fun picker() = CheckInStep.PickReason(
+            private fun picker(reasons: List<PracticeReason>) = CheckInStep.PickReason(
                 reasons = reasons.filter { it.id != checkIn.reason?.id }
                     .map { ReasonChoice(id = it.id, label = it.label, selected = it.id == picked) },
                 canSave = canSave,

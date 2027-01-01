@@ -126,6 +126,22 @@ class PracticeRepositoryTest {
     }
 
     @Test
+    fun `should load the account again when a check-in is answered before it arrives`() = runTest {
+        val slowAccount = CompletableDeferred<KtorResponse<AccountResponse>>()
+        coEvery { api.getAccount() } coAnswers { slowAccount.await() } andThen ok(AccountResponse(account(900)))
+        coEvery { api.answerCheckIn(any(), any()) } returns ok(CheckInResponse(checkIn(status = "answered")))
+
+        val refresh = async { repository.refreshAccount().first() }
+        runCurrent()
+        repository.answerCheckIn("AAPL", CheckInAnswer.StillTrue)
+        slowAccount.complete(ok(AccountResponse(accountWithCheckIn())))
+        refresh.await()
+
+        assertThat(repository.account.first()?.cash?.amount).isEqualTo(900)
+        assertThat(repository.account.first()?.checkIn).isNull()
+    }
+
+    @Test
     fun `should read a check-in with no comparison and no reason`() = runTest {
         coEvery { api.getCheckIn("AAPL") } returns ok(CheckInResponse(checkIn(status = "due")))
 

@@ -232,7 +232,7 @@ internal class PracticeCheckInViewModel(
             val sending: CheckInAnswer? = null,
             val notice: TradeNotice = TradeNotice.None
         ) : Draft {
-            val canSave: Boolean get() = sending == null && picked != null && picked != checkIn.reason?.id
+            val canSave: Boolean get() = sending == null && picked != null
 
             override fun toUi(): PracticeCheckInUiState {
                 val reason = checkIn.reason
@@ -245,7 +245,7 @@ internal class PracticeCheckInViewModel(
                     )
                 }
                 return PracticeCheckInUiState.Review(
-                    name = checkIn.name,
+                    name = checkIn.name.removeSuffix("."),
                     reason = reason?.label,
                     performance = CheckInPerformanceUi(
                         value = checkIn.value,
@@ -271,7 +271,8 @@ internal class PracticeCheckInViewModel(
             }
 
             private fun picker() = CheckInStep.PickReason(
-                reasons = reasons.map { ReasonChoice(id = it.id, label = it.label, selected = it.id == picked) },
+                reasons = reasons.filter { it.id != checkIn.reason?.id }
+                    .map { ReasonChoice(id = it.id, label = it.label, selected = it.id == picked) },
                 canSave = canSave,
                 saving = sending != null
             )

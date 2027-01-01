@@ -104,6 +104,11 @@ class PracticeCheckInViewModelTest {
     }
 
     @Test
+    fun `should not end the title with two full stops`() = runTest(testDispatcher) {
+        assertThat(open(Either.Right(due.copy(name = "Apple Inc."))).review.name).isEqualTo("Apple Inc")
+    }
+
+    @Test
     fun `should explain a down month but not a flat one`() = runTest(testDispatcher) {
         assertThat(open(Either.Right(due.copy(gainPct = -6.8))).question.showDownNote).isTrue()
         assertThat(open(Either.Right(due.copy(gainPct = -0.001))).question.showDownNote).isFalse()
@@ -175,9 +180,9 @@ class PracticeCheckInViewModelTest {
         send(vm, PracticeCheckInEvent.Answer(CheckInAnswer.Changed))
         assertThat(repository.checkInAnswers).isEmpty()
 
-        send(vm, PracticeCheckInEvent.ToggleReason("dividends"))
-        send(vm, PracticeCheckInEvent.SaveReason)
-        assertThat(repository.checkInAnswers).isEmpty()
+        val newReason = vm.state.value as PracticeCheckInUiState.NewReason
+        assertThat(newReason.picker.reasons.map { it.id }).containsExactly("growth")
+        assertThat(newReason.picker.canSave).isFalse()
 
         send(vm, PracticeCheckInEvent.ToggleReason("growth"))
         send(vm, PracticeCheckInEvent.SaveReason)

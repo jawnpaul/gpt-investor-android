@@ -25,6 +25,12 @@ class DeepLinkRoutingTest {
     }
 
     @Test
+    fun `check-in link opens the check-in for the ticker`() {
+        assertThat(route("app://gpt-investor/company_detail_screen/BRK.B/check_in"))
+            .isEqualTo("practice_check_in/BRK.B?source=link")
+    }
+
+    @Test
     fun `company link without a ticker falls back to home`() {
         assertThat(route("app://gpt-investor/company_detail_screen/")).isEqualTo(Screen.HomeTabScreen.route)
     }

@@ -13,6 +13,7 @@ import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeOrder
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.PracticeSuggestion
 import com.thejawnpaul.gptinvestor.features.practice.domain.repository.IPracticeRepository
 import com.thejawnpaul.gptinvestor.features.practice.presentation.state.CancelSheetUi
+import com.thejawnpaul.gptinvestor.features.practice.presentation.state.CheckInRowUi
 import com.thejawnpaul.gptinvestor.features.practice.presentation.state.PortfolioContent
 import com.thejawnpaul.gptinvestor.features.practice.presentation.state.PortfolioStockUi
 import com.thejawnpaul.gptinvestor.features.practice.presentation.state.PracticePortfolioUiState
@@ -210,6 +211,11 @@ private fun PracticeAccount.toContent(suggestions: List<PracticeSuggestion>, now
             tradeCount = tradeCount,
             leaderboardRank = hero.rank,
             canShare = hero.canShare,
+            checkIn = checkIn?.let { reminder ->
+                holdings.firstOrNull { it.ticker == reminder.ticker }?.let {
+                    CheckInRowUi(ticker = reminder.ticker, name = reminder.name, hasReason = it.reason != null)
+                }
+            },
             waitingOrders = openOrders.filter { it.status == OrderStatus.Queued }.map { it.toUi(now) },
             holdings = holdings.sortedByDescending { it.value.amount }.map {
                 PortfolioStockUi(

@@ -4,6 +4,8 @@ import androidx.paging.PagingData
 import com.thejawnpaul.gptinvestor.core.functional.Either
 import com.thejawnpaul.gptinvestor.core.functional.Failure
 import com.thejawnpaul.gptinvestor.features.practice.domain.PracticeAvailability
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.CheckIn
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.CheckInAnswer
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.ExchangeRates
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.InvestorHolding
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.LeaderboardEntry
@@ -43,6 +45,10 @@ interface IPracticeRepository : PracticeAvailability {
     suspend fun pickStartingCash(amount: Money): Either<Failure, Unit>
 
     suspend fun saveReason(ticker: String, reasonId: String?): Either<Failure, Unit>
+
+    suspend fun getCheckIn(ticker: String): Either<Failure, CheckIn>
+
+    suspend fun answerCheckIn(ticker: String, answer: CheckInAnswer, reasonId: String? = null): Either<Failure, CheckIn>
 
     suspend fun getTrades(side: OrderSide?, cursor: String?): Either<Failure, TradesPage>
 

@@ -1,5 +1,10 @@
 package com.thejawnpaul.gptinvestor.features.practice.data.remote
 
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.Benchmark
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.CheckIn
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.CheckInAnswer
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.CheckInReminder
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.CheckInStatus
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.CirclesOption
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.CirclesQuestion
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.ExchangeRate
@@ -96,8 +101,33 @@ internal fun AccountRemote.toDomain() = PracticeAccount(
     openOrders = openOrders.mapNotNull { it.toDomain() },
     tradeCount = tradeCount,
     circlesQuestion = circlesQuestion?.toDomain(),
-    startingCashChoice = startingCashChoice?.toDomain()
+    startingCashChoice = startingCashChoice?.toDomain(),
+    checkIn = checkIn?.toDomain()
 )
+
+private fun CheckInReminderRemote.toDomain(): CheckInReminder? = ticker?.takeIf { it.isNotBlank() }?.let {
+    CheckInReminder(ticker = it, name = name?.takeIf { name -> name.isNotBlank() } ?: it)
+}
+
+internal fun CheckInRemote.toDomain(): CheckIn? {
+    val status = when (status) {
+        "upcoming" -> CheckInStatus.Upcoming
+        "due" -> CheckInStatus.Due
+        "answered" -> CheckInStatus.Answered
+        else -> return null
+    }
+    return CheckIn(
+        ticker = ticker,
+        name = name?.takeIf { it.isNotBlank() } ?: ticker,
+        market = market,
+        status = status,
+        value = value.toDomain(),
+        gainPct = gainPct,
+        benchmark = benchmark?.let { Benchmark(name = it.name, changePct = it.changePct) },
+        reason = reason?.toDomain(),
+        answer = CheckInAnswer.entries.firstOrNull { it.key == answer }
+    )
+}
 
 private fun StartingCashChoiceRemote.toDomain(): StartingCashChoice? {
     val min = min?.toDomain() ?: return null

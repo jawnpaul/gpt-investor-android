@@ -62,6 +62,9 @@ import com.thejawnpaul.gptinvestor.features.practice.presentation.viewmodel.Prac
 import com.thejawnpaul.gptinvestor.practice.Res
 import com.thejawnpaul.gptinvestor.practice.practice_cash
 import com.thejawnpaul.gptinvestor.practice.practice_chart
+import com.thejawnpaul.gptinvestor.practice.practice_check_in_question
+import com.thejawnpaul.gptinvestor.practice.practice_check_in_row
+import com.thejawnpaul.gptinvestor.practice.practice_check_in_why_title
 import com.thejawnpaul.gptinvestor.practice.practice_empty_body
 import com.thejawnpaul.gptinvestor.practice.practice_empty_title
 import com.thejawnpaul.gptinvestor.practice.practice_find_stock
@@ -115,6 +118,7 @@ internal fun PracticePortfolioScreen(
     onFindStock: () -> Unit,
     onOpenHistory: () -> Unit,
     onOpenLeaderboard: () -> Unit,
+    onOpenCheckIn: (String) -> Unit,
     showCirclesCard: Boolean,
     onShowCirclesCard: () -> Unit,
     onOpenCircles: () -> Unit,
@@ -156,6 +160,7 @@ internal fun PracticePortfolioScreen(
                 onOpenHolding = onOpenHolding,
                 onOpenHistory = onOpenHistory,
                 onOpenLeaderboard = onOpenLeaderboard,
+                onOpenCheckIn = onOpenCheckIn,
                 showCirclesCard = showCirclesCard,
                 onShowCirclesCard = onShowCirclesCard,
                 onOpenCircles = onOpenCircles,
@@ -172,6 +177,7 @@ private fun PortfolioList(
     onOpenHolding: (String) -> Unit,
     onOpenHistory: () -> Unit,
     onOpenLeaderboard: () -> Unit,
+    onOpenCheckIn: (String) -> Unit,
     showCirclesCard: Boolean,
     onShowCirclesCard: () -> Unit,
     onOpenCircles: () -> Unit,
@@ -255,6 +261,26 @@ private fun PortfolioList(
                     stocks = content.holdings,
                     onOpen = { onOpenHolding(it.ticker) }
                 )
+            }
+        }
+        content.checkIn?.let { checkIn ->
+            item(key = "checkIn", contentType = "checkIn") {
+                GiListGroup(modifier = Modifier.animateItem()) {
+                    EntryRow(
+                        label = stringResource(Res.string.practice_check_in_row, checkIn.name),
+                        value = null,
+                        valueStyle = GiTextStyle.Label,
+                        valueColor = GiTheme.colors.ink,
+                        onClick = { onOpenCheckIn(checkIn.ticker) },
+                        labelNote = stringResource(
+                            if (checkIn.hasReason) {
+                                Res.string.practice_check_in_question
+                            } else {
+                                Res.string.practice_check_in_why_title
+                            }
+                        )
+                    )
+                }
             }
         }
     }

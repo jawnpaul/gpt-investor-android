@@ -10,6 +10,7 @@ interface PracticePortfolio {
         onFindStock: () -> Unit,
         onOpenHistory: () -> Unit,
         onOpenLeaderboard: () -> Unit,
+        onOpenCheckIn: (ticker: String) -> Unit,
         onMessage: (String) -> Unit,
         modifier: Modifier
     )

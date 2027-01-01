@@ -37,6 +37,7 @@ internal class PracticePortfolioHost(private val trading: PracticeTradingService
         onFindStock: () -> Unit,
         onOpenHistory: () -> Unit,
         onOpenLeaderboard: () -> Unit,
+        onOpenCheckIn: (ticker: String) -> Unit,
         onMessage: (String) -> Unit,
         modifier: Modifier
     ) {
@@ -73,6 +74,7 @@ internal class PracticePortfolioHost(private val trading: PracticeTradingService
             onFindStock = onFindStock,
             onOpenHistory = onOpenHistory,
             onOpenLeaderboard = onOpenLeaderboard,
+            onOpenCheckIn = onOpenCheckIn,
             showCirclesCard = circles.showCard,
             onShowCirclesCard = { circlesViewModel.handleEvent(CirclesQuestionEvent.CardShown) },
             onOpenCircles = { circlesViewModel.handleEvent(CirclesQuestionEvent.Open) },

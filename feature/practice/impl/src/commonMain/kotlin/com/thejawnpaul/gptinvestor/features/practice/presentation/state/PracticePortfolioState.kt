@@ -25,9 +25,12 @@ sealed interface PortfolioContent {
         val holdings: List<PortfolioStockUi>,
         val tradeCount: Int?,
         val leaderboardRank: Int? = null,
-        val canShare: Boolean = false
+        val canShare: Boolean = false,
+        val checkIn: CheckInRowUi? = null
     ) : PortfolioContent
 }
+
+data class CheckInRowUi(val ticker: String, val name: String, val hasReason: Boolean)
 
 data class PortfolioStockUi(
     val ticker: String,

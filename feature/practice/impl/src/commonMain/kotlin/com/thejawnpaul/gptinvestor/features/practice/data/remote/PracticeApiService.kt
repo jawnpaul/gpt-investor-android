@@ -48,6 +48,14 @@ internal class PracticeApiService(@Provided private val client: HttpClient) {
             setBody(request)
         }.toKtorResponse()
 
+    suspend fun getCheckIn(ticker: String): KtorResponse<CheckInResponse> =
+        client.get("v1/practice/check-ins/$ticker").toKtorResponse()
+
+    suspend fun answerCheckIn(ticker: String, request: CheckInAnswerRequest): KtorResponse<CheckInResponse> =
+        client.post("v1/practice/check-ins/$ticker") {
+            setBody(request)
+        }.toKtorResponse()
+
     suspend fun getTrades(side: String?, cursor: String?): KtorResponse<TradesResponse> =
         client.get("v1/practice/trades") {
             side?.let { parameter("side", it) }

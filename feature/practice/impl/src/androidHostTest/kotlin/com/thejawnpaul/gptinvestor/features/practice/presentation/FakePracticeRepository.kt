@@ -7,6 +7,8 @@ import com.thejawnpaul.gptinvestor.core.functional.Either
 import com.thejawnpaul.gptinvestor.core.functional.Failure
 import com.thejawnpaul.gptinvestor.features.practice.data.paging.PracticeLeaderboardPagingSource
 import com.thejawnpaul.gptinvestor.features.practice.data.paging.PracticeTradesPagingSource
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.CheckIn
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.CheckInAnswer
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.ExchangeRates
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.Holding
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.InvestorHolding
@@ -122,6 +124,22 @@ internal class FakePracticeRepository : IPracticeRepository {
         return reasonResult
     }
 
+    val checkInAnswers = mutableListOf<SavedCheckIn>()
+    var checkInResult: () -> Either<Failure, CheckIn> = { Either.Left(Failure.ServerError) }
+    var checkInAnswerResult: suspend (SavedCheckIn) -> Either<Failure, CheckIn> = { Either.Left(Failure.ServerError) }
+
+    override suspend fun getCheckIn(ticker: String): Either<Failure, CheckIn> = checkInResult()
+
+    override suspend fun answerCheckIn(
+        ticker: String,
+        answer: CheckInAnswer,
+        reasonId: String?
+    ): Either<Failure, CheckIn> {
+        val saved = SavedCheckIn(ticker, answer, reasonId)
+        checkInAnswers += saved
+        return checkInAnswerResult(saved)
+    }
+
     override suspend fun getTrades(side: OrderSide?, cursor: String?): Either<Failure, TradesPage> {
         tradeRequests += TradeRequest(side, cursor)
         return tradesResult(side, cursor)
@@ -192,6 +210,8 @@ internal class FakePracticeRepository : IPracticeRepository {
         answers += answer
         return answerResult(answer)
     }
+
+    data class SavedCheckIn(val ticker: String, val answer: CheckInAnswer, val reasonId: String?)
 
     data class SavedReason(val ticker: String, val reasonId: String?)
 

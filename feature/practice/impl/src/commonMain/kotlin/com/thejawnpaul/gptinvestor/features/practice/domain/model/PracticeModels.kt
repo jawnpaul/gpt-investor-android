@@ -12,7 +12,8 @@ data class PracticeAccount(
     val openOrders: List<PracticeOrder>,
     val tradeCount: Int? = null,
     val circlesQuestion: CirclesQuestion? = null,
-    val startingCashChoice: StartingCashChoice? = null
+    val startingCashChoice: StartingCashChoice? = null,
+    val checkIn: CheckInReminder? = null
 )
 
 data class StartingCashChoice(

@@ -70,7 +70,37 @@ internal data class AccountRemote(
     @SerialName("open_orders") val openOrders: List<OrderRemote> = emptyList(),
     @SerialName("trade_count") val tradeCount: Int? = null,
     @SerialName("circles_question") val circlesQuestion: CirclesQuestionRemote? = null,
-    @SerialName("starting_cash_choice") val startingCashChoice: StartingCashChoiceRemote? = null
+    @SerialName("starting_cash_choice") val startingCashChoice: StartingCashChoiceRemote? = null,
+    @SerialName("check_in") val checkIn: CheckInReminderRemote? = null
+)
+
+@Serializable
+internal data class CheckInReminderRemote(val ticker: String? = null, val name: String? = null)
+
+@Serializable
+internal data class CheckInResponse(@SerialName("check_in") val checkIn: CheckInRemote)
+
+@Serializable
+internal data class CheckInRemote(
+    val ticker: String,
+    val name: String? = null,
+    val market: String,
+    val status: String,
+    val value: MoneyRemote,
+    @SerialName("gain_pct") val gainPct: Double? = null,
+    val benchmark: BenchmarkRemote? = null,
+    val reason: ReasonRemote? = null,
+    val answer: String? = null
+)
+
+@Serializable
+internal data class BenchmarkRemote(val name: String, @SerialName("change_pct") val changePct: Double)
+
+@OptIn(ExperimentalSerializationApi::class)
+@Serializable
+internal data class CheckInAnswerRequest(
+    val answer: String,
+    @EncodeDefault(EncodeDefault.Mode.NEVER) val reason: String? = null
 )
 
 @Serializable

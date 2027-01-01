@@ -7,18 +7,27 @@ import com.thejawnpaul.gptinvestor.core.functional.Failure
 import com.thejawnpaul.gptinvestor.core.preferences.AppPreferences
 import com.thejawnpaul.gptinvestor.features.practice.data.remote.AccountRemote
 import com.thejawnpaul.gptinvestor.features.practice.data.remote.AccountResponse
+import com.thejawnpaul.gptinvestor.features.practice.data.remote.CheckInAnswerRequest
+import com.thejawnpaul.gptinvestor.features.practice.data.remote.CheckInReminderRemote
+import com.thejawnpaul.gptinvestor.features.practice.data.remote.CheckInRemote
+import com.thejawnpaul.gptinvestor.features.practice.data.remote.CheckInResponse
 import com.thejawnpaul.gptinvestor.features.practice.data.remote.CirclesInterestRequest
 import com.thejawnpaul.gptinvestor.features.practice.data.remote.CirclesInterestResponse
 import com.thejawnpaul.gptinvestor.features.practice.data.remote.CirclesOptionRemote
 import com.thejawnpaul.gptinvestor.features.practice.data.remote.CirclesQuestionRemote
+import com.thejawnpaul.gptinvestor.features.practice.data.remote.HoldingRemote
 import com.thejawnpaul.gptinvestor.features.practice.data.remote.MoneyRemote
 import com.thejawnpaul.gptinvestor.features.practice.data.remote.OrderRemote
 import com.thejawnpaul.gptinvestor.features.practice.data.remote.OrderResponse
 import com.thejawnpaul.gptinvestor.features.practice.data.remote.PickStartingCashRequest
 import com.thejawnpaul.gptinvestor.features.practice.data.remote.PracticeApiService
+import com.thejawnpaul.gptinvestor.features.practice.data.remote.ReasonRemote
 import com.thejawnpaul.gptinvestor.features.practice.data.remote.SaveReasonRequest
 import com.thejawnpaul.gptinvestor.features.practice.data.remote.ValuationRemote
 import com.thejawnpaul.gptinvestor.features.practice.data.repository.PracticeRepository
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.CheckInAnswer
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.CheckInReminder
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.CheckInStatus
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.Money
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.OrderRequest
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.PlacedOrder
@@ -88,6 +97,63 @@ class PracticeRepositoryTest {
         assertThat(repository.account.first()?.circlesQuestion).isNull()
         assertThat(repository.account.first()?.cash?.amount).isEqualTo(900)
     }
+
+    @Test
+    fun `should drop the answered check-in from the account and keep the new reason`() = runTest {
+        coEvery { api.getAccount() } returns ok(AccountResponse(accountWithCheckIn()))
+        coEvery { api.answerCheckIn("AAPL", CheckInAnswerRequest("changed", "growth")) } returns
+            ok(CheckInResponse(checkIn(status = "answered", reason = ReasonRemote("growth", "Long-term growth"))))
+        repository.refreshAccount().first()
+        assertThat(repository.account.first()?.checkIn).isEqualTo(CheckInReminder("AAPL", "Apple"))
+
+        val result = repository.answerCheckIn("AAPL", CheckInAnswer.Changed, "growth")
+
+        assertThat((result as Either.Right).b.status).isEqualTo(CheckInStatus.Answered)
+        val account = repository.account.first()
+        assertThat(account?.checkIn).isNull()
+        assertThat(account?.holdings?.single()?.reason?.id).isEqualTo("growth")
+    }
+
+    @Test
+    fun `should keep the check-in waiting when the answer isn't saved`() = runTest {
+        coEvery { api.getAccount() } returns ok(AccountResponse(accountWithCheckIn()))
+        coEvery { api.answerCheckIn(any(), any()) } returns error(409, """{"error": "not_due"}""")
+        repository.refreshAccount().first()
+
+        assertThat(repository.answerCheckIn("AAPL", CheckInAnswer.StillTrue))
+            .isEqualTo(Either.Left(PracticeFailure.NotDue))
+        assertThat(repository.account.first()?.checkIn).isNotNull()
+    }
+
+    @Test
+    fun `should read a check-in with no comparison and no reason`() = runTest {
+        coEvery { api.getCheckIn("AAPL") } returns ok(CheckInResponse(checkIn(status = "due")))
+
+        val checkIn = (repository.getCheckIn("AAPL") as Either.Right).b
+
+        assertThat(checkIn.status).isEqualTo(CheckInStatus.Due)
+        assertThat(checkIn.benchmark).isNull()
+        assertThat(checkIn.reason).isNull()
+    }
+
+    private fun checkIn(status: String, reason: ReasonRemote? = null) =
+        CheckInRemote(ticker = "AAPL", market = "US", status = status, value = usd(500), reason = reason)
+
+    private fun accountWithCheckIn() = account(900).copy(
+        checkIn = CheckInReminderRemote("AAPL", "Apple"),
+        holdings = listOf(
+            HoldingRemote(
+                ticker = "AAPL",
+                name = "Apple",
+                market = "US",
+                shares = "1",
+                price = usd(500),
+                value = usd(500),
+                cost = usd(400),
+                gain = usd(100)
+            )
+        )
+    )
 
     private fun usd(amount: Long) = MoneyRemote(amount, "USD")
 

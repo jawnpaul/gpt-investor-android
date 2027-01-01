@@ -10,6 +10,7 @@ import com.thejawnpaul.gptinvestor.core.preferences.AppPreferences
 import com.thejawnpaul.gptinvestor.features.practice.data.paging.PracticeLeaderboardPagingSource
 import com.thejawnpaul.gptinvestor.features.practice.data.paging.PracticeTradesPagingSource
 import com.thejawnpaul.gptinvestor.features.practice.data.remote.AccountResponse
+import com.thejawnpaul.gptinvestor.features.practice.data.remote.CheckInAnswerRequest
 import com.thejawnpaul.gptinvestor.features.practice.data.remote.CirclesInterestRequest
 import com.thejawnpaul.gptinvestor.features.practice.data.remote.MoneyRemote
 import com.thejawnpaul.gptinvestor.features.practice.data.remote.OrderRemote
@@ -24,6 +25,8 @@ import com.thejawnpaul.gptinvestor.features.practice.data.remote.key
 import com.thejawnpaul.gptinvestor.features.practice.data.remote.toDomain
 import com.thejawnpaul.gptinvestor.features.practice.data.remote.toRemote
 import com.thejawnpaul.gptinvestor.features.practice.domain.PracticeAvailability
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.CheckIn
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.CheckInAnswer
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.ExchangeRates
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.InvestorHolding
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.LeaderboardEntry
@@ -110,6 +113,33 @@ internal class PracticeRepository(private val apiService: PracticeApiService, pr
 
     override suspend fun saveReason(ticker: String, reasonId: String?): Either<Failure, Unit> =
         writeAccount { apiService.saveReason(ticker, SaveReasonRequest(reasonId)) }
+
+    override suspend fun getCheckIn(ticker: String): Either<Failure, CheckIn> =
+        call({ apiService.getCheckIn(ticker) }) { it.checkIn.toDomain() }
+
+    override suspend fun answerCheckIn(
+        ticker: String,
+        answer: CheckInAnswer,
+        reasonId: String?
+    ): Either<Failure, CheckIn> {
+        val userId = preferences.userId.first()
+        val result = call({ apiService.answerCheckIn(ticker, CheckInAnswerRequest(answer.key, reasonId)) }) {
+            it.checkIn.toDomain()
+        }
+        if (result is Either.Right) {
+            writes.update { it + 1 }
+            loadedAccount.update { loaded ->
+                loaded?.takeIf { it.userId == userId }?.let { it.copy(value = it.value.withAnswered(result.b)) }
+                    ?: loaded
+            }
+        }
+        return result
+    }
+
+    private fun PracticeAccount.withAnswered(answered: CheckIn) = copy(
+        checkIn = checkIn?.takeUnless { it.ticker == answered.ticker },
+        holdings = holdings.map { if (it.ticker == answered.ticker) it.copy(reason = answered.reason) else it }
+    )
 
     private suspend fun writeAccount(send: suspend () -> KtorResponse<AccountResponse>): Either<Failure, Unit> {
         val userId = preferences.userId.first()
@@ -302,6 +332,7 @@ internal class PracticeRepository(private val apiService: PracticeApiService, pr
         "order_not_cancellable" -> PracticeFailure.NotCancellable(order())
         "invalid_answer" -> PracticeFailure.InvalidAnswer
         "not_found" -> PracticeFailure.NotFound
+        "not_due" -> PracticeFailure.NotDue
         BUSY -> PracticeFailure.Busy
         else -> Failure.ServerError
     }

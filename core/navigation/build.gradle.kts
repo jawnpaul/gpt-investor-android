@@ -10,6 +10,7 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             api(libs.androidx.navigation.compose)
+            implementation(libs.ktor.http)
         }
     }
 }

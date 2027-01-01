@@ -5,6 +5,7 @@ import com.google.common.truth.Truth.assertThat
 import com.thejawnpaul.gptinvestor.analytics.AnalyticsLogger
 import com.thejawnpaul.gptinvestor.core.functional.Either
 import com.thejawnpaul.gptinvestor.core.functional.Failure
+import com.thejawnpaul.gptinvestor.features.practice.domain.model.CheckInReminder
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.LeaderboardPeriod
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.LeaderboardStanding
 import com.thejawnpaul.gptinvestor.features.practice.domain.model.OrderRequest
@@ -17,6 +18,7 @@ import com.thejawnpaul.gptinvestor.features.practice.presentation.FakePracticeRe
 import com.thejawnpaul.gptinvestor.features.practice.presentation.FakePracticeRepository.Companion.holding
 import com.thejawnpaul.gptinvestor.features.practice.presentation.FakePracticeRepository.Companion.order
 import com.thejawnpaul.gptinvestor.features.practice.presentation.FakePracticeRepository.Companion.usd
+import com.thejawnpaul.gptinvestor.features.practice.presentation.state.CheckInRowUi
 import com.thejawnpaul.gptinvestor.features.practice.presentation.state.PortfolioContent
 import com.thejawnpaul.gptinvestor.features.practice.presentation.viewmodel.PracticePortfolioAction
 import com.thejawnpaul.gptinvestor.features.practice.presentation.viewmodel.PracticePortfolioEvent
@@ -85,6 +87,19 @@ class PracticePortfolioViewModelTest {
         assertThat(vm.portfolio.cash).isEqualTo(usd(400_000))
         assertThat(vm.portfolio.waitingOrders.single().amount).isEqualTo(usd(50_000))
         assertThat(vm.portfolio.waitingOrders.single().canCancel).isTrue()
+    }
+
+    @Test
+    fun `should show a waiting check-in only for a stock still held`() = runTest(testDispatcher) {
+        val waiting = CheckInReminder("JNJ", "Johnson & Johnson")
+        repository.account.value = account(holdings = listOf(holding("JNJ", "2"))).copy(checkIn = waiting)
+        val vm = openPortfolio()
+        assertThat(vm.portfolio.checkIn).isEqualTo(CheckInRowUi("JNJ", "Johnson & Johnson", hasReason = false))
+
+        repository.account.value = account(holdings = listOf(holding("AAPL", "1"))).copy(checkIn = waiting)
+        advanceUntilIdle()
+
+        assertThat(vm.portfolio.checkIn).isNull()
     }
 
     @Test

@@ -1,6 +1,7 @@
 package com.thejawnpaul.gptinvestor.features.practice.data
 
 import com.google.common.truth.Truth.assertThat
+import com.thejawnpaul.gptinvestor.features.practice.data.remote.CheckInAnswerRequest
 import com.thejawnpaul.gptinvestor.features.practice.data.remote.PracticeApiService
 import com.thejawnpaul.gptinvestor.features.practice.data.remote.RealMoneyShownRequest
 import com.thejawnpaul.gptinvestor.features.practice.data.remote.SaveReasonRequest
@@ -74,6 +75,17 @@ class PracticeApiServiceTest {
         api.saveReason("AAPL", SaveReasonRequest(null))
 
         assertThat(sent).containsExactly("""{"reason":"dividends"}""", """{"reason":null}""").inOrder()
+    }
+
+    @Test
+    fun `should send a check-in reason only when there is one`() = runTest {
+        api.answerCheckIn("JNJ", CheckInAnswerRequest("still_true"))
+        api.answerCheckIn("JNJ", CheckInAnswerRequest("changed", "growth"))
+
+        assertThat(sent).containsExactly(
+            """{"answer":"still_true"}""",
+            """{"answer":"changed","reason":"growth"}"""
+        ).inOrder()
     }
 
     @Test

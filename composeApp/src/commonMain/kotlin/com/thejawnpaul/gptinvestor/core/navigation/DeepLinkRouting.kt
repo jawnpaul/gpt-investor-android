@@ -8,6 +8,7 @@ import androidx.navigation.NavHostController
 import com.thejawnpaul.gptinvestor.core.session.CapabilityProvider
 import com.thejawnpaul.gptinvestor.core.session.UserCapabilities
 import com.thejawnpaul.gptinvestor.features.notification.NotificationRoutes
+import com.thejawnpaul.gptinvestor.features.practice.PracticeRoutes
 import io.ktor.http.decodeURLPart
 import kotlinx.coroutines.flow.first
 import org.koin.compose.koinInject
@@ -90,7 +91,12 @@ private fun routeFromAppLink(deepLink: String, capabilities: UserCapabilities): 
 
     deepLink.contains("company_detail_screen") -> {
         val ticker = extractIdFromDeepLink(deepLink, screen = "company_detail_screen")
-        if (ticker == null) Screen.HomeTabScreen.route else Screen.CompanyDetailScreen.createRoute(ticker)
+        when {
+            ticker == null -> Screen.HomeTabScreen.route
+            deepLink.endsWith("/$ticker/check_in") ->
+                PracticeRoutes.checkIn(ticker, PracticeRoutes.CHECK_IN_SOURCE_LINK)
+            else -> Screen.CompanyDetailScreen.createRoute(ticker)
+        }
     }
 
     deepLink.contains("shared_brief_screen") -> {
